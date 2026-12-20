@@ -1,0 +1,45 @@
+name: Plus Release
+
+# Tcode-Plus releases: pushing a v<upstream>-plus.<n> tag publishes a
+# GitHub Release whose notes are the matching CHANGELOG.md section.
+# No binaries are attached; build from source (see README).
+on:
+  push:
+    tags:
+      - "v*-plus.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract changelog section
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          tag = os.environ["GITHUB_REF_NAME"]
+          text = open("CHANGELOG.md").read()
+          sections = re.split(r"(?m)^## ", text)
+          body = None
+          for section in sections[1:]:
+              if section.startswith(tag):
+                  body = "## " + section.strip() + "\n"
+                  break
+          if body is None:
+              body = f"Tcode-Plus {tag}. See CHANGELOG.md.\n"
+          open("/tmp/release-notes.md", "w").write(body)
+          PYEOF
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Tcode-Plus $GITHUB_REF_NAME" \
+            --notes-file /tmp/release-notes.md
