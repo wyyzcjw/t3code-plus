@@ -55,10 +55,19 @@ jobs:
           }
 
       - name: Test
-        run: pnpm test
+        run: |
+          set -o pipefail
+          pnpm test 2>&1 | tee /tmp/plus-test.log || {
+            grep -iE "FAIL|✗|×|error" /tmp/plus-test.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -40 /tmp/plus-test.log
+            exit 1
+          }
 
       - name: Build web, server and desktop
         run: |
-          pnpm --filter @t3tools/web build
-          pnpm --filter t3 build:bundle
-          pnpm build:desktop
+          set -o pipefail
+          { pnpm --filter @t3tools/web build && pnpm --filter t3 build:bundle && pnpm build:desktop; } 2>&1 | tee /tmp/plus-build.log || {
+            grep -iE "error|fail" /tmp/plus-build.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -40 /tmp/plus-build.log
+            exit 1
+          }
