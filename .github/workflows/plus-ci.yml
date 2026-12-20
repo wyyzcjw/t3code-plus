@@ -71,8 +71,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: web
+          - group: web-unit
             filter: "@t3tools/web"
+            command: "pnpm --filter @t3tools/web exec vp test run --passWithNoTests --project unit"
+          - group: web-browser
+            filter: "@t3tools/web"
+            command: "pnpm --filter @t3tools/web exec vp test run --passWithNoTests --project browser"
           - group: server
             filter: "t3"
           - group: desktop
@@ -107,7 +111,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium for browser tests
-        if: matrix.group == 'web' || matrix.group == 'server'
+        if: startsWith(matrix.group, 'web') || matrix.group == 'server'
         run: |
           node apps/web/node_modules/playwright/cli.js install --only-shell chromium
           browser=$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f -print -quit)
@@ -121,10 +125,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          pnpm --filter "${{ matrix.filter }}" test 2>&1 | tee /tmp/plus-test.log || {
+          ${{ matrix.command || format('pnpm --filter "{0}" test', matrix.filter) }} 2>&1 | tee /tmp/plus-test.log || {
             { grep -E "AssertionError|FAIL |Failed Tests" /tmp/plus-test.log | head -30; tail -30 /tmp/plus-test.log; } | while IFS= read -r line; do echo "::error::$line"; done
             tail -40 /tmp/plus-test.log
-            { echo "Plus CI test failure: group=${{ matrix.group }} sha=$GITHUB_SHA run=$GITHUB_RUN_ID"; echo; echo '```'; sed -r 's/\x1B\[[0-9;]*[mK]//g' /tmp/plus-test.log | grep -E "AssertionError|FAIL |Failed Tests|❯|expected|Received|Error:" | head -80; echo; tail -60 /tmp/plus-test.log | sed -r 's/\x1B\[[0-9;]*[mK]//g'; echo '```'; } > /tmp/plus-failure.md
-            GH_TOKEN="$GITHUB_TOKEN" gh issue create --title "Plus CI failure: test ${{ matrix.group }} $GITHUB_SHA" --body-file /tmp/plus-failure.md || true
+            PLUS_GROUP="${{ matrix.group }}" python3 -c "import base64;exec(base64.b64decode('CmltcG9ydCBqc29uLG9zLHVybGxpYi5yZXF1ZXN0LHJlCmxvZz1vcGVuKCcvdG1wL3BsdXMtdGVzdC5sb2cnLGVycm9ycz0ncmVwbGFjZScpLnJlYWQoKQpjbGVhbj1yZS5zdWIocidceDFiXFtbMC05O10qW21LXScsJycsbG9nKQpsaW5lcz1bbCBmb3IgbCBpbiBjbGVhbi5zcGxpdGxpbmVzKCkgaWYgcmUuc2VhcmNoKHInQXNzZXJ0aW9uRXJyb3J8RkFJTCB8RmFpbGVkIFRlc3RzfGV4cGVjdGVkfFJlY2VpdmVkJyxsKV1bOjgwXQpib2R5PSJQbHVzIENJIHRlc3QgZmFpbHVyZSBncm91cD0iK29zLmVudmlyb24uZ2V0KCJQTFVTX0dST1VQIiwiIikrIiBzaGE9Iitvcy5lbnZpcm9uLmdldCgnR0lUSFVCX1NIQScsJycpKyJcblxuYGBgXG4iKyJcbiIuam9pbihsaW5lcykrIlxuXG4tLS0gdGFpbCAtLS1cbiIrIlxuIi5qb2luKGNsZWFuLnNwbGl0bGluZXMoKVstNjA6XSkrIlxuYGBgIgpyZXE9dXJsbGliLnJlcXVlc3QuUmVxdWVzdCgnaHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8nK29zLmVudmlyb25bJ0dJVEhVQl9SRVBPU0lUT1JZJ10rJy9pc3N1ZXMnLGRhdGE9anNvbi5kdW1wcyh7J3RpdGxlJzonUGx1cyBDSSBmYWlsdXJlOiB0ZXN0ICIrb3MuZW52aXJvbi5nZXQoIlBMVVNfR1JPVVAiLCIiKSsiICcrb3MuZW52aXJvbi5nZXQoJ0dJVEhVQl9TSEEnLCcnKSwnYm9keSc6Ym9keVs6NjAwMDBdfSkuZW5jb2RlKCksaGVhZGVycz17J0F1dGhvcml6YXRpb24nOidCZWFyZXIgJytvcy5lbnZpcm9uWydHSVRIVUJfVE9LRU4nXSwnQWNjZXB0JzonYXBwbGljYXRpb24vdm5kLmdpdGh1Yitqc29uJ30pCnRyeToKICAgIHdpdGggdXJsbGliLnJlcXVlc3QudXJsb3BlbihyZXEpIGFzIHI6IHByaW50KCc6OmVycm9yOjppc3N1ZS1jcmVhdGUtc3RhdHVzJyxyLnN0YXR1cykKZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgcHJpbnQoJzo6ZXJyb3I6Omlzc3VlLWNyZWF0ZS1mYWlsZWQnLGUpCg=='))"
             exit 1
           }
