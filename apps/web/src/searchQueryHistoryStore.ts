@@ -5,6 +5,7 @@ import {
 } from "@t3tools/client-runtime/search-query-history";
 
 import { subscribeLocalStorageKey } from "./hooks/useLocalStorage";
+import { removeRecentSearch } from "./plus/sidebar/sidebarSearch.logic";
 
 const STORAGE_KEY = "t3code:thread-search-history:v1";
 let lastStoredValue: string | null | undefined;
@@ -35,6 +36,7 @@ function persistQueries(queries: ReadonlyArray<string>) {
 export const useSearchQueryHistoryStore = create<{
   readonly queries: ReadonlyArray<string>;
   readonly remember: (query: string) => void;
+  readonly remove: (query: string) => void;
   readonly clear: () => void;
 }>()((set, get) => {
   const update = (queries: ReadonlyArray<string>) => {
@@ -44,6 +46,8 @@ export const useSearchQueryHistoryStore = create<{
   return {
     queries: readQueries([]),
     remember: (query) => update(rememberSearchQuery(readQueries(get().queries), query)),
+    // E10: per-item removal from the Plus recent-search panel.
+    remove: (query) => update(removeRecentSearch(readQueries(get().queries), query)),
     clear: () => update([]),
   };
 });

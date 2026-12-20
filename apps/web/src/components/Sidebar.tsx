@@ -272,6 +272,9 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { PlusNewChatBottom } from "../plus/sidebar/PlusNewChatBottom";
+import { PlusRecentSearches } from "../plus/sidebar/PlusRecentSearches";
+import { usePlusSidebarLayout } from "../plus/sidebar/usePlusSidebar";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -1141,6 +1144,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const [searchFocused, setSearchFocused] = useState(false);
   const [threadSearchQuery, setThreadSearchQuery] = useState("");
   const recentSearches = useSearchQueryHistoryStore((state) => state.queries);
+  // E10 layout (plus.workspace.sidebarSearch / newChatBottom); both off = upstream.
+  const plusSidebar = usePlusSidebarLayout();
   const [searchHighlightKey, setSearchHighlightKey] = useState<string | null>(null);
   const [scrollActiveSearchResult, setScrollActiveSearchResult] = useState(true);
   const [isKeyboardSearchHighlight, setIsKeyboardSearchHighlight] = useState(false);
@@ -3751,7 +3756,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               const next = event.relatedTarget;
               if (
                 next &&
-                (event.currentTarget.contains(next) || next === clearSearchHistoryRef.current)
+                (event.currentTarget.contains(next) ||
+                  next === clearSearchHistoryRef.current ||
+                  next.closest("[data-plus-recent-searches]"))
               ) {
                 return;
               }
@@ -3793,12 +3800,33 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               searchResultCount={searchResultKeys.length}
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
+              plusSearch={plusSidebar.prominentSearch}
+              hideNewThread={!plusSidebar.headerNewThread}
             />
           </SidebarGroup>
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
-          {showRecentSearches ? (
+          {showRecentSearches && plusSidebar.prominentSearch ? (
+            <PlusRecentSearches
+              queries={recentSearches}
+              activeIndex={activeSearchResultIndex}
+              isKeyboardHighlight={isKeyboardSearchHighlight}
+              onHighlight={(index) => highlightSearchResult(index, false)}
+              onSelect={(query) => {
+                changeThreadSearch(query);
+                threadSearchInputRef.current?.focus();
+              }}
+              onRemove={(query) => useSearchQueryHistoryStore.getState().remove(query)}
+              onClearAll={() => {
+                changeThreadSearch("");
+                useSearchQueryHistoryStore.getState().clear();
+                threadSearchInputRef.current?.focus();
+              }}
+              resultId={threadSearchResultId}
+              scrollIntoView={scrollRecentSearchIntoView}
+            />
+          ) : showRecentSearches ? (
             <>
               <ul
                 id="sidebar-thread-search-results"
@@ -4496,6 +4524,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      {plusSidebar.bottomNewChat ? (
+        <PlusNewChatBottom
+          onNewThread={handleNewThreadClick}
+          disabled={projects.length === 0}
+          shortcutLabel={newThreadShortcutLabel}
+          inProjectShortcutLabel={newThreadInProjectShortcutLabel}
+          showInProjectHint={!canReuseCurrentProject}
+        />
+      ) : null}
       <SidebarChromeFooter isElectron={isElectron} />
     </SidebarFolderDrop>
   );

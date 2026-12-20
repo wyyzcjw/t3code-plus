@@ -22200,5 +22200,9 @@
   "Settings status": "设置页状态",
   "This list is read-only; the switch applies as one group after restart.": "本明细只读展示；开关整组生效，改动需重启。",
   "Active": "生效中",
-  "Inactive": "未生效"
+  "Inactive": "未生效",
+  "a959d634705a5dc5": "新建对话",
+  "7b50568dcea631f1": ["新建对话（", ["shortcut"], "）"],
+  "5673fc4f1f20a8fb": "暂无最近搜索",
+  "e71f24fe1cc49ef4": ["从最近搜索中移除：", ["query"]]
 }
