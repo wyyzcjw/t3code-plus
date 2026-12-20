@@ -34,6 +34,11 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+// Plus E6 per-turn change card (plus.chat.timelineFold); off renders nothing.
+import { TurnChangesCard } from "../../plus/timeline-fold/TurnChangesCard";
+import { useTimelineFoldEnabled } from "../../plus/timeline-fold/useTimelineFold";
+import { useDiffPanelStore } from "../../diffPanelStore";
+import { useRightPanelStore } from "../../rightPanelStore";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -126,6 +131,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             copyStreaming={row.assistantCopyStreaming}
           />
         ) : null}
+        {row.showAssistantMeta ? <PlusTurnChanges message={row.message} /> : null}
       </div>
     </>
   );
@@ -252,7 +258,37 @@ export function AssistantMetaTimelineRow({
         copyStreaming={row.assistantCopyStreaming}
         alwaysVisible
       />
+      <PlusTurnChanges message={row.message} />
     </div>
+  );
+}
+
+/** Plus E6: one change card under the turn's final reply; switch off = absent. */
+function PlusTurnChanges({ message }: { message: ChatMessage }) {
+  const ctx = use(TimelineRowCtx);
+  const foldEnabled = useTimelineFoldEnabled(ctx.activeThreadEnvironmentId);
+  if (!foldEnabled || message.streaming) return null;
+  const summary = ctx.turnDiffSummaries.find(
+    (candidate) =>
+      candidate.assistantMessageId === message.id ||
+      (candidate.assistantMessageId === null &&
+        message.runId !== null &&
+        candidate.runId === message.runId),
+  );
+  if (!summary || summary.files.length === 0) return null;
+  const threadRef = ctx.threadRef;
+  return (
+    <TurnChangesCard
+      summary={summary}
+      onOpenFile={
+        threadRef
+          ? (filePath) => {
+              useDiffPanelStore.getState().selectTurn(threadRef, summary.runId, filePath);
+              useRightPanelStore.getState().open(threadRef, "diff");
+            }
+          : undefined
+      }
+    />
   );
 }
 

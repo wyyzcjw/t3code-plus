@@ -23523,5 +23523,11 @@
   "1e8c4cf380fdb2a6": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray.",
   "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
   "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
-  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers."
+  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers.",
+  "16b76098ba1dd453": [["count", "plural", {"one": ["read ", ["count"], " time"], "other": ["read ", ["count"], " times"]}]],
+  "52357214d09dfdfc": [["count", "plural", {"one": ["edited ", ["count"], " time"], "other": ["edited ", ["count"], " times"]}]],
+  "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
+  "29512b490af4a6da": [["count", "plural", {"one": [["count"], " file changed this turn"], "other": [["count"], " files changed this turn"]}]],
+  "c16ceb101dca768d": ["Open diff for ", ["path"]],
+  "700eeffdd8ca12b3": [["count", "plural", {"one": ["and ", ["count"], " more file"], "other": ["and ", ["count"], " more files"]}]]
 }
