@@ -39,6 +39,9 @@ import { TurnChangesCard } from "../../plus/timeline-fold/TurnChangesCard";
 import { useTimelineFoldEnabled } from "../../plus/timeline-fold/useTimelineFold";
 import { useDiffPanelStore } from "../../diffPanelStore";
 import { useRightPanelStore } from "../../rightPanelStore";
+import { createFilesExplorerRevealHandler } from "../../plus/files-explorer/comparisonStore";
+import { useEnvironmentSettings } from "../../hooks/useSettings";
+import { isPlusEnabled } from "../../plus/registry";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -267,6 +270,9 @@ export function AssistantMetaTimelineRow({
 function PlusTurnChanges({ message }: { message: ChatMessage }) {
   const ctx = use(TimelineRowCtx);
   const foldEnabled = useTimelineFoldEnabled(ctx.activeThreadEnvironmentId);
+  const filesExplorerEnabled = useEnvironmentSettings(ctx.activeThreadEnvironmentId, (settings) =>
+    isPlusEnabled(settings.plus, "plus.workspace.filesExplorer"),
+  );
   if (!foldEnabled || message.streaming) return null;
   const summary = ctx.turnDiffSummaries.find(
     (candidate) =>
@@ -282,10 +288,12 @@ function PlusTurnChanges({ message }: { message: ChatMessage }) {
       summary={summary}
       onOpenFile={
         threadRef
-          ? (filePath) => {
-              useDiffPanelStore.getState().selectTurn(threadRef, summary.runId, filePath);
-              useRightPanelStore.getState().open(threadRef, "diff");
-            }
+          ? filesExplorerEnabled
+            ? createFilesExplorerRevealHandler(threadRef)
+            : (filePath) => {
+                useDiffPanelStore.getState().selectTurn(threadRef, summary.runId, filePath);
+                useRightPanelStore.getState().open(threadRef, "diff");
+              }
           : undefined
       }
     />

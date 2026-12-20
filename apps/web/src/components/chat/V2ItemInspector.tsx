@@ -28,6 +28,7 @@ import { useClientSettings } from "../../hooks/useSettings";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { InlineDiffCard, useInlineDiffSettings } from "../../plus/inline-diff/InlineDiffCard";
+import { createFilesExplorerRevealHandler } from "../../plus/files-explorer/comparisonStore";
 import { useDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { useTurnItemDetail } from "../../state/queries";
@@ -468,6 +469,14 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
               workspaceRoot={props.workspaceRoot}
               pending={outputState.pending}
               filesExplorerEnabled={inlineDiffSettings.filesExplorerEnabled}
+              onRevealInFilesExplorer={
+                inlineDiffSettings.filesExplorerEnabled
+                  ? createFilesExplorerRevealHandler({
+                      environmentId: props.environmentId,
+                      threadId: props.projectedItem.sourceThreadId,
+                    })
+                  : undefined
+              }
               onOpenToolDiff={
                 props.onOpenToolDiff
                   ? () =>
