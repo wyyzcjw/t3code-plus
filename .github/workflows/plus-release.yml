@@ -77,27 +77,6 @@ jobs:
             arch: arm64
             rust_target: aarch64-apple-darwin
             asset_platform: macos
-          - label: macOS x64
-            runner: macos-14
-            platform: mac
-            target: dmg
-            arch: x64
-            rust_target: x86_64-apple-darwin
-            asset_platform: macos
-          - label: Windows x64
-            runner: windows-latest
-            platform: win
-            target: nsis
-            arch: x64
-            rust_target: x86_64-pc-windows-msvc
-            asset_platform: windows
-          - label: Linux x64
-            runner: ubuntu-latest
-            platform: linux
-            target: AppImage
-            arch: x64
-            rust_target: x86_64-unknown-linux-gnu
-            asset_platform: linux
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -183,9 +162,75 @@ jobs:
           test -n "$(ls upload)"
           gh release upload "$TAG" upload/* --clobber
 
+  ios:
+    name: Client (iOS IPA unsigned)
+    needs: release
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Setup Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+
+      - name: Enable pnpm via corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+          pnpm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Expo prebuild (iOS, production variant)
+        working-directory: apps/mobile
+        env:
+          APP_VARIANT: production
+          EXPO_NO_GIT_STATUS: "1"
+        run: npx expo prebuild --clean --platform ios
+
+      - name: Pod install
+        working-directory: apps/mobile/ios
+        run: pod install
+
+      - name: Build unsigned .app
+        working-directory: apps/mobile/ios
+        run: |
+          set -euo pipefail
+          workspace=$(ls -d *.xcworkspace | head -1)
+          scheme="${workspace%.xcworkspace}"
+          echo "workspace=$workspace scheme=$scheme"
+          xcodebuild -workspace "$workspace" -scheme "$scheme" \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          app=$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          echo "app=$app"
+          test -n "$app"
+          mkdir -p Payload
+          cp -R "$app" Payload/
+          ipa="Tcode-Plus-${version}-ios-arm64.ipa"
+          zip -qry "$ipa" Payload
+          ls -la "$ipa"
+          gh release upload "$TAG" "$ipa" --clobber
+
+
   checksums:
     name: SHA256SUMS and notes
-    needs: clients
+    needs: [clients, ios]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -199,6 +244,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets && cd assets
+          for a in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E 'windows|linux|macos-x64' || true); do
+            gh release delete-asset "$TAG" "$a" --yes || true
+          done
           gh release download "$TAG" --pattern 'Tcode-Plus-*' --clobber
           sha256sum Tcode-Plus-* > SHA256SUMS
           cat SHA256SUMS
@@ -212,9 +260,8 @@ jobs:
 
           Unsigned builds (no Apple/Windows code-signing certificate):
 
-          - **macOS** (arm64 / x64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security.
-          - **Windows** (x64 `.exe`): SmartScreen may warn — choose "More info" → "Run anyway".
-          - **Linux** (x64 `.AppImage` / `.deb`): `chmod +x` the AppImage before running.
+          - **macOS** (arm64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security.
+          - **iOS** (`.ipa`, unsigned): re-sign before installing, e.g. with AltStore / SideStore or your own Apple Developer certificate. Bundle id `com.wyyzcjw.tcodeplus`.
 
           Verify downloads against `SHA256SUMS`. Tcode-Plus is an unofficial
           fork based on the T3 Code source code and is not affiliated with or

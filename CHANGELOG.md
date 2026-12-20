@@ -8,10 +8,10 @@ or endorsed by T3 Tools, Inc. Versions are named
 ## v0.1.17-plus.2 — 2026-12-21
 
 Same code as v0.1.17-plus.1, now with prebuilt desktop clients attached to
-the GitHub Release: macOS (arm64 / x64 `.dmg`), Windows (x64 `.exe`), and
-Linux (x64 `.AppImage` / `.deb`), plus `SHA256SUMS`. Builds are unsigned
-(no Apple/Windows code-signing certificate); see the release notes for
-Gatekeeper / SmartScreen first-launch steps.
+the GitHub Release: macOS arm64 `.dmg` and an unsigned iOS `.ipa`
+(bundle id `com.wyyzcjw.tcodeplus`), plus `SHA256SUMS`. Builds are
+unsigned; see the release notes for Gatekeeper first-launch steps and
+IPA re-signing (AltStore / SideStore / own developer certificate).
 
 ## v0.1.17-plus.1 — 2026-12-21
 
