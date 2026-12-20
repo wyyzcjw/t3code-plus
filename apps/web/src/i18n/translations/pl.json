@@ -14703,13 +14703,21 @@
       "count",
       "plural",
       {
-        "few": ["Code Plus usunęło ", ["count"], " ukryte znaki. Przeczytaj prompt przed wysłaniem."],
+        "few": [
+          "Code Plus usunęło ",
+          ["count"],
+          " ukryte znaki. Przeczytaj prompt przed wysłaniem."
+        ],
         "many": [
           "Code Plus usunęło ",
           ["count"],
           " ukrytych znaków. Przeczytaj prompt przed wysłaniem."
         ],
-        "one": ["Code Plus usunęło ", ["count"], " ukryty znak. Przeczytaj prompt przed wysłaniem."],
+        "one": [
+          "Code Plus usunęło ",
+          ["count"],
+          " ukryty znak. Przeczytaj prompt przed wysłaniem."
+        ],
         "other": [
           "Code Plus usunęło ",
           ["count"],

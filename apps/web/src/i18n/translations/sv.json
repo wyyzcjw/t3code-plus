@@ -13501,7 +13501,11 @@
       "count",
       "plural",
       {
-        "one": ["Code Plus tog bort ", ["count"], " dolt tecken. Läs prompten innan du skickar den."],
+        "one": [
+          "Code Plus tog bort ",
+          ["count"],
+          " dolt tecken. Läs prompten innan du skickar den."
+        ],
         "other": [
           "Code Plus tog bort ",
           ["count"],
@@ -16189,7 +16193,11 @@
     ["path"],
     " körs först i en ny terminal. Ta bort den för att använda Code Pluss."
   ],
-  "fa6555b0b7d0ae5c": ["Kör Code Pluss CLI som `t3` från valfri terminal i WSL (", ["distro"], ")."],
+  "fa6555b0b7d0ae5c": [
+    "Kör Code Pluss CLI som `t3` från valfri terminal i WSL (",
+    ["distro"],
+    ")."
+  ],
   "985671631c3dd1db": [
     "Installerad i WSL (",
     ["distro"],

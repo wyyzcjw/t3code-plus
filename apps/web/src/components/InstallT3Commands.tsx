@@ -16,6 +16,16 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
+      {/* Factual attribution: these commands install the upstream official
+          `t3` CLI from t3.codes, not Code Plus. Code Plus itself is built
+          from source: https://github.com/wyyzcjw/code-plus */}
+      <p className="text-xs text-muted-foreground">
+        <T>
+          These commands install the upstream official <code className="font-mono">t3</code> CLI
+          from t3.codes (not Code Plus, which is built from source) so this app can connect to that
+          computer.
+        </T>
+      </p>
       <p className="text-xs text-muted-foreground">macOS, Linux</p>
       <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />
       <p className="text-xs text-muted-foreground">Windows (PowerShell)</p>

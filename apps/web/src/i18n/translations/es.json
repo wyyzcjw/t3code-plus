@@ -13565,7 +13565,11 @@
       "count",
       "plural",
       {
-        "one": ["Code Plus quitó ", ["count"], " carácter oculto. Lee el prompt antes de enviarlo."],
+        "one": [
+          "Code Plus quitó ",
+          ["count"],
+          " carácter oculto. Lee el prompt antes de enviarlo."
+        ],
         "other": [
           "Code Plus quitó ",
           ["count"],

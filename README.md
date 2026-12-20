@@ -17,20 +17,20 @@ behavior.
 
 ## Enhancements
 
-| ID | Feature | Switch |
-| --- | --- | --- |
-| E1 | Plus App light/dark theme | `plus.theme.chatgpt` |
-| E2 | Telemetry off (privacy group) | `plus.privacy.noTelemetry` |
-| E3 | Tray: close-to-tray, task notifications | `plus.workspace.tray` |
-| E4 | Composer: context menu, permissions, effort/speed | `plus.composer.enhanced` |
-| E5 | Top-bar usage rings / capsule, tok/s | `plus.usage.topbar` |
-| E6 | Timeline folding + turn change card | `plus.chat.timelineFold` |
-| E7 | Inline diff in the timeline | `plus.chat.inlineDiff` |
-| E8 | Files explorer sidebar (3 views) | `plus.workspace.filesExplorer` |
-| E9 | Launcher + floating panels (Beta, off by default) | `plus.workspace.launcher` / `plus.workspace.floatingPanels` |
-| E10 | Sidebar search + new-chat pinned bottom | `plus.workspace.sidebarSearch` / `plus.workspace.newChatBottom` |
-| S3 | Usage workbench (cost / tokens / limits) | `plus.usage.workbench` |
-| S5 | Task step cards | `plus.chat.stepCards` |
+| ID  | Feature                                           | Switch                                                          |
+| --- | ------------------------------------------------- | --------------------------------------------------------------- |
+| E1  | Plus App light/dark theme                         | `plus.theme.chatgpt`                                            |
+| E2  | Telemetry off (privacy group)                     | `plus.privacy.noTelemetry`                                      |
+| E3  | Tray: close-to-tray, task notifications           | `plus.workspace.tray`                                           |
+| E4  | Composer: context menu, permissions, effort/speed | `plus.composer.enhanced`                                        |
+| E5  | Top-bar usage rings / capsule, tok/s              | `plus.usage.topbar`                                             |
+| E6  | Timeline folding + turn change card               | `plus.chat.timelineFold`                                        |
+| E7  | Inline diff in the timeline                       | `plus.chat.inlineDiff`                                          |
+| E8  | Files explorer sidebar (3 views)                  | `plus.workspace.filesExplorer`                                  |
+| E9  | Launcher + floating panels (Beta, off by default) | `plus.workspace.launcher` / `plus.workspace.floatingPanels`     |
+| E10 | Sidebar search + new-chat pinned bottom           | `plus.workspace.sidebarSearch` / `plus.workspace.newChatBottom` |
+| S3  | Usage workbench (cost / tokens / limits)          | `plus.usage.workbench`                                          |
+| S5  | Task step cards                                   | `plus.chat.stepCards`                                           |
 
 Switches live in Settings → Code Plus, grouped by pack, with
 Full / Lite / Privacy / Theme / Vanilla presets. See
