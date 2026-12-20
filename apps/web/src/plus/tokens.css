@@ -13,6 +13,11 @@
   --plus-color-accent-text: var(--primary-foreground);
   --plus-color-danger: var(--destructive);
 
+  /* E7 行内 Diff 行底色：只引用上游 diff 语义变量，明暗双套、暗色降饱和 */
+  --plus-diff-add-bg: color-mix(in srgb, var(--diff-addition) 14%, transparent);
+  --plus-diff-del-bg: color-mix(in srgb, var(--diff-deletion) 14%, transparent);
+  --plus-diff-hunk-bg: color-mix(in srgb, var(--muted-foreground) 10%, transparent);
+
   /* 圆角三档：小控件 / 卡片 / 浮窗弹窗；胶囊仅工具栏与额度胶囊 */
   --plus-radius-control: 8px;
   --plus-radius-card: 12px;
@@ -41,6 +46,11 @@
 .dark {
   --plus-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
   --plus-shadow-2: 0 4px 16px rgb(0 0 0 / 0.4);
+
+  /* 暗色降低红绿底色浓度，避免刺眼（符号与行号仍区分增删） */
+  --plus-diff-add-bg: color-mix(in srgb, var(--diff-addition) 9%, transparent);
+  --plus-diff-del-bg: color-mix(in srgb, var(--diff-deletion) 9%, transparent);
+  --plus-diff-hunk-bg: color-mix(in srgb, var(--muted-foreground) 8%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

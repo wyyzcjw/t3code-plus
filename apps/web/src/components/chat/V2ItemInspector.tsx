@@ -27,6 +27,7 @@ import { isElectron } from "../../env";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
+import { InlineDiffCard, useInlineDiffSettings } from "../../plus/inline-diff/InlineDiffCard";
 import { useDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { useTurnItemDetail } from "../../state/queries";
@@ -379,6 +380,10 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
     streamsOutput,
   );
   const item = fetched.item;
+  // Plus E7: inline diff replaces the counts/open row for file edits when on.
+  const inlineDiffSettings = useInlineDiffSettings(props.environmentId);
+  const showInlineDiff =
+    item.type === "file_change" && inlineDiffSettings.inlineDiffEnabled && item.status !== "failed";
   const filePaths =
     item.type === "file_change" ? fileChangeInspectorPaths(item, props.workspaceRoot) : null;
   const showFileChangeCounts =
@@ -451,12 +456,30 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
           ) : null}
           {/* Skipped only when the row's label names the file and the panel shows something else. */}
           {filePaths.filePath &&
+          !showInlineDiff &&
           !(rowNamesFile && (showFileChangeCounts || props.onOpenToolDiff)) ? (
             <div className={cn("wrap-anywhere text-foreground", monoClassName)}>
               {filePaths.filePath}
             </div>
           ) : null}
-          {showFileChangeCounts || props.onOpenToolDiff ? (
+          {showInlineDiff ? (
+            <InlineDiffCard
+              item={item}
+              workspaceRoot={props.workspaceRoot}
+              pending={outputState.pending}
+              filesExplorerEnabled={inlineDiffSettings.filesExplorerEnabled}
+              onOpenToolDiff={
+                props.onOpenToolDiff
+                  ? () =>
+                      props.onOpenToolDiff?.({
+                        threadId: props.projectedItem.sourceThreadId,
+                        itemId: props.projectedItem.sourceItemId,
+                        revision: turnItemDetailRevision(item),
+                      })
+                  : undefined
+              }
+            />
+          ) : showFileChangeCounts || props.onOpenToolDiff ? (
             <div className="flex items-center gap-2">
               {showFileChangeCounts ? (
                 <span
