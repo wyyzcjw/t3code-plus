@@ -23756,5 +23756,21 @@
   "08c39fe15d39c591": "No figures are shown rather than stale ones. Try Refresh.",
   "c4f43ed6bba54e06": "Usage workbench tabs",
   "a4c07302a43eb1b2": "Nothing recorded yet in this window. Cost, tokens and limits will appear here once usage is collected.",
-  "1283631bf8a9fcb2": ["Based on the mean of the last ", {"i": 1, "v": "v"}, " complete days (today excluded), shown as a range of mean ± one standard deviation: a trend, not a quote."]
+  "1283631bf8a9fcb2": ["Based on the mean of the last ", {"i": 1, "v": "v"}, " complete days (today excluded), shown as a range of mean ± one standard deviation: a trend, not a quote."],
+  "82ec5844a645f920": "No data",
+  "129edd11578afcf4": [["used"], " used · ", ["remaining"], " remaining"],
+  "b29d1c00c6ad4778": ["Resets ", ["time"], " (in ", ["countdown"], ")"],
+  "a846a0f14592193c": "5h",
+  "75348b6b52cea3a3": "7d",
+  "a21633c213c0dc71": "No quota data yet",
+  "ee0d6f75cc0c23d6": ["5h ", ["fiveHour"], " · 7d ", ["sevenDay"]],
+  "1fb972d0cb05caab": [["used"], " / ", ["max"], " tokens"],
+  "607d9dcb66895071": "Streaming",
+  "517bdc3c3b458828": [["speed"], " tok/s"],
+  "2f2ea701220e5166": ["Updated ", ["time"]],
+  "a58ecbcb0e4ea704": "Not updated yet",
+  "29bb6722d1020fcf": "Stale data",
+  "cc90c83fc96a6415": "Refreshing",
+  "c2e6944c647f0a36": "Click to refresh",
+  "be848af7cc508e04": [["used"], " / ", ["total"]]
 }

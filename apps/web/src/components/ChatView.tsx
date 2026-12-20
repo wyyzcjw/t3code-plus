@@ -381,6 +381,7 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { PlusUsageTopbar } from "../plus/usage-rings";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -4205,6 +4206,24 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              trailing={
+                <PlusUsageTopbar
+                  environmentId={activeThread.environmentId}
+                  driver={selectedProvider}
+                  context={activeContextWindow}
+                  streaming={{
+                    isStreaming: phase === "running" || phase === "connecting",
+                    outputTokens:
+                      activeThreadLiveTokenUsage?.outputTokens ??
+                      activeContextWindow?.outputTokens ??
+                      null,
+                    updatedAt:
+                      activeThreadLiveTokenUsage?.updatedAt ??
+                      activeContextWindow?.updatedAt ??
+                      null,
+                  }}
+                />
+              }
             />
           </header>
         )}
