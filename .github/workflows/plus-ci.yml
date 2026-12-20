@@ -52,5 +52,5 @@ jobs:
       - name: Build web, server and desktop
         run: |
           pnpm --filter @t3tools/web build
-          pnpm --filter t3 build
+          pnpm --filter t3 build:bundle
           pnpm build:desktop
