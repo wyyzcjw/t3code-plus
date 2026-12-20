@@ -582,8 +582,8 @@ export function SettingsScreen() {
   const page = (
     <View layout={{ flex: 1 }}>
       <NavigationBar
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
         title={
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
           showsBrandHeader ? { text: "Tcode-Plus", brand: true } : { text: m(msg("Settings")) }
         }
         railCompose

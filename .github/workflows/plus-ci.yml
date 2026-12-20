@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: plus-ci-${{ github.event.pull_request.number || github.sha }}
@@ -116,10 +117,14 @@ jobs:
           fi
 
       - name: Test ${{ matrix.group }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
           pnpm --filter "${{ matrix.filter }}" test 2>&1 | tee /tmp/plus-test.log || {
             { grep -E "AssertionError|FAIL |Failed Tests" /tmp/plus-test.log | head -30; tail -30 /tmp/plus-test.log; } | while IFS= read -r line; do echo "::error::$line"; done
             tail -40 /tmp/plus-test.log
+            { echo "Plus CI test failure: group=${{ matrix.group }} sha=$GITHUB_SHA run=$GITHUB_RUN_ID"; echo; echo '```'; sed -r 's/\x1B\[[0-9;]*[mK]//g' /tmp/plus-test.log | grep -E "AssertionError|FAIL |Failed Tests|❯|expected|Received|Error:" | head -80; echo; tail -60 /tmp/plus-test.log | sed -r 's/\x1B\[[0-9;]*[mK]//g'; echo '```'; } > /tmp/plus-failure.md
+            GH_TOKEN="$GITHUB_TOKEN" gh issue create --title "Plus CI failure: test ${{ matrix.group }} $GITHUB_SHA" --body-file /tmp/plus-failure.md || true
             exit 1
           }
