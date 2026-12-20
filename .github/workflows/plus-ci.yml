@@ -1,7 +1,8 @@
 name: Plus CI
 
 # Code Plus gate: full check/test/build that the local VM (6 GiB) cannot
-# finish (lint OOM). Runs on main pushes and pull requests.
+# finish (lint OOM). Runs on main pushes and pull requests. Tests are split
+# by package group so a failure names the group in the job title.
 on:
   push:
     branches:
@@ -16,8 +17,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check-test-build:
-    name: Check, test and build
+  check-build:
+    name: Check and build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -47,19 +48,8 @@ jobs:
         run: |
           set -o pipefail
           pnpm check 2>&1 | tee /tmp/plus-check.log || {
-            echo "::group::check failure lines"
             grep -iE "error|warning|fail" /tmp/plus-check.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
             tail -40 /tmp/plus-check.log
-            echo "::endgroup::"
-            exit 1
-          }
-
-      - name: Test
-        run: |
-          set -o pipefail
-          pnpm test 2>&1 | tee /tmp/plus-test.log || {
-            { grep -E "AssertionError|FAIL |Failed Tests" /tmp/plus-test.log | head -30; tail -30 /tmp/plus-test.log; } | while IFS= read -r line; do echo "::error::$line"; done
-            tail -40 /tmp/plus-test.log
             exit 1
           }
 
@@ -69,5 +59,57 @@ jobs:
           { pnpm --filter @t3tools/web build && pnpm --filter t3 build:bundle && pnpm build:desktop; } 2>&1 | tee /tmp/plus-build.log || {
             grep -iE "error|fail" /tmp/plus-build.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
             tail -40 /tmp/plus-build.log
+            exit 1
+          }
+
+  test:
+    name: Test (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: web
+            filter: "@t3tools/web"
+          - group: server
+            filter: "t3"
+          - group: desktop
+            filter: "@t3tools/desktop"
+          - group: mobile
+            filter: "@t3tools/mobile"
+          - group: marketing
+            filter: "@t3tools/marketing"
+          - group: packages
+            filter: "./packages/*"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+
+      - name: Enable pnpm via corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+          pnpm --version
+
+      - name: Install desktop build system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test ${{ matrix.group }}
+        run: |
+          set -o pipefail
+          pnpm --filter "${{ matrix.filter }}" test 2>&1 | tee /tmp/plus-test.log || {
+            { grep -E "AssertionError|FAIL |Failed Tests" /tmp/plus-test.log | head -30; tail -30 /tmp/plus-test.log; } | while IFS= read -r line; do echo "::error::$line"; done
+            tail -40 /tmp/plus-test.log
             exit 1
           }
