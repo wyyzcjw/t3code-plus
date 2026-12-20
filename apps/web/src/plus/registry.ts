@@ -210,7 +210,7 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     pack: "workspace",
     label: msg("Floating panels"),
     description: msg(
-      "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray.",
+      "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows.",
     ),
     defaultValue: false,
     beta: true,
