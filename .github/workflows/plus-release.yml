@@ -286,9 +286,19 @@ jobs:
           cat SHA256SUMS
           gh release upload "$TAG" SHA256SUMS --clobber
           cd ..
-          gh release view "$TAG" --json body -q .body > /tmp/notes.md
-          if ! grep -q "Desktop clients" /tmp/notes.md; then
-            cat >> /tmp/notes.md <<'EOF'
+          python3 - <<'PYEOF'
+          import os, re
+          tag = os.environ["TAG"]
+          text = open("CHANGELOG.md").read()
+          sections = re.split(r"(?m)^## ", text)
+          body = f"Tcode-Plus {tag}. See CHANGELOG.md.\n"
+          for section in sections[1:]:
+              if section.startswith(tag):
+                  body = "## " + section.strip() + "\n"
+                  break
+          open("/tmp/notes.md", "w").write(body)
+          PYEOF
+          cat >> /tmp/notes.md <<'EOF'
 
           ### Desktop clients
 
@@ -307,5 +317,4 @@ jobs:
           fork based on the T3 Code source code and is not affiliated with or
           endorsed by T3 Tools, Inc.
           EOF
-            gh release edit "$TAG" --notes-file /tmp/notes.md
-          fi
+          gh release edit "$TAG" --notes-file /tmp/notes.md
