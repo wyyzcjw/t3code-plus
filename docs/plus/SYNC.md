@@ -11,7 +11,7 @@
 | `sync/upstream-vX.Y.Z`    | 上游新 stable 同步分支，验收通过才合入 `main`                        |
 | `feat/<source>-<feature>` | 单特性移植分支，如 `feat/enhancer-theme`、`feat/stardust-step-cards` |
 
-- remote `upstream` = pingdotgg/t3code，只读跟踪（push 已禁用）；`origin` = wyyzcjw/t3code-plus（私有）。
+- remote `upstream` = pingdotgg/t3code，只读跟踪（push 已禁用）；`origin` = wyyzcjw/code-plus（公开）。
 - 只跟 stable，不跟 nightly：上游 nightly 一天多发、单发百余 changes，同步成本不可控。
 - 每特性一分支一 PR；PR 内禁止顺手改无关上游文件。
 
