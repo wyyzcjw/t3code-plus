@@ -122,6 +122,11 @@ jobs:
           pnpm --filter t3 build:bundle
           pnpm build:desktop
 
+      # build-desktop-artifact.ts spawns `vp` for the staged prod install.
+      - name: Put workspace binaries on PATH
+        shell: bash
+        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+
       - name: Package desktop client (unsigned)
         shell: bash
         env:
