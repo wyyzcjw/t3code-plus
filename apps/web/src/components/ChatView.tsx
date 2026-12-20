@@ -381,7 +381,7 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
-import { PlusUsageTopbar } from "../plus/usage-rings";,
+import { PlusUsageTopbar } from "../plus/usage-rings";
 import { isPlusEnabled } from "../plus/registry";
 import { PlusFullscreenCapsule } from "../plus/floating-panels";
 import { floatingScopeState, usePlusFloatingStore } from "../plus/floating-panels/floatingStore";
