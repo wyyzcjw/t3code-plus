@@ -45,6 +45,12 @@ import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
 import * as DesktopWslBackend from "../wsl/DesktopWslBackend.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
+import * as DesktopAssets from "./DesktopAssets.ts";
+import { getPlusTrayMainWindow, installPlusTray } from "../plus/tray/PlusTray.ts";
+import {
+  plusTrayElectronHost,
+  registerPlusTrayQuitSignals,
+} from "../plus/tray/PlusTrayElectron.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { msg } from "gt-i18n";
 import { m } from "../i18n/messages.ts";
@@ -382,6 +388,8 @@ const startup = Effect.gen(function* () {
   const updates = yield* DesktopUpdates.DesktopUpdates;
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const previewPasskeys = yield* PreviewPasskeys.PreviewPasskeys;
+  const desktopWindow = yield* DesktopWindow.DesktopWindow;
+  const desktopAssets = yield* Effect.serviceOption(DesktopAssets.DesktopAssets);
 
   yield* shellEnvironment.installIntoProcess;
   const hasCommandLinePasswordStore =
@@ -464,6 +472,49 @@ const startup = Effect.gen(function* () {
   yield* applicationMenu.configure.pipe(
     Effect.ensuring(Deferred.succeed(languageReady, undefined)),
   );
+  // Plus E3 system tray: installed after the saved language is applied and
+  // before bootstrap creates the main window, so close-to-tray is armed for
+  // the first window. Failure degrades to upstream closing inside the module.
+  const plusTrayIconPaths = Option.isSome(desktopAssets)
+    ? yield* desktopAssets.value.iconPaths
+    : null;
+  try {
+    const plusTray = installPlusTray({
+      ...plusTrayElectronHost,
+      platform: environment.platform,
+      displayName: environment.displayName,
+      settingsPath: environment.serverSettingsPath,
+      statePath: environment.path.join(environment.stateDir, "plus-tray-state.json"),
+      iconPaths: {
+        ico: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.ico) : undefined,
+        icns: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.icns) : undefined,
+        png: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.png) : undefined,
+      },
+      getMainWindow: getPlusTrayMainWindow,
+      revealMainWindow: () => {
+        Effect.runFork(desktopWindow.activate.pipe(Effect.ignoreCause));
+      },
+      openSettings: () => {
+        Effect.runFork(
+          desktopWindow.dispatchMenuAction("open-settings").pipe(Effect.ignoreCause),
+        );
+      },
+      quit: () => {
+        Effect.runFork(electronApp.quit);
+      },
+      log: (level, message) => {
+        Effect.runFork(
+          level === "warning" ? logBootstrapWarning(message) : logStartupInfo(message),
+        );
+      },
+    });
+    registerPlusTrayQuitSignals(plusTray);
+  } catch (error) {
+    // The tray must never block startup; closing stays upstream without it.
+    yield* logBootstrapWarning("plus tray install failed; continuing without tray", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
   // Portal identity is prepared pre-ready; MIME helpers must not gate the backend or window.
   yield* linuxUrlHandler.register.pipe(Effect.forkScoped);
   yield* bootstrap(backendStarted).pipe(
