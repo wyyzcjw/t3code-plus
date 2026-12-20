@@ -4,6 +4,8 @@ import { MonitorIcon, MoonIcon, PaletteIcon, SunIcon } from "lucide-react";
 
 import type { MessageResolver } from "../i18n/messages";
 import { useCustomThemes } from "../hooks/useCustomThemes";
+import { CHATGPT_THEME_DEFINITION } from "../plus/theme/chatgptTheme";
+import { useChatgptThemeEnabled } from "../plus/theme/useChatgptTheme";
 import { useEnvironmentThemeDefinitions } from "../hooks/useEnvironmentTheme";
 import { useTheme } from "../hooks/useTheme";
 import { getThemeDefinition } from "../themePalette";
@@ -42,10 +44,17 @@ export function notifyThemeSaveFailure(m: MessageResolver): void {
 function useThemeCards() {
   const customThemes = useCustomThemes();
   const environmentThemes = useEnvironmentThemeDefinitions();
+  const chatgptThemeEnabled = useChatgptThemeEnabled();
   const seen = new Set<string>();
   return [
     ...STANDARD_THEME_CARDS.map((card) => ({ ...card, id: null })),
-    ...[...BUILT_IN_THEMES, ...customThemes, ...environmentThemes]
+    ...[
+      ...BUILT_IN_THEMES,
+      ...customThemes,
+      ...environmentThemes,
+      // Plus E1; dedupe below keeps a user-installed same-id theme instead.
+      ...(chatgptThemeEnabled ? [CHATGPT_THEME_DEFINITION] : []),
+    ]
       .filter((definition) => {
         if (seen.has(definition.id)) return false;
         seen.add(definition.id);

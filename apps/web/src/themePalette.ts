@@ -69,6 +69,11 @@ import {
   translatableError,
   type MarkedText,
 } from "@t3tools/client-runtime/errors";
+import {
+  CHATGPT_THEME_DEFINITION,
+  CHATGPT_THEME_ID,
+  isChatgptThemeEnabled,
+} from "./plus/theme/chatgptTheme";
 import { appAtomRegistry, subscribeAtomChanges } from "./rpc/atomRegistry";
 import { applyThemeBackground } from "./themeBackground";
 import { applyThemeCss } from "./themeCss";
@@ -544,7 +549,9 @@ export function getThemeDefinition(theme: ThemePreference): ThemeDefinition | nu
     BUILT_IN_THEME_DEFINITIONS.find((definition) => definition.id === themeId) ??
     getCustomThemes().find((definition) => definition.id === themeId) ??
     getEnvironmentThemes().find((definition) => definition.id === themeId) ??
-    null
+    // Plus E1: a user-installed theme with the same id wins above; the
+    // bundled definition only resolves while plus.theme.chatgpt is on.
+    (themeId === CHATGPT_THEME_ID && isChatgptThemeEnabled() ? CHATGPT_THEME_DEFINITION : null)
   );
 }
 
