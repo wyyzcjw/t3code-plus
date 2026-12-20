@@ -44,7 +44,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check
-        run: pnpm check
+        run: |
+          set -o pipefail
+          pnpm check 2>&1 | tee /tmp/plus-check.log || {
+            echo "::group::check failure lines"
+            grep -iE "error|warning|fail" /tmp/plus-check.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -40 /tmp/plus-check.log
+            echo "::endgroup::"
+            exit 1
+          }
 
       - name: Test
         run: pnpm test
