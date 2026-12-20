@@ -1,15 +1,26 @@
 name: Plus Release
 
 # Tcode-Plus releases: pushing a v<upstream>-plus.<n> tag publishes a
-# GitHub Release whose notes are the matching CHANGELOG.md section.
-# No binaries are attached; build from source (see README).
+# GitHub Release (notes from the matching CHANGELOG.md section) and builds
+# unsigned desktop clients for macOS / Windows / Linux on GitHub runners,
+# attaching them plus SHA256SUMS. workflow_dispatch with a tag input
+# backfills clients onto an existing release.
 on:
   push:
     tags:
       - "v*-plus.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build clients for (e.g. v0.1.17-plus.2)"
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
@@ -18,12 +29,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Extract changelog section
         run: |
           python3 - <<'PYEOF'
           import os, re
-          tag = os.environ["GITHUB_REF_NAME"]
+          tag = os.environ["TAG"]
           text = open("CHANGELOG.md").read()
           sections = re.split(r"(?m)^## ", text)
           body = None
@@ -36,10 +49,176 @@ jobs:
           open("/tmp/release-notes.md", "w").write(body)
           PYEOF
 
-      - name: Create release
+      - name: Create release if missing
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Tcode-Plus $GITHUB_REF_NAME" \
-            --notes-file /tmp/release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping it."
+          else
+            gh release create "$TAG" \
+              --title "Tcode-Plus $TAG" \
+              --notes-file /tmp/release-notes.md
+          fi
+
+  clients:
+    name: Client (${{ matrix.label }})
+    needs: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS arm64
+            runner: macos-14
+            platform: mac
+            target: dmg
+            arch: arm64
+            rust_target: aarch64-apple-darwin
+            asset_platform: macos
+          - label: macOS x64
+            runner: macos-14
+            platform: mac
+            target: dmg
+            arch: x64
+            rust_target: x86_64-apple-darwin
+            asset_platform: macos
+          - label: Windows x64
+            runner: windows-latest
+            platform: win
+            target: nsis
+            arch: x64
+            rust_target: x86_64-pc-windows-msvc
+            asset_platform: windows
+          - label: Linux x64
+            runner: ubuntu-latest
+            platform: linux
+            target: AppImage
+            arch: x64
+            rust_target: x86_64-unknown-linux-gnu
+            asset_platform: linux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Setup Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+
+      - name: Enable pnpm via corepack
+        shell: bash
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+          pnpm --version
+
+      - name: Install Rust target
+        shell: bash
+        run: rustup target add ${{ matrix.rust_target }}
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev pkg-config
+
+      - name: Install dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build JS bundle (web, server, desktop)
+        shell: bash
+        run: |
+          pnpm --filter @t3tools/web build
+          pnpm --filter t3 build:bundle
+          pnpm build:desktop
+
+      - name: Package desktop client (unsigned)
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          version="${TAG#v}"
+          node scripts/build-desktop-artifact.ts \
+            --platform ${{ matrix.platform }} \
+            --target ${{ matrix.target }} \
+            --arch ${{ matrix.arch }} \
+            --build-version "$version" \
+            --skip-build \
+            --verbose \
+            --output-dir release-clients
+          if [ "${{ matrix.platform }}" = "linux" ]; then
+            node scripts/build-desktop-artifact.ts \
+              --platform linux \
+              --target deb \
+              --arch ${{ matrix.arch }} \
+              --build-version "$version" \
+              --skip-build \
+              --verbose \
+              --output-dir release-clients
+          fi
+          ls -la release-clients
+
+      - name: Rename and upload assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir -p upload
+          for f in release-clients/*; do
+            case "$f" in
+              *.dmg|*.exe|*.AppImage|*.deb)
+                ext="${f##*.}"
+                cp "$f" "upload/Tcode-Plus-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}"
+                ;;
+            esac
+          done
+          ls -la upload
+          test -n "$(ls upload)"
+          gh release upload "$TAG" upload/* --clobber
+
+  checksums:
+    name: SHA256SUMS and notes
+    needs: clients
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Generate SHA256SUMS and update notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p assets && cd assets
+          gh release download "$TAG" --pattern 'Tcode-Plus-*' --clobber
+          sha256sum Tcode-Plus-* > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber
+          cd ..
+          gh release view "$TAG" --json body -q .body > /tmp/notes.md
+          if ! grep -q "Desktop clients" /tmp/notes.md; then
+            cat >> /tmp/notes.md <<'EOF'
+
+          ### Desktop clients
+
+          Unsigned builds (no Apple/Windows code-signing certificate):
+
+          - **macOS** (arm64 / x64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security.
+          - **Windows** (x64 `.exe`): SmartScreen may warn — choose "More info" → "Run anyway".
+          - **Linux** (x64 `.AppImage` / `.deb`): `chmod +x` the AppImage before running.
+
+          Verify downloads against `SHA256SUMS`. Tcode-Plus is an unofficial
+          fork based on the T3 Code source code and is not affiliated with or
+          endorsed by T3 Tools, Inc.
+          EOF
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          fi

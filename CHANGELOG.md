@@ -5,6 +5,14 @@ unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.2 — 2026-12-21
+
+Same code as v0.1.17-plus.1, now with prebuilt desktop clients attached to
+the GitHub Release: macOS (arm64 / x64 `.dmg`), Windows (x64 `.exe`), and
+Linux (x64 `.AppImage` / `.deb`), plus `SHA256SUMS`. Builds are unsigned
+(no Apple/Windows code-signing certificate); see the release notes for
+Gatekeeper / SmartScreen first-launch steps.
+
 ## v0.1.17-plus.1 — 2026-12-21
 
 First Tcode-Plus release, based on upstream stable **v0.1.17**
