@@ -22344,5 +22344,11 @@
   "bf459a32d9090d6c": "显示当前时间",
   "12fea51d289189cf": "显示当前用户",
   "b86515640245862c": "显示主机名",
-  "a1bf6d612ebc74ab": "运行命令"
+  "a1bf6d612ebc74ab": "运行命令",
+  "16b76098ba1dd453": [["count", "plural", {"one": ["读取 ", ["count"], " 次"], "other": ["读取 ", ["count"], " 次"]}]],
+  "52357214d09dfdfc": [["count", "plural", {"one": ["编辑 ", ["count"], " 次"], "other": ["编辑 ", ["count"], " 次"]}]],
+  "8dcb39044d59ddb1": [["path"], "，", ["counts"]],
+  "29512b490af4a6da": [["count", "plural", {"one": [["count"], " 个文件在本轮改动"], "other": [["count"], " 个文件在本轮改动"]}]],
+  "c16ceb101dca768d": ["打开 ", ["path"], " 的差异"],
+  "700eeffdd8ca12b3": [["count", "plural", {"one": ["另有 ", ["count"], " 个文件"], "other": ["另有 ", ["count"], " 个文件"]}]]
 }

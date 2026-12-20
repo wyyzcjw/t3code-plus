@@ -30,7 +30,6 @@ import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
   liveWorkEntryLabel,
-  resolveWorkGroupScrollIndex,
   shouldFollowWorkGroupAppend,
   workEntryIsVisibleInGroup,
   type MessagesTimelineRow,
@@ -65,6 +64,14 @@ import {
 import { sliceThoughtPreviewSource, thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
+// Plus E6 timeline folding (plus.chat.timelineFold); off renders upstream rows.
+import {
+  classifyWorkEntry,
+  groupSameFileEntries,
+  type TimelineFoldItem,
+} from "../../plus/timeline-fold/foldLogic";
+import { TimelineFoldGroup } from "../../plus/timeline-fold/TimelineFoldGroup";
+import { useTimelineFoldEnabled } from "../../plus/timeline-fold/useTimelineFold";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
   anchorKey,
@@ -77,7 +84,8 @@ export const WorkGroupSection = memo(function WorkGroupSection({
   isExpandedToolGroup: boolean;
   displayLabel?: string | undefined;
 }) {
-  const { workspaceRoot, routeThreadKey } = use(TimelineRowCtx);
+  const { workspaceRoot, routeThreadKey, activeThreadEnvironmentId } = use(TimelineRowCtx);
+  const foldEnabled = useTimelineFoldEnabled(activeThreadEnvironmentId);
   const gt = useGT();
   const nonEmptyEntries = groupedEntries.filter(
     (entry) => entry.itemType !== "reasoning" || workEntryIsVisibleInGroup(entry),
@@ -95,21 +103,39 @@ export const WorkGroupSection = memo(function WorkGroupSection({
         entries={nonEmptyEntries}
         groupedEntries={groupedEntries}
         workspaceRoot={workspaceRoot}
+        foldEnabled={foldEnabled}
       />
     );
   }
 
+  const flatItems = foldEnabled
+    ? groupSameFileEntries(nonEmptyEntries, (entry) => classifyWorkEntry(entry, workspaceRoot))
+    : null;
   return (
     <section aria-label={gt`Activity`}>
-      {nonEmptyEntries.map((workEntry) => (
-        <SimpleWorkEntryRow
-          key={workEntry.id}
-          workEntry={workEntry}
-          workspaceRoot={workspaceRoot}
-          displayLabel={displayLabel}
-          groupAnchorKey={anchorKey}
-        />
-      ))}
+      {flatItems
+        ? flatItems.map((item) =>
+            item.type === "file-group" ? (
+              <TimelineFoldGroup key={item.id} group={item} workspaceRoot={workspaceRoot} />
+            ) : (
+              <SimpleWorkEntryRow
+                key={item.entry.id}
+                workEntry={item.entry}
+                workspaceRoot={workspaceRoot}
+                displayLabel={displayLabel}
+                groupAnchorKey={anchorKey}
+              />
+            ),
+          )
+        : nonEmptyEntries.map((workEntry) => (
+            <SimpleWorkEntryRow
+              key={workEntry.id}
+              workEntry={workEntry}
+              workspaceRoot={workspaceRoot}
+              displayLabel={displayLabel}
+              groupAnchorKey={anchorKey}
+            />
+          ))}
     </section>
   );
 });
@@ -182,17 +208,30 @@ function ExpandedWorkGroupEntries({
   entries,
   groupedEntries,
   workspaceRoot,
+  foldEnabled,
 }: {
   anchorKey: string;
   entries: TimelineWorkEntry[];
   groupedEntries: ReadonlyArray<TimelineWorkEntry>;
   workspaceRoot: string | undefined;
+  foldEnabled: boolean;
 }) {
   const { workGroupViewState: viewState, onToggleWorkEntry } = use(TimelineRowCtx);
   const gt = useGT();
-  const [initialScrollIndex] = useState(() =>
-    resolveWorkGroupScrollIndex(entries, viewState.scrollPositions.get(anchorKey)),
-  );
+  // Plus E6: fold consecutive same-file entries; off keeps every entry single.
+  const foldItems: ReadonlyArray<TimelineFoldItem<TimelineWorkEntry>> = foldEnabled
+    ? groupSameFileEntries(entries, (entry) => classifyWorkEntry(entry, workspaceRoot))
+    : entries.map((entry) => ({ type: "single" as const, entry }));
+  const [initialScrollIndex] = useState(() => {
+    const anchor = viewState.scrollPositions.get(anchorKey);
+    if (!anchor) return undefined;
+    const index = foldItems.findIndex((item) =>
+      item.type === "single"
+        ? item.entry.id === anchor.entryId
+        : item.id === anchor.entryId || item.entries.some((entry) => entry.id === anchor.entryId),
+    );
+    return index < 0 ? undefined : { index, viewOffset: -anchor.offset };
+  });
   const [restoringPosition, setRestoringPosition] = useState(initialScrollIndex !== undefined);
   const listRef = useRef<LegendListRef>(null);
   const [expandedContentHeight, setExpandedContentHeight] = useState(0);
@@ -286,9 +325,13 @@ function ExpandedWorkGroupEntries({
     return observeResize(content ? [element, content] : element, updateLayout);
   }, [updateScrollFades]);
 
-  const renderEntry = ({ item }: { item: TimelineWorkEntry }) => (
+  const renderEntry = ({ item }: { item: TimelineFoldItem<TimelineWorkEntry> }) => (
     <div className="min-h-7">
-      <SimpleWorkEntryRow key={item.id} workEntry={item} workspaceRoot={workspaceRoot} />
+      {item.type === "file-group" ? (
+        <TimelineFoldGroup group={item} workspaceRoot={workspaceRoot} />
+      ) : (
+        <SimpleWorkEntryRow workEntry={item.entry} workspaceRoot={workspaceRoot} />
+      )}
     </div>
   );
 
@@ -313,9 +356,9 @@ function ExpandedWorkGroupEntries({
       <WorkLogList>
         <LegendList
           ref={listRef}
-          data={entries}
+          data={foldItems}
           extraData={workspaceRoot}
-          keyExtractor={workEntryKey}
+          keyExtractor={foldItemKey}
           renderItem={renderEntry}
           estimatedItemSize={groupedWorkEntryHeight}
           drawDistance={240}
@@ -352,7 +395,8 @@ function ExpandedWorkGroupEntries({
   );
 }
 
-const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
+const foldItemKey = (item: TimelineFoldItem<TimelineWorkEntry>) =>
+  item.type === "file-group" ? item.id : item.entry.id;
 
 export function WorkDisclosure({
   expanded,

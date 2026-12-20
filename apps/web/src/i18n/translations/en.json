@@ -23679,5 +23679,11 @@
   "bf459a32d9090d6c": "Show current time",
   "12fea51d289189cf": "Show current user",
   "b86515640245862c": "Show host name",
-  "a1bf6d612ebc74ab": "Run command"
+  "a1bf6d612ebc74ab": "Run command",
+  "16b76098ba1dd453": [["count", "plural", {"one": ["read ", ["count"], " time"], "other": ["read ", ["count"], " times"]}]],
+  "52357214d09dfdfc": [["count", "plural", {"one": ["edited ", ["count"], " time"], "other": ["edited ", ["count"], " times"]}]],
+  "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
+  "29512b490af4a6da": [["count", "plural", {"one": [["count"], " file changed this turn"], "other": [["count"], " files changed this turn"]}]],
+  "c16ceb101dca768d": ["Open diff for ", ["path"]],
+  "700eeffdd8ca12b3": [["count", "plural", {"one": ["and ", ["count"], " more file"], "other": ["and ", ["count"], " more files"]}]]
 }
