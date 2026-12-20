@@ -135,6 +135,7 @@ export function buildAgentActivityWidgetPayload(
     return {
       props: {
         text: agentActivityText(0, resolve),
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
         title: "Code Plus",
         subtitle:
           source.kind === "signed-out"

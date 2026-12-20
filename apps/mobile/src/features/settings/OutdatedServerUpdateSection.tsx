@@ -77,7 +77,10 @@ export function OutdatedServerUpdateSection({
   }
 
   return (
-    <SettingsSection title="Code Plus">
+    <SettingsSection
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
+      title="Code Plus"
+    >
       <View className="gap-1 p-4">
         <Text className="text-base text-foreground">
           {release ? gt`Version ${{ version: release.fromVersion }}` : gt`Update required`}

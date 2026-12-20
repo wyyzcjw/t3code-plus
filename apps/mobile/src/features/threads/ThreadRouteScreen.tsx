@@ -1149,6 +1149,7 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
       projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "Code Plus",
     });
   };
@@ -1431,6 +1432,7 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
       projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "Code Plus",
     });
     navigation.dispatch(
