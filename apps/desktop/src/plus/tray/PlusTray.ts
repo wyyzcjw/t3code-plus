@@ -208,10 +208,7 @@ export class PlusTrayController {
    * Main-window `close` handler. Returns true when the close was intercepted
    * (window hidden to tray); the caller must not close the window then.
    */
-  handleWindowClose(
-    event: { preventDefault(): void },
-    window: PlusTrayWindowLike,
-  ): boolean {
+  handleWindowClose(event: { preventDefault(): void }, window: PlusTrayWindowLike): boolean {
     if (
       !shouldInterceptClose({
         settings: this.#settings,

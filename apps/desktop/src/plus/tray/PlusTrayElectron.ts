@@ -47,8 +47,7 @@ export const plusTrayElectronHost = {
         ...(item.click === undefined
           ? {}
           : {
-              click: (menuItem: Electron.MenuItem) =>
-                item.click?.({ checked: menuItem.checked }),
+              click: (menuItem: Electron.MenuItem) => item.click?.({ checked: menuItem.checked }),
             }),
       })),
     );

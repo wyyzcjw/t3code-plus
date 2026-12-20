@@ -495,9 +495,7 @@ const startup = Effect.gen(function* () {
         Effect.runFork(desktopWindow.activate.pipe(Effect.ignoreCause));
       },
       openSettings: () => {
-        Effect.runFork(
-          desktopWindow.dispatchMenuAction("open-settings").pipe(Effect.ignoreCause),
-        );
+        Effect.runFork(desktopWindow.dispatchMenuAction("open-settings").pipe(Effect.ignoreCause));
       },
       quit: () => {
         Effect.runFork(electronApp.quit);

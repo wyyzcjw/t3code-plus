@@ -202,9 +202,9 @@ describe("PlusTrayController", () => {
     );
     const disabledController = install(disabled.host);
     expect(disabled.trays).toHaveLength(0);
-    expect(
-      disabledController.handleWindowClose({ preventDefault: vi.fn() }, makeWindow()),
-    ).toBe(false);
+    expect(disabledController.handleWindowClose({ preventDefault: vi.fn() }, makeWindow())).toBe(
+      false,
+    );
 
     const { host, trays } = makeHost();
     const controller = install(host);
