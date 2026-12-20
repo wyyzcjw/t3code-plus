@@ -1,4 +1,4 @@
-// Code Plus app icon (own branding), whatever this build's channel.
+// Tcode-Plus app icon (own branding), whatever this build's channel.
 import appIconUrl from "../../../../assets/codeplus/apple-touch-180.png";
 
 export function T3AppIcon(props: { readonly className?: string }) {

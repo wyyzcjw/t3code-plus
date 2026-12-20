@@ -292,7 +292,7 @@ export function ServerUpdateSection(props: {
         ? m(msg("Installing update…"))
         : m(msg("Downloading update…"))
     : props.outdated && release === null
-      ? m(msg`This app needs a newer version of ${{ product: "Code Plus" }} on this machine.`)
+      ? m(msg`This app needs a newer version of ${{ product: "Tcode-Plus" }} on this machine.`)
       : release === null
         ? null
         : release.targetVersion === null
@@ -302,7 +302,7 @@ export function ServerUpdateSection(props: {
   return (
     <GroupedSection
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      title="Code Plus"
+      title="Tcode-Plus"
     >
       <TextBlock
         title={version === null ? m(msg("Update required")) : m(msg`Version ${{ version }}`)}

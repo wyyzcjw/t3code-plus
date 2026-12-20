@@ -797,7 +797,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       environmentId: props.environmentId,
       threadTitle: props.selectedThread.title,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      projectTitle: props.environmentLabel ?? "Code Plus",
+      projectTitle: props.environmentLabel ?? "Tcode-Plus",
     });
   };
 

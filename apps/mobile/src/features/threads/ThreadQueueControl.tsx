@@ -302,7 +302,7 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                 projectTitle:
                   appAtomRegistry.get(environmentServerConfigsAtom).get(target.environmentId)
                     // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-                    ?.environment.label ?? "Code Plus",
+                    ?.environment.label ?? "Tcode-Plus",
               });
             }}
           />

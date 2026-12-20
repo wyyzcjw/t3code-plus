@@ -1,4 +1,4 @@
-// Code Plus S5 step card, adapted from stardust (zds-xiaoxin/stardust),
+// Tcode-Plus S5 step card, adapted from stardust (zds-xiaoxin/stardust),
 // visuals rebuilt on Plus tokens. E6 fold groups nest it via `nested`
 // (flatter surface) + the `children` detail slot; expansion is controllable.
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";

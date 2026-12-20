@@ -1,4 +1,4 @@
-# Code Plus
+# Tcode-Plus
 
 非官方 fork（unofficial fork based on the T3 Code source code, not affiliated with or endorsed by T3 Tools, Inc.）。以 [pingdotgg/t3code](https://github.com/pingdotgg/t3code) stable 为基线，吸收
 [Barometer-2002/t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer) 与

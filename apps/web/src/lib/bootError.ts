@@ -1,8 +1,8 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
-const DOWNLOAD_URL = "https://github.com/wyyzcjw/code-plus";
-const ISSUE_URL = "https://github.com/wyyzcjw/code-plus/issues/new";
+const DOWNLOAD_URL = "https://github.com/wyyzcjw/tcode-plus";
+const ISSUE_URL = "https://github.com/wyyzcjw/tcode-plus/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;

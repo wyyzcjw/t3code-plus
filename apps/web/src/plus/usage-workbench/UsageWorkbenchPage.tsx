@@ -410,8 +410,8 @@ export function UsageWorkbenchPage() {
         <section className={cardClass}>
           <p className="text-sm">
             {state === "disabled-workbench"
-              ? gt`The usage workbench is turned off. Enable “Usage workbench” under Settings → Code Plus to use this page.`
-              : gt`The usage data layer is turned off, so the workbench has nothing to show and collects nothing. Enable “Usage data layer” under Settings → Code Plus.`}
+              ? gt`The usage workbench is turned off. Enable “Usage workbench” under Settings → Tcode-Plus to use this page.`
+              : gt`The usage data layer is turned off, so the workbench has nothing to show and collects nothing. Enable “Usage data layer” under Settings → Tcode-Plus.`}
           </p>
         </section>
       ) : state === "pending" ? (

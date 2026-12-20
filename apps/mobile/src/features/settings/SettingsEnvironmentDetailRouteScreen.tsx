@@ -145,8 +145,8 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
         ? gt`Update ${{ environment: environment.environmentLabel }}?`
         : gt`Update environment?`,
       capabilities.serverSelfUpdate === "desktop-managed"
-        ? gt`Install ${{ product: "Code Plus" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
-        : gt`Install ${{ product: "Code Plus" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
+        ? gt`Install ${{ product: "Tcode-Plus" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
+        : gt`Install ${{ product: "Tcode-Plus" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
       [
         { text: gt`Cancel`, style: "cancel" },
         {
@@ -281,7 +281,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
             {config && !outdated ? (
               <>
                 {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated */}
-                <SettingsSection title="Code Plus">
+                <SettingsSection title="Tcode-Plus">
                   <View className="gap-1 p-4">
                     <Text className="text-base text-foreground">
                       <T>
@@ -322,7 +322,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                       <Text className="text-sm text-foreground-muted">
                         {capabilities?.serverSelfUpdate === "desktop-managed"
                           ? gt`Update the desktop app on this machine.`
-                          : gt`Update and restart ${{ product: "Code Plus" }} on this machine.`}
+                          : gt`Update and restart ${{ product: "Tcode-Plus" }} on this machine.`}
                       </Text>
                     ) : null}
                   </View>

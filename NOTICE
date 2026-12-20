@@ -1,7 +1,7 @@
-Code Plus
+Tcode-Plus
 =========
 
-Code Plus is an unofficial fork based on the T3 Code source code. It is not
+Tcode-Plus is an unofficial fork based on the T3 Code source code. It is not
 affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 
 Copyright notices for the MIT-licensed source code incorporated into this
@@ -24,6 +24,6 @@ time into third-party-licenses.json and must be retained with any build.
 
 Trademarks: "T3 Code", "T3 Connect", "T3 Tools", the T3 wordmark, logos,
 and application icons are trademarks of T3 Tools, Inc. The MIT license
-applies only to source code and grants no rights to those marks. Code Plus
+applies only to source code and grants no rights to those marks. Tcode-Plus
 uses its own name, branding, and icons; references to the upstream project
 in this repository are plain-text factual attribution only.

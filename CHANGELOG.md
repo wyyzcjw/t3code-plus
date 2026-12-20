@@ -1,15 +1,15 @@
 # Changelog
 
-All notable changes to Code Plus are documented here. Code Plus is an
+All notable changes to Tcode-Plus are documented here. Tcode-Plus is an
 unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
 ## v0.1.17-plus.1 — 2026-12-21
 
-First Code Plus release, based on upstream stable **v0.1.17**
+First Tcode-Plus release, based on upstream stable **v0.1.17**
 (pingdotgg/t3code). Every enhancement has an independent `plus.*` switch in
-Settings → Code Plus (Full / Lite / Privacy / Theme / Vanilla presets);
+Settings → Tcode-Plus (Full / Lite / Privacy / Theme / Vanilla presets);
 turning all switches off returns to upstream behavior.
 
 ### Enhancements
@@ -39,15 +39,15 @@ independently.
 
 ### Branding and compliance
 
-- Renamed to **Code Plus** with its own wordmark and icons; unofficial-fork
+- Renamed to **Tcode-Plus** with its own wordmark and icons; unofficial-fork
   notices in the README, app, and marketing footer.
 - `NOTICE` lists the MIT copyright holders of the upstream project and the
   two derivative projects whose features were adapted. The MIT license
   covers source code only, not T3 Tools, Inc.'s trademarks
   (see `TRADEMARK.md`).
-- Mobile display names (Expo app variants, Nitro iOS/Android) are Code Plus.
+- Mobile display names (Expo app variants, Nitro iOS/Android) are Tcode-Plus.
 - The in-app "install on another computer" commands are labelled as
-  installing the upstream official `t3` CLI, not Code Plus.
+  installing the upstream official `t3` CLI, not Tcode-Plus.
 
 ### CI
 

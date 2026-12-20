@@ -1,15 +1,15 @@
-# Code Plus
+# Tcode-Plus
 
-> **Unofficial fork.** Code Plus is an unofficial fork based on the T3 Code
+> **Unofficial fork.** Tcode-Plus is an unofficial fork based on the T3 Code
 > source code. It is **not affiliated with, endorsed by, or maintained by
 > T3 Tools, Inc.** "T3 Code", "T3 Connect", and "T3 Tools" are trademarks of
 > T3 Tools, Inc.; this project uses its own name, branding, and icons.
 >
-> **非官方分支。** Code Plus 是基于 T3 Code 源码的非官方 fork，与
+> **非官方分支。** Tcode-Plus 是基于 T3 Code 源码的非官方 fork，与
 > T3 Tools, Inc. 无关联、未获其背书或维护。T3 Code / T3 Connect /
 > T3 Tools 为 T3 Tools, Inc. 的商标；本项目使用自有名称、品牌与图标。
 
-Code Plus is a control plane for coding agents (Claude Code, Codex, OpenCode,
+Tcode-Plus is a control plane for coding agents (Claude Code, Codex, OpenCode,
 and other ACP agents) with a set of switchable enhancements on top of the
 upstream baseline (v0.1.17). Every enhancement has an independent `plus.*`
 switch; turning all of them off (the Vanilla preset) returns to upstream
@@ -32,7 +32,7 @@ behavior.
 | S3  | Usage workbench (cost / tokens / limits)          | `plus.usage.workbench`                                          |
 | S5  | Task step cards                                   | `plus.chat.stepCards`                                           |
 
-Switches live in Settings → Code Plus, grouped by pack, with
+Switches live in Settings → Tcode-Plus, grouped by pack, with
 Full / Lite / Privacy / Theme / Vanilla presets. See
 [docs/plus/README.md](docs/plus/README.md) for the full registry,
 [docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) for the extension

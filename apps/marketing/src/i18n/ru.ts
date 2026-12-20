@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const ru: Messages = {
   layout: {
-    defaultTitle: "Code Plus",
+    defaultTitle: "Tcode-Plus",
     defaultDescription: "T3 Code. Открытый пульт управления ИИ-агентами для программирования.",
     socialImageAlt:
       "T3 Code: открытый пульт управления ИИ-агентами для программирования. Claude Code, Codex, OpenCode, Grok Build, Muse Code и Antigravity.",

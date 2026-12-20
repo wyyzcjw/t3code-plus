@@ -418,7 +418,7 @@ export function armLiveActivityForLocalWork(input: {
       const props = {
         text: agentActivityText(1, m),
         // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-        title: "Code Plus",
+        title: "Tcode-Plus",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,
         updatedAt: nowIso,

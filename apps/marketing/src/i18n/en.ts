@@ -2,7 +2,7 @@
 // `{name}` placeholders are filled at render time and must survive translation.
 export const en = {
   layout: {
-    defaultTitle: "Code Plus",
+    defaultTitle: "Tcode-Plus",
     defaultDescription: "T3 Code. The open-source control plane for coding agents.",
     socialImageAlt:
       "T3 Code: the open-source control plane for coding agents, with Claude Code, Codex, OpenCode, Grok Build, Muse Code and Antigravity.",

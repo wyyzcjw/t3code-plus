@@ -1,4 +1,4 @@
-# Code Plus · 分支策略与上游同步
+# Tcode-Plus · 分支策略与上游同步
 
 日期：2026-12-20｜基线：pingdotgg/t3code `v0.1.17`（stable）
 
@@ -6,12 +6,12 @@
 
 | 分支                      | 用途                                                                 |
 | ------------------------- | -------------------------------------------------------------------- |
-| `main`                    | 已验收的 Code Plus 主干                                              |
+| `main`                    | 已验收的 Tcode-Plus 主干                                             |
 | `upstream-v0.1.17`        | 纯上游基线锚点（无 Plus 改动），后续每同步一版新增 `upstream-vX.Y.Z` |
 | `sync/upstream-vX.Y.Z`    | 上游新 stable 同步分支，验收通过才合入 `main`                        |
 | `feat/<source>-<feature>` | 单特性移植分支，如 `feat/enhancer-theme`、`feat/stardust-step-cards` |
 
-- remote `upstream` = pingdotgg/t3code，只读跟踪（push 已禁用）；`origin` = wyyzcjw/code-plus（公开）。
+- remote `upstream` = pingdotgg/t3code，只读跟踪（push 已禁用）；`origin` = wyyzcjw/tcode-plus（公开）。
 - 只跟 stable，不跟 nightly：上游 nightly 一天多发、单发百余 changes，同步成本不可控。
 - 每特性一分支一 PR；PR 内禁止顺手改无关上游文件。
 
@@ -41,15 +41,15 @@
 
 ## 公开仓口径（2026-12-21 起）
 
-- 本仓已公开（wyyzcjw/code-plus）。上游 MIT 只覆盖源码，商标不授权：
-  任何发布/分发必须保持自有品牌（Code Plus 名称/字标/图标）与显著非官方声明，
+- 本仓已公开（wyyzcjw/tcode-plus）。上游 MIT 只覆盖源码，商标不授权：
+  任何发布/分发必须保持自有品牌（Tcode-Plus 名称/字标/图标）与显著非官方声明，
   引用上游仅限纯文本事实署名，依据上游 `TRADEMARK.md`。
 - 版本命名 `v<上游stable>-plus.<n>`（首版 `v0.1.17-plus.1`），Release 不附
   二进制时须在正文写明从源码构建；附二进制前须复核品牌资产与
   `third-party-licenses.json` 随包保留。
 - CI 门禁是 `plus-ci.yml`（GitHub 托管 runner）；上游 `ci.yml` 依赖
   Blacksmith runner，本仓改为仅手动触发，同步时保留该触发块、其余取上游。
-- `apps/marketing` 含未审查的上游文案，禁止直接部署为 Code Plus 官网。
+- `apps/marketing` 含未审查的上游文案，禁止直接部署为 Tcode-Plus 官网。
 
 ## 下个 stable 同步 checklist
 
@@ -58,7 +58,7 @@
 1. 建 `upstream-vX.Y.Z` 锚点与 `sync/upstream-vX.Y.Z` 分支，合入新基线。
 2. 冲突逐个记录；`plus/` 独立模块优先保留，上游核心文件重新贴最小接线。
 3. 商标复核：上游新版是否引入新的名称/字标/图标/文案进入用户可见面，
-   逐项替换为 Code Plus 品牌；i18n 译文勿被 `i18n:generate` 刷回 "T3 Code"。
+   逐项替换为 Tcode-Plus 品牌；i18n 译文勿被 `i18n:generate` 刷回 "T3 Code"。
 4. `NOTICE` 更新：上游/衍生项目版权行有无变化，新增第三方资产许可。
 5. `ci.yml` 触发块保留手动触发；`plus-ci.yml` 全绿（check/test/三端 build）。
 6. 开关冒烟：Vanilla 与上游一致、Full 各特性逐项开关无残留；

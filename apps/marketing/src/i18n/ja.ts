@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const ja: Messages = {
   layout: {
-    defaultTitle: "Code Plus",
+    defaultTitle: "Tcode-Plus",
     defaultDescription: "T3 Code。オープンソースのコーディングエージェント制御プレーン。",
     socialImageAlt:
       "T3 Code：オープンソースのコーディングエージェント制御プレーン。Claude Code、Codex、OpenCode、Grok Build、Muse Code、Antigravity に対応。",
