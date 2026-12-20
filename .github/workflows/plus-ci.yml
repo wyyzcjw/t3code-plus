@@ -77,8 +77,18 @@ jobs:
           - group: web-browser
             filter: "@t3tools/web"
             command: "pnpm --filter @t3tools/web exec vp test run --passWithNoTests --project browser"
-          - group: server
+          - group: server-1
             filter: "t3"
+            command: "pnpm --filter t3 exec vp test run --shard 1/4"
+          - group: server-2
+            filter: "t3"
+            command: "pnpm --filter t3 exec vp test run --shard 2/4"
+          - group: server-3
+            filter: "t3"
+            command: "pnpm --filter t3 exec vp test run --shard 3/4"
+          - group: server-4
+            filter: "t3"
+            command: "pnpm --filter t3 exec vp test run --shard 4/4"
           - group: desktop
             filter: "@t3tools/desktop"
           - group: mobile
@@ -111,7 +121,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium for browser tests
-        if: startsWith(matrix.group, 'web') || matrix.group == 'server'
+        if: startsWith(matrix.group, 'web') || startsWith(matrix.group, 'server')
         run: |
           node apps/web/node_modules/playwright/cli.js install --only-shell chromium
           browser=$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f -print -quit)
