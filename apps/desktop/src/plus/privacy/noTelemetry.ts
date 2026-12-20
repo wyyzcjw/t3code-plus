@@ -1,6 +1,5 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Pre-ready startup must read settings synchronously before any layer (shell env, observability, backend) captures the process env.
 import * as NodeFS from "node:fs";
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- See above.
 import * as NodeOS from "node:os";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- See above.
 import * as NodePath from "node:path";
@@ -9,20 +8,8 @@ import * as Option from "effect/Option";
 
 import { resolveDesktopBaseDir, resolveDesktopStateDir } from "../../app/DesktopStatePaths.ts";
 
-/**
- * T3 Code Plus E2 全链路去遥测（桌面主进程）。
- *
- * 开关存于 server settings.json 的 `plus` 对象，键为完整开关 id；
- * 缺省开，只有显式 `false` 才恢复上游行为。需重启生效。
- *
- * 开时两件事，都只在开时做：
- * 1. 启动最早期（任何 layer 读 env 之前）写
- *    T3CODE_TELEMETRY_ENABLED=false / T3CODE_OTEL_SDK_DISABLED=true。
- *    后端子进程继承 env（WSL 经 WSLENV 转发，两名都在转发名单内）；
- *    login shell 发现只填未设置的名，不会覆盖；relay IPC 的
- *    isRelayTracingEnabled(env) 因此直接为 false，window.ts 无需接线。
- * 2. app ready 后在 session.defaultSession.webRequest 拦截遥测域名。
- */
+// E2 no-telemetry (desktop main): switch in settings.json `plus`, default
+// on, restart to change. On: set telemetry env off and block domains.
 export const NO_TELEMETRY_SWITCH_ID = "plus.privacy.noTelemetry";
 export const NO_TELEMETRY_DEFAULT = true;
 
@@ -73,7 +60,6 @@ export function readNoTelemetrySync(
   }
 }
 
-/** 仅开时写 env；关时零改动（不删用户已设的值）。 */
 export function applyNoTelemetryEnv(env: NodeJS.ProcessEnv, enabled: boolean): void {
   if (!enabled) return;
   env.T3CODE_TELEMETRY_ENABLED = "false";

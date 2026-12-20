@@ -392,23 +392,23 @@ export const make = Effect.gen(function* () {
     noTelemetry
       ? Effect.void
       : Effect.forEach(
-      owners,
-      ({ source, ownerId }) =>
-        Ref.modify(recordedOwnersRef, (recorded) => {
-          const key = `${source}:${ownerId}`;
-          const seen = recorded[observedBy];
-          return seen.has(key) || seen.size >= MAX_RECORDED_OWNERS
-            ? [false, recorded]
-            : [true, { ...recorded, [observedBy]: new Set(seen).add(key) }];
-        }).pipe(
-          Effect.flatMap((isNew) =>
-            isNew
-              ? record("install.owner_observed", { ownerSource: source, ownerId, observedBy })
-              : Effect.void,
-          ),
+          owners,
+          ({ source, ownerId }) =>
+            Ref.modify(recordedOwnersRef, (recorded) => {
+              const key = `${source}:${ownerId}`;
+              const seen = recorded[observedBy];
+              return seen.has(key) || seen.size >= MAX_RECORDED_OWNERS
+                ? [false, recorded]
+                : [true, { ...recorded, [observedBy]: new Set(seen).add(key) }];
+            }).pipe(
+              Effect.flatMap((isNew) =>
+                isNew
+                  ? record("install.owner_observed", { ownerSource: source, ownerId, observedBy })
+                  : Effect.void,
+              ),
+            ),
+          { discard: true },
         ),
-      { discard: true },
-    ),
   );
 
   if (!noTelemetry) {

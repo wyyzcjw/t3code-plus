@@ -12,6 +12,7 @@ import {
   useUpdateScopedSettings,
 } from "~/components/settings/useScopedSettings";
 
+import { getPrivacyStatus } from "./privacy/status";
 import {
   isPlusEnabled,
   matchingPreset,
@@ -77,6 +78,7 @@ export function PlusSettingsPanel() {
           {PLUS_SWITCHES.filter((entry) => entry.pack === pack.id).map((entry) => (
             <PlusSwitchRow key={entry.id} entry={entry} record={record} onWrite={writeValues} />
           ))}
+          {pack.id === "privacy" ? <PrivacyLayerRows record={record} /> : null}
         </SettingsSection>
       ))}
 
@@ -168,5 +170,33 @@ function PlusSwitchRow({
         )
       }
     />
+  );
+}
+
+function PrivacyLayerRows({
+  record,
+}: {
+  readonly record: Readonly<Record<string, unknown>> | undefined;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const status = getPrivacyStatus(record);
+  return (
+    <>
+      {status.layers.map((layer) => (
+        <SettingsRow
+          key={layer.id}
+          serverScoped
+          className="ps-8"
+          title={m(layer.label)}
+          description={m(layer.description)}
+          control={
+            <span className="text-sm text-muted-foreground">
+              {layer.active ? gt`Active` : gt`Inactive`}
+            </span>
+          }
+        />
+      ))}
+    </>
   );
 }
