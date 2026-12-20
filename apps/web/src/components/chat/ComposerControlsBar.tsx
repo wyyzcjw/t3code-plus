@@ -31,6 +31,12 @@ import {
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
+import {
+  PlusEffortSlider,
+  PlusPickerFooter,
+  PlusResidentPermissions,
+  usePlusComposerSwitches,
+} from "../../plus/composer/PlusComposerControls";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -134,6 +140,8 @@ export function ComposerControlsBar(props: {
     modelPickerIconClassName,
     getModelDisabledReason,
   } = props;
+  const plusComposer = usePlusComposerSwitches(environmentId);
+  const plusResidentPermissions = plusComposer.enhanced && plusComposer.persistentPermissions;
   const accessMatchesDefault = compatibleRuntimeMode === defaultRuntimeMode;
   const {
     accessDisplay,
@@ -143,7 +151,9 @@ export function ComposerControlsBar(props: {
     overflowShowsPermissions,
     pickerOwnsModeShortcut,
   } = resolveComposerControlsOwnership({
-    matchesDefault: accessMatchesDefault || props.permissionsShownInStrip,
+    matchesDefault: plusResidentPermissions
+      ? false
+      : accessMatchesDefault || props.permissionsShownInStrip,
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
@@ -171,7 +181,17 @@ export function ComposerControlsBar(props: {
     ? [
         {
           id: "mode",
-          content: (
+          content: plusResidentPermissions ? (
+            <PlusResidentPermissions
+              runtimeMode={compatibleRuntimeMode}
+              defaultRuntimeMode={defaultRuntimeMode}
+              isDraft={routeKind === "draft"}
+              runtimeModeOptions={compatibleRuntimeModeOptions}
+              size={controlSize}
+              hidden={composerControlsHidden || restingHiddenBlockCount > 0}
+              onRuntimeModeChange={handleRuntimeModeChange}
+            />
+          ) : (
             <ComposerFooterModeControls
               runtimeMode={compatibleRuntimeMode}
               runtimeModeOptions={compatibleRuntimeModeOptions}
@@ -226,14 +246,35 @@ export function ComposerControlsBar(props: {
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }
-      effortColumn={<ComposerEffortColumn traits={traitsInput} />}
+      effortColumn={
+        plusComposer.enhanced && plusComposer.thinkingSlider && traitsInput ? (
+          <>
+            <PlusEffortSlider traits={traitsInput} disabled={isSendBusy} />
+            <ComposerEffortColumn traits={traitsInput} />
+          </>
+        ) : (
+          <ComposerEffortColumn traits={traitsInput} />
+        )
+      }
       footer={
-        <ComposerPickerFooter
-          traits={traitsInput}
-          runtimeMode={compatibleRuntimeMode}
-          runtimeModeOptions={compatibleRuntimeModeOptions}
-          onRuntimeModeChange={handleRuntimeModeChange}
-        />
+        plusComposer.enhanced && (plusComposer.speedTiers || plusComposer.ultracode) ? (
+          <PlusPickerFooter
+            traits={traitsInput}
+            runtimeMode={compatibleRuntimeMode}
+            runtimeModeOptions={compatibleRuntimeModeOptions}
+            onRuntimeModeChange={handleRuntimeModeChange}
+            ultracodeSubSwitchEnabled={plusComposer.ultracode}
+            showSpeedTiers={plusComposer.speedTiers}
+            disabled={isSendBusy}
+          />
+        ) : (
+          <ComposerPickerFooter
+            traits={traitsInput}
+            runtimeMode={compatibleRuntimeMode}
+            runtimeModeOptions={compatibleRuntimeModeOptions}
+            onRuntimeModeChange={handleRuntimeModeChange}
+          />
+        )
       }
       terminalOpen={terminalOpen}
       open={modelPickerOpen}
