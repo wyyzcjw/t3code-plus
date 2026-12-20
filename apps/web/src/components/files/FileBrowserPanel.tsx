@@ -6,7 +6,12 @@ import type {
   ContextMenuItem as TreeContextMenuItem,
   ContextMenuOpenContext as TreeContextMenuOpenContext,
 } from "@pierre/trees";
-import type { ContextMenuSource, EnvironmentId, ProjectEntry } from "@t3tools/contracts";
+import type {
+  ContextMenuSource,
+  EnvironmentId,
+  ProjectEntry,
+  ScopedThreadRef,
+} from "@t3tools/contracts";
 import { FileTree, useFileTree, useFileTreeSearch, useFileTreeSelector } from "@pierre/trees/react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
@@ -54,6 +59,7 @@ import { isMacPlatform } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { ChangedFilesSections } from "~/plus/files-explorer/ChangedFilesSections";
 
 interface FileBrowserPanelProps {
   environmentId: EnvironmentId;
@@ -69,6 +75,11 @@ interface FileBrowserPanelProps {
   onRefreshSelectedFile?: () => void;
   workspaceMutationId: string | null;
   answersPanelFind?: boolean;
+  /** Plus E8: changed-files sections layered above the all-files tree. */
+  plusExplorer?: {
+    readonly threadRef: ScopedThreadRef;
+    readonly selectedPath: string | null;
+  };
 }
 
 function treePath(entry: ProjectEntry): string {
@@ -184,6 +195,7 @@ export default function FileBrowserPanel({
   workspaceMutationId,
   hostFolder = false,
   answersPanelFind = false,
+  plusExplorer,
 }: FileBrowserPanelProps) {
   const panelPath = (relativePath: string) =>
     hostFolder ? joinHostPath(cwd, relativePath) : relativePath;
@@ -206,6 +218,11 @@ export default function FileBrowserPanel({
   const [query, setQuery] = useState("");
   const rebuildingTreeRef = useRef(false);
   const [expandAll, setExpandAll] = useState(false);
+  const [allFilesOpen, setAllFilesOpen] = useState(true);
+  const [expandAllSignal, setExpandAllSignal] = useState<{
+    readonly expanded: boolean;
+    readonly nonce: number;
+  } | null>(null);
   const pathSearch = useProjectPathSearch(
     { environmentId, cwd: hostFolder ? null : cwd, query: query.trim().slice(0, 256) },
     200,
@@ -398,6 +415,7 @@ export default function FileBrowserPanel({
   const toggleAllDirectories = () => {
     const expanded = !collapsesAll;
     setExpandAll(expanded);
+    setExpandAllSignal((current) => ({ expanded, nonce: (current?.nonce ?? 0) + 1 }));
     setAllDirectoriesExpanded(
       model,
       expanded ? expandableDirectoryPaths : directoryPaths,
@@ -709,73 +727,87 @@ export default function FileBrowserPanel({
           </SharedTooltipTrigger>
         ) : null}
       </div>
-      {error || pathSearch.error ? (
-        <button
-          type="button"
-          onClick={handleRefresh}
-          className="p-4 text-left text-xs leading-relaxed text-destructive"
-        >
-          {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
-        </button>
-      ) : null}
-      {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
-        <div className="px-3 py-1 text-xs text-muted-foreground">
-          <T>More matches available. Refine your search.</T>
-        </div>
-      ) : null}
-      {(!ready || pathSearch.isPending) && (
-        <div
-          role="status"
-          className={
-            entries.length > 0 && !hasNoSearchMatches
-              ? "sr-only"
-              : "px-3 py-1 text-xs text-muted-foreground"
-          }
-        >
-          <T>Loading files…</T>
-        </div>
-      )}
-      {hasNoSearchMatches ? (
-        ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
-          <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
-            <T>No matching files.</T>
-          </div>
-        ) : null
-      ) : (
-        <FileTree
-          model={model}
-          aria-label={gt`${{ projectName }} files`}
-          className="min-h-0 flex-1 overflow-hidden"
-          onClickCapture={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.ctrlKey ||
-              event.metaKey ||
-              event.shiftKey ||
-              event.altKey ||
-              dragMention.isDragInProgress()
-            ) {
-              return;
-            }
-            // Pierre emits no change for its sole selected row; read before the click to avoid double opens.
-            const selected = model.getSelectedPaths();
-            const path = selected.length === 1 ? selected[0] : undefined;
-            if (!path || entryKindsRef.current.get(path) !== "file") return;
-            const clickedSelectedRow = event.nativeEvent
-              .composedPath()
-              .some(
-                (node) =>
-                  node instanceof HTMLElement && node.getAttribute("data-item-path") === path,
-              );
-            if (!clickedSelectedRow) return;
-            treeSelectionPathRef.current = path;
-            onOpenFile(panelPath(path), event.detail >= 2 ? "kept" : "preview");
-          }}
-          style={pierreTreeStyle(resolvedTheme)}
-          onPointerOver={titleClippedPierreTreeRow}
+      {plusExplorer ? (
+        <ChangedFilesSections
+          environmentId={environmentId}
+          cwd={cwd}
+          threadRef={plusExplorer.threadRef}
+          searchQuery={query}
+          selectedPath={plusExplorer.selectedPath}
+          expandAllSignal={expandAllSignal}
+          allFilesOpen={allFilesOpen}
+          onToggleAllFiles={() => setAllFilesOpen((value) => !value)}
         />
-      )}
+      ) : null}
+      <div className={plusExplorer && !allFilesOpen ? "hidden" : "contents"}>
+        {error || pathSearch.error ? (
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="p-4 text-left text-xs leading-relaxed text-destructive"
+          >
+            {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
+          </button>
+        ) : null}
+        {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
+          <div className="px-3 py-1 text-xs text-muted-foreground">
+            <T>More matches available. Refine your search.</T>
+          </div>
+        ) : null}
+        {(!ready || pathSearch.isPending) && (
+          <div
+            role="status"
+            className={
+              entries.length > 0 && !hasNoSearchMatches
+                ? "sr-only"
+                : "px-3 py-1 text-xs text-muted-foreground"
+            }
+          >
+            <T>Loading files…</T>
+          </div>
+        )}
+        {hasNoSearchMatches ? (
+          ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
+            <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+              <T>No matching files.</T>
+            </div>
+          ) : null
+        ) : (
+          <FileTree
+            model={model}
+            aria-label={gt`${{ projectName }} files`}
+            className="min-h-0 flex-1 overflow-hidden"
+            onClickCapture={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                dragMention.isDragInProgress()
+              ) {
+                return;
+              }
+              // Pierre emits no change for its sole selected row; read before the click to avoid double opens.
+              const selected = model.getSelectedPaths();
+              const path = selected.length === 1 ? selected[0] : undefined;
+              if (!path || entryKindsRef.current.get(path) !== "file") return;
+              const clickedSelectedRow = event.nativeEvent
+                .composedPath()
+                .some(
+                  (node) =>
+                    node instanceof HTMLElement && node.getAttribute("data-item-path") === path,
+                );
+              if (!clickedSelectedRow) return;
+              treeSelectionPathRef.current = path;
+              onOpenFile(panelPath(path), event.detail >= 2 ? "kept" : "preview");
+            }}
+            style={pierreTreeStyle(resolvedTheme)}
+            onPointerOver={titleClippedPierreTreeRow}
+          />
+        )}
+      </div>
     </div>
   );
 }

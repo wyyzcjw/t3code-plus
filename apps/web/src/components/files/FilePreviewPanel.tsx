@@ -81,7 +81,7 @@ import { fileManagerActionForPath } from "~/components/chat/OpenInPicker.logic";
 import { MediaVideoPlayer } from "~/components/media/MediaVideoPlayer";
 import { MediaActions, type MediaActionSource } from "~/components/media/MediaActions";
 import { useRemoteOpenState } from "~/remoteOpen";
-import { useClientSettings } from "~/hooks/useSettings";
+import { useClientSettings, useEnvironmentSettings } from "~/hooks/useSettings";
 import { useTheme } from "~/hooks/useTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { getLocalStorageItem, setLocalStorageItem, useLocalStorage } from "~/hooks/useLocalStorage";
@@ -115,6 +115,14 @@ import { BrowserDocumentFrame, isPdfPreviewFile } from "./BrowserDocumentFrame";
 import { DelimitedTablePreview } from "./DelimitedTablePreview";
 import { PreviewImage } from "./PreviewImage";
 import FileBrowserPanel from "./FileBrowserPanel";
+import {
+  subscribeFilesExplorerReveal,
+  updateFileComparison,
+  useFileComparison,
+} from "~/plus/files-explorer/comparisonStore";
+import { FileComparisonDiff } from "~/plus/files-explorer/FileComparisonDiff";
+import { FileViewModeSwitch } from "~/plus/files-explorer/FileViewModeSwitch";
+import { isPlusEnabled } from "~/plus/registry";
 import { FileExplorerPane } from "./FileExplorerPane";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
 import { breadcrumbPathOf, retainedBreadcrumbTrail, trailChildOf } from "./filePath";
@@ -1602,6 +1610,19 @@ function FilePreviewPanelContent({
     explorerOpen,
     attachmentOpen: attachment !== undefined,
   });
+  const filesExplorerEnabled = useEnvironmentSettings(environmentId, (settings) =>
+    isPlusEnabled(settings.plus, "plus.workspace.filesExplorer"),
+  );
+  const fileComparison = useFileComparison(
+    threadRef,
+    filesExplorerEnabled && attachment === undefined && !isHostFile ? previewPath : null,
+    revealRequestId,
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the Plus files-explorer reveal event (E6/E7 linkage)
+  useEffect(() => {
+    if (!filesExplorerEnabled) return;
+    return subscribeFilesExplorerReveal(threadRef);
+  }, [filesExplorerEnabled, threadRef]);
   const [renderMarkdownPreferred, setRenderMarkdownPreferred] = useLocalStorage(
     RENDER_MARKDOWN_STORAGE_KEY,
     false,
@@ -1921,6 +1942,20 @@ function FilePreviewPanelContent({
               />
             </div>
           </ScrollArea>
+          {filesExplorerEnabled && fileComparison && previewPath ? (
+            <FileViewModeSwitch
+              comparison={fileComparison}
+              canRender={canToggleRendered}
+              rendered={rendered}
+              onSelectMode={(mode) => {
+                if (mode !== "diff") setRenderedPreferred(mode === "rendered");
+                updateFileComparison(threadRef, revealRequestId, {
+                  mode,
+                  viewChosen: true,
+                });
+              }}
+            />
+          ) : null}
           {absolutePath &&
           (environmentId === primaryEnvironmentId ||
             environmentId === hostEnvironmentId ||
@@ -1948,7 +1983,7 @@ function FilePreviewPanelContent({
               <WrapTextIcon className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
-          {canToggleRendered && renderedMode ? (
+          {canToggleRendered && renderedMode && !(filesExplorerEnabled && fileComparison) ? (
             <FileSurfaceAction
               label={renderedToggleLabel(renderedMode, rendered, m)}
               pressed={rendered}
@@ -2044,7 +2079,10 @@ function FilePreviewPanelContent({
       ) : null}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
-          className={cn("min-w-0 flex-1 flex-col overflow-hidden", previewPath ? "flex" : "hidden")}
+          className={cn(
+            "relative min-w-0 flex-1 flex-col overflow-hidden",
+            previewPath ? "flex" : "hidden",
+          )}
         >
           {mayOpenEditor ? (
             // Panel focus lands here and passes to the editor once it attaches. sr-only keeps the
@@ -2253,6 +2291,16 @@ function FilePreviewPanelContent({
               </DiffWorkerPoolProvider>
             )
           ) : null}
+          {filesExplorerEnabled && fileComparison?.mode === "diff" && previewPath ? (
+            <FileComparisonDiff
+              environmentId={environmentId}
+              cwd={cwd}
+              threadRef={threadRef}
+              comparison={fileComparison}
+              revealRequestId={revealRequestId}
+              canRender={canToggleRendered}
+            />
+          ) : null}
         </div>
         {showExplorer ? (
           <FileExplorerPane resizable={Boolean(previewPath)}>
@@ -2282,6 +2330,9 @@ function FilePreviewPanelContent({
                 }}
                 answersPanelFind={!previewPath}
                 workspaceMutationId={workspaceMutationId}
+                {...(filesExplorerEnabled && hostFolderPath === null
+                  ? { plusExplorer: { threadRef, selectedPath: relativePath } }
+                  : {})}
                 {...(previewPath
                   ? {
                       onRefreshSelectedFile: () => {
