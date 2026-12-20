@@ -1,0 +1,56 @@
+name: Plus CI
+
+# T3 Code Plus gate: full check/test/build that the local VM (6 GiB) cannot
+# finish (lint OOM). Runs on main pushes and pull requests.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plus-ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-test-build:
+    name: Check, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+
+      - name: Enable pnpm via corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+          pnpm --version
+
+      - name: Install desktop build system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build web, server and desktop
+        run: |
+          pnpm --filter @t3tools/web build
+          pnpm --filter t3 build
+          pnpm build:desktop
