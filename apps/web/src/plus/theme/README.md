@@ -1,4 +1,4 @@
-# E1 · ChatGPT App theme
+# E1 · Plus App theme（原 ChatGPT App，已改中性显示名；id `chatgpt-app` 与开关 `plus.theme.chatgpt` 保留兼容）
 
 ## 来源
 

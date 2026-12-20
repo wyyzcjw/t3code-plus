@@ -45,10 +45,10 @@ export function AboutScreen() {
         footer={
           isAndroid
             ? m(
-                msg`${{ product: "T3 Code" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Code Plus" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
               )
             : m(
-                msg`${{ product: "T3 Code" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Code Plus" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
               )
         }
       >

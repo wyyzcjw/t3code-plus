@@ -70,7 +70,7 @@ import { textDirection } from "~/textDirection";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { FetchedToolOutput, TurnItemDetailStatus, V2ItemInspector } from "./V2ItemInspector";
-// T3 Code Plus S5 step cards (adapted from stardust): switch-gated wiring,
+// Code Plus S5 step cards (adapted from stardust): switch-gated wiring,
 // off renders the upstream row below with zero residue.
 import { isPlusEnabled } from "../../plus/registry";
 import { StepCard, type StepCardStatus } from "../../plus/step-cards/StepCard";
@@ -796,7 +796,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     </>
   );
 
-  // T3 Code Plus S5: terminal commands fold into a step card when enabled.
+  // Code Plus S5: terminal commands fold into a step card when enabled.
   // Off (or any non-command entry) falls through to the upstream row below.
   const commandItem =
     item?.type === "command_execution"

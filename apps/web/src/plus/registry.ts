@@ -42,7 +42,7 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
   {
     id: "plus.theme.chatgpt",
     pack: "theme",
-    label: msg("ChatGPT App theme"),
+    label: msg("Plus App theme"),
     description: msg(
       "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
     ),

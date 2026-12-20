@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const ko: Messages = {
   layout: {
-    defaultTitle: "T3 Code",
+    defaultTitle: "Code Plus",
     defaultDescription: "T3 Code. 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인.",
     socialImageAlt:
       "T3 Code: 코딩 에이전트를 위한 오픈 소스 컨트롤 플레인. Claude Code, Codex, OpenCode, Grok Build, Muse Code, Antigravity 지원.",

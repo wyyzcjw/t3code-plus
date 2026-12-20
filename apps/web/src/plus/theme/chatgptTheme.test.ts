@@ -15,7 +15,7 @@ import { decideChatgptThemeAction } from "./chatgptThemeController";
 describe("chatgpt theme file", () => {
   it("parses through the official theme mechanism with both appearances", () => {
     expect(CHATGPT_THEME_DEFINITION.id).toBe(CHATGPT_THEME_ID);
-    expect(CHATGPT_THEME_DEFINITION.label).toBe("ChatGPT App");
+    expect(CHATGPT_THEME_DEFINITION.label).toBe("Plus App");
     expect(getThemeModes(CHATGPT_THEME_DEFINITION)).toEqual(["light", "dark"]);
   });
 

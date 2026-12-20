@@ -1,0 +1,29 @@
+Code Plus
+=========
+
+Code Plus is an unofficial fork based on the T3 Code source code. It is not
+affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+
+Copyright notices for the MIT-licensed source code incorporated into this
+project:
+
+  Copyright (c) 2026 T3 Tools Inc.
+    (upstream source code, https://github.com/pingdotgg/t3code)
+
+  Copyright (c) 2026 Barometer-2002
+    (t3code-enhancer theme file and feature logic adapted for E1-E10,
+     https://github.com/Barometer-2002/t3code-enhancer)
+
+  Copyright (c) 2026 开源小新 (OpenSource Xiaoxin) and Stardust contributors
+    (stardust feature logic adapted for S3 and S5,
+     https://github.com/zds-xiaoxin/stardust)
+
+Each of the above is licensed under the MIT License; see LICENSE for the
+full license text. Third-party dependency licenses are generated at build
+time into third-party-licenses.json and must be retained with any build.
+
+Trademarks: "T3 Code", "T3 Connect", "T3 Tools", the T3 wordmark, logos,
+and application icons are trademarks of T3 Tools, Inc. The MIT license
+applies only to source code and grants no rights to those marks. Code Plus
+uses its own name, branding, and icons; references to the upstream project
+in this repository are plain-text factual attribution only.

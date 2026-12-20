@@ -1,4 +1,4 @@
-# T3 Code Plus · 特性注册表
+# Code Plus · 特性注册表
 
 日期：2026-12-20｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly）
 范围经用户确认：**E 组全部（E1–E10）+ S3 + S5**；A 组其他衍生仓库不纳入。

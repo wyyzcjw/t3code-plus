@@ -27,7 +27,7 @@ import {
 } from "./registry";
 
 /**
- * T3 Code Plus settings section, rendered from the switch registry.
+ * Code Plus settings section, rendered from the switch registry.
  * Off means upstream behavior; the Vanilla preset is the one-click rollback.
  */
 const NARROW_QUERY = "(max-width: 899px)";
@@ -63,7 +63,7 @@ export function PlusSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection
         id="plus-presets"
-        title={gt`T3 Code Plus`}
+        title={gt`Code Plus`}
         description={gt`Private enhancements (E1-E10 + S3 + S5). Each feature has its own switch; off means upstream behavior.`}
       >
         <SettingsRow

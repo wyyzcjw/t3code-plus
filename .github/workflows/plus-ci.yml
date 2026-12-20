@@ -1,6 +1,6 @@
 name: Plus CI
 
-# T3 Code Plus gate: full check/test/build that the local VM (6 GiB) cannot
+# Code Plus gate: full check/test/build that the local VM (6 GiB) cannot
 # finish (lint OOM). Runs on main pushes and pull requests.
 on:
   push:

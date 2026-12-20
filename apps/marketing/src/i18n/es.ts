@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const es: Messages = {
   layout: {
-    defaultTitle: "T3 Code",
+    defaultTitle: "Code Plus",
     defaultDescription:
       "T3 Code. El panel de control de código abierto para agentes de programación.",
     socialImageAlt:

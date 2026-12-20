@@ -1,4 +1,4 @@
-// T3 Code Plus S5, adapted from stardust (zds-xiaoxin/stardust): commands
+// Code Plus S5, adapted from stardust (zds-xiaoxin/stardust): commands
 // folded into plain-language steps, rebuilt on Plus tokens. Rule-based
 // descriptions only (no model call); unknown commands show the raw line.
 import { mSource, msg } from "gt-react";

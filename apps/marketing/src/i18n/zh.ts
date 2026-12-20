@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const zh: Messages = {
   layout: {
-    defaultTitle: "T3 Code",
+    defaultTitle: "Code Plus",
     defaultDescription: "T3 Code：面向编程智能体的开源控制中心。",
     socialImageAlt:
       "T3 Code：面向编程智能体的开源控制中心，支持 Claude Code、Codex、OpenCode、Grok Build、Muse Code 和 Antigravity。",

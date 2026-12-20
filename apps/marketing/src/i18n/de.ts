@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const de: Messages = {
   layout: {
-    defaultTitle: "T3 Code",
+    defaultTitle: "Code Plus",
     defaultDescription: "T3 Code. Die Open-Source-Steuerzentrale für Coding-Agenten.",
     socialImageAlt:
       "T3 Code: die Open-Source-Steuerzentrale für Coding-Agenten, mit Claude Code, Codex, OpenCode, Grok Build, Muse Code und Antigravity.",
