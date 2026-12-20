@@ -120,6 +120,15 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E5",
   },
   {
+    id: "plus.usage.multiAccountBadges",
+    pack: "usage",
+    label: msg("Multi-account badges"),
+    description: msg("Letter badges tell accounts of the same provider apart."),
+    defaultValue: true,
+    dependsOn: "plus.usage.dataLayer",
+    feature: "E5",
+  },
+  {
     id: "plus.usage.workbench",
     pack: "usage",
     label: msg("Usage workbench"),

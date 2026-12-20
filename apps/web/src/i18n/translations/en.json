@@ -23523,5 +23523,7 @@
   "1e8c4cf380fdb2a6": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray.",
   "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
   "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
-  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers."
+  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers.",
+  "38e7fe33d5e34be8": "Multi-account badges",
+  "a2fd7c04363a3d25": "Letter badges tell accounts of the same provider apart."
 }
