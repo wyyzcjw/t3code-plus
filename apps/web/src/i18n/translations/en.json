@@ -23803,5 +23803,18 @@
   "1bd7ffb67a92eae8": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
   "5474603cad54e7d0": "Ultrafast",
   "733490f1a541540f": [["tier"]," (not supported by this model)"],
-  "f43013daa6ba6b91": ["Permissions: ",["mode"]," (your default for new threads). ",["description"]]
+  "f43013daa6ba6b91": ["Permissions: ",["mode"]," (your default for new threads). ",["description"]],
+  "eaeadc31fe3f2452": "Launch or jump to: surface, URL, or search",
+  "2207c7a6fa025fc4": ["Floating panel: ", ["title"]],
+  "0be22761480444e9": ["Move floating panel: ", ["title"]],
+  "bac3ce7f805ecbd6": "Return to main panel",
+  "80a1f617b97ad4ab": "Close floating panel and return to main panel",
+  "7067bb217d1d1bdf": "Swap chat and workspace sides (Alt+S)",
+  "61a8c4f539cc13d9": "Chat running",
+  "e640da892af875a4": "Chat waiting for you",
+  "97d725d89103e9a9": "Chat done",
+  "43b17134a8231d50": "Return to main chat",
+  "752ab556d2224936": "Float panel",
+  "4da048718933013e": "New tab launcher",
+  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows."
 }

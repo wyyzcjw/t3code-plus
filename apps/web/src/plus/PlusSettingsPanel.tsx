@@ -1,4 +1,5 @@
 import { useGT, useMessages } from "gt-react";
+import { useSyncExternalStore } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
@@ -29,7 +30,24 @@ import {
  * T3 Code Plus settings section, rendered from the switch registry.
  * Off means upstream behavior; the Vanilla preset is the one-click rollback.
  */
+const NARROW_QUERY = "(max-width: 899px)";
+
+function useNarrowWindow(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(NARROW_QUERY);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
+
 export function PlusSettingsPanel() {
+  // Plus E9: floating panels are disabled on mobile/narrow windows, so the
+  // switch row is hidden there instead of offering a dead control.
+  const narrowWindow = useNarrowWindow();
   const gt = useGT();
   const m = useMessages();
   const settings = useScopedSettings();
@@ -75,7 +93,11 @@ export function PlusSettingsPanel() {
 
       {PLUS_PACKS.map((pack) => (
         <SettingsSection key={pack.id} id={`plus-${pack.id}`} title={m(pack.label)}>
-          {PLUS_SWITCHES.filter((entry) => entry.pack === pack.id).map((entry) => (
+          {PLUS_SWITCHES.filter(
+            (entry) =>
+              entry.pack === pack.id &&
+              !(narrowWindow && entry.id === "plus.workspace.floatingPanels"),
+          ).map((entry) => (
             <PlusSwitchRow key={entry.id} entry={entry} record={record} onWrite={writeValues} />
           ))}
           {pack.id === "privacy" ? <PrivacyLayerRows record={record} /> : null}
