@@ -109,6 +109,12 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      # Official public client config (source: .env.example, not secrets):
+      # enables T3 Connect cloud login/sync against the production relay.
+      - name: Inject official public cloud config
+        shell: bash
+        run: cp .env.example .env
+
       - name: Build JS bundle (web, server, desktop)
         shell: bash
         run: |
@@ -121,6 +127,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
+          set -o pipefail
           version="${TAG#v}"
           node scripts/build-desktop-artifact.ts \
             --platform ${{ matrix.platform }} \
@@ -129,7 +136,11 @@ jobs:
             --build-version "$version" \
             --skip-build \
             --verbose \
-            --output-dir release-clients
+            --output-dir release-clients 2>&1 | tee /tmp/package.log || {
+              grep -iE "error|fail|missing|refusing" /tmp/package.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -30 /tmp/package.log | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            }
           if [ "${{ matrix.platform }}" = "linux" ]; then
             node scripts/build-desktop-artifact.ts \
               --platform linux \
@@ -152,14 +163,27 @@ jobs:
           mkdir -p upload
           for f in release-clients/*; do
             case "$f" in
-              *.dmg|*.exe|*.AppImage|*.deb)
+              *.dmg|*.zip|*.exe|*.AppImage|*.deb)
                 ext="${f##*.}"
                 cp "$f" "upload/Tcode-Plus-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}"
                 ;;
             esac
           done
+          # electron-updater feed: latest-mac.yml references artifact file
+          # names; rewrite them to the renamed upload names.
+          if [ -f release-clients/latest-mac.yml ]; then
+            cp release-clients/latest-mac.yml upload/latest-mac.yml
+            for f in release-clients/*.dmg release-clients/*.zip; do
+              [ -e "$f" ] || continue
+              ext="${f##*.}"
+              sed -i.bak "s|$(basename "$f")|Tcode-Plus-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}|g" upload/latest-mac.yml
+            done
+            rm -f upload/latest-mac.yml.bak
+            cat upload/latest-mac.yml
+          fi
           ls -la upload
           test -n "$(ls upload)"
+          if grep -aq "pk_live_" upload/*.dmg; then echo "::notice::cloud config present in dmg"; else echo "::warning::clerk key not found in dmg (may be compressed)"; fi
           gh release upload "$TAG" upload/* --clobber
 
   ios:
@@ -186,6 +210,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # Official public client config (source: .env.example, not secrets).
+      - name: Inject official public cloud config
+        run: cp .env.example .env
 
       - name: Expo prebuild (iOS, production variant)
         working-directory: apps/mobile
@@ -225,6 +253,7 @@ jobs:
           ipa="Tcode-Plus-${version}-ios-arm64.ipa"
           zip -qry "$ipa" Payload
           ls -la "$ipa"
+          if unzip -p "$ipa" 'Payload/*.app/main.jsbundle' 2>/dev/null | grep -aq "pk_live_\|relay.t3.codes"; then echo "::notice::cloud config present in IPA bundle"; else echo "::warning::cloud config not found in IPA jsbundle"; fi
           gh release upload "$TAG" "$ipa" --clobber
 
 
@@ -260,8 +289,14 @@ jobs:
 
           Unsigned builds (no Apple/Windows code-signing certificate):
 
-          - **macOS** (arm64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security.
+          - **macOS** (arm64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security. In-app auto-update cannot pass Squirrel signature validation on unsigned builds; update by downloading the new `.dmg` manually (`latest-mac.yml` + update `.zip` are attached for completeness).
           - **iOS** (`.ipa`, unsigned): re-sign before installing, e.g. with AltStore / SideStore or your own Apple Developer certificate. Bundle id `com.wyyzcjw.tcodeplus`.
+
+          These builds connect to the official T3 Connect cloud service
+          (public client configuration from upstream `.env.example`); free
+          tier limits and terms are set by T3 Tools, Inc. iOS push may not
+          work due to bundle id / APNs topic restrictions — attempted, not
+          guaranteed.
 
           Verify downloads against `SHA256SUMS`. Tcode-Plus is an unofficial
           fork based on the T3 Code source code and is not affiliated with or
