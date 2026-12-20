@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
+import { CHATGPT_THEME_DEFINITION } from "../../plus/theme/chatgptTheme";
+import { useChatgptThemeEnabled } from "../../plus/theme/useChatgptTheme";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
@@ -568,6 +570,7 @@ export function ThemeLibrary({
   const gt = useGT();
   const openThemeEditor = useThemeEditorStore((store) => store.openThemeEditor);
   const environmentThemes = useEnvironmentThemeDefinitions();
+  const chatgptThemeEnabled = useChatgptThemeEnabled();
   const [themeRemovalTarget, setThemeRemovalTarget] = useState<{
     theme: ThemeDefinition;
     collectionThemes: ReadonlyArray<ThemeDefinition>;
@@ -813,6 +816,25 @@ export function ThemeLibrary({
           />
         );
       })}
+      {chatgptThemeEnabled &&
+      !customThemes.some((theme) => theme.id === CHATGPT_THEME_DEFINITION.id) ? (
+        <ThemeLibraryCard
+          activeModes={pickedModesFor(CHATGPT_THEME_DEFINITION.id)}
+          isActive={false}
+          key={CHATGPT_THEME_DEFINITION.id}
+          onDuplicate={() =>
+            openThemeEditor({
+              editingThemeId: null,
+              seedThemeId: CHATGPT_THEME_DEFINITION.id,
+              seedName: gt`${{ label: CHATGPT_THEME_DEFINITION.label }} copy`,
+              initialAppearance,
+            })
+          }
+          onUse={() => persistTheme(CHATGPT_THEME_DEFINITION.id)}
+          onUseMode={handlePairPick(CHATGPT_THEME_DEFINITION.id)}
+          theme={getThemeCardDefinition(CHATGPT_THEME_DEFINITION)}
+        />
+      ) : null}
       {environmentThemes
         .filter(
           // Saved themes win id resolution; show only their card to avoid duplicate keys.
