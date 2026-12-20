@@ -67,6 +67,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const homeDirectory = path.join(config.baseDir, "home");
+      // Plus E2 defaults on; this upstream-identity case opts out explicitly.
+      yield* fileSystem.writeFileString(
+        config.settingsPath,
+        '{"plus":{"plus.privacy.noTelemetry":false}}',
+      );
       yield* fileSystem.writeFileString(config.anonymousIdPath, "persisted-anonymous-id");
       yield* writeHomeFile(homeDirectory, ".codex/auth.json", `{"tokens":{"account_id":"ws-1"}}`);
       yield* writeHomeFile(homeDirectory, ".claude.json", `{"userID":"claude-machine"}`);
@@ -79,5 +84,18 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
         { distinctId: installId, installId },
       );
     }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-install-"))),
+  );
+
+  it.effect("plus no-telemetry (default) reads no identity and no owners", () =>
+    Effect.gen(function* () {
+      const config = yield* ServerConfig.ServerConfig;
+      const fileSystem = yield* FileSystem.FileSystem;
+      assert.deepEqual(yield* Identify.getTelemetryIdentity, {
+        distinctId: null,
+        installId: null,
+      });
+      assert.isFalse(yield* fileSystem.exists(config.anonymousIdPath));
+      assert.deepEqual(yield* Identify.getServerOwners, []);
+    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-plus-"))),
   );
 });

@@ -23,6 +23,7 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as CliError from "effect/cli/CliError";
 
 import { readBootstrapEnvelope } from "../bootstrap.ts";
+import { loadNoTelemetry } from "../plus/privacy/noTelemetry.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
@@ -294,6 +295,8 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   const persistedObservabilitySettings = yield* loadPersistedObservabilitySettings(
     derivedPaths.settingsPath,
   );
+  // Plus E2: prime the sync no-telemetry cache before relay/analytics wiring reads it.
+  yield* loadNoTelemetry(derivedPaths.settingsPath);
   const startupPresentation = options?.startupPresentation ?? "browser";
   const isHeadlessStartup = startupPresentation === "headless";
   const noBrowser = Option.getOrElse(
