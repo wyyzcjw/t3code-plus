@@ -393,6 +393,8 @@ import {
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import { ComposerControlsBar } from "./ComposerControlsBar";
+import { PlusComposerAttachMenu } from "../../plus/composer/PlusComposerAttachMenu";
+import { isPlusEnabled } from "../../plus/registry";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -4800,12 +4802,60 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
+  const plusComposerMenu =
+    isPlusEnabled(settings.plus, "plus.composer.enhanced") &&
+    isPlusEnabled(settings.plus, "plus.composer.plusMenu");
   const composerAttachButton =
     showComposerAttachAction && !speechInput.freezesEditor ? (
-      <ComposerAttachButton
-        onOpenPicker={() => composerAttachInputRef.current?.click()}
-        onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
-      />
+      plusComposerMenu ? (
+        <PlusComposerAttachMenu
+          onOpenPicker={() => composerAttachInputRef.current?.click()}
+          onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
+          onInsertTrigger={(text) =>
+            insertComposerTextAtEndStable(text, { ensureLeadingBoundary: true })
+          }
+          linkedEnvironmentCount={linkedEnvironments.size}
+          attachedChips={[
+            ...composerFiles.map((file) => ({
+              id: `file:${file.id}`,
+              label: file.name,
+              onRemove: () => removeComposerFileFromDraft(file.id),
+            })),
+            ...composerImages.map((image) => ({
+              id: `image:${image.id}`,
+              label: image.name,
+              onRemove: () => removeComposerImage(image.id),
+            })),
+            ...composerThreadContexts.map((record) => ({
+              id: `thread:${record.contextId}`,
+              label: record.label,
+              onRemove: () =>
+                setComposerDraftThreadContexts(
+                  composerDraftTarget,
+                  composerThreadContexts.filter(
+                    (candidate) => candidate.contextId !== record.contextId,
+                  ),
+                ),
+            })),
+            ...composerEnvironmentContexts.map((record) => ({
+              id: `environment:${record.contextId}`,
+              label: record.label,
+              onRemove: () =>
+                setComposerDraftEnvironmentContexts(
+                  composerDraftTarget,
+                  composerEnvironmentContexts.filter(
+                    (candidate) => candidate.contextId !== record.contextId,
+                  ),
+                ),
+            })),
+          ]}
+        />
+      ) : (
+        <ComposerAttachButton
+          onOpenPicker={() => composerAttachInputRef.current?.click()}
+          onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
+        />
+      )
     ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
   const alternateSendShortcutLabel = shortcutLabelForCommand(

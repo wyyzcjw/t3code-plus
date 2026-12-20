@@ -12,6 +12,10 @@
   --plus-color-accent: var(--primary);
   --plus-color-accent-text: var(--primary-foreground);
   --plus-color-danger: var(--destructive);
+  --plus-color-warning: var(--warning-foreground);
+
+  /* Composer 控件：28px 高 / 8px 圆角，与上游 --control-radius 对齐 */
+  --plus-control-height: 28px;
 
   /* E7 行内 Diff 行底色：只引用上游 diff 语义变量，明暗双套、暗色降饱和 */
   --plus-diff-add-bg: color-mix(in srgb, var(--diff-addition) 14%, transparent);
