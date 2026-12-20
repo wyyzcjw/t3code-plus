@@ -160,6 +160,12 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
       }
     });
   };
+  // Plus E9 launcher: address/search entry opens a browser surface at the URL.
+  const createBrowserSurfaceWithUrl = (url: string) => {
+    if (!activeThreadRef || !canOperatePreview) return;
+    void addBrowserSurface({ threadRef: activeThreadRef, openPreview, url });
+  };
+  const createBrowserSurfaceWithUrlStable = useStableCallback(createBrowserSurfaceWithUrl);
   const duplicateBrowserSurface = (surface: RightPanelSurface) => {
     if (!activeThreadRef || surface.kind !== "preview" || !surface.resourceId) return;
     const snapshot = readThreadPreviewState(activeThreadRef).sessions[surface.resourceId];
@@ -389,6 +395,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     copyRightPanelFilePathStable,
     createBrowserSurface,
     createBrowserSurfaceStable,
+    createBrowserSurfaceWithUrlStable,
     duplicateBrowserSurfaceStable,
     keepFileSurfaceStable,
     moveRightPanelSurfacesStable,

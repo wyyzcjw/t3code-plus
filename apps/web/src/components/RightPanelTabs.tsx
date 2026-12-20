@@ -132,6 +132,15 @@ import { isElementOfAnyWindow, useOwnerWindow } from "~/lib/ownerWindow";
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { textDirection } from "~/textDirection";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import {
+  filterLauncherActions,
+  launcherEnterTarget,
+  PlusFloatingDeck,
+  PlusLauncherSearch,
+  PlusSwapSidesButton,
+  tabDraggedOut,
+} from "~/plus/floating-panels";
+import { floatingScopeState, usePlusFloatingStore } from "~/plus/floating-panels/floatingStore";
 
 export interface RightPanelTabsHandle {
   closeSelectedTabs: () => boolean;
@@ -187,6 +196,13 @@ export interface RightPanelTabsProps {
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  /** Plus E9: launcher search in the empty state and the + menu. */
+  plusLauncherEnabled?: boolean;
+  /** Plus E9: floating panels (Beta). Off or absent keeps upstream tabs. */
+  plusFloatingEnabled?: boolean;
+  onAddBrowserUrl?: (url: string) => void;
+  /** Renders a floated surface's content inside its floating window. */
+  renderFloatingSurface?: (surface: RightPanelSurface) => ReactNode;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -257,6 +273,8 @@ const SURFACE_UNAVAILABLE_HINTS = {
 } as const;
 
 type TabContextMenuAction =
+  | "float-panel"
+  | "dock-panel"
   | "open-in-main-view"
   | "keep-open"
   | "rename"
@@ -391,10 +409,15 @@ function RightPanelEmptyState(props: {
   subagentsAvailable: boolean;
   sideChatAvailable: boolean;
   sideChatDisabledReason: string | null;
+  /** Plus E9 launcher search; absent keeps the upstream empty state. */
+  launcherEnabled?: boolean | undefined;
+  onAddBrowserUrl?: ((url: string) => void) | undefined;
+  onLaunched?: (() => void) | undefined;
 }) {
   const gt = useGT();
   const messages = useMessages();
   const [highlight, setHighlight] = useState(-1);
+  const [launcherQuery, setLauncherQuery] = useState("");
 
   const actions = [
     {
@@ -487,7 +510,41 @@ function RightPanelEmptyState(props: {
 
   type SurfaceAction = (typeof actions)[number];
 
-  const availableActions = actions.filter((action) => action.available);
+  const launcherMatches = new Set(
+    filterLauncherActions(
+      actions.map((action, index) => ({
+        label: messages(action.label),
+        shortcut: action.shortcut,
+        available: action.available,
+        index,
+      })),
+      props.launcherEnabled ? launcherQuery : "",
+    ).map((entry) => entry.index),
+  );
+  const visibleActions = actions.filter((_, index) => launcherMatches.has(index));
+  const availableActions = visibleActions.filter((action) => action.available);
+  const launch = (run: () => void) => () => {
+    props.onLaunched?.();
+    run();
+  };
+  const submitLauncherSearch = () => {
+    const target = launcherEnterTarget(
+      actions.map((action, index) => ({
+        label: messages(action.label),
+        shortcut: action.shortcut,
+        available: action.available,
+        index,
+      })),
+      launcherQuery,
+    );
+    if (target === null) return;
+    if (target.kind === "action") {
+      const action = actions[target.action.index];
+      if (action) launch(action.onClick)();
+    } else if (props.browserAvailable && props.onAddBrowserUrl) {
+      launch(() => props.onAddBrowserUrl?.(target.url))();
+    }
+  };
   const highlightIndex =
     availableActions.length === 0 ? -1 : Math.min(highlight, availableActions.length - 1);
 
@@ -502,7 +559,7 @@ function RightPanelEmptyState(props: {
     if (isElementOfAnyWindow(target) && surfaceShortcutTargetsTypingContext(target)) return;
     event.preventDefault();
     event.stopPropagation();
-    action.onClick();
+    launch(action.onClick)();
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a capture-phase window keydown listener for surface shortcuts while the menu is mounted
   useEffect(() => {
@@ -533,7 +590,7 @@ function RightPanelEmptyState(props: {
       const action = availableActions[highlightIndex];
       if (!action) return;
       event.preventDefault();
-      action.onClick();
+      launch(action.onClick)();
     }
   };
 
@@ -568,8 +625,15 @@ function RightPanelEmptyState(props: {
         <h3 className="mb-3 text-center font-medium text-foreground text-sm">
           <T>Open a surface</T>
         </h3>
+        {props.launcherEnabled ? (
+          <PlusLauncherSearch
+            value={launcherQuery}
+            onChange={setLauncherQuery}
+            onSubmit={submitLauncherSearch}
+          />
+        ) : null}
         <div className="flex flex-col gap-0.5">
-          {actions.map((action) =>
+          {visibleActions.map((action) =>
             action.available ? (
               <div
                 key={action.label}
@@ -585,7 +649,7 @@ function RightPanelEmptyState(props: {
                   type="button"
                   onPointerEnter={"onPreload" in action ? action.onPreload : undefined}
                   onFocus={"onPreload" in action ? action.onPreload : undefined}
-                  onClick={action.onClick}
+                  onClick={launch(action.onClick)}
                   className={cn(
                     "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
                     isHighlighted(action) &&
@@ -621,7 +685,7 @@ function RightPanelEmptyState(props: {
                       {props.browserProfiles.map((profile) => (
                         <MenuItem
                           key={profile.id}
-                          onClick={() => props.onAddBrowserInProfile(profile.id)}
+                          onClick={launch(() => props.onAddBrowserInProfile(profile.id))}
                         >
                           <span className="min-w-0 truncate" dir={textDirection(profile.name)}>
                             {profile.name}
@@ -1252,6 +1316,7 @@ function RightPanelTab(
   );
   return (
     <div
+      data-plus-surface-id={surface.id}
       data-active-tab={props.active}
       data-selected-tab={props.selected || undefined}
       onClick={(event) => {
@@ -1301,6 +1366,16 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     endId: string;
   } | null>(null);
   const [addSurfaceMenuOpen, setAddSurfaceMenuOpen] = useState(false);
+  // Plus E9: launcher overlay state and floating-panel scope for this panel.
+  const [showLauncher, setShowLauncher] = useState(false);
+  const floatingScope = props.selectionScope ?? "default";
+  const floatedIds = usePlusFloatingStore(
+    (state) => floatingScopeState(state.scopes, floatingScope).floated,
+  );
+  const floatSurface = usePlusFloatingStore((state) => state.floatSurface);
+  const dockSurface = usePlusFloatingStore((state) => state.dockSurface);
+  const raiseSurface = usePlusFloatingStore((state) => state.raiseSurface);
+  const floatingEnabled = props.plusFloatingEnabled === true && props.mode === "inline";
   const [tabScrollState, setTabScrollState] = useState({
     hasOverflow: false,
     canScrollLeft: false,
@@ -1515,6 +1590,13 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     if (surfaceIndex < 0) return;
 
     const items: ContextMenuItem<TabContextMenuAction>[] = [];
+    if (floatingEnabled) {
+      items.push(
+        floatedIds.includes(surface.id)
+          ? { id: "dock-panel", label: gt`Return to main panel` }
+          : { id: "float-panel", label: gt`Float panel` },
+      );
+    }
     if ((surface.kind === "thread" || surface.kind === "linked-thread") && props.onOpenInMainView) {
       items.push({ id: "open-in-main-view", label: gt`Open in main view` });
     }
@@ -1573,6 +1655,15 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       contextMenuSourceOf(event),
     );
     switch (action) {
+      case "float-panel":
+        floatSurface(floatingScope, surface.id, {
+          width: view.innerWidth,
+          height: view.innerHeight,
+        });
+        break;
+      case "dock-panel":
+        dockSurface(floatingScope, surface.id);
+        break;
       case "open-in-main-view":
         if (surface.kind === "thread" || surface.kind === "linked-thread") {
           props.onOpenInMainView?.(surface);
@@ -1631,6 +1722,10 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   };
   const onActivateTab = useStableCallback(
     (surface: RightPanelSurface, extendSelection: boolean) => {
+      if (floatingEnabled && !extendSelection && floatedIds.includes(surface.id)) {
+        raiseSurface(floatingScope, surface.id);
+        return;
+      }
       if (extendSelection && focusedSurface) {
         setSelection(
           surface.id === focusedSurface.id
@@ -1706,6 +1801,29 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     };
   };
 
+  // Plus E9: downward tab drag floats the surface; horizontal stays reorder.
+  const onTabBarPointerDownCapture = (event: ReactMouseEvent) => {
+    if (!floatingEnabled || event.button !== 0) return;
+    const tab = (event.target as HTMLElement).closest<HTMLElement>("[data-plus-surface-id]");
+    const surfaceId = tab?.dataset.plusSurfaceId;
+    if (!surfaceId || floatedIds.includes(surfaceId)) return;
+    const start = { x: event.clientX, y: event.clientY };
+    const onMove = (moveEvent: PointerEvent) => {
+      if (!tabDraggedOut(start, { x: moveEvent.clientX, y: moveEvent.clientY })) return;
+      cleanup();
+      floatSurface(floatingScope, surfaceId, {
+        width: view.innerWidth,
+        height: view.innerHeight,
+      });
+    };
+    const cleanup = () => {
+      view.removeEventListener("pointermove", onMove);
+      view.removeEventListener("pointerup", cleanup);
+    };
+    view.addEventListener("pointermove", onMove);
+    view.addEventListener("pointerup", cleanup);
+  };
+
   return (
     <PreviewPanelShell
       workspaceArea
@@ -1750,6 +1868,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           props.mode === "inline" && props.maximized && COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
         )}
         data-right-panel-tabbar
+        onPointerDownCapture={onTabBarPointerDownCapture}
       >
         <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
           <ScrollArea
@@ -1856,6 +1975,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                     sideOffset={6}
                     onKeyDownCapture={handleAddSurfaceMenuKeyDown}
                   >
+                    {props.plusLauncherEnabled ? (
+                      <MenuItem
+                        onClick={() => {
+                          setAddSurfaceMenuOpen(false);
+                          setShowLauncher(true);
+                        }}
+                      >
+                        <Plus />
+                        {gt`New tab launcher`}
+                      </MenuItem>
+                    ) : null}
                     {addSurfaceActions.map((action) => {
                       const Icon = action.icon;
                       if (action.label === "Browser" && action.available) {
@@ -1966,6 +2096,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             </div>
           ) : null}
         </div>
+        {floatingEnabled ? <PlusSwapSidesButton /> : null}
         {props.layoutControls}
         {ownsDesktopTitleBar && !props.layoutControls ? (
           <span aria-hidden className="hidden w-24 shrink-0 wco:block" />
@@ -1978,8 +2109,11 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ) : null}
       </div>
       <div className="flex min-h-0 flex-1 flex-col" data-right-panel-surface-content>
-        {props.activeSurfaceId === null ? (
+        {props.activeSurfaceId === null || (props.plusLauncherEnabled && showLauncher) ? (
           <RightPanelEmptyState
+            launcherEnabled={props.plusLauncherEnabled}
+            onAddBrowserUrl={props.onAddBrowserUrl}
+            onLaunched={() => setShowLauncher(false)}
             open={props.open ?? true}
             onAddBrowser={props.onAddBrowser}
             onAddBrowserInProfile={props.onAddBrowserInProfile}
@@ -2007,6 +2141,20 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           props.children
         )}
       </div>
+      {floatingEnabled && props.renderFloatingSurface ? (
+        <PlusFloatingDeck
+          scope={floatingScope}
+          enabled={floatingEnabled}
+          surfaces={props.surfaces.map((surface) => ({
+            id: surface.id,
+            title: surfaceTitle(surface, props.previewSessions, props.terminalLabelsById, messages),
+          }))}
+          renderSurface={(surfaceId) => {
+            const surface = props.surfaces.find((entry) => entry.id === surfaceId);
+            return surface ? props.renderFloatingSurface?.(surface) : null;
+          }}
+        />
+      ) : null}
     </PreviewPanelShell>
   );
 }
