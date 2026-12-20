@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/node-builtin-import -- Synchronous settings/state file access at the Electron adapter boundary; close handling must decide before returning.
 // oxlint-disable effecttsgo/global-timers -- Tray callbacks are synchronous Electron event handlers (close, click, before-quit) that must decide before returning, outside any Effect runtime.
 
 import * as NodeFS from "node:fs";
@@ -12,22 +13,8 @@ import {
 } from "./PlusTraySettings.ts";
 
 /**
- * E3 system tray (Plus). Electron-free by design: the host injects tray/menu/
- * notification factories (see PlusTrayElectron.ts) and window/app callbacks,
- * so the lifecycle logic is unit-testable without a GUI.
- *
- * Invariants:
- * - Closing the main window hides it only while the tray is actually alive,
- *   both switches are on, and no quit is in progress. Every other close is
- *   left untouched (upstream behavior).
- * - Any quit path (tray menu, app menu, updater, before-quit) destroys the
- *   tray first and disarms close interception, so quitting can never be
- *   trapped by a hidden window.
- * - Tray creation failure degrades to plain upstream closing and is never
- *   retried within the process.
- * - The first-hide hint flag is kept in a desktop-owned state file, not in
- *   server `settings.json`, to avoid write contention with the server. A
- *   `hintShown: true` already present in settings.json is still honored.
+ * E3 system tray (Plus), Electron-free: host injects tray/menu factories.
+ * Close hides only while the tray is alive; quit paths dispose it first.
  */
 
 export interface PlusTrayWindowLike {

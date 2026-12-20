@@ -1,8 +1,5 @@
-// Plus tray switches live in the server settings file (`settings.json`) under
-// the top-level `plus` object, keyed by the full switch id. This module only
-// reads that shape; the settings page (foundation) owns registering/editing
-// the switches. Anything unreadable or malformed falls back to the defaults
-// below so a broken settings file can never break window closing.
+// Tray switches live in settings.json under `plus`, keyed by full switch id.
+// Malformed input falls back to defaults so closing can never break.
 
 export const PLUS_TRAY_SWITCH_ID = "plus.workspace.tray";
 export const PLUS_TRAY_CLOSE_TO_TRAY_SWITCH_ID = "plus.workspace.tray.closeToTray";

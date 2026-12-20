@@ -478,39 +478,47 @@ const startup = Effect.gen(function* () {
   const plusTrayIconPaths = Option.isSome(desktopAssets)
     ? yield* desktopAssets.value.iconPaths
     : null;
-  try {
-    const plusTray = installPlusTray({
-      ...plusTrayElectronHost,
-      platform: environment.platform,
-      displayName: environment.displayName,
-      settingsPath: environment.serverSettingsPath,
-      statePath: environment.path.join(environment.stateDir, "plus-tray-state.json"),
-      iconPaths: {
-        ico: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.ico) : undefined,
-        icns: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.icns) : undefined,
-        png: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.png) : undefined,
-      },
-      getMainWindow: getPlusTrayMainWindow,
-      revealMainWindow: () => {
-        Effect.runFork(desktopWindow.activate.pipe(Effect.ignoreCause));
-      },
-      openSettings: () => {
-        Effect.runFork(desktopWindow.dispatchMenuAction("open-settings").pipe(Effect.ignoreCause));
-      },
-      quit: () => {
-        Effect.runFork(electronApp.quit);
-      },
-      log: (level, message) => {
-        Effect.runFork(
-          level === "warning" ? logBootstrapWarning(message) : logStartupInfo(message),
-        );
-      },
-    });
-    registerPlusTrayQuitSignals(plusTray);
-  } catch (error) {
-    // The tray must never block startup; closing stays upstream without it.
+  const plusTrayContext = yield* Effect.context();
+  const runPlusTrayEffect = Effect.runForkWith(plusTrayContext);
+  const plusTrayExit = yield* Effect.exit(
+    Effect.sync(() =>
+      registerPlusTrayQuitSignals(
+        installPlusTray({
+          ...plusTrayElectronHost,
+          platform: environment.platform,
+          displayName: environment.displayName,
+          settingsPath: environment.serverSettingsPath,
+          statePath: environment.path.join(environment.stateDir, "plus-tray-state.json"),
+          iconPaths: {
+            ico: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.ico) : undefined,
+            icns: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.icns) : undefined,
+            png: plusTrayIconPaths ? Option.getOrUndefined(plusTrayIconPaths.png) : undefined,
+          },
+          getMainWindow: getPlusTrayMainWindow,
+          revealMainWindow: () => {
+            runPlusTrayEffect(desktopWindow.activate.pipe(Effect.ignoreCause));
+          },
+          openSettings: () => {
+            runPlusTrayEffect(
+              desktopWindow.dispatchMenuAction("open-settings").pipe(Effect.ignoreCause),
+            );
+          },
+          quit: () => {
+            runPlusTrayEffect(electronApp.quit);
+          },
+          log: (level, message) => {
+            runPlusTrayEffect(
+              level === "warning" ? logBootstrapWarning(message) : logStartupInfo(message),
+            );
+          },
+        }),
+      ),
+    ),
+  );
+  // The tray must never block startup; closing stays upstream without it.
+  if (plusTrayExit._tag === "Failure") {
     yield* logBootstrapWarning("plus tray install failed; continuing without tray", {
-      message: error instanceof Error ? error.message : String(error),
+      message: String(plusTrayExit.cause),
     });
   }
   // Portal identity is prepared pre-ready; MIME helpers must not gate the backend or window.
