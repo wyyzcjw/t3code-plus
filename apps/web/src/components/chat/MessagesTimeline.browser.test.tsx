@@ -1345,7 +1345,7 @@ describe("MessagesTimeline messages", () => {
           '[data-timeline-row-kind="work-toggle"] button',
         )!;
       const rows = screen.container.querySelectorAll<HTMLElement>(
-        '[data-timeline-row-kind="work"] [role="button"]',
+        '[data-timeline-row-kind="work"] :is([role="button"], button)',
       );
       if (!rows[0]) throw new Error(screen.text());
       return rows[0];
@@ -2708,7 +2708,7 @@ it("renders lone in-progress tools on settled failed turns in WorkGroupSection",
   await vi.waitFor(() => {
     const row = screen.container.querySelector('[data-work-entry-id="cmd-before-error"]');
     expect(row).not.toBeNull();
-    expect(row?.textContent).toContain("pwd");
+    expect(row?.textContent).toContain("Show working directory");
   });
 
   const trailingRunId = RunId.make("failed-trailing-run");
