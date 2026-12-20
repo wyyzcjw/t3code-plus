@@ -70,6 +70,11 @@ import { textDirection } from "~/textDirection";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { FetchedToolOutput, TurnItemDetailStatus, V2ItemInspector } from "./V2ItemInspector";
+// T3 Code Plus S5 step cards (adapted from stardust): switch-gated wiring,
+// off renders the upstream row below with zero residue.
+import { isPlusEnabled } from "../../plus/registry";
+import { StepCard, type StepCardStatus } from "../../plus/step-cards/StepCard";
+import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { SubagentNotificationLink } from "./V2LifecycleRow";
 import {
   TimelineRowCtx,
@@ -433,6 +438,13 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const expandedEntries =
     groupView?.state.expandedEntries ?? ctx.workGroupViewState.expandedEntries;
   const [expanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
+  // Plus switches live on the thread's environment settings; the settings-page
+  // scoped hook cannot run in the timeline (no SettingsScopeProvider here).
+  const plusSettings = useEnvironmentSettings(
+    ctx.activeThreadEnvironmentId,
+    (settings) => settings.plus,
+  );
+  const stepCardsEnabled = isPlusEnabled(plusSettings, "plus.chat.stepCards");
   const syncLayout = useSyncLayout();
   const labelRef = useRef<HTMLSpanElement>(null);
   const [labelCutOff, setLabelCutOff] = useState(false);
@@ -718,6 +730,156 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       }
     : undefined;
 
+  const expandedDetail = (
+    <>
+      {expanded && viewedImage && threadRef ? (
+        <WorkLogDetails kind="media">
+          <ChatMarkdownAssetImage
+            environmentId={threadRef.environmentId}
+            resource={viewedImage.resource}
+            alt={viewedImage.alt}
+            srcFragment={viewedImage.srcFragment}
+            workspaceRoot={workspaceRoot}
+            maxHeightRem={16}
+            onImageExpand={expandImage}
+          />
+        </WorkLogDetails>
+      ) : null}
+      {(expanded || ctx.findActive) && workEntry.questionAnswer ? (
+        <QuestionAnswerHistory
+          answer={workEntry.questionAnswer}
+          questions={userInputRequestQuestions(workEntry.structuredPayload)}
+          hidden={!expanded}
+          revealRef={findRevealRef(() => {
+            if (!expanded) toggleExpanded();
+          })}
+        />
+      ) : null}
+      {expanded && isReasoning ? <ReasoningTraceContent entries={[workEntry]} /> : null}
+      {expanded &&
+      !isReasoning &&
+      !labelOnly &&
+      !workEntry.questionAnswer &&
+      canExpandProjectedItem &&
+      (expandedBody ||
+        showsPlainToolOutput ||
+        (workEntry.projectedItem && plainOutput === undefined)) ? (
+        <WorkLogDetails kind={item?.type === "file_change" ? "compact-panel" : "panel"}>
+          {workEntry.projectedItem && plainOutput === undefined ? (
+            <V2ItemInspector
+              projectedItem={workEntry.projectedItem}
+              environmentId={ctx.activeThreadEnvironmentId}
+              cwd={ctx.markdownCwd}
+              workspaceRoot={workspaceRoot}
+              onOpenToolDiff={ctx.onOpenToolDiff}
+              onImageExpand={expandImage}
+              source={ctx.turnItemSource}
+              rowLabel={previewText}
+            />
+          ) : showsPlainToolOutput && workEntry.projectedItem ? (
+            <FetchedToolOutput
+              projectedItem={workEntry.projectedItem}
+              environmentId={ctx.activeThreadEnvironmentId}
+              fileRead={fileRead}
+              cwd={ctx.markdownCwd ?? workspaceRoot}
+              workspaceRoot={workspaceRoot}
+              fallbackBody={plainBody}
+              onImageExpand={expandImage}
+              source={ctx.turnItemSource}
+              showsViewedImage={Boolean(viewedImage)}
+            />
+          ) : (
+            plainBody
+          )}
+        </WorkLogDetails>
+      ) : null}
+    </>
+  );
+
+  // T3 Code Plus S5: terminal commands fold into a step card when enabled.
+  // Off (or any non-command entry) falls through to the upstream row below.
+  const commandItem =
+    item?.type === "command_execution"
+      ? item
+      : workEntry.structuredPayload?.type === "command_execution"
+        ? workEntry.structuredPayload
+        : undefined;
+  const stepCommand = commandItem?.input ?? workEntry.command;
+  if (
+    stepCardsEnabled &&
+    (commandItem !== undefined || workEntry.itemType === "command_execution") &&
+    stepCommand?.trim() &&
+    !workEntry.questionAnswer &&
+    !isReasoning
+  ) {
+    const stepStatus: StepCardStatus = showFailedIndicator
+      ? "failed"
+      : workEntry.toolLifecycleStatus === "inProgress"
+        ? "running"
+        : workEntry.toolLifecycleStatus === "declined"
+          ? "declined"
+          : workEntry.toolLifecycleStatus === "stopped"
+            ? "stopped"
+            : workEntry.toolLifecycleStatus === "idle"
+              ? "idle"
+              : "success";
+    const durationMs =
+      commandItem?.startedAt != null && commandItem.completedAt != null
+        ? Math.max(
+            0,
+            DateTime.toEpochMillis(commandItem.completedAt) -
+              DateTime.toEpochMillis(commandItem.startedAt),
+          )
+        : undefined;
+    const output = commandItem?.outputOmitted ? undefined : commandItem?.output;
+    const outputLineCount = output?.trim()
+      ? output.replace(/\n+$/, "").split("\n").length
+      : undefined;
+    // Provider descriptions win when they say something; generic ones
+    // ("Run command", "Bash", …) fall back to the rule-based description.
+    const supplied = commandItem?.description?.trim();
+    const description =
+      supplied &&
+      !/^(?:(?:running|run|ran)\s+)?(?:bash|shell|command|terminal|exec_command|shell_command|run_command)$/i.test(
+        supplied,
+      ) &&
+      supplied !== stepCommand.trim()
+        ? supplied
+        : undefined;
+    return (
+      <div
+        data-work-entry-id={workEntry.id}
+        data-v2-item-type={workEntry.projectedItem?.item.type}
+        data-v2-item-visibility={workEntry.projectedItem?.visibility}
+        className="py-0.5"
+      >
+        <StepCard
+          command={stepCommand}
+          description={description}
+          status={stepStatus}
+          durationMs={durationMs}
+          outputLineCount={outputLineCount}
+          exitCode={commandItem?.exitCode}
+          nested={groupView !== null}
+          expanded={expanded}
+          onExpandedChange={(next) => {
+            if (next !== expanded) toggleExpanded();
+          }}
+          hideCommandOnExpand={workEntry.projectedItem !== undefined}
+          trailing={
+            <TimelineRowTimestamp
+              createdAt={workEntry.createdAt}
+              timestampFormat={timestampFormat}
+              className="leading-6"
+            />
+          }
+        >
+          {expanded ? expandedDetail : null}
+        </StepCard>
+      </div>
+    );
+  }
+
   return (
     <WorkLogRow
       data-work-entry-id={workEntry.id}
@@ -874,67 +1036,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         </>
       }
     >
-      {expanded && viewedImage && threadRef ? (
-        <WorkLogDetails kind="media">
-          <ChatMarkdownAssetImage
-            environmentId={threadRef.environmentId}
-            resource={viewedImage.resource}
-            alt={viewedImage.alt}
-            srcFragment={viewedImage.srcFragment}
-            workspaceRoot={workspaceRoot}
-            maxHeightRem={16}
-            onImageExpand={expandImage}
-          />
-        </WorkLogDetails>
-      ) : null}
-      {(expanded || ctx.findActive) && workEntry.questionAnswer ? (
-        <QuestionAnswerHistory
-          answer={workEntry.questionAnswer}
-          questions={userInputRequestQuestions(workEntry.structuredPayload)}
-          hidden={!expanded}
-          revealRef={findRevealRef(() => {
-            if (!expanded) toggleExpanded();
-          })}
-        />
-      ) : null}
-      {expanded && isReasoning ? <ReasoningTraceContent entries={[workEntry]} /> : null}
-      {expanded &&
-      !isReasoning &&
-      !labelOnly &&
-      !workEntry.questionAnswer &&
-      canExpandProjectedItem &&
-      (expandedBody ||
-        showsPlainToolOutput ||
-        (workEntry.projectedItem && plainOutput === undefined)) ? (
-        <WorkLogDetails kind={item?.type === "file_change" ? "compact-panel" : "panel"}>
-          {workEntry.projectedItem && plainOutput === undefined ? (
-            <V2ItemInspector
-              projectedItem={workEntry.projectedItem}
-              environmentId={ctx.activeThreadEnvironmentId}
-              cwd={ctx.markdownCwd}
-              workspaceRoot={workspaceRoot}
-              onOpenToolDiff={ctx.onOpenToolDiff}
-              onImageExpand={expandImage}
-              source={ctx.turnItemSource}
-              rowLabel={previewText}
-            />
-          ) : showsPlainToolOutput && workEntry.projectedItem ? (
-            <FetchedToolOutput
-              projectedItem={workEntry.projectedItem}
-              environmentId={ctx.activeThreadEnvironmentId}
-              fileRead={fileRead}
-              cwd={ctx.markdownCwd ?? workspaceRoot}
-              workspaceRoot={workspaceRoot}
-              fallbackBody={plainBody}
-              onImageExpand={expandImage}
-              source={ctx.turnItemSource}
-              showsViewedImage={Boolean(viewedImage)}
-            />
-          ) : (
-            plainBody
-          )}
-        </WorkLogDetails>
-      ) : null}
+      {expandedDetail}
     </WorkLogRow>
   );
 }
