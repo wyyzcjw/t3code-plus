@@ -12,6 +12,10 @@
   --plus-color-accent: var(--primary);
   --plus-color-accent-text: var(--primary-foreground);
   --plus-color-danger: var(--destructive);
+  --plus-color-warning: var(--warning-foreground);
+
+  /* Composer 控件：28px 高 / 8px 圆角，与上游 --control-radius 对齐 */
+  --plus-control-height: 28px;
 
   /* 圆角三档：小控件 / 卡片 / 浮窗弹窗；胶囊仅工具栏与额度胶囊 */
   --plus-radius-control: 8px;
