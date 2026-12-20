@@ -1,0 +1,50 @@
+/*
+ * T3 Code Plus 视觉令牌契约（M3 前置交付）。
+ * 颜色只引用上游主题 CSS 变量，禁止 Plus 新 UI 硬编码色值
+ * （图表色板除外，须明暗双套）。E1 主题开关关闭时自动降级为上游配色。
+ */
+:root {
+  --plus-color-bg: var(--background);
+  --plus-color-surface: var(--card);
+  --plus-color-border: var(--border);
+  --plus-color-text: var(--foreground);
+  --plus-color-text-muted: var(--muted-foreground);
+  --plus-color-accent: var(--primary);
+  --plus-color-accent-text: var(--primary-foreground);
+  --plus-color-danger: var(--destructive);
+
+  /* 圆角三档：小控件 / 卡片 / 浮窗弹窗；胶囊仅工具栏与额度胶囊 */
+  --plus-radius-control: 8px;
+  --plus-radius-card: 12px;
+  --plus-radius-panel: 16px;
+  --plus-radius-pill: 999px;
+
+  /* 间距 4px 基数，内边距 8/12/16 */
+  --plus-space-1: 4px;
+  --plus-space-2: 8px;
+  --plus-space-3: 12px;
+  --plus-space-4: 16px;
+
+  /* 阴影两档 elevation；暗色下弱化、改边框分层 */
+  --plus-shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --plus-shadow-2: 0 4px 16px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.08);
+
+  /* 图标描边线宽分级（24 网格） */
+  --plus-icon-stroke-sm: 1.35px;
+  --plus-icon-stroke-md: 1.5px;
+  --plus-icon-stroke-lg: 1.65px;
+
+  --plus-motion-duration: 180ms;
+  --plus-motion-easing: ease-out;
+}
+
+.dark {
+  --plus-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --plus-shadow-2: 0 4px 16px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --plus-motion-duration: 0ms;
+  }
+}
