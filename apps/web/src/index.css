@@ -2916,3 +2916,73 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Plus E8 hooks: the E1 theme file styles these class names; declared as
+   utilities so Tailwind knows them. They generate nothing on their own;
+   layout and color come from token classes alongside. */
+@utility t3e-fe-changes-wrap {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-all-changes-btn {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-icon {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-trunc {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-count {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-section {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-sec-hdr {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-all-files-hdr {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-chev {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-dot {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-changed-list {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-dir-row {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-file-row {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-file-icon {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-file-name {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-badge {
+  --plus-e8-hook: 1;
+}
+@utility t3e-fe-empty {
+  --plus-e8-hook: 1;
+}
+@utility is-add {
+  --plus-e8-hook: 1;
+}
+@utility is-mod {
+  --plus-e8-hook: 1;
+}
+@utility is-del {
+  --plus-e8-hook: 1;
+}
+@utility is-active {
+  --plus-e8-hook: 1;
+}
+@utility is-open {
+  --plus-e8-hook: 1;
+}
