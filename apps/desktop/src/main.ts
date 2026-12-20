@@ -1,5 +1,10 @@
 import * as MacPermissions from "./permissions/MacPermissions.ts";
 import { handleStdioError } from "./app/stdioErrors.ts";
+import { installDesktopPlusPrivacy } from "./plus/privacy/install.ts";
+
+// Plus E2: before any layer captures the process env (shell discovery,
+// observability, backend child). No-op when the switch is explicitly off.
+installDesktopPlusPrivacy();
 
 for (const stream of [process.stdout, process.stderr]) {
   stream.on("error", handleStdioError);

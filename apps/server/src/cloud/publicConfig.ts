@@ -12,6 +12,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
 
+import { noTelemetryEnabledSync } from "../plus/privacy/noTelemetry.ts";
 import {
   buildTimeClerkCliOAuthClientId,
   buildTimeClerkPublishableKey,
@@ -74,7 +75,8 @@ export function resolveRelayClientTracingConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
   fallback = buildTimeRelayClientTracing,
 ) {
-  if (!isRelayTracingEnabled(env)) {
+  // Plus E2: primed at startup from settings.json (default on).
+  if (noTelemetryEnabledSync() || !isRelayTracingEnabled(env)) {
     return null;
   }
 

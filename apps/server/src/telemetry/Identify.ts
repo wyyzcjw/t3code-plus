@@ -10,6 +10,7 @@ import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { CLOUD_LINKED_USER_ID } from "../cloud/config.ts";
 import * as ServerConfig from "../config.ts";
+import { loadNoTelemetry } from "../plus/privacy/noTelemetry.ts";
 
 /**
  * Who an install belongs to, from strongest to weakest. `connect` is the T3
@@ -137,18 +138,29 @@ const upsertAnonymousId = Effect.gen(function* () {
  * directory. Identity never comes from a provider's sign-in files or account. Both
  * names are sent because the ingest side reads each. Null disables telemetry.
  */
-export const getTelemetryIdentity = upsertAnonymousId.pipe(
-  Effect.map(hashTelemetryId),
-  Effect.catch((error) => logTelemetryIdentityError(error).pipe(Effect.as(null))),
-  Effect.map((installId) => ({ distinctId: installId, installId })),
-  Effect.withSpan("getTelemetryIdentity"),
-);
+export const getTelemetryIdentity = Effect.gen(function* () {
+  const { settingsPath } = yield* ServerConfig.ServerConfig;
+  // Plus E2: when on, do not read or generate any telemetry identity.
+  if (yield* loadNoTelemetry(settingsPath)) {
+    return { distinctId: null, installId: null };
+  }
+  return yield* upsertAnonymousId.pipe(
+    Effect.map(hashTelemetryId),
+    Effect.catch((error) => logTelemetryIdentityError(error).pipe(Effect.as(null))),
+    Effect.map((installId) => ({ distinctId: installId, installId })),
+  );
+}).pipe(Effect.withSpan("getTelemetryIdentity"));
 
 /**
  * The owner the server can read without a client: the linked T3 Connect
  * account. Clients add `connect` and `device` owners when they connect.
  */
 export const getServerOwners = Effect.gen(function* () {
+  const { settingsPath } = yield* ServerConfig.ServerConfig;
+  // Plus E2: when on, do not read the linked account for telemetry.
+  if (yield* loadNoTelemetry(settingsPath)) {
+    return [];
+  }
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const connectUser = yield* secrets.get(CLOUD_LINKED_USER_ID).pipe(
     Effect.map(Option.map((bytes) => new TextDecoder().decode(bytes))),

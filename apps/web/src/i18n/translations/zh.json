@@ -22188,5 +22188,17 @@
   "1e8c4cf380fdb2a6": "标签拖出浮窗、Alt+S 换边、全屏状态胶囊。托盘隐藏时浮窗跟随隐藏。",
   "a1a4ab1e1ce5f244": "明暗双模、浅灰侧栏、卡片化主画布。关闭后回上游主题，其余 Plus 界面自动降级配色。",
   "d05994f62e4331d9": "关闭匿名上报、停止读取本机其他工具账号文件、桌面端拦截遥测域名。整组生效。",
-  "b4cd395f9d894c2b": "附件菜单、常驻权限、思考深度滑块与速度档位。"
+  "b4cd395f9d894c2b": "附件菜单、常驻权限、思考深度滑块与速度档位。",
+  "Server analytics": "服务端匿名上报",
+  "Analytics record, flush and owner reporting are no-ops; no anonymous identity is read or generated, and no local account files are read.": "上报、flush 与 owner 报告全空操作；不读、不生成匿名身份，不读本机账号文件。",
+  "Relay tracing": "Relay 追踪",
+  "Server and desktop relay tracing is off; clients learn this via relayTracingAllowed.": "服务端与桌面端 relay tracing 关闭，客户端经 relayTracingAllowed 同步得知。",
+  "Web trace export": "前端 Traces 导出",
+  "Browser traces are no longer exported to the server OTLP/Axiom channel.": "浏览器 traces 不再导出到服务端 OTLP/Axiom 通道。",
+  "Desktop blocking": "桌面端拦截",
+  "The main process sets T3CODE_TELEMETRY_ENABLED=false and T3CODE_OTEL_SDK_DISABLED=true, and blocks posthog, ingest.t3.codes, axiom and clerk-telemetry domains.": "主进程写 T3CODE_TELEMETRY_ENABLED=false 与 T3CODE_OTEL_SDK_DISABLED=true，并拦截 posthog/ingest.t3.codes/axiom/clerk-telemetry 域名。",
+  "Settings status": "设置页状态",
+  "This list is read-only; the switch applies as one group after restart.": "本明细只读展示；开关整组生效，改动需重启。",
+  "Active": "生效中",
+  "Inactive": "未生效"
 }

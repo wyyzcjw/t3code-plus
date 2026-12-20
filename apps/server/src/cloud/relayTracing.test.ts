@@ -7,6 +7,7 @@ import * as Option from "effect/Option";
 import { FetchHttpClient } from "effect/http";
 
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import { primeNoTelemetry } from "../plus/privacy/noTelemetry.ts";
 import { allowedFor, relayLayer } from "./relayTracing.ts";
 
 const tracesTo = (policy?: ManagedPolicyDocument) =>
@@ -22,6 +23,8 @@ const tracesTo = (policy?: ManagedPolicyDocument) =>
 
 it.effect("a policy with telemetry off stops relay tracing to T3 Connect", () =>
   Effect.gen(function* () {
+    // Plus E2 defaults on; upstream relay cases opt out explicitly.
+    primeNoTelemetry(false);
     assert.isTrue(yield* tracesTo());
     assert.isFalse(
       yield* tracesTo({
@@ -34,7 +37,11 @@ it.effect("a policy with telemetry off stops relay tracing to T3 Connect", () =>
 );
 
 it("reports the server's relay tracing policy to clients", () => {
+  primeNoTelemetry(false);
   assert.isTrue(allowedFor({}, undefined));
+  primeNoTelemetry(true);
+  assert.isFalse(allowedFor({}, undefined));
+  primeNoTelemetry(false);
   assert.isFalse(allowedFor({ T3CODE_TELEMETRY_ENABLED: "false" }, undefined));
   assert.isFalse(allowedFor({ CI: "true" }, undefined));
   assert.isTrue(allowedFor({ CI: "true", T3CODE_TELEMETRY_ENABLED: "true" }, undefined));

@@ -16,6 +16,7 @@ import * as ClientTracer from "./clientTracer";
 import * as PrimaryEnvironmentHttpLayer from "../environments/primary/httpLayer";
 import { isElectron } from "../env";
 import { APP_VERSION } from "~/branding";
+import { isNoTelemetryEnabled } from "../plus/privacy/noTelemetry";
 
 const DEFAULT_EXPORT_INTERVAL_MS = 1_000;
 interface NavigatorUserAgentData {
@@ -77,6 +78,12 @@ let activeConfigKey: string | null = null;
 let pendingConfiguration = Promise.resolve();
 
 export function configureClientTracing(): Promise<void> {
+  // Plus E2: no browser trace export while no-telemetry is on (default).
+  // Not latched: settings may arrive after first navigation, and the
+  // caller retries on every navigation.
+  if (isNoTelemetryEnabled()) {
+    return Promise.resolve();
+  }
   if (activeConfigKey !== null) {
     return pendingConfiguration;
   }
