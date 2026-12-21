@@ -201,6 +201,7 @@ export function useUsage(
 
   const [lastAnswered, setLastAnswered] = useState<
     | (NonNullable<UsageView["shown"]> & {
+        readonly windowKey: string;
         readonly selection: typeof selectedEnvironmentIds;
         readonly hidden: typeof hiddenProviders;
       })
@@ -209,12 +210,15 @@ export function useUsage(
   if (
     answeredCount > 0 &&
     (lastAnswered?.merged !== merged ||
-      lastAnswered.window !== input ||
+      // Compare by canonical windowKey rather than input object identity so callers
+      // constructing a fresh UsageSummaryInput each render (e.g. usePlusUsage) terminate.
+      lastAnswered.windowKey !== windowKey ||
       !sameSet(lastAnswered.selection, selectedEnvironmentIds) ||
       !sameSet(lastAnswered.hidden, hiddenProviders))
   ) {
     setLastAnswered({
       window: input,
+      windowKey,
       merged,
       environments: selectedEnvironments,
       selection: selectedEnvironmentIds,

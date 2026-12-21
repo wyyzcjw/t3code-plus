@@ -5,6 +5,16 @@ unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.4 — 2026-12-21
+
+Crash fix: opening a draft or thread on a machine with usage history still
+hit React error #301 (too many re-renders). `useUsage` compared its
+retained `lastAnswered.window` by object identity while `usePlusUsage`
+(used by the Plus top-bar usage rings and usage workbench) builds a fresh
+`UsageSummaryInput` on each render, looping forever once any environment
+answered with a usage summary. `useUsage` now compares by canonical
+`windowKey` instead of object identity.
+
 ## v0.1.17-plus.3 — 2026-12-21
 
 Crash fix: opening a draft could hit React error #301 (too many
