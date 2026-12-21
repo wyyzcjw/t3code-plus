@@ -1,6 +1,6 @@
 # Tcode-Plus · 开发规范
 
-日期：2026-12-21｜版本：v0.1.17-plus.3｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
 [ARCHITECTURE.md](ARCHITECTURE.md)，产品/设计见
 [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)。
@@ -49,9 +49,14 @@
   的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
   弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
   特异性以覆盖 E1 主题通用单选规则。
-- i18n 只补 en/zh 并手工登记 gt 哈希，未跑全量 `i18n:generate`
-  （会刷回上游品牌文案）；其余语言缺键回退英文源串。
-  同步上游后须复核译文未被刷回 "T3 Code"。
+- i18n 只补 en/zh 并增量合并新增键，禁止直接提交全量 `gt generate` 产物
+  （`gt generate` 会把 `en.json` 中已品牌化的 `Tcode-Plus` 刷回 `T3 Code` 并重排全部 11 份语言文件）；
+  其余语言缺键回退英文源串。同步上游后须复核译文未被刷回 "T3 Code"。
+- 流式速率（E5 `PlusComposerContextRing`）必须在自身组件内用
+  `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))` 隔离订阅并做节流，
+  严禁把 `ChatView` 主视图从 `quietThreadAtom` 改成 `threadAtom`（否则流式期间触发整页高频重渲染）。
+- 本机 `git config` 可能与发布身份不同，提交与打 tag 必须显式确认/指定
+  `wyyzcjw <wyyzcjw@users.noreply.github.com>`。
 - 渲染期 setState 只允许有终止守卫的 adjust 模式（字符串 key/nonce）；
   按对象 identity 调整会死循环（React #301，`usePanelPresence` 已修：
   layout effect 捕获已提交值）。新代码优先派生/effect。

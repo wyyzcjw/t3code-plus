@@ -1,36 +1,35 @@
-# Plus usage rings (E5 topbar)
+# Plus usage rings (E5 composer bottom bar & topbar)
 
-Topbar quota display over the shared usage data layer (`../usage`): every
-number comes from `usePlusUsage`, so the rings, the capsule and the S3
-workbench agree at the same instant. Adapted from t3code-enhancer's
-`usage-rings` module (concentric 5h/7d rings, context occupancy, streaming
-tok/s, machine-load rings, multi-account badges) as source React components
-instead of DOM injection.
+Composer bottom-bar and topbar quota/context/speed display adapted 1:1 from
+t3code-enhancer's `usage-rings` module (`usage-rings-ui.mjs`) as source React
+components instead of DOM injection.
 
 ## Switches
 
-- `plus.usage.topbar`: `rings` (default, concentric outer 7d / inner 5h) /
-  `capsule` (5h/7d percentages in a pill) / `off`.
-- `plus.usage.dataLayer` off hides the topbar entirely and issues no request.
-- `plus.usage.tokPerSecond` (default on): streaming speed, derived by the
-  data layer from cumulative output-token samples the caller forwards.
+- `plus.usage.topbar`:
+  - `rings` (default, E5 1:1): mounts `PlusComposerQuotaRing` (5h/7d concentric
+    dual ring + 288px usage popover) in the composer footer left slot and
+    `PlusComposerContextRing` (context % · live/last-turn `tok/s` + 288px stats
+    popover) in the composer footer right slot before the model picker. The
+    header `PlusUsageTopbar` deduplicates itself and only renders opt-in
+    `MachineLoadRings` when `plus.usage.loadRings` is on.
+  - `capsule` (S3): renders the 5h/7d percentage capsule in `ChatHeader` via
+    `PlusUsageTopbar` and mounts nothing in the composer footer.
+  - `off`: renders nothing in either location.
+- `plus.usage.dataLayer` off hides all E5/S3 surfaces and issues no request or
+  live subscription.
+- `plus.usage.tokPerSecond` (default on): live streaming speed via an isolated
+  `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))`
+  subscription inside `PlusComposerContextRing` (never re-rendering `ChatView`)
+  plus completed last-turn output rate.
 - `plus.usage.loadRings` (default off): CPU / memory / disk rings over the
-  upstream `liveHostResources` source the thread details panel uses; the
-  polling subscription exists only while the switch is on, and the rings
-  hide while the environment is disconnected.
-- `plus.usage.multiAccountBadges` (default on): corner letter badge, shown
-  only when same-driver accounts need telling apart or an account carries an
-  accent color.
-
-Switches are read from the thread environment's `settings.plus` record.
-Hovering (or focusing) the topbar item opens the stats card: per-window
-used/remaining, reset time and countdown, other accounts, context tokens,
-streaming speed, update time and stale state. Clicking refreshes.
+  upstream `liveHostResources` source; hides while disconnected.
+- `plus.usage.multiAccountBadges` (default on): corner letter badge for
+  multi-account disambiguation.
 
 ## Wiring
 
-`ChatView` renders `<PlusUsageTopbar>` into the `ChatHeader` trailing slot,
-passing the active driver, the `ContextWindowSnapshot`
-(`deriveLatestContextWindowSnapshot`) as `context`, and the existing
-streaming state (`phase` + cumulative `outputTokens`) as `streaming`; both
-are forwarded to `usePlusUsage` options. No other upstream surface changes.
+- `ChatComposer` renders `PlusComposerQuotaRing` in its left footer slot and
+  `PlusComposerContextRing` immediately before `ComposerControlsBar`.
+- `ChatView` passes `plusContextWindow={activeContextWindow}` to `ChatComposer`
+  and mounts `PlusUsageTopbar` in `ChatHeader.trailing`.

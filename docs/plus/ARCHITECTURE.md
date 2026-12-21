@@ -1,6 +1,6 @@
 # Tcode-Plus · 架构与开关
 
-日期：2026-12-20｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
 
 ## 扩展点边界
 
@@ -36,23 +36,23 @@
 
 ### 开关注册表（默认值经 @pixel 评审 D1–D8 定版）
 
-| Pack      | 开关                                       | 默认       | 说明                                                                           |
-| --------- | ------------------------------------------ | ---------- | ------------------------------------------------------------------------------ |
-| theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色             |
-| privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                             |
-| workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开           |
-| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：+菜单/常驻权限/思考滑块/速度档默认开；Ultracode 默认关（额度成本提示） |
-| usage     | `plus.usage.dataLayer`（E5+S3 共用）       | 开         | 关则 E5/S3 全隐藏且不采集                                                      |
-| usage     | `plus.usage.topbar`                        | 双环       | 单选：双环（E5）/ 胶囊（S3）/ 关闭；tok/s 开、负载三环关、多账号角标开         |
-| usage     | `plus.usage.workbench`（S3）               | 开         | 入口默认侧栏；三分页（费用/令牌/限额），不做清理页                             |
-| chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                       |
-| chat      | `plus.chat.stepCards`（S5）                | 开         | 命令人话描述开、默认折叠；与 E6 同开时嵌进折叠组                               |
-| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 默认折叠；侧栏联动跟随 E8                                                      |
-| workspace | `plus.workspace.filesExplorer`（E8）       | 开         | 单击默认临时预览、双击保留固定                                                 |
-| workspace | `plus.workspace.launcher`（E9 启动台）     | 开         | 新标签搜索 + 单键启动                                                          |
-| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；托盘隐藏时浮窗跟随隐藏                            |
-| workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                     |
-| workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 与侧栏搜索拆开，可只留其一                                                     |
+| Pack      | 开关                                       | 默认       | 说明                                                                                        |
+| --------- | ------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------- |
+| theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                          |
+| privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                          |
+| workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                        |
+| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：圆形+菜单/左下常驻权限/合一模型滑块/速度档默认开；Ultracode 默认关（额度成本提示）  |
+| usage     | `plus.usage.dataLayer`（E5+S3 共用）       | 开         | 关则 E5/S3 全隐藏且不采集                                                                   |
+| usage     | `plus.usage.topbar`                        | 双环       | 单选：底栏双环+上下文/tok/s（E5，顶栏去重）/ 顶栏胶囊（S3）/ 关闭；负载三环关、多账号角标开 |
+| usage     | `plus.usage.workbench`（S3）               | 开         | 入口默认侧栏；三分页（费用/令牌/限额），不做清理页                                          |
+| chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                                    |
+| chat      | `plus.chat.stepCards`（S5）                | 开         | 命令人话描述开、默认折叠；与 E6 同开时嵌进折叠组                                            |
+| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 默认折叠；侧栏联动跟随 E8                                                                   |
+| workspace | `plus.workspace.filesExplorer`（E8）       | 开         | 单击默认临时预览、双击保留固定                                                              |
+| workspace | `plus.workspace.launcher`（E9 启动台）     | 开         | 新标签搜索 + 单键启动                                                                       |
+| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；托盘隐藏时浮窗跟随隐藏                                         |
+| workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                                  |
+| workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 与侧栏搜索拆开，可只留其一                                                                  |
 
 ## 视觉令牌契约（M3 前置交付，先于任何特性）
 

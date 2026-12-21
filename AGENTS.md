@@ -158,7 +158,7 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ---
 
-## Tcode-Plus 增补区（Plus additions, 2026-12-21, v0.1.17-plus.3）
+## Tcode-Plus 增补区（Plus additions, 2026-12-21, v0.1.17-plus.5）
 
 > 本节为 Tcode-Plus fork 的增补规范，与上文上游内容冲突时以本节为准；
 > 上游原文不改写，同步上游时保留本节。详细规范见 `docs/plus/`：
@@ -197,12 +197,18 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
   不改上游 schema；PR 标注上游冲突面与回退验证。
 - Plus 组件读开关走 environment `settings.plus` + `isPlusEnabled`，
   不用 `useScopedSettings()`（Provider 外抛错）。
-- **外部引入特性 1:1 还原（以 E4 `PlusUnifiedModelControls` 为标杆）**：
+- **外部引入特性 1:1 还原（以 E4 + E5 为标杆）**：
   后续新版本推进中，凡引入或升级外部项目（`t3code-enhancer` / `stardust` 等）
-  的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐容器形态、控件质感、
-  语义配色与交互闭环**（不得降级成简陋替代或与上游控件重复堆叠）；同时遵守
-  独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套 + 禁持续重绘动画。
-  交付必附原项目效果核对及本机实时运行态明/暗双模截图（含局部特写）。
+  的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐容器形态、落位顺序、
+  控件质感、语义配色与交互闭环**（不得降级成简陋替代或与上游控件重复堆叠）；
+  同时遵守独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套 + 禁持续重绘动画
+  - 流式统计隔离订阅（不拖累 `quietThreadAtom`）。已落盘标杆：
+    E4（`PlusUnifiedModelControls` 合一模型/滑块面板 + 左下 `PlusResidentPermissions`
+    胶囊/288px 审批卡 + 30px 圆形 `+`）与 E5（左下 5h/7d 同心双环
+    `PlusComposerQuotaRing` + 右下上下文占比/隔离订阅 `tok/s`
+    `PlusComposerContextRing` + 顶栏去重）。其余特性（E6/E7/E8/E9/E10/S3/S5）
+    在后续版本按同标杆逐项对标核验；交付必附原项目效果核对及本机实时运行态
+    明/暗双模截图（含局部特写与窄窗收折）。
 
 ### 构建与发布
 
