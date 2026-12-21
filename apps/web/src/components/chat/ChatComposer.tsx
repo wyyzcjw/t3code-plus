@@ -405,6 +405,7 @@ import {
   withCjkTriggerLeadingSpace,
 } from "@t3tools/shared/plus/cjkComposerTrigger";
 import { isPlusEnabled, resolvePlusValue } from "../../plus/registry";
+import { resolveStandaloneCitationReplacement } from "../../plus/citations/PlusCitationRow";
 import {
   PlusComposerContextRing,
   PlusComposerQuotaRing,
@@ -3556,6 +3557,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     position: "cursor" | "end",
     options?: {
       ensureLeadingBoundary?: boolean;
+      ensureLeadingNewline?: boolean;
       citationCommentAnchor?: AssistantCitationSourceAnchor;
       reservedDraftKey?: string;
       clipboardPaste?: PastedComposerClipboard;
@@ -3575,8 +3577,33 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     const prompt = promptRef.current;
     const cursor = position === "cursor" ? readLiveComposerSelection().start : prompt.length;
-    const boundary = options?.ensureLeadingBoundary ? leadingBoundary(prompt, cursor) : "";
     const rangeEnd = extendReplacementRangeForTrailingSpace(prompt, cursor, text);
+    if (options?.ensureLeadingNewline) {
+      const edit = resolveStandaloneCitationReplacement(prompt, cursor, text);
+      return applyPromptReplacement(
+        edit.start,
+        rangeEnd,
+        edit.text,
+        options.citationCommentAnchor
+          ? {
+              citationComment: {
+                start: edit.citationStart,
+                sourceAnchor: options.citationCommentAnchor,
+                insertedSpaces: {
+                  before: false,
+                  after: rangeEnd === cursor,
+                  beforeNewline: edit.beforeNewline,
+                  replacedBefore: edit.replacedBefore,
+                },
+              },
+              focusEditorAfterReplace: false,
+            }
+          : options.focus === false
+            ? { focusEditorAfterReplace: false }
+            : undefined,
+      );
+    }
+    const boundary = options?.ensureLeadingBoundary ? leadingBoundary(prompt, cursor) : "";
     return applyPromptReplacement(
       cursor,
       rangeEnd,
@@ -4508,12 +4535,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         return insertComposerTextAtEndStable(paste.text);
       },
-      citeAssistantText: (citation, sourceAnchor) =>
-        insertComposerTextStable(
+      citeAssistantText: (citation, sourceAnchor) => {
+        const citationRowsEnabled = isPlusEnabled(settings.plus, "plus.chat.citationRows");
+        return insertComposerTextStable(
           formatAssistantCitationForComposer(citation, citation.comment),
           "cursor",
-          { ensureLeadingBoundary: true, citationCommentAnchor: sourceAnchor },
-        ),
+          {
+            ensureLeadingBoundary: !citationRowsEnabled,
+            ensureLeadingNewline: citationRowsEnabled,
+            citationCommentAnchor: sourceAnchor,
+          },
+        );
+      },
       replyToResponse: (response) => {
         // An open question owns the composer, and its answer would not carry the reply.
         if (speechInput.freezesEditor || pendingUserInputs.length > 0 || projectSelectionRequired)

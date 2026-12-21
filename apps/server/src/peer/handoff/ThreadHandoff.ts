@@ -11,6 +11,7 @@ import {
   type OrchestrationV2ThreadHandoff,
   type OrchestratorMcpImportedMessage,
   type ProjectId,
+  type RepositoryIdentity,
   type RuntimeMode,
   type ThreadGroup,
   type ThreadHandoffOption,
@@ -48,6 +49,8 @@ import * as TaskFolders from "../../workspace/TaskFolders.ts";
 import { projectFolders } from "../../workspace/WorkspaceFolders.ts";
 import * as PeerForwarding from "../PeerForwarding.ts";
 import * as PeerLinks from "../PeerLinks.ts";
+import { matchProjectsByRepositoryIdentity } from "@t3tools/shared/plus/repositoryIdentityMatch";
+import * as ServerSettings from "../../serverSettings.ts";
 import * as HandoffGit from "./HandoffGit.ts";
 import * as HandoffScratch from "./HandoffScratch.ts";
 
@@ -328,38 +331,56 @@ const make = Effect.gen(function* () {
       Effect.orElseSucceed(() => undefined),
     );
     // The project's own identity reads blank while its cache is cold.
-    const key =
+    const localIdentity =
       here === undefined
-        ? undefined
-        : (yield* repositoryIdentities
+        ? null
+        : yield* repositoryIdentities
             .resolve(here.workspaceRoot)
-            .pipe(Effect.orElseSucceed(() => null)))?.canonicalKey;
-    if (key === undefined) {
+            .pipe(Effect.orElseSucceed(() => null));
+    const key = localIdentity?.canonicalKey;
+    if (localIdentity === null || key === undefined) {
       return {
         projectId: null,
         projectSelectionRequired: true,
         reason: "Choose the destination project for this thread.",
       } as const;
     }
-    const matchesById = new Map<ProjectId, ThreadHandoffProjectChoice>();
+    const serverSettingsOption = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+    const multiRemoteEnabled = yield* Option.match(serverSettingsOption, {
+      onNone: () => Effect.succeed(true),
+      onSome: (service) =>
+        service.getSettings.pipe(
+          Effect.map((current) => current.plus["plus.workspace.multiRemoteMatch"] !== false),
+          Effect.orElseSucceed(() => true),
+        ),
+    });
+    const remoteProjects: Array<
+      ThreadHandoffProjectChoice & {
+        readonly repositoryIdentity?: RepositoryIdentity | null | undefined;
+      }
+    > = [];
     let cursor: number | null = 0;
     while (cursor !== null) {
       const page: {
         readonly projects: ReadonlyArray<
           ThreadHandoffProjectChoice & {
-            readonly repositoryIdentity?: { readonly canonicalKey: string } | null | undefined;
+            readonly repositoryIdentity?: RepositoryIdentity | null | undefined;
           }
         >;
         readonly nextCursor: number | null;
       } = yield* forwarding
         .call(scope, ProjectToolkit.tools.t3_project_list, environmentId, { limit: 100, cursor })
         .pipe(Effect.mapError(fromRemote));
-      for (const { id, title, workspaceRoot, repositoryIdentity } of page.projects) {
-        if (repositoryIdentity?.canonicalKey === key) {
-          matchesById.set(id, { id, title, workspaceRoot });
-        }
-      }
+      remoteProjects.push(...page.projects);
       cursor = page.nextCursor;
+    }
+    const matchesById = new Map<ProjectId, ThreadHandoffProjectChoice>();
+    for (const { id, title, workspaceRoot } of matchProjectsByRepositoryIdentity(
+      remoteProjects,
+      localIdentity,
+      { multiRemote: multiRemoteEnabled },
+    )) {
+      matchesById.set(id, { id, title, workspaceRoot });
     }
     const matches = [...matchesById.values()];
     if (matches.length === 1) return { projectId: matches[0]!.id, reason: null } as const;

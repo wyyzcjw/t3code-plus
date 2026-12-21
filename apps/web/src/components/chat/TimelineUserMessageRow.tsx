@@ -24,6 +24,7 @@ import { useEnvironment, useEnvironmentMachines } from "../../state/environments
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
+import { usePlusFlag } from "~/plus/usePlusFlag";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import { memo, use, useState, type ReactNode } from "react";
@@ -485,8 +486,17 @@ function AutomationMessageRow({
     text.trim().split(/\r?\n/, 1)[0] ??
     "";
 
+  const multiRemoteEnabled = usePlusFlag(
+    ctx.activeThreadEnvironmentId,
+    "plus.workspace.multiRemoteMatch",
+  );
+  const hidePromptLinksFlag = usePlusFlag(
+    ctx.activeThreadEnvironmentId,
+    "plus.workspace.hideHostedPromptLinks",
+  );
+  const hideHostedPromptLinks = multiRemoteEnabled && hidePromptLinksFlag;
   const revertTurnCount = row.revertTurnCount;
-  const promptLink = promptLinkFor(text);
+  const promptLink = hideHostedPromptLinks ? null : promptLinkFor(text);
   // Find reads the DOM, so a folded prompt stays mounted but hidden while find is open.
   const bodyMounted = expanded || ctx.findActive;
 
@@ -810,7 +820,16 @@ function UserTimelineRow({
     resolvedContext.text,
     (reference) => reference.label,
   );
-  const promptLink = promptLinkFor(plainText);
+  const multiRemoteEnabled = usePlusFlag(
+    ctx.activeThreadEnvironmentId,
+    "plus.workspace.multiRemoteMatch",
+  );
+  const hidePromptLinksFlag = usePlusFlag(
+    ctx.activeThreadEnvironmentId,
+    "plus.workspace.hideHostedPromptLinks",
+  );
+  const hideHostedPromptLinks = multiRemoteEnabled && hidePromptLinksFlag;
+  const promptLink = hideHostedPromptLinks ? null : promptLinkFor(plainText);
   const foldSummary = folded
     ? composerFileLinksToPlainText(
         plainText

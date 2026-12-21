@@ -24,6 +24,7 @@ import {
   antigravityUserSkillDirectories,
   resolveAntigravityUserHome,
 } from "./Drivers/AntigravitySkills.ts";
+import { syncAntigravityGlobalMcpConfig } from "../plus/antigravity/mcpProfile.ts";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";
@@ -624,6 +625,8 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
   readonly platform?: NodeJS.Platform;
   readonly auth?: AntigravityAuthConfig;
   readonly userHome?: string;
+  readonly plusMcpReuse?: boolean;
+  readonly skipUserConfigSync?: boolean;
 }) {
   const auth = input.auth ?? ANTIGRAVITY_PERSONAL_AUTH;
   const fs = yield* FileSystem.FileSystem;
@@ -740,22 +743,31 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
         authSupportError("The Antigravity profile settings could not be written."),
       ),
     );
-  const skillsSync = yield* syncAntigravityUserSkillsConfig({
-    profileDirectory: geminiHome,
-    userHome,
-  });
-  yield* linkAntigravityUserConfig({
-    profileDirectory: geminiHome,
-    userHome,
-    platform,
-    linkSkillDirectories: skillsSync !== "synced",
-  });
-  if (platform === "win32") {
-    yield* copyAntigravityUserConfigFiles({
+  if (!input.skipUserConfigSync) {
+    const skillsSync = yield* syncAntigravityUserSkillsConfig({
       profileDirectory: geminiHome,
       userHome,
-      clearLegacySkillsCopy: skillsSync !== "failed",
     });
+    yield* linkAntigravityUserConfig({
+      profileDirectory: geminiHome,
+      userHome,
+      platform,
+      linkSkillDirectories: skillsSync !== "synced",
+    });
+    if (platform === "win32") {
+      yield* copyAntigravityUserConfigFiles({
+        profileDirectory: geminiHome,
+        userHome,
+        clearLegacySkillsCopy: skillsSync !== "failed",
+      });
+    }
+    if (input.plusMcpReuse) {
+      yield* syncAntigravityGlobalMcpConfig({
+        profileDirectory: geminiHome,
+        userHome,
+        platform,
+      });
+    }
   }
   return profile;
 });

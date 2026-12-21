@@ -157,6 +157,7 @@ import { SavedSecretChip } from "./chat/SavedSecretChip";
 import { FileTagChipContent } from "./chat/FileTagChip";
 import { SkillChipPopover, skillPopoverDescription } from "./chat/SkillInlineText";
 import { AssistantCitationChip } from "./chat/AssistantCitationChip";
+import { resolveComposerCitationOrdinal } from "~/plus/citations/PlusCitationRow";
 import type { AssistantCitationSpeechTarget } from "./chat/AssistantCitationCommentEditor";
 import { HiddenThreadContext } from "./chat/backgroundThread";
 import {
@@ -291,7 +292,12 @@ type ComposerCitationVoiceDraft = {
   readonly open: () => void;
 };
 
-type CitationInsertedSpaces = { before: boolean; after: boolean };
+type CitationInsertedSpaces = {
+  before: boolean;
+  after: boolean;
+  beforeNewline?: boolean;
+  replacedBefore?: string;
+};
 
 type OpenCitationComment = {
   key: string;
@@ -698,10 +704,27 @@ function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
     const current = doc.nodeAt(pos);
     if (!current) return;
     const end = pos + current.nodeSize;
-    const from = removeOnCancel.before && doc.textBetween(pos - 1, pos) === " " ? pos - 1 : pos;
     const to = removeOnCancel.after && doc.textBetween(end, end + 1) === " " ? end + 1 : end;
-    // A read-only composer (dictation) can still receive a new citation, so Cancel must undo it.
     const chain = editor.chain();
+    if (removeOnCancel.beforeNewline) {
+      const resolved = doc.resolve(pos);
+      const from =
+        resolved.parentOffset === 0 && pos >= 2
+          ? pos - 2
+          : doc.textBetween(pos - 1, pos) === "\n"
+            ? pos - 1
+            : pos;
+      const restore = removeOnCancel.replacedBefore ?? "";
+      const focused = editor.isEditable ? chain.focus() : chain;
+      if (restore) {
+        focused.insertContentAt({ from, to }, restore).run();
+      } else {
+        focused.deleteRange({ from, to }).run();
+      }
+      return;
+    }
+    const from = removeOnCancel.before && doc.textBetween(pos - 1, pos) === " " ? pos - 1 : pos;
+    // A read-only composer (dictation) can still receive a new citation, so Cancel must undo it.
     (editor.isEditable ? chain.focus() : chain).deleteRange({ from, to }).run();
   };
 
@@ -753,6 +776,7 @@ function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
     >
       <AssistantCitationChip
         citation={citation}
+        ordinal={resolveComposerCitationOrdinal(editor.state.doc, nodePos())}
         commentEditor={{
           open: commentTarget !== null,
           sourceAnchor: commentTarget?.sourceAnchor,

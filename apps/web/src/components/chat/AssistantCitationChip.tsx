@@ -37,6 +37,8 @@ import { resolveAssistantCitationCommentDismissal } from "./assistantCitationCom
 import { observeAssistantCitationCommentSource } from "./AssistantCitationSource";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { textDirection } from "~/textDirection";
+import { usePlusFlag } from "~/plus/usePlusFlag";
+import { PlusCitationRow } from "~/plus/citations/PlusCitationRow";
 
 function useCitationSourceLinkProps(citation: AssistantCitation) {
   const navigate = useNavigate();
@@ -221,9 +223,11 @@ export function ResponseReplyCard({
 /** The citation chip in the composer, with its comment editor. */
 export function AssistantCitationChip({
   citation,
+  ordinal,
   commentEditor,
 }: {
   citation: AssistantCitation;
+  ordinal?: number;
   commentEditor?: {
     open: boolean;
     sourceAnchor?: AssistantCitationSourceAnchor | undefined;
@@ -315,6 +319,7 @@ export function AssistantCitationChip({
       }
     : undefined;
   const label = assistantCitationLabel(citation);
+  const citationRowsEnabled = usePlusFlag(citation.environmentId, "plus.chat.citationRows");
   const composerSourceLink = (
     <Link
       {...sourceLinkProps}
@@ -327,6 +332,139 @@ export function AssistantCitationChip({
       </ContextChipLabel>
     </Link>
   );
+  const commentPopover = commentEditor ? (
+    <Popover
+      open={commentEditor.open && !voiceSetupOpen}
+      onOpenChange={(open, eventDetails) => {
+        if (!open && !settleDraftOnClose(eventDetails.reason)) {
+          eventDetails.cancel();
+          return;
+        }
+        commentEditor.onOpenChange(open);
+      }}
+    >
+      <PopoverTrigger
+        aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
+        data-citation-comment-trigger="true"
+        render={<ContextChipAction />}
+      >
+        <PencilIcon aria-hidden="true" />
+      </PopoverTrigger>
+      {commentEditor.open ? (
+        <PopoverPopup
+          // The editor stays mounted while its voice setup dialog replaces the popover.
+          keepMounted
+          {...composerFloatingLayerProps}
+          side={activeSourceAnchor && !activeSourceAnchor.clickedAt ? "bottom" : "top"}
+          align="end"
+          alignOffset={
+            activeSourceAnchor?.clickedAt
+              ? () => -(saveOffset(commentPopupRef.current)?.x ?? 0)
+              : undefined
+          }
+          sideOffset={
+            activeSourceAnchor?.clickedAt
+              ? ({ side, positioner }) => {
+                  const offset = saveOffset(commentPopupRef.current);
+                  if (!offset || side !== "top") return 4;
+                  // If the popup would shift sideways, keep the entire row clear of the pointer.
+                  const right = resolveCommentAnchorRect(activeSourceAnchor).right + offset.x;
+                  return right > view.innerWidth - 8 || right - positioner.width < 8
+                    ? 4
+                    : -offset.y;
+                }
+              : undefined
+          }
+          anchor={popupAnchor}
+          initialFocus={() => {
+            const input = commentInputRef.current;
+            if (input) {
+              input.focus({ preventScroll: true });
+              input.setSelectionRange(input.value.length, input.value.length);
+              // Moving the caret doesn't scroll a long comment to it.
+              input.scrollTop = input.scrollHeight;
+            }
+            return false;
+          }}
+          finalFocus={
+            commentEditor.onRestoreFocus
+              ? () => {
+                  const activeElement = document.activeElement;
+                  if (
+                    activeElement === document.body ||
+                    (activeElement !== null && commentPopupRef.current?.contains(activeElement))
+                  ) {
+                    commentEditor.onRestoreFocus?.();
+                  }
+                  return false;
+                }
+              : undefined
+          }
+          ref={commentPopupRef}
+          aria-label={gt`Edit citation comment`}
+          width="md"
+          padding="compact"
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <AssistantCitationCommentEditor
+            key={serializeAssistantCitation(citation)}
+            citation={citation}
+            inputRef={commentInputRef}
+            editorRef={editorRef}
+            speechTarget={commentEditor.speechTarget}
+            onVoiceSetupOpenChange={setVoiceSetupOpen}
+            onDraftChange={(comment) => {
+              draftCommentRef.current = comment;
+              commentEditor.onDraftChange?.(comment);
+            }}
+            onSubmit={(comment) => {
+              if (!commentEditor.onSave(comment)) return false;
+              commentEditor.onOpenChange(false);
+              return true;
+            }}
+            {...(commentEditor.onSaveAndSend
+              ? {
+                  onSubmitAndSend: (comment: string) => {
+                    if (!commentEditor.onSaveAndSend?.(comment)) return false;
+                    commentEditor.onOpenChange(false);
+                    return true;
+                  },
+                }
+              : {})}
+            onCancel={() => {
+              if (commentEditor.onCancel) {
+                commentEditor.onCancel();
+              } else {
+                commentEditor.onOpenChange(false);
+              }
+            }}
+          />
+        </PopoverPopup>
+      ) : null}
+    </Popover>
+  ) : null;
+
+  if (citationRowsEnabled) {
+    return (
+      <PlusCitationRow
+        citation={citation}
+        ordinal={ordinal ?? 1}
+        commentControl={commentPopover}
+        renderSourceLink={(excerpt) => (
+          <Link
+            {...sourceLinkProps}
+            className="inline-flex min-w-0 max-w-full items-baseline text-inherit no-underline hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current rounded-sm"
+            aria-label={gt`View cited assistant text: ${{ label: excerpt }}`}
+          >
+            <span className="max-w-[24em] truncate font-medium" dir={textDirection(excerpt)}>
+              {excerpt}
+            </span>
+          </Link>
+        )}
+      />
+    );
+  }
+
   return (
     <ContextChip
       kind="citation"
@@ -335,117 +473,7 @@ export function AssistantCitationChip({
       data-markdown-copy={serializeAssistantCitation(citation)}
     >
       {composerSourceLink}
-      {commentEditor ? (
-        <Popover
-          open={commentEditor.open && !voiceSetupOpen}
-          onOpenChange={(open, eventDetails) => {
-            if (!open && !settleDraftOnClose(eventDetails.reason)) {
-              eventDetails.cancel();
-              return;
-            }
-            commentEditor.onOpenChange(open);
-          }}
-        >
-          <PopoverTrigger
-            aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
-            data-citation-comment-trigger="true"
-            render={<ContextChipAction />}
-          >
-            <PencilIcon aria-hidden="true" />
-          </PopoverTrigger>
-          {commentEditor.open ? (
-            <PopoverPopup
-              // The editor stays mounted while its voice setup dialog replaces the popover.
-              keepMounted
-              {...composerFloatingLayerProps}
-              side={activeSourceAnchor && !activeSourceAnchor.clickedAt ? "bottom" : "top"}
-              align="end"
-              alignOffset={
-                activeSourceAnchor?.clickedAt
-                  ? () => -(saveOffset(commentPopupRef.current)?.x ?? 0)
-                  : undefined
-              }
-              sideOffset={
-                activeSourceAnchor?.clickedAt
-                  ? ({ side, positioner }) => {
-                      const offset = saveOffset(commentPopupRef.current);
-                      if (!offset || side !== "top") return 4;
-                      // If the popup would shift sideways, keep the entire row clear of the pointer.
-                      const right = resolveCommentAnchorRect(activeSourceAnchor).right + offset.x;
-                      return right > view.innerWidth - 8 || right - positioner.width < 8
-                        ? 4
-                        : -offset.y;
-                    }
-                  : undefined
-              }
-              anchor={popupAnchor}
-              initialFocus={() => {
-                const input = commentInputRef.current;
-                if (input) {
-                  input.focus({ preventScroll: true });
-                  input.setSelectionRange(input.value.length, input.value.length);
-                  // Moving the caret doesn't scroll a long comment to it.
-                  input.scrollTop = input.scrollHeight;
-                }
-                return false;
-              }}
-              finalFocus={
-                commentEditor.onRestoreFocus
-                  ? () => {
-                      const activeElement = document.activeElement;
-                      if (
-                        activeElement === document.body ||
-                        (activeElement !== null && commentPopupRef.current?.contains(activeElement))
-                      ) {
-                        commentEditor.onRestoreFocus?.();
-                      }
-                      return false;
-                    }
-                  : undefined
-              }
-              ref={commentPopupRef}
-              aria-label={gt`Edit citation comment`}
-              width="md"
-              padding="compact"
-              onPointerDown={(event) => event.stopPropagation()}
-            >
-              <AssistantCitationCommentEditor
-                key={serializeAssistantCitation(citation)}
-                citation={citation}
-                inputRef={commentInputRef}
-                editorRef={editorRef}
-                speechTarget={commentEditor.speechTarget}
-                onVoiceSetupOpenChange={setVoiceSetupOpen}
-                onDraftChange={(comment) => {
-                  draftCommentRef.current = comment;
-                  commentEditor.onDraftChange?.(comment);
-                }}
-                onSubmit={(comment) => {
-                  if (!commentEditor.onSave(comment)) return false;
-                  commentEditor.onOpenChange(false);
-                  return true;
-                }}
-                {...(commentEditor.onSaveAndSend
-                  ? {
-                      onSubmitAndSend: (comment: string) => {
-                        if (!commentEditor.onSaveAndSend?.(comment)) return false;
-                        commentEditor.onOpenChange(false);
-                        return true;
-                      },
-                    }
-                  : {})}
-                onCancel={() => {
-                  if (commentEditor.onCancel) {
-                    commentEditor.onCancel();
-                  } else {
-                    commentEditor.onOpenChange(false);
-                  }
-                }}
-              />
-            </PopoverPopup>
-          ) : null}
-        </Popover>
-      ) : null}
+      {commentPopover}
     </ContextChip>
   );
 }

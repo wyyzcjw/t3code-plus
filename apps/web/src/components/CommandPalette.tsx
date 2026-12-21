@@ -125,6 +125,7 @@ import {
   copyPromptLink,
   promptLinkRepositoryOf,
 } from "./promptLinks/copyPromptLink";
+import { usePlusFlag } from "~/plus/usePlusFlag";
 import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
@@ -1755,9 +1756,19 @@ function OpenCommandPaletteDialog(props: {
           threadModelSelection: activeThread?.modelSelection ?? null,
           threadStarted: threadHasStarted(activeThread),
         };
-  const plainPromptLink = promptLinkInput
-    ? composerPromptLink({ ...promptLinkInput, providers: [], withContext: false })
-    : null;
+  const multiRemoteEnabled = usePlusFlag(
+    promptLinkProjectRef?.environmentId ?? null,
+    "plus.workspace.multiRemoteMatch",
+  );
+  const hidePromptLinksFlag = usePlusFlag(
+    promptLinkProjectRef?.environmentId ?? null,
+    "plus.workspace.hideHostedPromptLinks",
+  );
+  const hideHostedPromptLinks = multiRemoteEnabled && hidePromptLinksFlag;
+  const plainPromptLink =
+    !hideHostedPromptLinks && promptLinkInput
+      ? composerPromptLink({ ...promptLinkInput, providers: [], withContext: false })
+      : null;
   if (promptLinkInput !== null && plainPromptLink !== null) {
     actionItems.push({
       kind: "action",

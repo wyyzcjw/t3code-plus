@@ -93,6 +93,8 @@ import {
   type ProviderSubagentStatus,
 } from "@t3tools/client-runtime/state/thread-execution";
 import { formatModelSlugName, resolveSelectableModel } from "@t3tools/shared/model";
+import { buildStandaloneCitationInsertion } from "@t3tools/shared/plus/citationRows";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { AuthOrchestrationOperateScope, isProviderNativeSubagentThread } from "@t3tools/contracts";
 import { getQueuedRunEdit, type QueuedRunEdit } from "../../state/queued-run-edit";
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
@@ -1675,11 +1677,33 @@ function ThreadDetailBody(
     !props.isSavingQueuedEdit &&
     !props.draftMode?.interactionLocked &&
     pendingSendOwnerKey !== props.composerDraftKey;
+  const citationRowsEnabled = useMobileFlag("plus.chat.citationRows", props.environmentId);
   const handleCiteAssistantText = (citation: AssistantCitation) => {
     if (!canCiteAssistantText || props.composerDraftKey === null) return;
     const target = captureComposerDraftInsertion(props.composerDraftKey);
+    const token = serializeAssistantCitation(citation);
+    if (citationRowsEnabled) {
+      const merged = buildStandaloneCitationInsertion({
+        text: target.text.slice(0, target.start) + target.text.slice(target.end),
+        caret: target.start,
+        token: `${token} `,
+      });
+      if (!assistantCitationDraftWithinLimit(merged.text)) {
+        Dialog.alert(
+          gt`Could not add quote`,
+          gt`This quote would make the message too long to send. Shorten the draft or select less text.`,
+        );
+        return;
+      }
+      props.onChangeDraftMessage(merged.text);
+      requestAnimationFrame(() => {
+        composerEditorRef.current?.focus();
+        composerEditorRef.current?.setSelection({ start: merged.caret, end: merged.caret });
+      });
+      return;
+    }
     const prefix = target.start > 0 && !/\s/.test(target.text[target.start - 1]!) ? " " : "";
-    const value = `${prefix}${serializeAssistantCitation(citation)} `;
+    const value = `${prefix}${token} `;
     const text = target.text.slice(0, target.start) + value + target.text.slice(target.end);
     if (!assistantCitationDraftWithinLimit(text)) {
       Dialog.alert(

@@ -142,6 +142,14 @@ import {
   resolveSelectedProviderEnvironmentId,
 } from "./ProviderSettingsPanel.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  moveProviderInstanceOrder,
+  PLUS_PROVIDER_ORDER_STORAGE_KEY,
+  readProviderInstanceOrder,
+  sortByProviderInstanceOrder,
+} from "@t3tools/shared/plus/providerOrder";
+import { isPlusEnabled, mergePlusValues } from "~/plus/registry";
+import { PlusProviderOrderControls } from "~/plus/settings/PlusProviderOrderControls";
 
 function providerInstanceName(instance: ProviderInstanceConfig): string {
   return (
@@ -821,13 +829,33 @@ export function EnvironmentProviderSettings({
     }
   }
 
+  const providerOrderEnabled = isPlusEnabled(settings.plus, "plus.workspace.providerOrder");
+  const storedProviderOrder = providerOrderEnabled ? readProviderInstanceOrder(settings.plus) : [];
+  const orderedRows = providerOrderEnabled
+    ? sortByProviderInstanceOrder(rows, (row) => row.instanceId, storedProviderOrder)
+    : rows;
   const targetInstanceMissing =
     targetInstanceId !== undefined &&
     selectedInstanceId === targetInstanceId &&
-    !rows.some((row) => row.instanceId === targetInstanceId);
+    !orderedRows.some((row) => row.instanceId === targetInstanceId);
   const selectedRow =
-    rows.find((row) => row.instanceId === selectedInstanceId) ??
-    (targetInstanceMissing ? null : (rows[0] ?? null));
+    orderedRows.find((row) => row.instanceId === selectedInstanceId) ??
+    (targetInstanceMissing ? null : (orderedRows[0] ?? null));
+  const selectedRowIndex = selectedRow
+    ? orderedRows.findIndex((row) => row.instanceId === selectedRow.instanceId)
+    : -1;
+  const moveSelectedProvider = (direction: "up" | "down") => {
+    if (!selectedRow || !providerOrderEnabled || readOnly) return;
+    const nextOrder = moveProviderInstanceOrder(
+      orderedRows.map((row) => row.instanceId),
+      storedProviderOrder,
+      selectedRow.instanceId,
+      direction,
+    );
+    updateSettings({
+      plus: mergePlusValues(settings.plus, { [PLUS_PROVIDER_ORDER_STORAGE_KEY]: nextOrder }),
+    });
+  };
 
   const persistInstance = async (
     instanceId: ProviderInstanceId,
@@ -1048,25 +1076,36 @@ export function EnvironmentProviderSettings({
         {...searchableSetting("providers")}
         variant="plain"
         titleAction={
-          canAddProvider ? (
-            <SharedTooltipTrigger
-              render={
-                <Button
-                  size="icon-xs"
-                  variant="ghost-muted"
-                  onClick={() => setIsAddInstanceDialogOpen(true)}
-                  aria-label={gt`Add provider`}
-                >
-                  <PlusIcon />
-                </Button>
-              }
-              label={
-                <>
-                  <T>Add provider</T>
-                </>
-              }
-            />
-          ) : null
+          <div className="inline-flex items-center gap-0.5">
+            {providerOrderEnabled && !readOnly && orderedRows.length > 1 && selectedRow ? (
+              <PlusProviderOrderControls
+                canMoveUp={selectedRowIndex > 0}
+                canMoveDown={selectedRowIndex >= 0 && selectedRowIndex < orderedRows.length - 1}
+                disabled={readOnly}
+                onMoveUp={() => moveSelectedProvider("up")}
+                onMoveDown={() => moveSelectedProvider("down")}
+              />
+            ) : null}
+            {canAddProvider ? (
+              <SharedTooltipTrigger
+                render={
+                  <Button
+                    size="icon-xs"
+                    variant="ghost-muted"
+                    onClick={() => setIsAddInstanceDialogOpen(true)}
+                    aria-label={gt`Add provider`}
+                  >
+                    <PlusIcon />
+                  </Button>
+                }
+                label={
+                  <>
+                    <T>Add provider</T>
+                  </>
+                }
+              />
+            ) : null}
+          </div>
         }
         headerAction={
           // The ghost button's padding would inset its label, so pull the text to the card edge.
@@ -1128,7 +1167,7 @@ export function EnvironmentProviderSettings({
               className="@min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-1"
             >
               <div className="divide-y divide-border/50">
-                {rows.map((row) => renderProviderInstance(row, "list"))}
+                {orderedRows.map((row) => renderProviderInstance(row, "list"))}
                 {canAddProvider ? (
                   <button
                     type="button"

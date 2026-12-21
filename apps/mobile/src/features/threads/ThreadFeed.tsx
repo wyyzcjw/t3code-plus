@@ -536,6 +536,9 @@ function UserMessageCopyButton(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
+  const multiRemoteEnabled = useMobileFlag("plus.workspace.multiRemoteMatch", null);
+  const hidePromptLinksFlag = useMobileFlag("plus.workspace.hideHostedPromptLinks", null);
+  const hideHostedPromptLinks = multiRemoteEnabled && hidePromptLinksFlag;
   const button = (
     <CopyTextButton
       accessibilityLabel={gt`Copy message`}
@@ -549,6 +552,7 @@ function UserMessageCopyButton(props: {
   );
   const linkText = replaceComposerContextReferences(props.text, (reference) => reference.label);
   if (
+    hideHostedPromptLinks ||
     linkText.length > PROMPT_LINK_MAX_PROMPT_LENGTH ||
     sanitizeLinkedPrompt(linkText).text.length === 0
   ) {

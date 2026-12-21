@@ -19,6 +19,11 @@ import {
   resolveReportedProviderEnabled,
 } from "@t3tools/contracts";
 import { normalizeSelectionOptions } from "@t3tools/shared/model";
+import {
+  isPlusProviderOrderEnabled,
+  readProviderInstanceOrder,
+  sortByProviderInstanceOrder,
+} from "@t3tools/shared/plus/providerOrder";
 import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
 import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
 import { resolveUnstartedThreadModelSelection } from "@t3tools/client-runtime/state/unstarted-thread-model";
@@ -445,7 +450,15 @@ function computeModelOptions(
     };
   };
 
-  for (const provider of config?.providers ?? []) {
+  const providerOrder = isPlusProviderOrderEnabled(config?.settings?.plus)
+    ? readProviderInstanceOrder(config?.settings?.plus)
+    : [];
+  const orderedProviders = sortByProviderInstanceOrder(
+    config?.providers ?? [],
+    (provider) => provider.instanceId,
+    providerOrder,
+  );
+  for (const provider of orderedProviders) {
     if (
       !matchesLockedProvider(provider) ||
       isDriverDisallowed(config, provider.driver) ||

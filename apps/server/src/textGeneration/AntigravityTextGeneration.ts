@@ -25,6 +25,7 @@ import { collectSessionConfigOptionValues } from "@t3tools/provider-acp/server/r
 import * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 
 import { isAntigravityTextGenerationAvailable } from "../provider/acp/AntigravityConfig.ts";
+import { hasAntigravityGlobalHooks } from "../plus/antigravity/mcpProfile.ts";
 export { isAntigravityTextGenerationAvailable };
 
 const ANTIGRAVITY_TIMEOUT_MS = 180_000;
@@ -58,9 +59,12 @@ type AntigravityTextRuntime = Pick<
 
 export interface AntigravityTextGenerationOptions {
   readonly profileDirectory: string;
+  /** Optional isolated helper profile directory used when T23 MCP reuse is enabled. */
+  readonly resolveHelperProfileDirectory?: Effect.Effect<string | undefined>;
   readonly defaultModel?: Effect.Effect<string | undefined>;
   readonly makeRuntime: (
     cwd: string,
+    overrideProfileDirectory?: string,
   ) => Effect.Effect<AntigravityTextRuntime, AcpError | ProviderSetupError, Scope.Scope>;
   readonly withProcess: <A, E, R>(
     stop: Effect.Effect<void>,
@@ -112,7 +116,24 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
       const scope = yield* Scope.make();
       yield* Effect.addFinalizer((exit) => Scope.close(scope, exit));
       const helper = Effect.gen(function* () {
-        if (!(yield* available)) {
+        const helperProfileDirectory = options.resolveHelperProfileDirectory
+          ? yield* options.resolveHelperProfileDirectory.pipe(
+              Effect.orElseSucceed((): string | undefined => undefined),
+            )
+          : undefined;
+        const activeProfileDirectory = helperProfileDirectory ?? options.profileDirectory;
+        const canRun =
+          helperProfileDirectory !== undefined
+            ? !(yield* hasAntigravityGlobalHooks(options.profileDirectory).pipe(
+                Effect.provideService(FileSystem.FileSystem, fs),
+                Effect.provideService(Path.Path, path),
+              )) &&
+              (yield* isAntigravityTextGenerationAvailable(helperProfileDirectory).pipe(
+                Effect.provideService(FileSystem.FileSystem, fs),
+                Effect.provideService(Path.Path, path),
+              ))
+            : yield* available;
+        if (!canRun) {
           return yield* new TextGenerationError({
             operation,
             detail:
@@ -124,7 +145,7 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
         let sessionId: string | undefined;
         yield* Effect.addFinalizer(() =>
           removeAntigravitySessionFiles({
-            profileDirectory: options.profileDirectory,
+            profileDirectory: activeProfileDirectory,
             sessionId,
             cwd,
           }).pipe(
@@ -134,7 +155,7 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
         );
 
         const rawResult = yield* Effect.gen(function* () {
-          const runtime = yield* options.makeRuntime(cwd);
+          const runtime = yield* options.makeRuntime(cwd, helperProfileDirectory);
           yield* runtime.getEvents().pipe(
             Stream.runForEach((event) =>
               event._tag === "EventStreamBarrier"

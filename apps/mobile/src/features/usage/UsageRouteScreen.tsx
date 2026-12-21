@@ -206,6 +206,7 @@ function UsageScreen(props: {
 
   const [refreshingUsage, setRefreshingUsage] = useState(false);
   const refreshingRef = useRef(false);
+  const plusOverview = useMobileFlag("plus.usage.overviewEnhancements", null);
   const showingLimits = view === "limits";
   const metric: UsageChartMetric = view === "tokens" ? "tokens" : "cost";
   const progress = usageProgress(
@@ -373,7 +374,7 @@ function UsageScreen(props: {
                   {hiddenProviders.has("codex") ? null : (
                     <ChatGptUsageSummary selectedEnvironmentIds={selectedEnvironmentIds} />
                   )}
-                  {merged.duplicateSources.length > 0 ? (
+                  {!plusOverview && merged.duplicateSources.length > 0 ? (
                     <Text className="text-sm text-foreground-muted">
                       <T>
                         Counted once across environments sharing a transcript directory:{" "}

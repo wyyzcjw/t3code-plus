@@ -66,6 +66,8 @@ import * as AntigravityInstallation from "../AntigravityInstallation.ts";
 import { isLauncherExecutable } from "../localBinaryProbe.ts";
 import { brokenRuntimeError } from "../providerCompatibility.ts";
 import * as AntigravityUsage from "./AntigravityUsage.ts";
+import * as ServerSettings from "../../serverSettings.ts";
+import { prepareAntigravityHelperProfile } from "../../plus/antigravity/mcpProfile.ts";
 import {
   antigravityAuthConfigIssue,
   antigravityAuthLabel,
@@ -623,10 +625,21 @@ export const AntigravityDriver: ProviderDriver<
         }),
     });
 
+    const serverSettingsOption = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+    const isPlusAntigravityMcpReuseEnabled = Option.match(serverSettingsOption, {
+      onNone: () => Effect.succeed(false),
+      onSome: (service) =>
+        service.getSettings.pipe(
+          Effect.map((current) => current.plus["plus.agent.antigravityMcpReuse"] !== false),
+          Effect.orElseSucceed(() => false),
+        ),
+    });
+
     const prepareSpawn = Effect.fn("AntigravityDriver.prepareSpawn")(function* (
       cwd: string,
       baseEnv: NodeJS.ProcessEnv,
       profileMcpLogFile?: string,
+      overrideProfileDirectory?: string,
     ): Effect.fn.Return<
       {
         readonly executable: AntigravityInstallation.AntigravityExecutable;
@@ -655,11 +668,16 @@ export const AntigravityDriver: ProviderDriver<
             }),
         ),
       );
+      const isIsolatedHelper = overrideProfileDirectory !== undefined;
+      const plusMcpReuse = isIsolatedHelper ? false : yield* isPlusAntigravityMcpReuseEnabled;
+      const targetProfileDirectory = overrideProfileDirectory ?? profileDirectory;
       const profile = yield* prepareAntigravityProfile({
-        profileDirectory,
+        profileDirectory: targetProfileDirectory,
         baseEnv: processEnvironment,
         auth,
         userHome,
+        plusMcpReuse,
+        skipUserConfigSync: isIsolatedHelper,
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
@@ -677,11 +695,13 @@ export const AntigravityDriver: ProviderDriver<
       );
       // Read after the profile is prepared: on Windows that copies the user's current mcp_config.json.
       const { readAntigravityProfileMcpNames } = yield* loadAcpSupport;
-      const profileMcpNames = yield* readAntigravityProfileMcpNames(profileDirectory).pipe(
-        Effect.provideService(FileSystem.FileSystem, fileSystem),
-        Effect.provideService(Path.Path, path),
-        Effect.orElseSucceed((): ReadonlyArray<string> => []),
-      );
+      const profileMcpNames = isIsolatedHelper
+        ? ([] as ReadonlyArray<string>)
+        : yield* readAntigravityProfileMcpNames(targetProfileDirectory).pipe(
+            Effect.provideService(FileSystem.FileSystem, fileSystem),
+            Effect.provideService(Path.Path, path),
+            Effect.orElseSucceed((): ReadonlyArray<string> => []),
+          );
       const logFile =
         profileMcpLogFile === undefined
           ? undefined
@@ -757,7 +777,7 @@ export const AntigravityDriver: ProviderDriver<
       | undefined;
 
     const makeRuntime = Effect.fn("AntigravityDriver.makeRuntime")(function* (
-      input: AntigravityAdapterRuntimeInput,
+      input: AntigravityAdapterRuntimeInput & { readonly overrideProfileDirectory?: string },
     ): Effect.fn.Return<
       AcpSessionRuntime.AcpSessionRuntime["Service"],
       AcpErrors.AcpError | ProviderSetupError,
@@ -765,13 +785,19 @@ export const AntigravityDriver: ProviderDriver<
     > {
       // `buildAntigravityAcpSpawnInput` sets `extendEnv: false`, so thread variables only reach the
       // agent's shell through `baseEnv`.
-      const { processEnvironment: threadEnvironment, profileMcpLogFile, ...runtimeInput } = input;
+      const {
+        processEnvironment: threadEnvironment,
+        profileMcpLogFile,
+        overrideProfileDirectory,
+        ...runtimeInput
+      } = input;
       const { executable, spawn, profileMcpNames } = yield* prepareSpawn(
         runtimeInput.cwd,
         threadEnvironment === undefined
           ? processEnvironment
           : { ...processEnvironment, ...threadEnvironment },
         profileMcpLogFile,
+        overrideProfileDirectory,
       );
       const { makeAntigravityAcpRuntime } = yield* loadAcpSupport;
       const runtime = yield* makeAntigravityAcpRuntime({
@@ -1264,12 +1290,28 @@ export const AntigravityDriver: ProviderDriver<
         Effect.flatMap(({ makeAntigravityTextGeneration }) =>
           makeAntigravityTextGeneration({
             profileDirectory,
+            resolveHelperProfileDirectory: isPlusAntigravityMcpReuseEnabled.pipe(
+              Effect.flatMap((enabled) =>
+                enabled
+                  ? prepareAntigravityHelperProfile({
+                      sourceProfileDirectory: profileDirectory,
+                      platform: hostPlatform,
+                    }).pipe(
+                      Effect.provideService(FileSystem.FileSystem, fileSystem),
+                      Effect.provideService(Path.Path, path),
+                      Effect.map((dir): string | undefined => dir),
+                      Effect.orElseSucceed((): string | undefined => undefined),
+                    )
+                  : Effect.undefined,
+              ),
+            ),
             defaultModel,
             withProcess: authFlow.withProcess,
-            makeRuntime: (cwd) =>
+            makeRuntime: (cwd, overrideProfileDirectory) =>
               makeRuntime({
                 cwd,
                 mcpServers: [],
+                ...(overrideProfileDirectory === undefined ? {} : { overrideProfileDirectory }),
               }),
           }),
         ),

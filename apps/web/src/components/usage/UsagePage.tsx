@@ -94,6 +94,16 @@ import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
 import { UsageShareBar } from "./UsageShareBar";
 import {
+  isExclusiveFilterItemChecked,
+  toggleExclusiveFromAll,
+  toggleExclusiveProviderFilter,
+} from "@t3tools/shared/plus/usageFilter";
+import {
+  buildPlusEnvironmentUsageRows,
+  PlusUsageEnvironmentBreakdownTable,
+  PlusUsageEnvironmentShareBar,
+} from "~/plus/usage-overview/PlusUsageEnvironmentOverview";
+import {
   breakdownHourLabel,
   costTypeSegments,
   modelShare,
@@ -392,6 +402,7 @@ export function UsagePage() {
       ? gt`${{ start: formatDateTimeShort(shownWindow.sinceTime, shownWindow.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(shownWindow.untilTime, shownWindow.timeZone, hour12, locale) }}`
       : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale) }}`;
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
+  const plusOverview = usePlusFlag(null, "plus.usage.overviewEnhancements");
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
   const topbarContent = (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
@@ -411,8 +422,9 @@ export function UsagePage() {
             showUsageStatus={!showingLimits}
             refreshing={refreshingUsage}
             isPartial={isPartial}
-            duplicateSources={merged.duplicateSources}
+            duplicateSources={plusOverview ? [] : merged.duplicateSources}
             contractMismatches={merged.contractMismatches}
+            exclusiveFromAll={plusOverview}
             onOpenModelPrices={() => setPriceDialog({})}
           />
         </WorkspaceBreadcrumbItem>
@@ -420,6 +432,7 @@ export function UsagePage() {
         <WorkspaceBreadcrumbItem current className="min-w-10">
           <UsageProviderFilter
             hiddenProviders={hiddenProviders}
+            exclusiveFromAll={plusOverview}
             onChange={(next) => updatePreferences({ hiddenProviders: next })}
           />
         </WorkspaceBreadcrumbItem>
@@ -654,7 +667,15 @@ function UsageOverview({
   const gt = useGT();
   const locale = useLocale();
   const m = useMessages();
-  const [breakdown, setBreakdown] = useState<"model" | "time">("model");
+  const [breakdown, setBreakdown] = useState<"model" | "time" | "environment">("model");
+  const plusOverview = usePlusFlag(null, "plus.usage.overviewEnhancements");
+  const plusEnvironmentRows = plusOverview
+    ? buildPlusEnvironmentUsageRows(selectedEnvironments, hiddenProviders)
+    : [];
+  const activeBreakdown =
+    breakdown === "environment" && (!plusOverview || plusEnvironmentRows.length < 2)
+      ? "model"
+      : breakdown;
   const shownHourly = shownWindow.resolution === "hour";
   const loading = usageLoading(showingKept, selectedEnvironments, refreshingUsage, hiddenProviders);
   // Copy the primitive; JSX reads of loading.partial would merge all derivations into one compiler cache
@@ -892,11 +913,16 @@ function UsageOverview({
           className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}
         >
           {metric === "tokens" ? (
-            <UsageShareBar
-              label={gt`Tokens by type`}
-              segments={tokenTypeSegments(merged)}
-              format={(value) => formatTokens(value, locale)}
-            />
+            <>
+              <UsageShareBar
+                label={gt`Tokens by type`}
+                segments={tokenTypeSegments(merged)}
+                format={(value) => formatTokens(value, locale)}
+              />
+              {plusOverview ? (
+                <PlusUsageEnvironmentShareBar rows={plusEnvironmentRows} metric="tokens" />
+              ) : null}
+            </>
           ) : (
             <>
               <UsageShareBar
@@ -912,6 +938,9 @@ function UsageOverview({
                   aside={<SpeedPremium premiumUsd={merged.speedCost.premium} />}
                 />
               ) : null}
+              {plusOverview ? (
+                <PlusUsageEnvironmentShareBar rows={plusEnvironmentRows} metric="cost" />
+              ) : null}
             </>
           )}
         </section>
@@ -925,16 +954,21 @@ function UsageOverview({
           <ToggleGroup
             aria-label={gt`Usage breakdown`}
             variant="segmented"
-            value={[breakdown]}
+            value={[activeBreakdown]}
             onValueChange={(next) => {
               const value = next[0];
-              if (value === "model" || value === "time") setBreakdown(value);
+              if (value === "model" || value === "time" || value === "environment") {
+                setBreakdown(value);
+              }
             }}
           >
             {(
               [
                 { value: "model", label: gt`Model` },
                 { value: "time", label: shownHourly ? gt`Hour` : gt`Day` },
+                ...(plusOverview && plusEnvironmentRows.length >= 2
+                  ? [{ value: "environment", label: gt`Environment` }]
+                  : []),
               ] as const
             ).map((option) => (
               <Toggle key={option.value} value={option.value}>
@@ -944,7 +978,13 @@ function UsageOverview({
           </ToggleGroup>
         </div>
 
-        {breakdown === "model" ? (
+        {activeBreakdown === "environment" ? (
+          <PlusUsageEnvironmentBreakdownTable
+            rows={plusEnvironmentRows}
+            metric={metric}
+            loadingClassName={figureClass(loadingPartial)}
+          />
+        ) : activeBreakdown === "model" ? (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-right text-xs text-muted-foreground">
@@ -1231,6 +1271,7 @@ function UsageEnvironmentFilter({
   isPartial,
   duplicateSources,
   contractMismatches,
+  exclusiveFromAll,
   onOpenModelPrices,
 }: {
   readonly environments: readonly EnvironmentUsageStatus[];
@@ -1242,6 +1283,7 @@ function UsageEnvironmentFilter({
   readonly isPartial: boolean;
   readonly duplicateSources: readonly string[];
   readonly contractMismatches: MergedUsage["contractMismatches"];
+  readonly exclusiveFromAll: boolean;
   readonly onOpenModelPrices: () => void;
 }) {
   const gt = useGT();
@@ -1310,9 +1352,10 @@ function UsageEnvironmentFilter({
         </MenuCheckboxItem>
         <MenuSeparator />
         {orderedEnvironments.map((environment, index) => {
-          const checked =
-            selectedEnvironmentIds === null ||
-            selectedEnvironmentIds.has(environment.environmentId);
+          const checked = exclusiveFromAll
+            ? isExclusiveFilterItemChecked(selectedEnvironmentIds, environment.environmentId)
+            : selectedEnvironmentIds === null ||
+              selectedEnvironmentIds.has(environment.environmentId);
           const progress = usageEnvironmentProgress(environment, refreshing);
           const status =
             environment.error !== null
@@ -1345,6 +1388,16 @@ function UsageEnvironmentFilter({
                 checked={checked}
                 closeOnClick={false}
                 onCheckedChange={(nextChecked) => {
+                  if (exclusiveFromAll) {
+                    onSelectionChange(
+                      toggleExclusiveFromAll(
+                        selectedEnvironmentIds,
+                        environment.environmentId,
+                        environments.map((entry) => entry.environmentId),
+                      ),
+                    );
+                    return;
+                  }
                   const next = new Set(selectedEnvironments.map((entry) => entry.environmentId));
                   if (nextChecked) next.add(environment.environmentId);
                   else next.delete(environment.environmentId);
@@ -1405,9 +1458,11 @@ function UsageEnvironmentFilter({
 
 function UsageProviderFilter({
   hiddenProviders,
+  exclusiveFromAll,
   onChange,
 }: {
   readonly hiddenProviders: ReadonlySet<UsageProviderKind>;
+  readonly exclusiveFromAll: boolean;
   readonly onChange: (hiddenProviders: readonly UsageProviderKind[]) => void;
 }) {
   const gt = useGT();
@@ -1448,15 +1503,23 @@ function UsageProviderFilter({
         {PROVIDER_ORDER.map((provider) => (
           <MenuCheckboxItem
             key={provider}
-            checked={!hiddenProviders.has(provider)}
+            checked={
+              exclusiveFromAll
+                ? hiddenProviders.size > 0 && !hiddenProviders.has(provider)
+                : !hiddenProviders.has(provider)
+            }
             closeOnClick={false}
-            onCheckedChange={(checked) =>
+            onCheckedChange={(checked) => {
+              if (exclusiveFromAll) {
+                onChange(toggleExclusiveProviderFilter(hiddenProviders, provider, PROVIDER_ORDER));
+                return;
+              }
               onChange(
                 PROVIDER_ORDER.filter((entry) =>
                   entry === provider ? !checked : hiddenProviders.has(entry),
                 ),
-              )
-            }
+              );
+            }}
           >
             <span className="flex min-w-0 items-center gap-2">
               <ProviderMark provider={provider} className="size-3.5" />

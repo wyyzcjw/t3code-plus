@@ -35,9 +35,11 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as Tool from "effect/ai/Tool";
 import { withExecutedModelNote } from "@t3tools/provider-core/server/subagentProjection";
+import { matchProjectsByRepositoryIdentity } from "@t3tools/shared/plus/repositoryIdentityMatch";
 
 import type * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import { ProjectToolkit } from "../mcp/toolkits/project/tools.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import {
   providerOptionDescriptors,
   resolveInteractionMode,
@@ -199,19 +201,31 @@ const make = Effect.gen(function* () {
     );
     // The project's own identity is a one-minute cache that reads blank when
     // cold, so resolve it here, as the other side's t3_project_list does.
-    const key =
+    const localIdentity =
       here === undefined
-        ? undefined
-        : (yield* repositoryIdentities
+        ? null
+        : yield* repositoryIdentities
             .resolve(here.workspaceRoot)
-            .pipe(Effect.orElseSucceed(() => null)))?.canonicalKey;
-    if (key === undefined) {
+            .pipe(Effect.orElseSucceed(() => null));
+    const key = localIdentity?.canonicalKey;
+    if (localIdentity === null || key === undefined) {
       return yield* new OrchestratorMcpFailure({
         code: "target_required",
         message: "Pass target.projectId: this thread's project has no repository to match there.",
       });
     }
-    const matches: Array<{ readonly id: ProjectId; readonly title: string }> = [];
+    const serverSettingsOption = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+    const multiRemoteEnabled = yield* Option.match(serverSettingsOption, {
+      onNone: () => Effect.succeed(true),
+      onSome: (service) =>
+        service.getSettings.pipe(
+          Effect.map((current) => current.plus["plus.workspace.multiRemoteMatch"] !== false),
+          Effect.orElseSucceed(() => true),
+        ),
+    });
+    const remoteProjects: Array<
+      Tool.Success<typeof ProjectToolkit.tools.t3_project_list>["projects"][number]
+    > = [];
     let cursor: number | null = 0;
     while (cursor !== null) {
       const listed: Tool.Success<typeof ProjectToolkit.tools.t3_project_list> =
@@ -219,11 +233,12 @@ const make = Effect.gen(function* () {
           cursor,
           limit: 100,
         });
-      matches.push(
-        ...listed.projects.filter((project) => project.repositoryIdentity?.canonicalKey === key),
-      );
+      remoteProjects.push(...listed.projects);
       cursor = listed.nextCursor;
     }
+    const matches = matchProjectsByRepositoryIdentity(remoteProjects, localIdentity, {
+      multiRemote: multiRemoteEnabled,
+    });
     if (matches.length === 1) return matches[0]!.id;
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",

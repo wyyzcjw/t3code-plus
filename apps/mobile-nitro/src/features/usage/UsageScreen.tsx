@@ -288,6 +288,8 @@ export function UsageScreen() {
     selectedEnvironmentIds,
   });
 
+  const plusOverview = useAnyNitroPlusFlag("plus.usage.overviewEnhancements");
+
   add("view", viewBlock);
 
   if (showingLimits) {
@@ -307,7 +309,7 @@ export function UsageScreen() {
     if (!hiddenProviders.has("codex")) {
       add("chatgpt", <ChatGptUsageSummary selectedEnvironmentIds={selectedEnvironmentIds} />);
     }
-    if (merged.duplicateSources.length > 0) {
+    if (!plusOverview && merged.duplicateSources.length > 0) {
       add(
         "duplicates",
         <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
