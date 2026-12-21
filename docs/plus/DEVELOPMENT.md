@@ -59,6 +59,12 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 
 ## 已知坑
 
+- 时间线列表中的文件变更可能只含摘要。实机验收要用有检查点的会话展开 Diff，
+  避免只测预填补丁的组件。联动文件侧栏时使用工作区相对路径，打开文件后再读取面板状态。
+  macOS 上 Git 可能把 `/tmp` 和 `/var` 解析到 `/private` 下，判断仓库根目录时仍须排除子目录。
+- 窄窗抽屉会卸载浮窗组件，回停逻辑应放在持续挂载的宿主。检查换边和加号时实际点击，
+  Plus App 主题的内联间距可能覆盖顶栏为固定控件预留的宽度。
+
 - `useScopedSettings()` 在 SettingsScopeProvider 外抛错：Plus 组件统一
   读 environment 的 `settings.plus` + `isPlusEnabled`
   （`useEnvironmentSettings` / `usePrimarySettings` selector）。

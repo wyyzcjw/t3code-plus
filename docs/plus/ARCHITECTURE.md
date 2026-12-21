@@ -70,10 +70,10 @@
 | usage     | `plus.usage.topbar`（E5）                  | 双环       | 底栏双环+上下文/tok/s（E5，顶栏去重）/ 关闭；负载三环关、多账号角标开（旧存 `capsule` 自动回退 `rings`）                                          |
 | chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                                                                                          |
 | chat      | `plus.chat.expandTasks`（Plus）            | 开         | 对话中的任务列表更新自动展开                                                                                                                      |
-| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 默认折叠；侧栏联动跟随 E8                                                                                                                         |
+| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 折叠时不补取详情，展开沿用原始线程和条目来源；E8 关闭时回退上游 Diff                                                                              |
 | workspace | `plus.workspace.filesExplorer`（E8）       | 开         | 单击默认临时预览、双击保留固定                                                                                                                    |
 | workspace | `plus.workspace.launcher`（E9 启动台）     | 开         | 新标签搜索 + 单键启动                                                                                                                             |
-| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；托盘隐藏时浮窗跟随隐藏                                                                                               |
+| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；宿主负责窄窗和关闭时回停，托盘隐藏仅暂时隐藏                                                                         |
 | workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                                                                                        |
 | workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 只控制侧栏底部入口，与侧栏搜索、新建页布局独立                                                                                                    |
 | workspace | `plus.workspace.newChatLayout`（E10）      | 开         | 仅空白草稿使用吸底布局，沿用项目、机器和 Git 控件，发送后回到常规会话布局                                                                         |

@@ -210,8 +210,9 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
     E4（`PlusUnifiedModelControls` 合一模型/滑块面板 + 左下 `PlusResidentPermissions`
     胶囊/288px 审批卡 + 30px 圆形 `+`）与 E5（左下 5h/7d 同心双环
     `PlusComposerQuotaRing` + 右下上下文占比/隔离订阅 `tok/s`
-    `PlusComposerContextRing` + 顶栏去重）。其余特性（E6/E7/E8/E9/E10 侧栏搜索）
-    在后续版本按同标杆逐项对标核验；交付必附原项目效果核对及本机实时运行态
+    `PlusComposerContextRing` + 顶栏去重）。E6–E10（含侧栏搜索）已于 2026-12-22 确认，
+    后续按 `docs/plus/DESIGN.md` 和 `docs/plus/SYNC.md` 复核展开、联动和开关回退。
+    交付必附原项目效果核对及本机实时运行态
     明/暗双模截图（含局部特写与窄窗收折）。
 - **E4 附加面板（已确认）**：圆形 `+` 与展开后的 `PlusComposerAttachMenu` 一起验收。
   以用户实机截图和 enhancer 的 `T3ComposerPlusMenu` 为准，保留面板内搜索、分组结果、
