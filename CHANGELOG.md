@@ -5,6 +5,15 @@ unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.5 — 2026-12-21
+
+1:1 composer & usage alignment with `t3code-enhancer`, plus Tcode-Plus brand polish:
+
+- **E4 Unified model / effort / speed popover**: `PlusUnifiedModelControls` with 288px dual-view card, 30px capsule thinking-depth slider (static blue-violet max-effort highlight, zero continuous repaint), 2×2 reorderable harness grid, colored Fast / Ultrafast speed tiers, and one-click reset.
+- **E4 Left-bar persistent permissions & `+` trigger**: Moved `PlusResidentPermissions` to the composer footer left slot as a 30px rounded pill (amber warning tone on full-access) with a 288px approval popover and high-permission escalation confirmation; aligned `+` to a 30×30 circular button; deduplicated right-side mode controls.
+- **E5 Bottom-bar quota ring & context / live `tok/s`**: Moved E5 `rings` mode to the composer footer — 5h/7d concentric quota dual-ring on the left (`PlusComposerQuotaRing`) and context occupancy + active/last-turn `tok/s` ring on the right (`PlusComposerContextRing`) with isolated `threadAtom` streaming subscription (no `ChatView` re-renders) and 288px hover cards. Topbar no longer duplicates rings/context/`tok/s` in E5 `rings` mode while preserving S3 `capsule` mode and zero-residue switch fallback.
+- **Brand & appearance polish**: Unified `T+` mark and `Tcode-Plus` wordmark across web and mobile surfaces; removed redundant sidebar-artwork theme restrictions.
+
 ## v0.1.17-plus.4 — 2026-12-21
 
 Crash fix: opening a draft or thread on a machine with usage history still
