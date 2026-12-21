@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { parseUsageModelDisplay } from "@t3tools/shared/plus/usageModelPresentation";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import { usageProgress } from "@t3tools/client-runtime/state/usage-progress";
 import { type EnvironmentId, type UsageProviderKind } from "@t3tools/contracts";
@@ -55,6 +56,7 @@ import { useProviderColors, useUsageMixColors } from "./usageColors.ts";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection.ts";
 import { PROVIDER_LABEL, PROVIDER_ORDER } from "./usageProviders.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
+import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 
 type UsageView = UsageChartMetric | "limits";
 const TOKENS_LABEL = msg({ context: "usage view tab" })`Tokens`;
@@ -653,6 +655,7 @@ function UsageRows(props: {
   readonly entries: MergedUsage["providers"] | MergedUsage["models"];
   readonly metric: UsageChartMetric;
 }) {
+  const plusModelSplit = useAnyNitroPlusFlag("plus.usage.accountManagement", true);
   const theme = useTheme();
   const m = useMessages();
   const colors = useProviderColors();
@@ -668,6 +671,20 @@ function UsageRows(props: {
       {ordered.map((entry) => {
         const { provider } = entry;
         const model = "model" in entry;
+        const parsedModel =
+          model && plusModelSplit ? parseUsageModelDisplay(entry.model, provider) : null;
+        const iconDriver =
+          parsedModel?.vendorFamily === "openai"
+            ? "codex"
+            : parsedModel?.vendorFamily === "claude"
+              ? "claudeAgent"
+              : parsedModel?.vendorFamily === "gemini"
+                ? "antigravity"
+                : parsedModel?.vendorFamily === "cursor"
+                  ? "cursor"
+                  : provider === "claude"
+                    ? "claudeAgent"
+                    : provider;
         const unpriced = model && isModelCostUnknown(entry);
         const amount = unpriced
           ? m(msg({ context: "model with no known price" })`Unpriced`)
@@ -682,16 +699,21 @@ function UsageRows(props: {
             key={model ? `${provider}:${entry.model}` : provider}
             layout={{ flexDirection: "row", alignItems: "center", gap: 10 }}
           >
-            <ProviderIcon driver={provider === "claude" ? "claudeAgent" : provider} size={20} />
+            <ProviderIcon driver={iconDriver} size={20} />
             <View layout={{ flex: 1, gap: 2 }}>
               <Text fontSize={15} color={theme.foreground} numberOfLines={2}>
-                {model ? entry.model : PROVIDER_LABEL[provider]}
+                {parsedModel
+                  ? parsedModel.displayName
+                  : model
+                    ? entry.model
+                    : PROVIDER_LABEL[provider]}
               </Text>
               <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                {model ? null : <ColorKey color={colors[provider]} />}
+                {!model || parsedModel ? <ColorKey color={colors[provider]} /> : null}
                 <Text fontSize={12} color={theme.secondary} numberOfLines={2} layout={{ flex: 1 }}>
                   {[
                     share && (cost ? m(msg`${{ share }} of cost`) : m(msg`${{ share }} of tokens`)),
+                    parsedModel?.routePrefix,
                     model ? PROVIDER_LABEL[provider] : sessionLabel(entry.sessions, locale, m),
                   ]
                     .filter(Boolean)

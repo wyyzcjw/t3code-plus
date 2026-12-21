@@ -1,3 +1,5 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { PlusUnifiedEnvironmentsView } from "../../plus/environments/PlusUnifiedEnvironmentsView";
 import { T, useGT } from "gt-react-native";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useNavigation } from "@react-navigation/native";
@@ -31,6 +33,7 @@ const SHOWCASE_ENABLED = process.env.EXPO_PUBLIC_SHOWCASE === "1";
 
 export function SettingsEnvironmentsRouteScreen() {
   const gt = useGT();
+  const unifiedEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", null);
   const {
     connectedEnvironments,
     onReconnectEnvironment,
@@ -144,67 +147,90 @@ export function SettingsEnvironmentsRouteScreen() {
           ) : undefined
         }
       >
-        {pinnedEnvironments.length > 0 ? (
-          <View collapsable={false} className="mb-5 gap-3">
-            <View className="px-1">
-              <Text className="text-sm font-t3-bold uppercase text-foreground-muted">
-                <T context="section heading for pinned environments">Pinned</T>
-              </Text>
-            </View>
-            <LocalEnvironmentList
-              environments={pinnedEnvironments}
-              expandedId={null}
-              onToggle={openEnvironment}
-              opensDetails
-              onReconnect={onReconnectEnvironment}
-              onRemove={onRemoveEnvironmentPress}
-              onSetEnabled={onSetEnvironmentEnabled}
-              onSetPinned={onSetEnvironmentPinned}
-              onUpdate={handleUpdateEnvironment}
-            />
-          </View>
-        ) : null}
-
-        {/* Its empty state would claim nothing is connected while saved T3 Connect rows are listed below. */}
-        {unpinnedLocalEnvironments.length > 0 ||
-        (pinnedEnvironments.length === 0 && connectedCloudEnvironments.length === 0) ? (
-          <View collapsable={false} className={pinnedEnvironments.length > 0 ? "gap-3" : undefined}>
+        {unifiedEnabled ? (
+          <PlusUnifiedEnvironmentsView
+            localEnvironments={localEnvironments}
+            connectedCloudEnvironments={connectedCloudEnvironments}
+            onOpenEnvironment={openEnvironment}
+            onReconnectEnvironment={onReconnectEnvironment}
+            onRemoveEnvironment={onRemoveEnvironmentPress}
+            onSetEnvironmentEnabled={onSetEnvironmentEnabled}
+            onSetEnvironmentPinned={onSetEnvironmentPinned}
+            {...(SHOWCASE_ENABLED
+              ? {
+                  showcaseAvailableEnvironments: SHOWCASE_AVAILABLE_CLOUD_ENVIRONMENTS,
+                  showcaseSignedIn: true,
+                }
+              : {})}
+          />
+        ) : (
+          <>
             {pinnedEnvironments.length > 0 ? (
-              <View className="px-1">
-                <Text className="text-sm font-t3-bold uppercase text-foreground-muted">
-                  <T context="section heading for unpinned environments">Other environments</T>
-                </Text>
+              <View collapsable={false} className="mb-5 gap-3">
+                <View className="px-1">
+                  <Text className="text-sm font-t3-bold uppercase text-foreground-muted">
+                    <T context="section heading for pinned environments">Pinned</T>
+                  </Text>
+                </View>
+                <LocalEnvironmentList
+                  environments={pinnedEnvironments}
+                  expandedId={null}
+                  onToggle={openEnvironment}
+                  opensDetails
+                  onReconnect={onReconnectEnvironment}
+                  onRemove={onRemoveEnvironmentPress}
+                  onSetEnabled={onSetEnvironmentEnabled}
+                  onSetPinned={onSetEnvironmentPinned}
+                  onUpdate={handleUpdateEnvironment}
+                />
               </View>
             ) : null}
-            <LocalEnvironmentList
-              environments={unpinnedLocalEnvironments}
-              expandedId={null}
-              onToggle={openEnvironment}
-              opensDetails
-              onReconnect={onReconnectEnvironment}
-              onRemove={onRemoveEnvironmentPress}
-              onSetEnabled={onSetEnvironmentEnabled}
-              onSetPinned={onSetEnvironmentPinned}
-              onUpdate={handleUpdateEnvironment}
-            />
-          </View>
-        ) : null}
 
-        {/* Keep connected relays visible and removable without cloud config or sign-in; this component gates discovery. */}
-        <CloudEnvironmentRows
-          connectedCloudEnvironments={unpinnedCloudEnvironments}
-          onOpenEnvironment={openEnvironment}
-          onSetEnvironmentEnabled={onSetEnvironmentEnabled}
-          onSetEnvironmentPinned={onSetEnvironmentPinned}
-          onRemoveEnvironment={onRemoveEnvironmentPress}
-          {...(SHOWCASE_ENABLED
-            ? {
-                showcaseAvailableEnvironments: SHOWCASE_AVAILABLE_CLOUD_ENVIRONMENTS,
-                showcaseSignedIn: true,
-              }
-            : {})}
-        />
-        <PullRequestRoutingSettings />
+            {/* Its empty state would claim nothing is connected while saved T3 Connect rows are listed below. */}
+            {unpinnedLocalEnvironments.length > 0 ||
+            (pinnedEnvironments.length === 0 && connectedCloudEnvironments.length === 0) ? (
+              <View
+                collapsable={false}
+                className={pinnedEnvironments.length > 0 ? "gap-3" : undefined}
+              >
+                {pinnedEnvironments.length > 0 ? (
+                  <View className="px-1">
+                    <Text className="text-sm font-t3-bold uppercase text-foreground-muted">
+                      <T context="section heading for unpinned environments">Other environments</T>
+                    </Text>
+                  </View>
+                ) : null}
+                <LocalEnvironmentList
+                  environments={unpinnedLocalEnvironments}
+                  expandedId={null}
+                  onToggle={openEnvironment}
+                  opensDetails
+                  onReconnect={onReconnectEnvironment}
+                  onRemove={onRemoveEnvironmentPress}
+                  onSetEnabled={onSetEnvironmentEnabled}
+                  onSetPinned={onSetEnvironmentPinned}
+                  onUpdate={handleUpdateEnvironment}
+                />
+              </View>
+            ) : null}
+
+            {/* Keep connected relays visible and removable without cloud config or sign-in; this component gates discovery. */}
+            <CloudEnvironmentRows
+              connectedCloudEnvironments={unpinnedCloudEnvironments}
+              onOpenEnvironment={openEnvironment}
+              onSetEnvironmentEnabled={onSetEnvironmentEnabled}
+              onSetEnvironmentPinned={onSetEnvironmentPinned}
+              onRemoveEnvironment={onRemoveEnvironmentPress}
+              {...(SHOWCASE_ENABLED
+                ? {
+                    showcaseAvailableEnvironments: SHOWCASE_AVAILABLE_CLOUD_ENVIRONMENTS,
+                    showcaseSignedIn: true,
+                  }
+                : {})}
+            />
+            <PullRequestRoutingSettings />
+          </>
+        )}
       </ScrollView>
     </SettingsScreen>
   );

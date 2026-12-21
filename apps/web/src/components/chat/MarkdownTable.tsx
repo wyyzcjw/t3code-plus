@@ -13,6 +13,11 @@ import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { ScrollArea } from "../ui/scroll-area";
 import { reportMarkdownActionFailure, type TableCopyFormat } from "./markdownActionFailure";
+import {
+  renderSmartTablePng,
+  SmartTableExpand,
+  smartMarkdownTable,
+} from "../../plus/smart-tables/smartMarkdownTable";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 type TableTextFormat = Exclude<TableCopyFormat, "png" | "chat">;
@@ -27,7 +32,12 @@ const TABLE_COPY_SERIALIZERS: Record<TableTextFormat, (table: Element) => string
 const renderTablePng = (table: HTMLTableElement) =>
   import("./tablePng").then((module) => module.renderTablePng(table));
 
-export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
+export function MarkdownTable({
+  children,
+  smartEnabled,
+  ...props
+}: ComponentProps<"table"> & { smartEnabled?: boolean }) {
+  const smart = smartEnabled ? smartMarkdownTable(children, props.style) : null;
   const gt = useGT();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const {
@@ -67,16 +77,27 @@ export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
   const handleCopyPng = () => {
     const table = containerRef.current?.querySelector("table");
     if (!table) return;
-    copyPngToClipboard(() => renderTablePng(table), "png");
+    copyPngToClipboard(
+      () => (smart ? renderSmartTablePng(table, smart.analysis) : renderTablePng(table)),
+      "png",
+    );
   };
 
   return (
     <div ref={containerRef} className="chat-markdown-table-container">
       <ScrollArea radius="none" chainVerticalScroll scrollFade className="w-full max-w-full">
-        <table {...props}>{children}</table>
+        <table {...props} {...smart?.tableProps}>
+          {smart?.colgroup}
+          {children}
+        </table>
       </ScrollArea>
       {/* Stays within the row's px-1: the chat lane clips sideways overflow. */}
       <div className="mt-0.5 -mx-1 flex items-center justify-end select-none">
+        {smart && (
+          <SmartTableExpand smart={smart} tableProps={props}>
+            {children}
+          </SmartTableExpand>
+        )}
         <Menu>
           <SharedTooltipTrigger
             render={

@@ -9,6 +9,8 @@ import { Text, View } from "nitro-ui-renderer";
 import { msg } from "gt-i18n";
 
 import { useMessages } from "../../i18n/messages.ts";
+import { PlusNitroUnifiedEnvironments } from "../../plus/environments/PlusNitroEnvironmentsView.tsx";
+import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, relayEnvironmentDiscovery } from "../../state/cloud.ts";
 import { environmentPresentations } from "../../state/environments.ts";
@@ -26,6 +28,7 @@ export function EnvironmentsScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = [...useAtomValue(environmentPresentations.presentationsAtom).values()];
   const signedIn = useAtomValue(cloudAccountAtom) !== null;
+  const unifiedEnabled = useAnyNitroPlusFlag("plus.mobile.unifiedEnvironments", true);
   const [refreshing, setRefreshing] = useState(false);
   const pinned = presentations.filter((presentation) => presentation.entry.pinned === true);
   const local = presentations.filter(
@@ -96,71 +99,79 @@ export function EnvironmentsScreen() {
         background={theme.screen}
         {...(signedIn ? { refreshControl: { refreshing, onRefresh: refresh } } : {})}
       >
-        {pinned.length > 0 ? (
-          <View key="pinned" layout={{ gap: 12, paddingBottom: local.length > 0 ? 20 : 0 }}>
-            <Text
-              fontSize={14}
-              fontWeight="bold"
-              color={theme.secondary}
-              layout={{ paddingLeft: 4 }}
-            >
-              {m(
-                msg({ context: "section heading for pinned environments" })`Pinned`,
-              ).toLocaleUpperCase()}
-            </Text>
-            {renderCard("pinned-card", pinned)}
-          </View>
-        ) : null}
-        {local.length === 0 && pinned.length === 0 && cloud.length === 0 ? (
-          <View
-            key="empty"
-            layout={{
-              alignItems: "center",
-              gap: 12,
-              paddingLeft: 24,
-              paddingRight: 24,
-              paddingTop: 32,
-              paddingBottom: 32,
-            }}
-            style={{ background: theme.groupedCard, cornerRadius: 24 }}
-          >
-            <View
-              layout={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}
-              style={{ background: theme.subtle, cornerRadius: 16 }}
-            >
-              <Icon
-                name="point.3.connected.trianglepath.dotted"
-                size={20}
-                color={theme.iconMuted}
-              />
-            </View>
-            <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
-              {m(msg("No environments connected yet."))}
-            </Text>
-            <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
-              {m(msg("Tap + to add one."))}
-            </Text>
-          </View>
-        ) : local.length > 0 ? (
-          pinned.length > 0 ? (
-            <View key="local" layout={{ gap: 12 }}>
-              <Text
-                fontSize={14}
-                fontWeight="bold"
-                color={theme.secondary}
-                layout={{ paddingLeft: 4 }}
+        {unifiedEnabled ? (
+          <PlusNitroUnifiedEnvironments presentations={presentations} onOpenEnvironment={open} />
+        ) : (
+          <>
+            {pinned.length > 0 ? (
+              <View key="pinned" layout={{ gap: 12, paddingBottom: local.length > 0 ? 20 : 0 }}>
+                <Text
+                  fontSize={14}
+                  fontWeight="bold"
+                  color={theme.secondary}
+                  layout={{ paddingLeft: 4 }}
+                >
+                  {m(
+                    msg({ context: "section heading for pinned environments" })`Pinned`,
+                  ).toLocaleUpperCase()}
+                </Text>
+                {renderCard("pinned-card", pinned)}
+              </View>
+            ) : null}
+            {local.length === 0 && pinned.length === 0 && cloud.length === 0 ? (
+              <View
+                key="empty"
+                layout={{
+                  alignItems: "center",
+                  gap: 12,
+                  paddingLeft: 24,
+                  paddingRight: 24,
+                  paddingTop: 32,
+                  paddingBottom: 32,
+                }}
+                style={{ background: theme.groupedCard, cornerRadius: 24 }}
               >
-                {m(
-                  msg({ context: "section heading for unpinned environments" })`Other environments`,
-                ).toLocaleUpperCase()}
-              </Text>
-              {renderCard("local-card", local)}
-            </View>
-          ) : (
-            renderCard("local", local)
-          )
-        ) : null}
-        <CloudEnvironmentRows key="cloud" connected={cloud} onOpenEnvironment={open} />
+                <View
+                  layout={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}
+                  style={{ background: theme.subtle, cornerRadius: 16 }}
+                >
+                  <Icon
+                    name="point.3.connected.trianglepath.dotted"
+                    size={20}
+                    color={theme.iconMuted}
+                  />
+                </View>
+                <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
+                  {m(msg("No environments connected yet."))}
+                </Text>
+                <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
+                  {m(msg("Tap + to add one."))}
+                </Text>
+              </View>
+            ) : local.length > 0 ? (
+              pinned.length > 0 ? (
+                <View key="local" layout={{ gap: 12 }}>
+                  <Text
+                    fontSize={14}
+                    fontWeight="bold"
+                    color={theme.secondary}
+                    layout={{ paddingLeft: 4 }}
+                  >
+                    {m(
+                      msg({
+                        context: "section heading for unpinned environments",
+                      })`Other environments`,
+                    ).toLocaleUpperCase()}
+                  </Text>
+                  {renderCard("local-card", local)}
+                </View>
+              ) : (
+                renderCard("local", local)
+              )
+            ) : null}
+            <CloudEnvironmentRows key="cloud" connected={cloud} onOpenEnvironment={open} />
+          </>
+        )}
       </ScrollPage>
     </View>
   );

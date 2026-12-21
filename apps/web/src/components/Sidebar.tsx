@@ -1,3 +1,6 @@
+import { needsAttention } from "../plus/environment-chips/attention";
+import { SidebarEnvironmentFilter } from "../plus/environment-chips/EnvironmentChips";
+import { usePlusFlag } from "../plus/usePlusFlag";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { type M, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
@@ -281,6 +284,7 @@ import {
   DraftId,
   useComposerDraftStore,
   usePromotingDraftThreadKeys,
+  useUnsentThreadKeys,
 } from "../composerDraftStore";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -553,9 +557,15 @@ function useSidebarThreads(input: {
     keepEmptyFolders: keepEmpty,
   } = input;
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
-  // Folders already separate the work, so boring mode has no Working shelf.
+  const enhancedFolders =
+    usePlusFlag(null, "plus.workspace.environmentChips") && folderGroups !== null;
+  const draftKeys = useUnsentThreadKeys(enhancedFolders);
+  const visits = useUiStateStore((store) =>
+    enhancedFolders ? store.threadLastVisitedAtById : null,
+  );
   const workingShelfEnabled =
-    useClientSettings((s) => s.sidebarWorkingShelfEnabled) && folderGroups === null;
+    useClientSettings((s) => s.sidebarWorkingShelfEnabled) &&
+    (folderGroups === null || enhancedFolders);
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -640,10 +650,24 @@ function useSidebarThreads(input: {
     visibleSnoozedThreads,
     visibleWorkingThreads,
   } = shelves;
+  const attentionThreads =
+    visits && draftKeys
+      ? activeThreads.filter((thread) => {
+          const key = threadShellKey(thread);
+          return needsAttention(thread, visits[key], draftKeys.has(key));
+        })
+      : EMPTY_THREADS;
+  const attentionSet = new Set(attentionThreads);
   const projectFolders =
     folderGroups === null
       ? null
-      : groupSidebarThreadsByProject(folderGroups, activeThreads, keepEmpty).map((folder) => {
+      : groupSidebarThreadsByProject(
+          folderGroups,
+          attentionThreads.length
+            ? activeThreads.filter((t) => !attentionSet.has(t))
+            : activeThreads,
+          keepEmpty,
+        ).map((folder) => {
           const collapsed = !resolveProjectExpanded(
             projectExpandedById,
             sidebarFolderExpansionKeys(folder.group),
@@ -669,10 +693,12 @@ function useSidebarThreads(input: {
         });
   const orderedThreads = [
     ...pinnedThreads,
+    ...attentionThreads,
+    ...(enhancedFolders ? visibleWorkingThreads : EMPTY_THREADS),
     ...(projectFolders === null
       ? activeThreads
       : projectFolders.flatMap((folder) => folder.threads)),
-    ...visibleWorkingThreads,
+    ...(enhancedFolders ? EMPTY_THREADS : visibleWorkingThreads),
     ...visibleSnoozedThreads,
     ...renderedSettledThreads,
   ];
@@ -717,6 +743,7 @@ function useSidebarThreads(input: {
     workingShelfExpanded,
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
     projectFolders,
+    attentionThreads,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
       setProjectExpanded(keys, !resolveProjectExpanded(projectExpandedById, keys));
@@ -1018,7 +1045,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const gt = useGT();
   const messages = useMessages();
   const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
-  const excludedEnvironmentIds = new Set(excludedIds);
+  const environmentChips = usePlusFlag(null, "plus.workspace.environmentChips");
+  const [chipFilter, setChipFilter] = useState<ReadonlySet<EnvironmentId> | null>(null);
+  if (!environmentChips && chipFilter) setChipFilter(null);
+  const excludedEnvironmentIds = environmentChips && chipFilter ? chipFilter : new Set(excludedIds);
   const {
     environments,
     projects,
@@ -1146,6 +1176,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const recentSearches = useSearchQueryHistoryStore((state) => state.queries);
   // E10 layout (plus.workspace.sidebarSearch / newChatBottom); both off = upstream.
   const plusSidebar = usePlusSidebarLayout();
+
   const [searchHighlightKey, setSearchHighlightKey] = useState<string | null>(null);
   const [scrollActiveSearchResult, setScrollActiveSearchResult] = useState(true);
   const [isKeyboardSearchHighlight, setIsKeyboardSearchHighlight] = useState(false);
@@ -1290,6 +1321,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const projectScopeKeys = revealWidensScope ? [] : chosenProjectScopeKeys;
   const projectScopeKey = JSON.stringify([projectScopeKeys, excludedIds]);
   const changeEnvironmentFilter = useStableCallback((next: ReadonlySet<EnvironmentId>) => {
+    if (environmentChips) {
+      setChipFilter(next);
+      clearSelection();
+      setSearchHighlightKey(null);
+      scrollSidebarToTop(sidebarContentRef.current);
+      return;
+    }
     const keys = filterSidebarProjectScopeKeysByEnvironment({
       groups: projectGroups,
       environmentIds: environments.map((environment) => environment.environmentId),
@@ -1481,6 +1519,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfExpanded,
     toggleWorkingShelf,
     projectFolders,
+    attentionThreads,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
     renderedSettledThreads,
@@ -2522,12 +2561,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
     const activeRows = rowsOf(activeThreads, "active");
-    items.push({ kind: "marker", marker: "active-placeholder" });
+    if (projectFolders === null || !environmentChips)
+      items.push({ kind: "marker", marker: "active-placeholder" });
     items.push(...activeRows);
     if (workingThreads.length > 0) {
       items.push({ kind: "marker", marker: "working-header" });
       items.push(...rowsOf(visibleWorkingThreads, "working"));
     }
+    if (projectFolders !== null && environmentChips)
+      items.push({ kind: "marker", marker: "active-placeholder" });
     if (snoozedThreads.length > 0) {
       items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
@@ -3803,6 +3845,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               plusSearch={plusSidebar.prominentSearch}
               hideNewThread={!plusSidebar.headerNewThread}
             />
+            {environmentChips && environmentLabelById.size > 0 && (
+              <SidebarEnvironmentFilter
+                environmentLabelById={environmentLabelById}
+                environmentMachineById={environmentMachineById}
+                threads={allThreads}
+                excluded={excludedEnvironmentIds}
+                onScopeChange={(ids) =>
+                  changeEnvironmentFilter(
+                    new Set(
+                      ids.length
+                        ? [...environmentLabelById.keys()].filter((id) => !ids.includes(id))
+                        : [],
+                    ),
+                  )
+                }
+              />
+            )}
           </SidebarGroup>
         }
       >
@@ -4370,6 +4429,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         }
                         continue;
                       }
+                      if (item.marker === "pinned-divider" && attentionThreads.length) {
+                        items.push(
+                          <li
+                            key="plus-completed"
+                            className="px-2 py-1 text-xs font-medium text-muted-foreground"
+                          >
+                            {gt`Completed`} · {attentionThreads.length}
+                          </li>,
+                        );
+                        for (const thread of attentionThreads)
+                          items.push(renderThreadRow(thread, "active"));
+                      }
                       switch (item.marker) {
                         case "pinned-header":
                           items.push(
@@ -4416,7 +4487,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionHeader
                               key="working-shelf-header"
                               marker="working-header"
-                              className="mt-auto"
+                              className={projectFolders === null ? "mt-auto" : ""}
                               label={gt({ context: "sidebar section" })`Working`}
                               count={workingThreads.length}
                               toggle={{

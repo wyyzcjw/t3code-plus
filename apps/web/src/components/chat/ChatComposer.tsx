@@ -1,3 +1,4 @@
+import { useDraftSync } from "../../plus/drafts/useDraftSync";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -117,7 +118,7 @@ import {
   collapseExpandedComposerCursor,
   composerSubmissionIntentForKey,
   composerStateAtPromptEnd,
-  detectComposerTrigger,
+  detectComposerTrigger as detectStandardTrigger,
   expandCollapsedComposerCursor,
   formatAssistantCitationForComposer,
   isPathSuggestionCurrent,
@@ -394,8 +395,15 @@ import {
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { ComposerControlsBar } from "./ComposerControlsBar";
-import { PlusComposerAttachMenu } from "../../plus/composer/PlusComposerAttachMenu";
+import {
+  PlusComposerAttachMenu,
+  PlusDirectoryInput,
+} from "../../plus/composer/PlusComposerAttachMenu";
 import { PlusResidentPermissions } from "../../plus/composer/PlusComposerControls";
+import {
+  detectPlusTrigger,
+  withCjkTriggerLeadingSpace,
+} from "@t3tools/shared/plus/cjkComposerTrigger";
 import { isPlusEnabled, resolvePlusValue } from "../../plus/registry";
 import {
   PlusComposerContextRing,
@@ -867,6 +875,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const isEditingQueuedMessage = editingQueuedAttachments !== null;
   const applyThreadModelPick = useApplyThreadModelPick();
   const composerDraft = useComposerThreadDraft(composerDraftTarget);
+  useDraftSync(
+    routeKind === "server" &&
+      !isEditingQueuedMessage &&
+      isPlusEnabled(settings.plus, "plus.workspace.draftSync"),
+    composerDraftTarget,
+  );
   const composerDraftTargetKeyRef = useRef("");
   const committedComposerDraftTargetRef = useRef(composerDraftTarget);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed draft target to refs read by async handlers
@@ -1373,6 +1387,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     const value = isLiteralPendingAnswer ? (activePendingProgress?.customAnswer ?? prompt) : prompt;
     return collapseExpandedComposerCursor(value, value.length, isLiteralPendingAnswer);
   });
+  const cjk = isPlusEnabled(settings.plus, "plus.composer.cjkInput");
+  const detectComposerTrigger = cjk ? detectPlusTrigger : detectStandardTrigger;
   const [promptCursorClamper] = useState(createPromptCursorClamper);
   const {
     trigger: composerTrigger,
@@ -1422,6 +1438,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const pasteAsTextShortcutUntilRef = useRef(0);
   const composerFormRef = useRef<HTMLFormElement>(null);
   const composerAttachInputRef = useRef<HTMLInputElement>(null);
+  const directoryInputRef = useRef<HTMLInputElement>(null);
   const composerSurfaceRef = useRef<HTMLDivElement>(null);
   const providerInputRejectedRef = useRef(false);
   const composerSelectLockRef = useRef(false);
@@ -2227,7 +2244,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     ) {
       return false;
     }
-    const next = replaceTextRange(promptRef.current, rangeStart, rangeEnd, replacement);
+    const insertion =
+      cjk && /^[@＠]/u.test(options?.expectedText ?? "")
+        ? withCjkTriggerLeadingSpace(currentText, safeStart, replacement)
+        : replacement;
+    const next = replaceTextRange(promptRef.current, rangeStart, rangeEnd, insertion);
     const selection = options?.selectionAfterReplace;
     const nextCursor = collapseExpandedComposerCursor(
       next.text,
@@ -4827,45 +4848,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       plusComposerMenu ? (
         <PlusComposerAttachMenu
           onOpenPicker={() => composerAttachInputRef.current?.click()}
-          onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
-          onInsertTrigger={(text) =>
-            insertComposerTextAtEndStable(text, { ensureLeadingBoundary: true })
-          }
-          linkedEnvironmentCount={linkedEnvironments.size}
-          attachedChips={[
-            ...composerFiles.map((file) => ({
-              id: `file:${file.id}`,
-              label: file.name,
-              onRemove: () => removeComposerFileFromDraft(file.id),
-            })),
-            ...composerImages.map((image) => ({
-              id: `image:${image.id}`,
-              label: image.name,
-              onRemove: () => removeComposerImage(image.id),
-            })),
-            ...composerThreadContexts.map((record) => ({
-              id: `thread:${record.contextId}`,
-              label: record.label,
-              onRemove: () =>
-                setComposerDraftThreadContexts(
-                  composerDraftTarget,
-                  composerThreadContexts.filter(
-                    (candidate) => candidate.contextId !== record.contextId,
-                  ),
-                ),
-            })),
-            ...composerEnvironmentContexts.map((record) => ({
-              id: `environment:${record.contextId}`,
-              label: record.label,
-              onRemove: () =>
-                setComposerDraftEnvironmentContexts(
-                  composerDraftTarget,
-                  composerEnvironmentContexts.filter(
-                    (candidate) => candidate.contextId !== record.contextId,
-                  ),
-                ),
-            })),
-          ]}
+          openDirectory={() => directoryInputRef.current?.click()}
+          onInsert={insertComposerTextAtEndStable}
+          onFocusComposer={scheduleComposerFocus}
+          environmentId={environmentId}
+          linkedEnvironments={linkedEnvironments}
+          gitCwd={gitCwd}
+          activeThreadId={activeThreadId}
+          routeThreadRef={routeThreadRef}
+          target={attachmentDraftTarget}
+          pullRequestProjectId={pullRequestProjectId}
+          threadPullRequests={threadPullRequests}
+          skills={selectedProviderSkills}
         />
       ) : (
         <ComposerAttachButton
@@ -5000,10 +4994,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         />
       </ComposerBanner.Dock>
       {showComposerAttachAction && !speechInput.freezesEditor ? (
-        <ComposerAttachInput
-          ref={composerAttachInputRef}
-          onPickFiles={addComposerAttachmentsAndFocus}
-        />
+        <>
+          <ComposerAttachInput
+            ref={composerAttachInputRef}
+            onPickFiles={addComposerAttachmentsAndFocus}
+          />
+          {plusComposerMenu && (
+            <PlusDirectoryInput
+              ref={directoryInputRef}
+              onPickFiles={addComposerAttachmentsAndFocus}
+            />
+          )}
+        </>
       ) : null}
       <div className="relative">
         <div

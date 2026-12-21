@@ -48,6 +48,8 @@ import {
 } from "../lib/archivedThreadsState";
 import { releaseComposerDraftUploads } from "../lib/composerDraftUploads";
 import { announce } from "../lib/announce";
+import { isPlusEnabled } from "../plus/registry";
+import { confirmPlusSafeWorktreeDelete } from "../plus/cleanup/inspectWorktreeDelete";
 import { readLocalApi } from "../localApi";
 import {
   readDelegatedUnderParent,
@@ -707,12 +709,17 @@ export function useThreadActions() {
       ? formatWorktreePathForDisplay(orphanedWorktreePath)
       : null;
     const localApi = readLocalApi();
+    const environmentSettings = environmentConfig?.settings;
+    const safeThreadCleanupEnabled = isPlusEnabled(
+      environmentSettings?.plus,
+      "plus.workspace.safeThreadCleanup",
+    );
     let canDeleteWorktree = false;
     if (
       orphanedWorktreePath !== null &&
       threadProject !== null &&
       !isScratchProject(threadProject, environmentConfig?.scratchWorkspaceRoot) &&
-      localApi
+      (localApi || safeThreadCleanupEnabled)
     ) {
       const sessionResult = await loadSessionState(threadRef.environmentId);
       const permissionFailure = threadOperationFailure(threadRef, m);
@@ -722,11 +729,23 @@ export function useThreadActions() {
         sessionGrantsScope(sessionResult.value, AuthSourceControlWriteScope);
     }
     let shouldDeleteWorktree = false;
-    const environmentSettings = environmentConfig?.settings;
     const automaticWorktreeCleanup = environmentSettings
       ? resolveWorktreeCleanup(environmentSettings, thread.projectId).worktreeOnDelete
       : false;
-    if (canDeleteWorktree && localApi && !automaticWorktreeCleanup) {
+    if (canDeleteWorktree && safeThreadCleanupEnabled && orphanedWorktreePath !== null) {
+      const confirmationResult = await confirmPlusSafeWorktreeDelete({
+        environmentId: threadRef.environmentId,
+        threadId: threadRef.threadId,
+        displayWorktreePath: displayWorktreePath ?? orphanedWorktreePath,
+        automaticWorktreeCleanup,
+        localApi,
+        m,
+      });
+      if (confirmationResult._tag === "Failure") {
+        return confirmationResult;
+      }
+      shouldDeleteWorktree = confirmationResult.value;
+    } else if (canDeleteWorktree && localApi && !automaticWorktreeCleanup) {
       const confirmationResult = await settlePromise(() =>
         localApi.dialogs.confirm(
           [
@@ -742,6 +761,8 @@ export function useThreadActions() {
         return confirmationResult;
       }
       shouldDeleteWorktree = confirmationResult.value;
+    } else if (canDeleteWorktree && automaticWorktreeCleanup) {
+      shouldDeleteWorktree = true;
     }
 
     if (thread.runtime !== null) {

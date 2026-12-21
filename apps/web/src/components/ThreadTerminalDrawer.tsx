@@ -1,3 +1,5 @@
+import { useCitations } from "../plus/citations/useSideChatCitations";
+import { TerminalQuote } from "../plus/citations/TerminalQuote";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
@@ -658,6 +660,8 @@ function TerminalSessionViewport({
     reportFailure: false,
   });
   const hasHandledExitRef = useRef(false);
+  const citations = useCitations();
+  const quoteReader = useRef<(() => TerminalContextSelection | null) | null>(null);
   const selectionActionRequestIdRef = useRef(0);
   const readKeybindings = useEffectEvent(() => keybindings);
   const readThreadShortcutContext = useEffectEvent(() => threadShortcutContext(threadRef));
@@ -920,6 +924,10 @@ function TerminalSessionViewport({
         };
       };
 
+      quoteReader.current = () => readSelectionAction()?.selection ?? null;
+      setupCleanups.push(() => {
+        quoteReader.current = null;
+      });
       const addSelectionToChat = (clipboardText: string) => {
         // Output keeps moving the selected rows while a menu is open, so take
         // the line numbers now, and only if the same text is still selected.
@@ -1456,6 +1464,15 @@ function TerminalSessionViewport({
         tabIndex={-1}
         className="relative h-full w-full overflow-hidden bg-(--terminal-background)"
       />
+      {visible && citations && onAddTerminalContext && (
+        <TerminalQuote
+          mount={containerRef}
+          read={quoteReader}
+          cite={onAddTerminalContext}
+          clear={() => terminalRef.current?.clearSelection()}
+          {...citations.terminalProps}
+        />
+      )}
       {find.open ? (
         <FindBar
           label={gt`Find in terminal`}

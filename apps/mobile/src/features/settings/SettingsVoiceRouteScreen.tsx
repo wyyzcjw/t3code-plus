@@ -351,7 +351,7 @@ export function SettingsVoiceRouteScreen() {
             footer={
               permission === "ask"
                 ? gt`Allow microphone access to record and to see your microphones.`
-                : gt`Turn on microphone access for ${{ product: "Tcode-Plus" }} in Settings to use voice input.`
+                : gt`Turn on microphone access for ${{ product: "TPlus Code" }} in Settings to use voice input.`
             }
           >
             <SettingsActionRow

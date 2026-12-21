@@ -184,6 +184,19 @@ export function historicalMessage(
     case "proposed_plan":
       text = item.markdown;
       break;
+    case "subagent": {
+      const summary = item.result?.trim() || item.progress?.trim();
+      if (!summary) return null;
+      const clamped =
+        summary.length <= HANDOFF_COMMAND_OUTPUT_CHARS
+          ? summary
+          : `${summary.slice(0, HANDOFF_COMMAND_OUTPUT_CHARS)}… [truncated]`;
+      const promptLine = item.prompt.trim()
+        ? `Subagent task: ${item.prompt.trim().slice(0, 300)}`
+        : "Subagent result";
+      text = `${promptLine}\n${clamped}`;
+      break;
+    }
     default:
       return null;
   }
@@ -326,6 +339,7 @@ export function selectHistory(input: {
   tryAdd(messages.findLastIndex((message) => message.kind === "assistant_message"));
   tryAdd(messages.findIndex(isInstruction));
   tryAdd(messages.findLastIndex((message) => !isTurn(message)));
+  tryAdd(messages.findLastIndex((message) => message.kind === "subagent"));
   tryAdd(messages.findLastIndex((message) => message.kind === "file_change"));
   for (let index = messages.length - 1; index >= 0; index--) {
     if (isTurn(messages[index]!)) tryAdd(index);

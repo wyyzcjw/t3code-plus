@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { wholeUploadPercent } from "@t3tools/client-runtime/upload-progress";
 import type { ChatAttachment, EnvironmentId } from "@t3tools/contracts";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -7,7 +8,9 @@ import { ImageLoader } from "nitro-ui-renderer/hybrids";
 
 import { useMessages } from "../../i18n/messages.ts";
 import { t3Platform } from "../../platform/native.ts";
+import { useAnyNitroPlusFlag, useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { useAssetUrl } from "../../state/assets.ts";
+import { preferencesAtom } from "../../state/preferences.ts";
 import {
   type DraftAttachment,
   retryAttachmentUpload,
@@ -42,6 +45,7 @@ const FILES_MENU_ITEM = {
 
 /** apps/mobile's ComposerAttachmentButton: Camera / Photo Library / Choose Files. */
 export function AttachButton(props: {
+  readonly environmentId?: EnvironmentId | null;
   readonly size: number;
   readonly enabled: boolean;
   /** Without server config only photos can be offered. */
@@ -50,7 +54,40 @@ export function AttachButton(props: {
 }) {
   const theme = useTheme();
   const m = useMessages();
-  const items = props.supportsFiles ? [...MEDIA_MENU, FILES_MENU_ITEM] : MEDIA_MENU;
+  const envFlag = useNitroPlusFlag(props.environmentId, "plus.mobile.chatEnhancements", true);
+  const anyFlag = useAnyNitroPlusFlag("plus.mobile.chatEnhancements", true);
+  const chatEnhancementsEnabled = props.environmentId ? envFlag : anyFlag;
+  const preferences = useAtomValue(preferencesAtom);
+  const baseItems = props.supportsFiles ? [...MEDIA_MENU, FILES_MENU_ITEM] : MEDIA_MENU;
+  const items = chatEnhancementsEnabled
+    ? baseItems.filter((item) => {
+        if (item.id === "camera") return preferences.showCameraAction !== false;
+        if (item.id === "media") return preferences.showPhotoLibraryAction !== false;
+        if (item.id === "files") return preferences.showFilesAction !== false;
+        return true;
+      })
+    : baseItems;
+  if (items.length === 0) {
+    return <View layout={{ width: 10, height: props.size }} />;
+  }
+  const single = chatEnhancementsEnabled && items.length === 1 ? items[0] : undefined;
+  if (single) {
+    return (
+      <Pressable
+        onPress={() => {
+          if (props.enabled) props.onPick(single.id);
+        }}
+        layout={{
+          width: props.size,
+          height: props.size,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Icon name="plus" size={20} color={props.enabled ? theme.foreground : theme.tertiary} />
+      </Pressable>
+    );
+  }
   return (
     <View
       layout={{

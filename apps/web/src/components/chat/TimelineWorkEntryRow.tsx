@@ -70,11 +70,8 @@ import { textDirection } from "~/textDirection";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { FetchedToolOutput, TurnItemDetailStatus, V2ItemInspector } from "./V2ItemInspector";
-// Tcode-Plus S5 step cards (adapted from stardust): switch-gated wiring,
-// off renders the upstream row below with zero residue.
 import { useTaskExpansion } from "../../plus/task-list/useTaskExpansion";
 import { isPlusEnabled } from "../../plus/registry";
-import { StepCard, type StepCardStatus } from "../../plus/step-cards/StepCard";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { SubagentNotificationLink } from "./V2LifecycleRow";
 import {
@@ -445,7 +442,6 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     ctx.activeThreadEnvironmentId,
     (settings) => settings.plus,
   );
-  const stepCardsEnabled = isPlusEnabled(plusSettings, "plus.chat.stepCards");
   const task = useTaskExpansion(
     view.collapsedTasks,
     workEntry.id,
@@ -805,90 +801,6 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       ) : null}
     </>
   );
-
-  // Tcode-Plus S5: terminal commands fold into a step card when enabled.
-  // Off (or any non-command entry) falls through to the upstream row below.
-  const commandItem =
-    item?.type === "command_execution"
-      ? item
-      : workEntry.structuredPayload?.type === "command_execution"
-        ? workEntry.structuredPayload
-        : undefined;
-  const stepCommand = commandItem?.input ?? workEntry.command;
-  if (
-    stepCardsEnabled &&
-    (commandItem !== undefined || workEntry.itemType === "command_execution") &&
-    stepCommand?.trim() &&
-    !workEntry.questionAnswer &&
-    !isReasoning
-  ) {
-    const stepStatus: StepCardStatus = showFailedIndicator
-      ? "failed"
-      : workEntry.toolLifecycleStatus === "inProgress"
-        ? "running"
-        : workEntry.toolLifecycleStatus === "declined"
-          ? "declined"
-          : workEntry.toolLifecycleStatus === "stopped"
-            ? "stopped"
-            : workEntry.toolLifecycleStatus === "idle"
-              ? "idle"
-              : "success";
-    const durationMs =
-      commandItem?.startedAt != null && commandItem.completedAt != null
-        ? Math.max(
-            0,
-            DateTime.toEpochMillis(commandItem.completedAt) -
-              DateTime.toEpochMillis(commandItem.startedAt),
-          )
-        : undefined;
-    const output = commandItem?.outputOmitted ? undefined : commandItem?.output;
-    const outputLineCount = output?.trim()
-      ? output.replace(/\n+$/, "").split("\n").length
-      : undefined;
-    // Provider descriptions win when they say something; generic ones
-    // ("Run command", "Bash", …) fall back to the rule-based description.
-    const supplied = commandItem?.description?.trim();
-    const description =
-      supplied &&
-      !/^(?:(?:running|run|ran)\s+)?(?:bash|shell|command|terminal|exec_command|shell_command|run_command)$/i.test(
-        supplied,
-      ) &&
-      supplied !== stepCommand.trim()
-        ? supplied
-        : undefined;
-    return (
-      <div
-        data-work-entry-id={workEntry.id}
-        data-v2-item-type={workEntry.projectedItem?.item.type}
-        data-v2-item-visibility={workEntry.projectedItem?.visibility}
-        className="py-0.5"
-      >
-        <StepCard
-          command={stepCommand}
-          description={description}
-          status={stepStatus}
-          durationMs={durationMs}
-          outputLineCount={outputLineCount}
-          exitCode={commandItem?.exitCode}
-          nested={groupView !== null}
-          expanded={expanded}
-          onExpandedChange={(next) => {
-            if (next !== expanded) toggleExpanded();
-          }}
-          hideCommandOnExpand={workEntry.projectedItem !== undefined}
-          trailing={
-            <TimelineRowTimestamp
-              createdAt={workEntry.createdAt}
-              timestampFormat={timestampFormat}
-              className="leading-6"
-            />
-          }
-        >
-          {expanded ? expandedDetail : null}
-        </StepCard>
-      </div>
-    );
-  }
 
   return (
     <WorkLogRow

@@ -1,3 +1,4 @@
+import { useLowPowerModeEnabled } from "../../plus/power/lowPowerMode";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import type { ReactNode, Ref } from "react";
 import {
@@ -48,8 +49,9 @@ export function GlassSurface({
 }: GlassSurfaceProps) {
   const { themeAppearance } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
-  const supportsGlass = Platform.OS === "ios" && isGlassEffectAPIAvailable();
-  const hasShadow = chrome !== "none" && Platform.OS !== "android";
+  const lowPower = useLowPowerModeEnabled();
+  const supportsGlass = !lowPower && Platform.OS === "ios" && isGlassEffectAPIAvailable();
+  const hasShadow = !lowPower && chrome !== "none" && Platform.OS !== "android";
   const surfaceStyle: ViewStyle = {
     borderRadius: MOBILE_SHAPE.glass,
     overflow: "hidden",
@@ -95,7 +97,7 @@ export function GlassSurface({
       )}
       style={[surfaceStyle, style]}
     >
-      <GlassBackdrop fallbackColor={fallbackColor} />
+      <GlassBackdrop reduceEffects={lowPower} fallbackColor={fallbackColor} />
       {children}
     </View>
   );

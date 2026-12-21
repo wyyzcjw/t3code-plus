@@ -4,6 +4,10 @@ import { providerClients } from "@t3tools/client-runtime/provider-clients";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import type { EnvironmentId } from "@t3tools/contracts";
 import {
+  applyPlusLimitPreferences,
+  readPlusUsageDisplayPrefs,
+} from "@t3tools/shared/plus/usageModelPresentation";
+import {
   collectHttpQuotaSources,
   collectLimitAccounts,
   collectLimitPools,
@@ -611,7 +615,23 @@ export function useUsageLimitBlocks(props: {
   return useMemo(() => {
     if (!enabled) return [];
     const selected = selectPresentations(presentations, selectedEnvironmentIds);
-    const pools = collectLimitPools(collectLimitAccounts(selected), now);
+    let plusAccountMgmt = true;
+    let firstPlusRecord: Readonly<Record<string, unknown>> | undefined;
+    for (const [, presentation] of selected) {
+      const plus = presentation.serverConfig?.settings.plus;
+      if (plus !== undefined) {
+        firstPlusRecord = plus;
+        if (typeof plus["plus.usage.accountManagement"] === "boolean") {
+          plusAccountMgmt = plus["plus.usage.accountManagement"];
+        }
+        break;
+      }
+    }
+    const accounts = collectLimitAccounts(selected);
+    const pools = plusAccountMgmt
+      ? applyPlusLimitPreferences(accounts, now, readPlusUsageDisplayPrefs(firstPlusRecord), false)
+          .visiblePools
+      : collectLimitPools(accounts, now);
     const quotaSources = collectHttpQuotaSources(selected);
     const notices = collectLimitNotices(selected, m);
     const externalLinks = collectExternalUsageLinks(selected, m);

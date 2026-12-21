@@ -82,7 +82,7 @@ export function HostRequestsSection() {
               {hostName}
             </Text>
             <Text className="text-sm text-clerk-foreground-muted">
-              {gt`Reported: ${{ platform }} ${{ arch }}, ${{ product: "Tcode-Plus" }} ${{ version }}`}
+              {gt`Reported: ${{ platform }} ${{ arch }}, ${{ product: "TPlus Code" }} ${{ version }}`}
             </Text>
             {observed ? (
               <Text className="text-sm text-clerk-foreground-muted">

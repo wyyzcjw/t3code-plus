@@ -1,3 +1,8 @@
+import { useEnvironmentServerConfig } from "../../state/entities";
+import {
+  countAnsweredMobileQuestions,
+  isMobileUserInputOptionSelected,
+} from "@t3tools/client-runtime/plus/questions";
 import { Button } from "../../components/ui/Button";
 import { QuestionAttachments } from "./QuestionAttachments";
 import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts";
@@ -134,6 +139,10 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
   const gt = useGT();
   const { colorScheme } = useControlTheme();
   const count = props.pendingUserInput.questions.length;
+  const combined =
+    useEnvironmentServerConfig(props.environmentId)?.settings.plus[
+      "plus.mobile.enhancedQuestions"
+    ] !== false;
   const canRespond = props.pendingUserInput.responseCapability !== "not_resumable";
   const isResponding = props.respondingUserInputId === props.pendingUserInput.requestId;
   const responseDisabled = !canRespond || isResponding;
@@ -222,7 +231,13 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
         <Chip
           glass
           colorScheme={colorScheme}
-          label={gt`${plural({ count }, { one: part`${{ count }} question`, other: part`${{ count }} questions` })}`}
+          label={
+            combined && count > 1
+              ? countAnsweredMobileQuestions(props.pendingUserInput.questions, props.drafts) +
+                " / " +
+                count
+              : gt`${plural({ count }, { one: part`${{ count }} question`, other: part`${{ count }} questions` })}`
+          }
           trailingIcon="chevron.up"
         />
       </Pressable>
@@ -255,12 +270,16 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
             </T>
           </Text>
         ) : null}
-        {props.pendingUserInput.questions.map((question) => {
+        {props.pendingUserInput.questions.map((question, questionIndex) => {
           const draft = props.drafts[question.id];
           return (
             <View key={question.id} className="gap-2 pt-1">
               <QuestionText
-                markdown={question.question}
+                markdown={
+                  combined && count > 1
+                    ? questionIndex + 1 + " · " + question.question
+                    : question.question
+                }
                 environmentId={props.environmentId}
                 threadId={props.threadId}
                 workspaceRoot={props.workspaceRoot}
@@ -284,7 +303,9 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
               <ListSection>
                 {question.options.map((option, index) => {
                   const optionValue = option.value ?? option.label.trim();
-                  const selected = isPendingUserInputOptionSelected(question, draft, optionValue);
+                  const selected = (
+                    combined ? isMobileUserInputOptionSelected : isPendingUserInputOptionSelected
+                  )(question, draft, optionValue);
                   const description =
                     option.description !== option.label ? option.description : undefined;
                   return (
@@ -359,6 +380,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
               </ListSection>
               {question.allowCustomAnswer !== false ? (
                 <QuestionAttachments
+                  supplement={combined && !!draft?.selectedOptionValues?.length}
                   key={`${props.pendingUserInput.requestId}:${question.id}`}
                   requestId={props.pendingUserInput.requestId}
                   question={question}

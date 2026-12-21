@@ -1,3 +1,4 @@
+import { useCitations } from "../../plus/citations/useSideChatCitations";
 import { useAtomValue } from "@effect/atom-react";
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
@@ -73,6 +74,7 @@ export function AssistantSelectionToolbar({
   const hiddenThread = use(HiddenThreadContext);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const gt = useGT();
+  const citations = useCitations();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -281,7 +283,11 @@ export function AssistantSelectionToolbar({
       ref={toolbarRef}
       role="toolbar"
       aria-label={gt`Selection actions`}
-      className="fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      className={
+        citations
+          ? "surface-glass fixed z-50 inline-flex max-w-[calc(100vw-1rem)] items-center rounded-full border border-border/60 p-0.5 whitespace-nowrap text-foreground shadow-sm before:rounded-full"
+          : "fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      }
       onPointerDown={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         event.stopPropagation();
@@ -295,7 +301,7 @@ export function AssistantSelectionToolbar({
         <Button
           ref={citeButtonRef}
           type="button"
-          size="sm"
+          size={citations ? "xs" : "sm"}
           variant="ghost"
           disabled={tooLong}
           data-assistant-cite-action={hiddenThread ? undefined : tooLong ? "disabled" : "enabled"}
@@ -308,14 +314,23 @@ export function AssistantSelectionToolbar({
             : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>
       ) : null}
+      {citations && onAskInSideChat && onCite ? (
+        <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-border/70" />
+      ) : null}
       {onAskInSideChat ? (
-        <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={askInSideChat}>
+        <Button
+          type="button"
+          size={citations ? "xs" : "sm"}
+          variant="ghost"
+          disabled={tooLong}
+          onClick={askInSideChat}
+        >
           <MessagesSquareIcon aria-hidden="true" />
-          {gt`Ask in side chat`}
+          {citations?.terminalProps.hasOpenSideChat ? gt`Add to side chat` : gt`Ask in side chat`}
         </Button>
       ) : null}
       {readable ? (
-        <Button type="button" size="sm" variant="ghost" onClick={read}>
+        <Button type="button" size={citations ? "xs" : "sm"} variant="ghost" onClick={read}>
           <Volume2Icon aria-hidden="true" />
           {gt`Read from here`}
         </Button>

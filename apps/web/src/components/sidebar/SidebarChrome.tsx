@@ -45,7 +45,6 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { WorkbenchSidebarEntry } from "../../plus/usage-workbench/WorkbenchSidebarEntry";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -191,11 +190,13 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium tracking-tight">
-      <T3Wordmark aria-hidden className="h-3.5 w-auto shrink-0" />
-      <span className="truncate">
+      <T3Wordmark
+        aria-hidden
+        className={cn("h-3 w-auto shrink-0", onBackdrop ? "text-white" : "text-foreground")}
+      />
+      <span className={cn("truncate", onBackdrop ? "text-white/70" : "text-muted-foreground")}>
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-        <span className={onBackdrop ? "text-white" : "text-foreground"}>Tcode</span>
-        <span className={onBackdrop ? "text-white/70" : "text-muted-foreground"}>-Plus</span>
+        {"Code"}
       </span>
     </span>
   );
@@ -319,7 +320,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleUsageClick}
             />
           ) : null}
-          <WorkbenchSidebarEntry />
         </>
       )}
       <SidebarThreadUndoNotice />

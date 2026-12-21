@@ -37,6 +37,7 @@ import { importComposerContextClipboard } from "../lib/composerContextClipboard"
 import { startComposerDraftOperation } from "../state/composerDraftOperations";
 import { appAtomRegistry } from "../state/atom-registry";
 import { queuedEditAttachmentIds } from "../state/queued-run-edit";
+import { normalizeCjkMarkdownEdit } from "@t3tools/shared/plus/cjkMarkdownEdit";
 import { enrichedModelDetails, enrichedModelReference } from "../lib/enrichedLinkPresentation";
 import { useModelMentions } from "../state/model-mentions";
 import { mobilePreferencesAtom } from "../state/preferences";
@@ -52,6 +53,7 @@ import {
 } from "../lib/composerContext";
 
 export type ComposerEditorProps = NativeComposerEditorProps & {
+  readonly cjk?: boolean;
   readonly acceptPendingContextPaste?: boolean;
   readonly onContextPasteStart?: () => (success: boolean) => void;
   readonly draftKey?: string | null;
@@ -64,6 +66,7 @@ export type ComposerEditorProps = NativeComposerEditorProps & {
 };
 
 export function ComposerEditor({
+  cjk,
   acceptPendingContextPaste,
   onContextPasteStart,
   draftKey,
@@ -86,7 +89,8 @@ export function ComposerEditor({
   const contextHistory = createComposerDraftContextHistory();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- releases the attachment file leases held for native text undo when the history is replaced or unmounts
   useEffect(() => () => contextHistory.dispose(), [contextHistory]);
-  const changeText = (text: string) => {
+  const changeText = (raw: string) => {
+    const text = cjk ? normalizeCjkMarkdownEdit(props.value, raw) : raw;
     const restored = contextHistory.restore(
       text,
       draftKey ? getComposerDraftSnapshot(draftKey) : draft,

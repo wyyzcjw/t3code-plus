@@ -973,7 +973,9 @@ export function renderThreadListProjectFolderRow(input: {
   }
   const scope = input.scopeByKey.get(input.item.folderKey);
   if (scope === undefined) return null;
-  const targetProject = input.resolveNewThreadProject(scope);
+  const targetProject = scope.key.startsWith("plus:machine:")
+    ? undefined
+    : input.resolveNewThreadProject(scope);
   return (
     <ThreadListProjectFolderHeader
       scope={scope}

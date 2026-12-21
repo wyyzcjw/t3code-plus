@@ -11,6 +11,10 @@ import { type M, useMessages, msg, part, plural } from "gt-react-native";
 import { useRef } from "react";
 
 import { withThreadDismissal } from "./thread-dismissal";
+import {
+  confirmMobileSafeThreadDeletion,
+  isMobileSafeThreadCleanupEnabled,
+} from "../../plus/cleanup/confirmSafeDelete";
 import * as Dialog from "../../components/ui/Dialog";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { refreshArchivedThreadsForEnvironment } from "../archive/useArchivedThreadSnapshots";
@@ -256,6 +260,14 @@ function confirmThreadDeletion(
   thread: EnvironmentThreadShell,
 ) {
   if (!checkThreadOperationPermission(m, thread, actionFailureTitle(m, "delete"))) return;
+  if (thread.worktreePath !== null && isMobileSafeThreadCleanupEnabled(thread)) {
+    void confirmMobileSafeThreadDeletion({
+      m,
+      thread,
+      executeDelete: () => executeAction("delete", thread),
+    });
+    return;
+  }
   const title = m(msg("Delete thread?"));
   const message = m(
     msg`“${{ title: thread.title }}” will be permanently deleted, including its terminal history.`,

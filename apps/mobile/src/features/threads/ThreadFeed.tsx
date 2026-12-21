@@ -1,6 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
+import { PlusQuotableMarkdownBlocks } from "../../plus/chat/PlusQuotableMarkdownBlocks";
+import {
+  UserMessageCitationSegments,
+  userMessageHasCitations,
+} from "../../plus/chat/UserMessageCitationSegments";
+import { UserMessagePhotoDeck } from "../../plus/chat/UserMessagePhotoDeck";
+import { hasUserMessageCitations } from "../../plus/chat/citationSegments.logic";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { msg, part, plural, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { toServerClock } from "@t3tools/client-runtime/clock";
@@ -724,6 +732,7 @@ function MessageAttachmentImage(props: {
   readonly height?: number;
   readonly handoff?: SentImageHandoff;
   readonly onImageLoad?: (image: SentImageHandoff) => void;
+  readonly onMeasureSize?: (size: { readonly width: number; readonly height: number }) => void;
   readonly onPressPreview: (source: FilePreviewSource) => void;
 }) {
   const gt = useGT();
@@ -772,6 +781,7 @@ function MessageAttachmentImage(props: {
         onPress={() => props.onPressPreview(withGallery({ ...previewSource, sourceIdentifier }))}
         onLoad={(size) => {
           retriedImage.current = false;
+          props.onMeasureSize?.(size);
           if (handoff)
             props.onImageLoad?.({ uri: handoff.uri, aspectRatio: size.width / size.height });
         }}
@@ -1023,8 +1033,21 @@ function UserMessageMedia(props: {
   readonly onPressPreview: (source: FilePreviewSource) => void;
   readonly onPlaybackStart: () => void;
 }) {
+  const chatEnhancementsEnabled = useMobileFlag(
+    "plus.mobile.chatEnhancements",
+    props.environmentId,
+  );
   const attachments = [...props.pendingAttachments, ...props.attachments];
   const collage = attachments.length > 1 && attachments.every(isImageAttachment);
+  if (chatEnhancementsEnabled && collage) {
+    return (
+      <UserMessagePhotoDeck
+        {...props}
+        AttachmentImage={MessageAttachmentImage}
+        PendingImage={PendingMessageImage}
+      />
+    );
+  }
   const imageProps = (index: number) => ({
     className: "w-full bg-user-bubble-foreground/15",
     maxWidth: collage ? undefined : props.maxWidth,
@@ -1476,6 +1499,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
   return (
     <>
       <AssistantMarkdownBlocks
+        environmentId={props.environmentId}
         markdown={liveMarkdown}
         onCopyThought={props.onCopyThought}
         onCiteText={
@@ -1545,6 +1569,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
 
 // Folds split first, so an artifact card inside a fold stays inside it.
 function AssistantMarkdownBlocks(props: {
+  readonly environmentId?: EnvironmentId | undefined;
   readonly markdown: string;
   readonly citationPath?: string;
   readonly onCiteText?: (text: string, path: string) => void;
@@ -1562,6 +1587,10 @@ function AssistantMarkdownBlocks(props: {
     | undefined;
 }) {
   const m = useMessages();
+  const chatEnhancementsEnabled = useMobileFlag(
+    "plus.mobile.chatEnhancements",
+    props.environmentId ?? null,
+  );
   const { blocks, definitions } = useMemo(() => {
     const blocks = splitMarkdownDetails(props.markdown, m).map((block) =>
       block.kind === "details"
@@ -1620,6 +1649,16 @@ function AssistantMarkdownBlocks(props: {
         ...props.linkHandlers,
         renderImage: props.renderImage,
       };
+      if (chatEnhancementsEnabled && markdownProps.onCiteText) {
+        return (
+          <PlusQuotableMarkdownBlocks
+            key={`markdown:${offset}`}
+            {...markdownProps}
+            definitions={definitions}
+            readAloud={props.readAloud}
+          />
+        );
+      }
       return props.readAloud ? (
         <ReadAloudMarkdownText
           key={`markdown:${offset}`}
@@ -2308,6 +2347,7 @@ function renderFeedEntry(
     readonly contentWidth: number;
     readonly threadTitle: string;
     readonly workflowOpening: WorkflowOpening | null;
+    readonly chatEnhancementsEnabled: boolean;
     readonly userMessageGrouping: GroupedThreadFeedRow["userMessageGrouping"];
     readonly m: ReturnType<typeof useMessages>;
   },
@@ -2634,6 +2674,8 @@ function renderFeedEntry(
         )
       : presentation.text;
     const hasReviewCommentContext = presentation.text.includes("<review_comment");
+    const hasAssistantCitations =
+      props.chatEnhancementsEnabled && isUser && hasUserMessageCitations(renderedText);
     // Android does not reposition children after maxWidth clamps bubbles; definite width prevents wide-block overlap.
     const hasWideBlock = hasWideMarkdownBlock(renderedText, WIDE_MARKDOWN_BLOCK_OPTIONS);
     const assistantTurnStillInProgress =
@@ -2836,7 +2878,7 @@ function renderFeedEntry(
                   ? null
                   : hasReviewCommentContext
                     ? { width: props.reviewCommentBubbleWidth }
-                    : hasWideBlock || foldExpanded
+                    : hasWideBlock || hasAssistantCitations || foldExpanded
                       ? { width: props.duoColumns ? "85%" : props.userBubbleMaxWidth }
                       : null),
               }}
@@ -3320,6 +3362,10 @@ function UserMessageContent(props: UserMessageContentProps) {
 
 function UserMessageMarkdownContent(props: UserMessageContentProps) {
   const text = props.text;
+  const chatEnhancementsEnabled = useMobileFlag(
+    "plus.mobile.chatEnhancements",
+    props.environmentId,
+  );
   const models = useModelMentions(props.environmentId, text);
   const messages = useMessages();
   const segments = parseReviewCommentMessageSegments(text, messages);
@@ -3332,6 +3378,35 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
       }) ?? undefined)
     : undefined;
   if (!text) return null;
+  if (chatEnhancementsEnabled && userMessageHasCitations(segments)) {
+    return (
+      <UserMessageCitationSegments
+        segments={segments}
+        textStyle={props.markdownStyles.nativeTextStyle}
+        renderReviewComment={(comment) => (
+          <ReviewCommentCard
+            key={comment.id}
+            comment={comment}
+            colors={props.reviewCommentColors}
+          />
+        )}
+        renderText={(id, segmentText) => (
+          <SelectableMarkdownText
+            key={id}
+            markdown={segmentText}
+            userMessage
+            contextClipboardFragment={contextClipboardFragment}
+            skills={props.skills}
+            models={models}
+            textStyle={props.markdownStyles.nativeTextStyle}
+            preserveSoftBreaks
+            {...props.linkHandlers}
+            renderImage={props.renderImage}
+          />
+        )}
+      />
+    );
+  }
   if (!hasReviewComment) {
     return (
       <SelectableMarkdownText
@@ -4364,9 +4439,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const [setupDetailsThreadId, setSetupDetailsThreadId] = useState<string | null>(null);
   const setupDetailsOpen = setupDetailsThreadId === props.threadId && !!props.worktreeSetup;
   const openSetupDetails = () => setSetupDetailsThreadId(props.threadId);
+  const chatEnhancementsEnabled = useMobileFlag(
+    "plus.mobile.chatEnhancements",
+    props.environmentId,
+  );
   const listAppearanceData = {
     // Rows hold translated text, so a language switch has to invalidate them.
     locale,
+    chatEnhancementsEnabled,
     syncing: props.syncing,
     setupDetailsOpen,
     disclosureLayout,
@@ -5257,6 +5337,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             onOpenAgents: props.onOpenAgents,
             onUseArtifactTemplate: props.onUseArtifactTemplate,
             onCiteAssistantText: props.onCiteAssistantText,
+            chatEnhancementsEnabled,
             threadId: props.threadId,
             copiedRowId,
             expandedWorkRows,

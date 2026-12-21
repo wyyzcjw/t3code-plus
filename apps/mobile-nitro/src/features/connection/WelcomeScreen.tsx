@@ -68,7 +68,7 @@ export function WelcomeScreen(props: {
             numberOfLines={0}
             textAlign="center"
           >
-            {m(msg`Welcome to ${{ product: "Tcode-Plus" }}`)}
+            {m(msg`Welcome to ${{ product: "TPlus Code" }}`)}
           </Text>
           <Text
             fontSize={17}

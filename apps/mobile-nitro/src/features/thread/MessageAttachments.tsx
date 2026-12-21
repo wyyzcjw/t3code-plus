@@ -21,6 +21,8 @@ import { shareUrl } from "../../ui/uikit.ts";
 import { MediaMenu, shareMediaUrl } from "../files/FilePreviews.tsx";
 import { openAttachment } from "../files/openAttachment.ts";
 import { VideoFilePreview } from "../files/VideoFilePreview.tsx";
+import { PlusNitroPhotoDeck } from "../../plus/chat/PlusNitroPhotoDeck.tsx";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { VoiceMessage } from "./AttachmentStrip.tsx";
 import { cachedImageDimensions, displaySize, rememberImageDimensions } from "./ViewedImages.tsx";
 
@@ -183,11 +185,16 @@ function MediaBorder(props: { readonly radius: number }) {
  * images share one collage; otherwise each stands alone, an image at its own shape.
  */
 export function UserMessageMedia(props: {
+  readonly messageId?: string;
   readonly threadRef: ScopedThreadRef;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly maxWidth: number;
 }) {
   const theme = useTheme();
+  const chatEnhancementsEnabled = useNitroPlusFlag(
+    props.threadRef.environmentId,
+    "plus.mobile.chatEnhancements",
+  );
   const views = useState<ThumbnailViews>(() => new Map())[0];
   const { attachments } = props;
   const images = attachments.filter(isImageAttachment);
@@ -213,7 +220,7 @@ export function UserMessageMedia(props: {
     for (let index = 0; index < images.length; index += 2) {
       rows.push(images.slice(index, index + 2));
     }
-    return (
+    const renderExpandedGrid = () => (
       <View
         layout={{ width, overflow: "hidden", gap: HAIRLINE }}
         style={{ background: theme.border, cornerRadius: MEDIA_RADIUS }}
@@ -238,6 +245,20 @@ export function UserMessageMedia(props: {
         <MediaBorder radius={MEDIA_RADIUS} />
       </View>
     );
+    if (chatEnhancementsEnabled) {
+      return (
+        <PlusNitroPhotoDeck
+          messageKey={props.messageId ?? images.map((img) => img.id).join(":")}
+          threadRef={props.threadRef}
+          images={images}
+          views={views}
+          maxWidth={props.maxWidth}
+          AttachmentImage={AttachmentImage}
+          renderExpandedGrid={renderExpandedGrid}
+        />
+      );
+    }
+    return renderExpandedGrid();
   }
 
   return (

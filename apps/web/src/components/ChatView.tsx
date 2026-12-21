@@ -1,3 +1,5 @@
+import { CommandAlert } from "../plus/stall/CommandAlert";
+import { CitationContext, useSideChatCitations } from "../plus/citations/useSideChatCitations";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -49,6 +51,7 @@ import { ThreadFind, ThreadFindCanvas } from "./chat/ThreadFindProvider";
 import { closeThreadFindIn, openThreadFind, useThreadFindOpen } from "./chat/threadFindStore";
 import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./chat/ThreadFindBar";
 import { useUsageLimitRecoveryBannerItem } from "./chat/UsageLimitRecoveryBanner";
+import { usePlusCyberPolicyRecoveryBannerItem } from "../plus/recovery/PlusCyberPolicyRecoveryBanner";
 import {
   isThreadEnvironmentLocked,
   resolveDraftHeroState,
@@ -382,6 +385,7 @@ import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
 import { PlusUsageTopbar } from "../plus/usage-rings";
+import { PlusNewChatHero } from "../plus/new-chat/PlusNewChat";
 import { isPlusEnabled } from "../plus/registry";
 import { PlusFullscreenCapsule } from "../plus/floating-panels";
 import { floatingScopeState, usePlusFloatingStore } from "../plus/floating-panels/floatingStore";
@@ -2243,6 +2247,8 @@ export default function ChatView(props: ChatViewProps) {
           providerSubagentModels,
           reportedModelSelection,
         );
+  const plusNewChat =
+    isDraftHeroState && !embedded && isPlusEnabled(settings.plus, "plus.workspace.newChatLayout");
   const showComposerContextStrip =
     !embedded &&
     shouldShowComposerContextStrip({
@@ -3191,6 +3197,19 @@ export default function ChatView(props: ChatViewProps) {
       : null,
     messages,
   );
+  const cyberPolicyRecoveryBanner = usePlusCyberPolicyRecoveryBannerItem({
+    environmentId: isServerThread ? environmentId : null,
+    thread: activeThreadShell,
+    projection: serverProjection,
+    providers: providerStatuses,
+    errorCode: serverRuntime?.lastErrorCode,
+    errorMessage: serverRuntime?.lastError,
+    runtimeStatus: serverRuntime?.status,
+    onSelectProviderModel: (instanceId, model) => onProviderModelSelectStable(instanceId, model),
+    onRestorePrompt: (promptText) => {
+      setComposerDraftPrompt(composerDraftTarget, promptText);
+    },
+  });
   const threadHandoffBannerItem = useThreadHandoffBannerItem(activeThreadShell);
   const composerBannerItems = (() => {
     const handoffItems = threadHandoffBannerItem === null ? [] : [threadHandoffBannerItem];
@@ -3242,7 +3261,10 @@ export default function ChatView(props: ChatViewProps) {
             ),
           ]
         : [];
-    const limitRecoveryItems = limitRecoveryBanner === null ? [] : [limitRecoveryBanner];
+    const limitRecoveryItems = [
+      ...(limitRecoveryBanner === null ? [] : [limitRecoveryBanner]),
+      ...(cyberPolicyRecoveryBanner === null ? [] : [cyberPolicyRecoveryBanner]),
+    ];
     const extensionStatusBanner = extensionStatusBannerItem(
       deriveProviderExtensionStatuses(serverProjection),
     );
@@ -3538,12 +3560,31 @@ export default function ChatView(props: ChatViewProps) {
                   ? gt`Available once the thread's worktree is set up.`
                   : null;
   const openSideChatStable = useStableCallback(() => void sideChat.open());
-  // The citation goes to the side chat's own draft, unsent; this thread's draft stays as it is.
-  const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
-    sideChat.openDraft(formatAssistantCitationForComposer(citation)),
-  );
+
   const openSurfaceInMainView = useOpenSurfaceInMainView(activeThreadRef);
   const sendSideChatStable = useStableCallback(sideChat.open);
+  const unifiedCitations = isPlusEnabled(settings.plus, "plus.chat.unifiedCitations");
+  const selectionCitations = useSideChatCitations({
+    allowImages:
+      canOperateThread &&
+      supportsAttachmentUploads &&
+      !isProviderSubagent &&
+      activeThreadRef !== null,
+    environmentId,
+    activeThreadRef,
+    composerRef,
+    composerDraftTarget,
+    rightPanelOpen: unifiedCitations && rightPanelOpen,
+    activeSurface: activeRightPanelSurface,
+    surfaces: rightPanelState.surfaces,
+    sideChat,
+    sideChatDisabledReason,
+  });
+  const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
+    (unifiedCitations ? selectionCitations.appendText : sideChat.openDraft)(
+      formatAssistantCitationForComposer(citation),
+    ),
+  );
   const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
     useTimelineRewind({
       environmentId,
@@ -4228,24 +4269,7 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
-              trailing={
-                <PlusUsageTopbar
-                  environmentId={activeThread.environmentId}
-                  driver={selectedProvider}
-                  context={activeContextWindow}
-                  streaming={{
-                    isStreaming: phase === "running" || phase === "connecting",
-                    outputTokens:
-                      activeThreadLiveTokenUsage?.outputTokens ??
-                      activeContextWindow?.outputTokens ??
-                      null,
-                    updatedAt:
-                      activeThreadLiveTokenUsage?.updatedAt ??
-                      activeContextWindow?.updatedAt ??
-                      null,
-                  }}
-                />
-              }
+              trailing={<PlusUsageTopbar environmentId={activeThread.environmentId} />}
             />
           </header>
         )}
@@ -4281,7 +4305,10 @@ export default function ChatView(props: ChatViewProps) {
               onOpenProviderSetup={openProviderSetupStable}
               threadId={activeThread.id}
               threadError={
-                workspaceError && threadErrorIsServerRuntimeError ? null : timelineThreadError
+                (workspaceError || cyberPolicyRecoveryBanner !== null) &&
+                threadErrorIsServerRuntimeError
+                  ? null
+                  : timelineThreadError
               }
               threadErrorClass={
                 threadErrorIsServerRuntimeError ? (serverRuntime?.lastErrorClass ?? null) : null
@@ -4440,17 +4467,35 @@ export default function ChatView(props: ChatViewProps) {
               inert={isRevertingCheckpoint}
               data-chat-composer-overlay="true"
               className={
-                isDraftHeroState
-                  ? "pointer-events-none absolute inset-0 z-20 flex flex-col before:basis-[max(0px,calc(50%-5rem))] *:shrink-0 [@media(max-height:34rem)]:before:basis-[max(0px,calc(100%-12rem))]"
-                  : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2"
+                plusNewChat
+                  ? "pointer-events-none absolute inset-0 z-20 flex flex-col justify-end"
+                  : isDraftHeroState
+                    ? "pointer-events-none absolute inset-0 z-20 flex flex-col before:basis-[max(0px,calc(50%-5rem))] *:shrink-0 [@media(max-height:34rem)]:before:basis-[max(0px,calc(100%-12rem))]"
+                    : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2"
               }
             >
-              <div ref={draftHeroTransitionGroupRef} className="chat-composer-lane w-full">
+              {plusNewChat && (
+                <PlusNewChatHero
+                  project={activeProjectIsScratch ? null : (activeProject?.title ?? null)}
+                  group={settings.threadGroupsEnabled ? (draftThread?.group?.name ?? null) : null}
+                  draftId={draftId}
+                  machineLabel={activeEnvironment?.label ?? null}
+                  serverVersion={activeEnvironment?.serverConfig?.environment.serverVersion ?? null}
+                />
+              )}
+              <div
+                ref={draftHeroTransitionGroupRef}
+                className={
+                  plusNewChat
+                    ? "chat-composer-lane w-full shrink-0 pb-1.5"
+                    : "chat-composer-lane w-full"
+                }
+              >
                 <div
                   data-chat-composer-stack="true"
                   className="group/composer-stack pointer-events-auto relative z-10 mx-auto w-full max-w-(--chat-content-max-width)"
                 >
-                  {isDraftHeroState ? (
+                  {isDraftHeroState && !plusNewChat ? (
                     <div className="absolute inset-x-0 bottom-full">
                       <div
                         // The dictation level pill floats in the same spot, so the headline steps up for it.
@@ -4480,7 +4525,10 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell
+                        contextRow={showComposerContextStrip || plusNewChat}
+                        className={plusNewChat ? "flex flex-col" : undefined}
+                      >
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4507,6 +4555,26 @@ export default function ChatView(props: ChatViewProps) {
                                       threadId={threadId}
                                     />
                                   ) : null
+                                }
+                              />
+                            ) : null}
+                            {composerMounted &&
+                            canInterruptRunningThread &&
+                            activeRunningTurnId &&
+                            serverProjection &&
+                            activeRuntime?.status !== "waiting" &&
+                            !pendingApprovals.length &&
+                            !pendingUserInputs.length &&
+                            isPlusEnabled(settings.plus, "plus.agent.stallWatchdog") ? (
+                              <CommandAlert
+                                items={serverProjection.turnItems}
+                                runId={activeRunningTurnId}
+                                stop={onInterruptStable}
+                                prepare={(command) =>
+                                  composerRef.current?.insertTextAtEnd(
+                                    gt`Retry the following command without interactive prompts.\n${{ command }}`,
+                                    { ensureLeadingBoundary: true },
+                                  ) ?? false
                                 }
                               />
                             ) : null}
@@ -4574,7 +4642,8 @@ export default function ChatView(props: ChatViewProps) {
                                 isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
                                 scrollToEndShown={showScrollToBottom && !isThreadFindActive}
                                 bannerItems={
-                                  isDraftHeroState || composerBannerItems.length === 0
+                                  (isDraftHeroState && !plusNewChat) ||
+                                  composerBannerItems.length === 0
                                     ? EMPTY_COMPOSER_BANNER_ITEMS
                                     : composerBannerItems
                                 }
@@ -4629,7 +4698,7 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 onComposerOverlayHeightChange={publishComposerOverlayHeightStable}
                                 permissionsShownInStrip={
-                                  showComposerContextStrip && !isServerThread
+                                  showComposerContextStrip && !isServerThread && !plusNewChat
                                 }
                                 plusContextWindow={activeContextWindow}
                                 promptRef={promptRef}
@@ -4685,15 +4754,25 @@ export default function ChatView(props: ChatViewProps) {
                             )}
                           </div>
                         </ComposerSurface.Host>
-                        <div className="min-h-0">
+                        <div className={plusNewChat ? "order-first" : "min-h-0"}>
                           <div
                             data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
                             className="relative z-0"
                           >
-                            {showComposerContextStrip && (
+                            {(plusNewChat || showComposerContextStrip) && (
                               <div className="pointer-events-auto">
                                 <BranchToolbar
                                   forceNewWorktree={multipleModelSelections !== null}
+                                  draftProjectPicker={
+                                    plusNewChat ? (
+                                      <DraftHeroHeadline
+                                        tray
+                                        draftId={draftId}
+                                        activeProjectRef={activeProjectRef}
+                                        activeProjectTitle={activeProject?.title ?? null}
+                                      />
+                                    ) : null
+                                  }
                                   ref={branchToolbarRef}
                                   environmentId={activeThread.environmentId}
                                   threadId={activeThread.id}
@@ -4733,7 +4812,7 @@ export default function ChatView(props: ChatViewProps) {
                                       : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
-                                  {...(isServerThread
+                                  {...(isServerThread || plusNewChat
                                     ? {}
                                     : {
                                         trailing: (
@@ -4760,7 +4839,7 @@ export default function ChatView(props: ChatViewProps) {
                           </div>
                         </div>
                       </ComposerSurface.Shell>
-                      {isDraftHeroState && composerBannerItems.length > 0 ? (
+                      {isDraftHeroState && !plusNewChat && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.
                         // Short windows keep the notice in flow so it can use the space above.
                         <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
@@ -5028,7 +5107,9 @@ export default function ChatView(props: ChatViewProps) {
       checkpoints={serverProjection?.checkpoints}
       checkpointScopes={serverProjection?.checkpointScopes}
     >
-      {content}
+      <CitationContext value={unifiedCitations ? selectionCitations : null}>
+        {content}
+      </CitationContext>
     </FileMetadataThreadProvider>
   );
 }

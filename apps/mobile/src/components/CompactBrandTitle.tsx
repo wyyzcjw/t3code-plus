@@ -11,8 +11,7 @@ import { resolveMobileStageLabel } from "../lib/mobileBranding";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 
 const BRAND_MAX_FONT_SCALE = 1.4;
-const WORDMARK_PREFIX = "Tcode";
-const WORDMARK_SUFFIX = "-Plus";
+const WORDMARK_SUFFIX = "Code";
 
 export function brandTitleOffset(): number {
   if (Platform.OS !== "ios") return 0;
@@ -59,11 +58,10 @@ export function CompactBrandTitle(
       <Text
         allowFontScaling={props.allowFontScaling}
         maxFontSizeMultiplier={BRAND_MAX_FONT_SCALE}
-        className="font-t3-medium text-foreground"
+        className="font-t3-medium text-foreground-muted"
         style={{ fontSize: 20 * scale, letterSpacing: -0.5 * scale }}
       >
-        {WORDMARK_PREFIX}
-        <Text className="text-foreground-muted">{WORDMARK_SUFFIX}</Text>
+        {WORDMARK_SUFFIX}
       </Text>
       {showStage ? (
         <View

@@ -1150,7 +1150,7 @@ function ThreadRouteContent(
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "Tcode-Plus",
+      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "TPlus Code",
     });
   };
 
@@ -1433,7 +1433,7 @@ function ThreadRouteContent(
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "Tcode-Plus",
+      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "TPlus Code",
     });
     navigation.dispatch(
       StackActions.replace("Thread", {

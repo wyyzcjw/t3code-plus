@@ -1,3 +1,5 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import { PlusUsageModelCell } from "../../plus/usage-accounts/PlusUsageModelCell";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
 import { usesChatGptSharing } from "@t3tools/shared/usageLimits";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
@@ -691,6 +693,7 @@ function UsageOverview({
     (peak, model) => Math.max(peak, metric === "tokens" ? model.totalTokens : model.costUsd),
     0,
   );
+  const plusModelSplit = usePlusFlag(null, "plus.usage.accountManagement");
   const rankedProviders = rankProvidersByMetric(activeProviders, merged.providers, metric);
 
   return (
@@ -981,17 +984,31 @@ function UsageOverview({
                     >
                       <td className="py-2.5 pr-3 pl-2 text-left text-xs">{index + 1}</td>
                       <td className="py-2.5 text-left whitespace-normal">
-                        <button
-                          type="button"
-                          onClick={() => onSelectModel(key)}
-                          className={cn(
-                            "flex items-center gap-2 text-left text-foreground outline-none after:absolute after:inset-0",
-                            !hasBar && "py-1",
-                          )}
-                        >
-                          <ProviderMark provider={model.provider} className="size-3.5" />
-                          {model.model}
-                        </button>
+                        {plusModelSplit ? (
+                          <PlusUsageModelCell
+                            rawModel={model.model}
+                            provider={model.provider}
+                            harnessLabel={PROVIDER_PRESENTATION[model.provider].label}
+                            harnessColor={PROVIDER_PRESENTATION[model.provider].color}
+                            fallbackIcon={
+                              <ProviderMark provider={model.provider} className="size-3.5" />
+                            }
+                            hasBar={hasBar}
+                            onSelect={() => onSelectModel(key)}
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onSelectModel(key)}
+                            className={cn(
+                              "flex items-center gap-2 text-left text-foreground outline-none after:absolute after:inset-0",
+                              !hasBar && "py-1",
+                            )}
+                          >
+                            <ProviderMark provider={model.provider} className="size-3.5" />
+                            {model.model}
+                          </button>
+                        )}
                         {hasBar ? (
                           <div aria-hidden className={cn("mt-1.5 h-0.5 max-w-48", rowFigures)}>
                             <div

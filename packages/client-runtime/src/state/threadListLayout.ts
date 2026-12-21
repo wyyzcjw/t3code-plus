@@ -1,3 +1,4 @@
+import { organizeActive, type Organization } from "../plus/threadLayout.ts";
 // oxlint-disable effecttsgo/global-date -- list rows read the wall clock for labels and snooze menus.
 import {
   threadGroupRows,
@@ -1145,6 +1146,7 @@ let sortSettledThreadsReusingLast:
 const NO_CONTENT_ONLY_KEYS: ReadonlySet<string> = new Set();
 
 export function buildThreadListItems(input: {
+  readonly organization?: Organization | null;
   readonly pendingOrder?: PendingThreadOrder | null;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly environmentId: EnvironmentId | null;
@@ -1269,12 +1271,14 @@ export function buildThreadListItems(input: {
     applyPendingThreadOrder(partition.pinnedThreads, "pinned", pending),
   );
   const orderedActive =
-    projectFolders !== null || workingShelfEnabled
-      ? partition.activeThreads
-      : adjacentGroupMembers(
-          applyPendingThreadOrder(partition.activeThreads, "active", pending),
-          true,
-        );
+    input.organization && input.organization !== "default"
+      ? organizeActive(partition.activeThreads, input.organization)
+      : projectFolders !== null || workingShelfEnabled
+        ? partition.activeThreads
+        : adjacentGroupMembers(
+            applyPendingThreadOrder(partition.activeThreads, "active", pending),
+            true,
+          );
   const selectedThreadKey = input.selectedThreadKey ?? null;
   const shelves = deriveThreadListShelves({
     workingThreads: partition.workingThreads,

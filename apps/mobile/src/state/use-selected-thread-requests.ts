@@ -1,3 +1,4 @@
+import * as enhanced from "@t3tools/client-runtime/plus/questions";
 import * as Dialog from "../components/ui/Dialog";
 import { useMessages, msg } from "gt-react-native";
 
@@ -77,6 +78,7 @@ function seededDraft(
 }
 
 function setUserInputDraftOption(
+  combined: boolean,
   requestKey: string,
   question: ThreadUserInputQuestion,
   value: string,
@@ -86,7 +88,9 @@ function setUserInputDraftOption(
     ...current,
     [requestKey]: {
       ...current[requestKey],
-      [question.id]: togglePendingUserInputOptionSelection(
+      [question.id]: (combined
+        ? enhanced.toggleMobileUserInputOptionSelection
+        : togglePendingUserInputOptionSelection)(
         question,
         seededDraft(current[requestKey], question),
         value,
@@ -96,6 +100,7 @@ function setUserInputDraftOption(
 }
 
 function setUserInputDraftCustomAnswer(
+  combined: boolean,
   requestKey: string,
   question: ThreadUserInputQuestion,
   customAnswer: string,
@@ -105,7 +110,9 @@ function setUserInputDraftCustomAnswer(
     ...current,
     [requestKey]: {
       ...current[requestKey],
-      [question.id]: setPendingUserInputCustomAnswer(
+      [question.id]: (combined
+        ? enhanced.setMobileUserInputCustomAnswer
+        : setPendingUserInputCustomAnswer)(
         question,
         seededDraft(current[requestKey], question),
         customAnswer,
@@ -131,6 +138,7 @@ function pruneResolvedRequestDrafts(
   if (prunedDrafts !== drafts) appAtomRegistry.set(userInputDraftsByRequestKeyAtom, prunedDrafts);
 
   const prefix = questionAttachmentDraftPrefix(environmentId, threadId);
+
   const attachmentDrafts = appAtomRegistry.get(questionAttachmentDraftsAtom(prefix));
   const counts = { ...appAtomRegistry.get(questionAttachmentPreparationAtom) };
   let changed = false;
@@ -245,6 +253,8 @@ export function useSelectedThreadRequests() {
   const questionServerConfig = useEnvironmentServerConfig(
     activePendingUserInput ? (selectedThreadShell?.environmentId ?? null) : null,
   );
+  const combined =
+    questionServerConfig?.settings?.plus?.["plus.mobile.enhancedQuestions"] !== false;
   const attachmentDrafts = useAtomValue(
     questionAttachmentDraftsAtom(
       selectedThreadShell
@@ -307,7 +317,10 @@ export function useSelectedThreadRequests() {
         )
       : {};
   const activePendingUserInputAnswers = activePendingUserInput
-    ? buildPendingUserInputAnswers(activePendingUserInput.questions, activePendingUserInputDrafts)
+    ? (combined ? enhanced.buildMobileUserInputAnswers : buildPendingUserInputAnswers)(
+        activePendingUserInput.questions,
+        activePendingUserInputDrafts,
+      )
     : null;
 
   const onSelectUserInputOption = (
@@ -327,7 +340,7 @@ export function useSelectedThreadRequests() {
     // The option replaces the custom answer, which can be attachments alone. Left on the
     // question they would be sent with the option, so they move to the thread's own draft,
     // and the option is not taken while they cannot: still being prepared, or no room.
-    if (question.allowCustomAnswer !== false) {
+    if (!combined && question.allowCustomAnswer !== false) {
       const key = questionAttachmentDraftKey(
         selectedThreadShell.environmentId,
         selectedThreadShell.id,
@@ -348,7 +361,7 @@ export function useSelectedThreadRequests() {
         return;
       }
     }
-    setUserInputDraftOption(requestKey, question, value);
+    setUserInputDraftOption(combined, requestKey, question, value);
   };
 
   const onChangeUserInputCustomAnswer = (
@@ -368,7 +381,7 @@ export function useSelectedThreadRequests() {
       selectedThreadShell.id,
       requestId,
     );
-    setUserInputDraftCustomAnswer(requestKey, question, customAnswer);
+    setUserInputDraftCustomAnswer(combined, requestKey, question, customAnswer);
   };
 
   const onRespondToApproval = async (

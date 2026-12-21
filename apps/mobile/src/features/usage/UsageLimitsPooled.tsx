@@ -1,3 +1,9 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import {
+  applyPlusLimitPreferences,
+  PlusUsageManageModal,
+  useMobilePlusUsagePrefs,
+} from "../../plus/usage-accounts/PlusUsageManageModal";
 import { usageLimitsShowUsedAtom } from "../../state/preferences";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
@@ -556,7 +562,24 @@ export function UsageLimitsSection({
     selectedEnvironmentIds === null
       ? presentations
       : new Map([...presentations].filter(([id]) => selectedEnvironmentIds.has(id)));
-  const pools = collectLimitPools(collectLimitAccounts(selected), now);
+  const accounts = collectLimitAccounts(selected);
+  const plusAccountMgmt = useMobileFlag("plus.usage.accountManagement", null);
+  const { prefs, savePrefs } = useMobilePlusUsagePrefs();
+  const [showHidden, setShowHidden] = useState(false);
+  const [managingDriver, setManagingDriver] = useState<string | null>(null);
+  const poolView = plusAccountMgmt
+    ? applyPlusLimitPreferences(accounts, now, prefs, showHidden)
+    : {
+        visiblePools: [...collectLimitPools(accounts, now)],
+        allOrderedPools: [...collectLimitPools(accounts, now)],
+        hiddenPoolCount: 0,
+      };
+  const pools = poolView.visiblePools;
+  const allPoolKeys = poolView.allOrderedPools.map((pool) => pool.driver);
+  const managingPool =
+    managingDriver !== null
+      ? (poolView.allOrderedPools.find((pool) => pool.driver === managingDriver) ?? null)
+      : null;
   const quotaSources = collectHttpQuotaSources(selected);
   const m = useMessages();
   const notices = collectLimitNotices(selected, m);
@@ -565,7 +588,24 @@ export function UsageLimitsSection({
   const gt = useGT();
   return (
     <View className="gap-4">
+      {plusAccountMgmt && (poolView.hiddenPoolCount > 0 || showHidden) ? (
+        <View className="flex-row items-center justify-between rounded-2xl bg-grouped-card px-4 py-3">
+          <Text className="text-sm text-foreground-muted">
+            {gt`${plural({ count: poolView.hiddenPoolCount }, { one: part`${{ count: poolView.hiddenPoolCount }} hidden provider`, other: part`${{ count: poolView.hiddenPoolCount }} hidden providers` })}`}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            className="min-h-11 justify-center px-2"
+            onPress={() => setShowHidden((prev) => !prev)}
+          >
+            <Text className="text-sm font-t3-medium text-primary">
+              {showHidden ? <T>Hide filtered</T> : <T>Show hidden</T>}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
       {pools.length === 0 &&
+      poolView.hiddenPoolCount === 0 &&
       notices.length === 0 &&
       failedLabels.length === 0 &&
       externalLinks.length === 0 &&
@@ -630,6 +670,20 @@ export function UsageLimitsSection({
                 <SymbolView name="ticket" size={13} tintColorClassName="accent-icon" />
                 <Text className="text-sm font-t3-medium tabular-nums text-foreground">{count}</Text>
               </View>
+            ) : null}
+            {plusAccountMgmt ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={gt`Manage ${{ provider }}`}
+                className="size-9 items-center justify-center rounded-full"
+                onPress={() => setManagingDriver(pool.driver)}
+              >
+                <SymbolView
+                  name="slider.horizontal.3"
+                  size={15}
+                  tintColorClassName="accent-icon-muted"
+                />
+              </Pressable>
             ) : null}
           </View>
         );
@@ -713,6 +767,16 @@ export function UsageLimitsSection({
             ) : null}
           </View>
         </View>
+      ) : null}
+      {plusAccountMgmt ? (
+        <PlusUsageManageModal
+          pool={managingPool}
+          poolKeys={allPoolKeys}
+          prefs={prefs}
+          visible={managingPool !== null}
+          onClose={() => setManagingDriver(null)}
+          onSavePrefs={savePrefs}
+        />
       ) : null}
     </View>
   );

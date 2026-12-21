@@ -584,7 +584,7 @@ export function SettingsScreen() {
       <NavigationBar
         title={
           // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-          showsBrandHeader ? { text: "Tcode-Plus", brand: true } : { text: m(msg("Settings")) }
+          showsBrandHeader ? { text: "TPlus Code", brand: true } : { text: m(msg("Settings")) }
         }
         railCompose
         search={{ placeholder: m(msg("Search settings")), onChange: setQuery }}

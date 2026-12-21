@@ -1,4 +1,5 @@
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
+import { isPlusSenderNoteHidden } from "@t3tools/shared/plus/cyberPolicyRecovery";
 import { Quiescence } from "@t3tools/shared/Quiescence";
 import {
   MessageId,
@@ -21,6 +22,7 @@ import * as Stream from "effect/Stream";
 
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as EventSink from "./EventSink.ts";
 import { withMessageReferences } from "./NotificationMailbox.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -432,6 +434,17 @@ export const layer: Layer.Layer<
             });
           }
           const message = withMessageReferences(storedMessage, loaded.session.value, false);
+          const settingsOpt = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+          const hideSenderNote = Option.isSome(settingsOpt)
+            ? yield* settingsOpt.value.getSettings.pipe(
+                Effect.map((s) => isPlusSenderNoteHidden(s.plus)),
+                Effect.orElseSucceed(() => false),
+              )
+            : false;
+          const projectedText = projectComposerContextForProvider({
+            text: message.text,
+            records: message.context?.records ?? [],
+          });
           const appContext = yield* McpAppModelContext.forProvider(
             mcpAppModelContext,
             input.threadId,
@@ -448,13 +461,9 @@ export const layer: Layer.Layer<
               ...(appContext.length === 0 ? {} : { appContext }),
               message: {
                 messageId: message.id,
-                text: withMessageSenderNote(
-                  message,
-                  projectComposerContextForProvider({
-                    text: message.text,
-                    records: message.context?.records ?? [],
-                  }),
-                ),
+                text: hideSenderNote
+                  ? projectedText
+                  : withMessageSenderNote(message, projectedText),
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,

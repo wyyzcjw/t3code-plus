@@ -95,6 +95,8 @@ import { Shimmer } from "../../ui/Shimmer.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
 import { alert, prompt } from "../../ui/uikit.ts";
 import { AgentRequestCard, isAgentRequestActivityGroup } from "./AgentRequestCards.tsx";
+import { PlusNitroCitationCard } from "../../plus/chat/PlusNitroPhotoDeck.tsx";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { VoiceMessage } from "./AttachmentStrip.tsx";
 import {
   FileQuoteCard,
@@ -503,42 +505,58 @@ function UserMessageBubbleContent(props: {
 }) {
   const { workspaceRoot } = useActions();
   const theme = useTheme();
+  const chatEnhancementsEnabled = useNitroPlusFlag(
+    props.threadRef.environmentId,
+    "plus.mobile.chatEnhancements",
+  );
   const bubbleImages = props.bubbleAttachments.filter(isImageAttachment);
   return (
     <>
       {props.citations.length > 0 ? (
-        <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {props.citations.map((match) => (
-            <Pressable
-              key={`${match.start}:${match.end}`}
-              onPress={() => openAssistantCitationSheet({ citation: match.citation })}
-              layout={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                paddingLeft: 8,
-                paddingRight: 8,
-                paddingTop: 4,
-                paddingBottom: 4,
-              }}
-              style={{
-                background: `${theme.userBubbleForeground}20`,
-                cornerRadius: 10,
-              }}
-            >
-              <Icon name="text.bubble" size={11} color={theme.userBubbleForeground} />
-              <Text
-                fontSize={12}
-                fontWeight="medium"
-                color={theme.userBubbleForeground}
-                numberOfLines={1}
-                iosRenderer="label"
+        chatEnhancementsEnabled ? (
+          <View layout={{ alignSelf: "stretch", gap: 6 }}>
+            {props.citations.map((match) => (
+              <PlusNitroCitationCard
+                key={`${match.start}:${match.end}`}
+                citation={match.citation}
+                onPress={() => openAssistantCitationSheet({ citation: match.citation })}
+              />
+            ))}
+          </View>
+        ) : (
+          <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {props.citations.map((match) => (
+              <Pressable
+                key={`${match.start}:${match.end}`}
+                onPress={() => openAssistantCitationSheet({ citation: match.citation })}
+                layout={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  paddingLeft: 8,
+                  paddingRight: 8,
+                  paddingTop: 4,
+                  paddingBottom: 4,
+                }}
+                style={{
+                  background: `${theme.userBubbleForeground}20`,
+                  cornerRadius: 10,
+                }}
               >
-                {assistantCitationLabel(match.citation)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+                <Icon name="text.bubble" size={11} color={theme.userBubbleForeground} />
+                <Text
+                  fontSize={12}
+                  fontWeight="medium"
+                  color={theme.userBubbleForeground}
+                  numberOfLines={1}
+                  iosRenderer="label"
+                >
+                  {assistantCitationLabel(match.citation)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )
       ) : null}
       {props.bubbleAttachments.map((attachment) =>
         isImageAttachment(attachment) ? (
@@ -797,7 +815,12 @@ const UserMessage = memo(function UserMessage(props: {
           </Text>
         ) : null}
         {media.length > 0 ? (
-          <UserMessageMedia threadRef={threadRef} attachments={media} maxWidth={mediaWidth} />
+          <UserMessageMedia
+            messageId={message.id}
+            threadRef={threadRef}
+            attachments={media}
+            maxWidth={mediaWidth}
+          />
         ) : null}
         {fileCards?.map((attachment) => (
           <AttachmentFileCard

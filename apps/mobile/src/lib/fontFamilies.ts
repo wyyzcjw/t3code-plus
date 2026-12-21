@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-export type MobileFontId = "system" | "dm-sans";
+export type MobileFontId = "system" | "dm-sans" | "pingfang-sc";
 export type MobileMonoFontId = "system" | "meslo";
 
 export interface MobileFontFamilies {
@@ -30,6 +30,20 @@ export const MOBILE_FONT_FAMILIES: Readonly<Record<MobileFontId, MobileFontFamil
     semibold: "DMSans-Bold",
     bold: "DMSans-Bold",
   },
+  "pingfang-sc":
+    Platform.OS === "ios"
+      ? {
+          regular: "PingFangSC-Regular",
+          medium: "PingFangSC-Medium",
+          semibold: "PingFangSC-Semibold",
+          bold: "PingFangSC-Semibold",
+        }
+      : {
+          regular: SYSTEM_FAMILY,
+          medium: SYSTEM_FAMILY,
+          semibold: SYSTEM_SEMIBOLD_FAMILY,
+          bold: SYSTEM_FAMILY,
+        },
 };
 
 export const MOBILE_MONO_FONT_FAMILIES: Readonly<Record<MobileMonoFontId, string>> = {
@@ -41,7 +55,9 @@ export const DEFAULT_MOBILE_FONT_ID: MobileFontId = Platform.OS === "ios" ? "sys
 export const DEFAULT_MOBILE_MONO_FONT_ID: MobileMonoFontId = "system";
 
 export function resolveMobileFontId(value: unknown): MobileFontId {
-  return value === "system" || value === "dm-sans" ? value : DEFAULT_MOBILE_FONT_ID;
+  return value === "system" || value === "dm-sans" || value === "pingfang-sc"
+    ? value
+    : DEFAULT_MOBILE_FONT_ID;
 }
 
 export function resolveMobileMonoFontId(value: unknown): MobileMonoFontId {

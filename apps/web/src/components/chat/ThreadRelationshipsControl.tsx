@@ -1,3 +1,7 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import { createPreviousFailurePolicy, partitionSideChats } from "../../plus/side-chats/grouping";
+import { useUiStateStore } from "../../uiStateStore";
+import { MessagesSquareIcon as SideChatsIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -186,6 +190,8 @@ const isFinishedAgentStatus = (status: string | null | undefined) =>
   ["completed", "failed", "error", "cancelled", "interrupted", "idle"].includes(status ?? "");
 
 function ThreadLineageGroup<Row extends LineageRow>(props: {
+  readonly failedCount?: number | undefined;
+  readonly sideHistory?: boolean;
   readonly label: string | null;
   readonly rows: ReadonlyArray<Row>;
   readonly expanded: boolean;
@@ -196,10 +202,12 @@ function ThreadLineageGroup<Row extends LineageRow>(props: {
   const expanded = props.onExpandedChange ? props.expanded : uncontrolledExpanded;
   const [visibleCount, setVisibleCount] = useState(THREAD_LINEAGE_INITIAL_COUNT);
   const { visibleRows, hiddenCount } = resolveThreadLineageWindow(props.rows, visibleCount);
-  const failedCount = props.rows.filter((row) => {
-    const status = lineageRowStatus(row);
-    return status === "failed" || status === "error";
-  }).length;
+  const failedCount =
+    props.failedCount ??
+    props.rows.filter((row) => {
+      const status = lineageRowStatus(row);
+      return status === "failed" || status === "error";
+    }).length;
   if (props.rows.length === 0) return null;
   return (
     <div>
@@ -212,7 +220,11 @@ function ThreadLineageGroup<Row extends LineageRow>(props: {
             else setUncontrolledExpanded(next);
           }}
         >
-          <BotIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+          {props.sideHistory ? (
+            <SideChatsIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+          ) : (
+            <BotIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+          )}
           <span className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, "min-w-0 flex-1 truncate")}>
             {props.label}
           </span>
@@ -329,6 +341,7 @@ const selectShellTitle = (shell: { readonly title: string } | null) =>
  * in place when this client is connected to that environment, else read-only through this one.
  */
 function RemoteSubagentRow(props: {
+  readonly mutedFailure?: boolean;
   readonly agent: RemoteSubagent;
   /** The thread that delegated the task; its environment holds the link and its panel shows the read. */
   readonly parentRef: ScopedThreadRef;
@@ -350,7 +363,7 @@ function RemoteSubagentRow(props: {
       : null,
   );
   const status = props.agent.status;
-  const failed = status === "failed";
+  const failed = !props.mutedFailure && status === "failed";
   const timing = {
     status,
     startedAt: props.agent.startedAt ? DateTime.formatIso(props.agent.startedAt) : null,
@@ -768,7 +781,39 @@ export function ThreadRelationshipsPanel(props: {
     [...remoteByChild.values()].map((remote) => ({ remote })),
     ({ remote }) => (isFinishedAgentStatus(remote.status) ? "remotePrevious" : "remoteActive"),
   );
+  const grouped = usePlusFlag(props.environmentId, "plus.chat.sideChatGrouping");
+  const visits = useUiStateStore((store) =>
+    grouped && props.showSideChats
+      ? sideChats
+          .map(
+            ({ threadId }) =>
+              store.threadLastVisitedAtById[
+                scopedThreadKey(scopeThreadRef(props.environmentId, threadId))
+              ] ?? "",
+          )
+          .join("|")
+      : "",
+  );
+  const visitById = new Map<ThreadId, string>();
+  if (grouped && props.showSideChats) {
+    const dates = visits.split("|");
+    sideChats.forEach(({ threadId }, index) => visitById.set(threadId, dates[index] ?? ""));
+  }
+  const { activeSideChats, previousSideChats } = partitionSideChats(
+    grouped && props.showSideChats ? sideChats : [],
+    (id) => graph.nodes.get(id)?.thread,
+    (id) => visitById.get(id),
+  );
+  const history = grouped
+    ? createPreviousFailurePolicy({
+        parentThread: currentThread,
+        getChildThread: (id) => familyShellById.get(id) ?? graph.nodes.get(id)?.thread,
+        getSubagent: (id) => subagentsByThreadId.get(id),
+      })
+    : null;
   const groups: ReadonlyArray<{
+    sideHistory?: boolean;
+    failedCount?: number | undefined;
     id: string;
     label: string | null;
     rows: ReadonlyArray<LineageRow>;
@@ -776,14 +821,26 @@ export function ThreadRelationshipsPanel(props: {
   }> = [
     { id: "related", label: null, rows: related, expanded: true },
     { id: "active", label: null, rows: [...active, ...remoteActive], expanded: true },
+    { id: "activeSideChats", label: null, rows: activeSideChats, expanded: true },
     {
       id: "previous",
       label: gt`Previous agents`,
       rows: [...previous, ...remotePrevious],
       expanded: previousExpanded,
+      failedCount: history?.countActiveFailures([...previous, ...remotePrevious]),
+    },
+    {
+      id: "previousSideChats",
+      sideHistory: true,
+      label: gt`Side chats`,
+      rows: previousSideChats,
+      expanded: false,
     },
   ];
   const runningCount =
+    (grouped && props.showSideChats
+      ? sideChats.filter(({ edge }) => edge.status === "running").length
+      : 0) +
     (projection?.subagents.filter(
       (agent) =>
         agent.childThreadId === null &&
@@ -954,7 +1011,9 @@ export function ThreadRelationshipsPanel(props: {
     const agent = workflowGroup
       ? projectedAgent
       : (reconcileProjectedSubagent(projectedAgent, childThread) ?? undefined);
-    const failed = rowStatus === "failed" || rowStatus === "error";
+    const failed =
+      (rowStatus === "failed" || rowStatus === "error") &&
+      !(isSubagent && history?.isRowStale({ threadId, edge }));
     // A parked agent is idle but alive; it reads as waiting instead of its finished time.
     const parked = projectedAgent?.parked === true;
     const canStop =
@@ -1205,7 +1264,7 @@ export function ThreadRelationshipsPanel(props: {
 
   return (
     <TooltipProvider>
-      {lineageVisible ? (
+      {lineageVisible || (grouped && sideChatsVisible) ? (
         <ThreadDetailsSection
           headingId="thread-details-lineage-heading"
           title={
@@ -1215,6 +1274,7 @@ export function ThreadRelationshipsPanel(props: {
           }
           // A lone "Previous agents" row names itself; the heading returns for status or actions.
           showHeading={
+            (grouped && sideChatsVisible) ||
             hasSubagents ||
             runningCount > 0 ||
             canDetach ||
@@ -1224,6 +1284,7 @@ export function ThreadRelationshipsPanel(props: {
             delegatedFrom !== undefined
           }
           data-thread-relationships-panel
+          data-thread-side-chats-panel={grouped && sideChatsVisible ? "" : undefined}
           actions={
             hasSubagents || canDetach ? (
               <div className="flex items-center gap-0.5">
@@ -1273,7 +1334,7 @@ export function ThreadRelationshipsPanel(props: {
             ) : null
           }
         >
-          {delegatedFrom === undefined ? null : (
+          {!lineageVisible || delegatedFrom === undefined ? null : (
             <ThreadLineageRowList hiddenCount={0} onShowMore={() => {}}>
               <DelegatedFromRow
                 delegatedFrom={delegatedFrom}
@@ -1282,39 +1343,44 @@ export function ThreadRelationshipsPanel(props: {
               />
             </ThreadLineageRowList>
           )}
-          {groups.map((group) => (
-            <ThreadLineageGroup
-              key={`${threadScopeKey}:${group.id}`}
-              {...group}
-              onExpandedChange={
-                group.id === "previous"
-                  ? (expanded) => setExpandedPreviousKey(expanded ? threadScopeKey : null)
-                  : undefined
-              }
-            >
-              {(visibleRows) =>
-                visibleRows.map((row) =>
-                  "remote" in row ? (
-                    <RemoteSubagentRow
-                      key={row.remote.id}
-                      agent={row.remote}
-                      parentRef={ref}
-                      // Its provider instance belongs to the environment it runs in.
-                      provider={providersByEnvironment
-                        .get(row.remote.remoteChild.environmentId)
-                        ?.find((entry) => entry.instanceId === row.remote.providerInstanceId)}
-                      anyInstanceBadge={hasInstanceBadge(providerEntries)}
-                    />
-                  ) : (
-                    renderRelationshipRow(row)
-                  ),
-                )
-              }
-            </ThreadLineageGroup>
-          ))}
+          {groups
+            .filter(
+              (group) => group.rows.length && (lineageVisible || group.id.endsWith("SideChats")),
+            )
+            .map((group) => (
+              <ThreadLineageGroup
+                key={`${threadScopeKey}:${group.id}`}
+                {...group}
+                onExpandedChange={
+                  group.id === "previous"
+                    ? (expanded) => setExpandedPreviousKey(expanded ? threadScopeKey : null)
+                    : undefined
+                }
+              >
+                {(visibleRows) =>
+                  visibleRows.map((row) =>
+                    "remote" in row ? (
+                      <RemoteSubagentRow
+                        key={row.remote.id}
+                        mutedFailure={history?.isRowStale(row) ?? false}
+                        agent={row.remote}
+                        parentRef={ref}
+                        // Its provider instance belongs to the environment it runs in.
+                        provider={providersByEnvironment
+                          .get(row.remote.remoteChild.environmentId)
+                          ?.find((entry) => entry.instanceId === row.remote.providerInstanceId)}
+                        anyInstanceBadge={hasInstanceBadge(providerEntries)}
+                      />
+                    ) : (
+                      renderRelationshipRow(row)
+                    ),
+                  )
+                }
+              </ThreadLineageGroup>
+            ))}
         </ThreadDetailsSection>
       ) : null}
-      {sideChatsVisible ? (
+      {!grouped && sideChatsVisible ? (
         <ThreadDetailsSection
           headingId="thread-details-side-chats-heading"
           title={

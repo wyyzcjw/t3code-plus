@@ -1,3 +1,7 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import { PlusThreadDetailsConnectors } from "../../plus/context-inspector/PlusThreadDetailsConnectors";
+import { PlusThreadDetailsContext } from "../../plus/context-inspector/PlusThreadDetailsContext";
+import { ThreadDetailsMachineLoad as PlusMachineLoad } from "../../plus/machine-load/ThreadDetailsMachineLoad";
 import type {
   EditorId,
   EnvironmentId,
@@ -114,6 +118,10 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 );
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
+  const MachineLoad = usePlusFlag(props.environmentId, "plus.workspace.machineLoad")
+    ? PlusMachineLoad
+    : ThreadDetailsMachineLoad;
+  const contextInspectorEnabled = usePlusFlag(props.environmentId, "plus.chat.contextInspector");
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
@@ -349,12 +357,32 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               cwd={props.gitCwd}
             />
           ) : null,
-          context:
-            visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext usage={props.usage.contextWindow} />
-            ) : null,
+          context: visible.context ? (
+            <>
+              {contextInspectorEnabled && !props.draftId ? (
+                <PlusThreadDetailsConnectors
+                  environmentId={props.environmentId}
+                  projectId={props.projectId}
+                />
+              ) : null}
+              {props.usage.contextWindow ? (
+                contextInspectorEnabled ? (
+                  <PlusThreadDetailsContext
+                    environmentId={props.environmentId}
+                    threadId={props.threadId}
+                    providerInstanceId={props.usage.providerInstanceId}
+                    cwd={props.gitCwd}
+                    usage={props.usage.contextWindow}
+                    isServerThread={props.isServerThread}
+                  />
+                ) : (
+                  <ThreadDetailsContext usage={props.usage.contextWindow} />
+                )
+              ) : null}
+            </>
+          ) : null,
           machineLoad: visible.machineLoad ? (
-            <ThreadDetailsMachineLoad environmentId={props.environmentId} />
+            <MachineLoad environmentId={props.environmentId} />
           ) : null,
         };
         return (

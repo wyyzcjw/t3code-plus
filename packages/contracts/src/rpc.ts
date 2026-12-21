@@ -1,3 +1,15 @@
+import { PlusDraft, PlusDraftError } from "./plus/drafts.ts";
+export { PlusDraft, PlusDraftError, PLUS_DRAFT_LIMIT, isPlainDraftText } from "./plus/drafts.ts";
+import {
+  PlusThreadCleanupError,
+  PlusThreadCleanupInspection,
+  PlusThreadCleanupInspectionInput,
+} from "./plus/safeCleanup.ts";
+export {
+  PlusThreadCleanupError,
+  PlusThreadCleanupInspection,
+  PlusThreadCleanupInspectionInput,
+} from "./plus/safeCleanup.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -629,6 +641,9 @@ export const WS_METHODS = {
   previewList: "preview.list",
   previewClearProfile: "preview.clearProfile",
   previewReportProfiles: "preview.reportProfiles",
+  plusDraftSave: "plus.draft.save",
+  plusDraftSubscribe: "plus.draft.subscribe",
+  plusThreadInspectCleanup: "plus.thread.inspectCleanup",
   previewReportStatus: "preview.reportStatus",
   previewStopLocalServer: "preview.stopLocalServer",
 
@@ -2258,6 +2273,22 @@ const WsPreviewReportProfilesRpc = Rpc.make(WS_METHODS.previewReportProfiles, {
   error: EnvironmentAuthorizationError,
 });
 
+const WsPlusDraftSaveRpc = Rpc.make(WS_METHODS.plusDraftSave, {
+  payload: PlusDraft,
+  success: PlusDraft,
+  error: Schema.Union([PlusDraftError, EnvironmentAuthorizationError]),
+});
+const WsPlusDraftSubscribeRpc = Rpc.make(WS_METHODS.plusDraftSubscribe, {
+  payload: Schema.Struct({ threadId: ThreadId }),
+  success: PlusDraft,
+  error: Schema.Union([PlusDraftError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+const WsPlusThreadInspectCleanupRpc = Rpc.make(WS_METHODS.plusThreadInspectCleanup, {
+  payload: PlusThreadCleanupInspectionInput,
+  success: PlusThreadCleanupInspection,
+  error: Schema.Union([PlusThreadCleanupError, EnvironmentAuthorizationError]),
+});
 const WsPreviewReportStatusRpc = Rpc.make(WS_METHODS.previewReportStatus, {
   payload: PreviewReportStatusInput,
   error: Schema.Union([PreviewError, EnvironmentAuthorizationError]),
@@ -3009,6 +3040,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsPreviewListRpc,
   WsPreviewClearProfileRpc,
   WsPreviewReportProfilesRpc,
+  WsPlusDraftSaveRpc,
+  WsPlusDraftSubscribeRpc,
+  WsPlusThreadInspectCleanupRpc,
   WsPreviewReportStatusRpc,
   WsSubscribePreviewEventsRpc,
   WsSubscribeHtmlPreviewThemeRpc,

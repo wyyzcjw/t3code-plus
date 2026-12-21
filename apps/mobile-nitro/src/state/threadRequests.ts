@@ -1,3 +1,9 @@
+import * as enhanced from "@t3tools/client-runtime/plus/questions";
+import { serverEnvironment } from "./server.ts";
+const combined = (ref: ThreadRef) =>
+  appAtomRegistry.get(serverEnvironment.configValueAtom(ref.environmentId))?.settings.plus[
+    "plus.mobile.enhancedQuestions"
+  ] !== false;
 import {
   buildPendingUserInputAnswers,
   type PendingUserInputDraftAnswer,
@@ -102,7 +108,9 @@ export function selectUserInputOption(
   value: string,
 ) {
   updateDraft(ref, request, question, (draft) =>
-    togglePendingUserInputOptionSelection(question, draft, value),
+    (combined(ref)
+      ? enhanced.toggleMobileUserInputOptionSelection
+      : togglePendingUserInputOptionSelection)(question, draft, value),
   );
 }
 
@@ -113,7 +121,11 @@ export function setUserInputCustomAnswer(
   text: string,
 ) {
   updateDraft(ref, request, question, (draft) =>
-    setPendingUserInputCustomAnswer(question, draft, text),
+    (combined(ref) ? enhanced.setMobileUserInputCustomAnswer : setPendingUserInputCustomAnswer)(
+      question,
+      draft,
+      text,
+    ),
   );
 }
 
@@ -175,10 +187,9 @@ export async function declineForSend(
 }
 
 export function submitUserInput(ref: ThreadRef, request: ThreadPendingUserInput) {
-  const answers = buildPendingUserInputAnswers(
-    request.questions,
-    userInputDrafts(appAtomRegistry.get(userInputDraftsAtom), ref, request),
-  );
+  const answers = (
+    combined(ref) ? enhanced.buildMobileUserInputAnswers : buildPendingUserInputAnswers
+  )(request.questions, userInputDrafts(appAtomRegistry.get(userInputDraftsAtom), ref, request));
   if (answers === null || request.responseCapability === "not_resumable") {
     return Promise.resolve(undefined);
   }

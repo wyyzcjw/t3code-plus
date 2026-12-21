@@ -1,3 +1,5 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { parseUsageModelDisplay } from "@t3tools/shared/plus/usageModelPresentation";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -642,6 +644,7 @@ function UsageRows({
   readonly metric: UsageChartMetric;
   readonly columns?: 1 | 2;
 }) {
+  const plusModelSplit = useMobileFlag("plus.usage.accountManagement", null);
   const colors = useProviderColors();
   const gt = useGT();
   const m = useMessages();
@@ -659,6 +662,8 @@ function UsageRows({
       {ordered.map((entry, index) => {
         const { provider } = entry;
         const model = "model" in entry;
+        const parsedModel =
+          model && plusModelSplit ? parseUsageModelDisplay(entry.model, provider) : null;
         const unpriced = model && isModelCostUnknown(entry);
         const amount = unpriced
           ? gt({ context: "model with no known price" })`Unpriced`
@@ -668,8 +673,26 @@ function UsageRows({
           cost && unpriced
             ? null
             : formatPercent(cost ? entry.costShare : entry.tokenShare, undefined, locale);
-        const name = model ? entry.model : PROVIDER_LABEL[provider];
-        const detail = model ? PROVIDER_LABEL[provider] : sessionLabel(entry.sessions, locale, m);
+        const name = parsedModel
+          ? parsedModel.displayName
+          : model
+            ? entry.model
+            : PROVIDER_LABEL[provider];
+        const detail = model
+          ? [parsedModel?.routePrefix, PROVIDER_LABEL[provider]].filter(Boolean).join(" · ")
+          : sessionLabel(entry.sessions, locale, m);
+        const iconProvider =
+          parsedModel?.vendorFamily === "openai"
+            ? "codex"
+            : parsedModel?.vendorFamily === "claude"
+              ? "claudeAgent"
+              : parsedModel?.vendorFamily === "gemini"
+                ? "antigravity"
+                : parsedModel?.vendorFamily === "cursor"
+                  ? "cursor"
+                  : provider === "claude"
+                    ? "claudeAgent"
+                    : provider;
         const spokenTokens = tokenLabel(
           entry.totalTokens,
           formatCount(entry.totalTokens, locale),
@@ -693,18 +716,18 @@ function UsageRows({
               columns === 1 ? "w-full" : index % 2 === 0 ? "w-1/2 pr-4" : "w-1/2 pl-4",
             )}
           >
-            <ProviderIcon provider={provider === "claude" ? "claudeAgent" : provider} size={20} />
+            <ProviderIcon provider={iconProvider} size={20} />
             <View className="min-w-0 flex-1 gap-0.5">
               <Text className="text-base font-t3-medium text-foreground" numberOfLines={2}>
                 {name}
               </Text>
               <View className="flex-row items-center gap-1.5">
-                {model ? null : (
+                {!model || parsedModel ? (
                   <View
                     className="size-2 rounded-full"
                     style={{ backgroundColor: colors[provider] }}
                   />
-                )}
+                ) : null}
                 <Text className="shrink text-sm tabular-nums text-foreground-muted">
                   {[share, detail].filter(Boolean).join(" · ")}
                 </Text>

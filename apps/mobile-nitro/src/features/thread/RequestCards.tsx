@@ -1,3 +1,5 @@
+import * as enhanced from "@t3tools/client-runtime/plus/questions";
+import { serverEnvironment } from "../../state/server.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { isPendingUserInputOptionSelected } from "@t3tools/client-runtime/state/pending-user-input";
 import {
@@ -338,7 +340,14 @@ export function PendingUserInputCard(props: {
   const [collapsed, setCollapsed] = useState(false);
   const drafts = userInputDrafts(useAtomValue(userInputDraftsAtom), props.threadRef, request);
   const responding = useAtomValue(respondingRequestsAtom)[request.requestId] === true;
-  const answers = buildPendingUserInputAnswers(request.questions, drafts);
+  const combined =
+    useAtomValue(serverEnvironment.configValueAtom(props.threadRef.environmentId))?.settings.plus[
+      "plus.mobile.enhancedQuestions"
+    ] !== false;
+  const answers = (combined ? enhanced.buildMobileUserInputAnswers : buildPendingUserInputAnswers)(
+    request.questions,
+    drafts,
+  );
   const canRespond = request.responseCapability !== "not_resumable";
   const disabled = !canRespond || responding;
   const stop = props.onStop ? (
@@ -403,6 +412,13 @@ export function PendingUserInputCard(props: {
 
   return (
     <ScreenBoundCard>
+      {combined && request.questions.length > 1 ? (
+        <Text fontSize={14} lineHeight={20} color={theme.muted}>
+          {enhanced.countAnsweredMobileQuestions(request.questions, drafts) +
+            " / " +
+            request.questions.length}
+        </Text>
+      ) : null}
       {canRespond ? null : (
         <Text fontSize={14} lineHeight={20} color={theme.muted}>
           {m(NO_LONGER_AVAILABLE)}
@@ -414,12 +430,19 @@ export function PendingUserInputCard(props: {
         layout={{ flex: undefined, flexShrink: 1 }}
       >
         <ScrollViewContent layout={{ gap: 10 }}>
-          {request.questions.map((question) => {
+          {request.questions.map((question, questionIndex) => {
             const draft = drafts[question.id];
             const hint = question.multiSelect ? m(msg("Select all that apply")) : null;
             return (
               <View key={question.id} layout={{ gap: 8, paddingTop: 4 }}>
-                <MessageMarkdown threadRef={props.threadRef} text={question.question} />
+                <MessageMarkdown
+                  threadRef={props.threadRef}
+                  text={
+                    combined && request.questions.length > 1
+                      ? questionIndex + 1 + " · " + question.question
+                      : question.question
+                  }
+                />
                 {question.header.trim() && question.header.trim() !== question.question.trim() ? (
                   <Text fontSize={14} fontWeight="medium" color={theme.secondary}>
                     {question.header}
@@ -433,7 +456,11 @@ export function PendingUserInputCard(props: {
                 <GroupedSection>
                   {question.options.map((option) => {
                     const value = option.value ?? option.label.trim();
-                    const selected = isPendingUserInputOptionSelected(question, draft, value);
+                    const selected = (
+                      combined
+                        ? enhanced.isMobileUserInputOptionSelected
+                        : isPendingUserInputOptionSelected
+                    )(question, draft, value);
                     const description =
                       option.description !== option.label ? option.description : undefined;
                     const title = [option.label, description].filter(Boolean).join(", ");
@@ -499,7 +526,11 @@ export function PendingUserInputCard(props: {
                   <TextInput
                     multiline
                     defaultValue={draft?.customAnswer ?? ""}
-                    placeholder={m(msg("Or type a custom answer"))}
+                    placeholder={
+                      combined && draft?.selectedOptionValues?.length
+                        ? m(msg("Add a note"))
+                        : m(msg("Or type a custom answer"))
+                    }
                     onTextChanged={(change) =>
                       setUserInputCustomAnswer(props.threadRef, request, question, change.text)
                     }

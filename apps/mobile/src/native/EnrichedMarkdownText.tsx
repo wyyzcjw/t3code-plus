@@ -20,7 +20,8 @@ import {
   type SelectionCopyEvent,
   type TextSelectionMenuConfig,
 } from "react-native-enriched-markdown";
-import { codeFenceRenderer } from "./codeBlockMarkdown";
+import { codeFenceRenderer, fencedCodeMarkdown } from "./codeBlockMarkdown";
+import { resolveHighlightLanguage } from "../lib/highlightLanguage";
 import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
@@ -191,6 +192,12 @@ function codeBlockElement(
   scheme: HighlightScheme,
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
+  citeMenu?: {
+    readonly citeLabel: string;
+    readonly copyLabel: string;
+    readonly copyMarkdownLabel: string;
+    readonly onCiteText: (text: string) => void;
+  },
 ): ReactElement | undefined {
   const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
   if (renderer.kind === "mermaid") {
@@ -199,33 +206,69 @@ function codeBlockElement(
     ) : undefined;
   }
   if (renderer.kind === "math") {
-    return block.isComplete ? (
+    if (!block.isComplete) return undefined;
+    const citeCode = block.code.replace(/^\n+|\n+$/g, "");
+    const mathMarkdown = `$$\n${block.code.replace(/\n\s*\n/g, "\n").trim()}\n$$`;
+    const mathView = (
       <EnrichedMarkdownText
         // A blank line would end the paragraph, and so the math, early.
-        markdown={`$$\n${block.code.replace(/\n\s*\n/g, "\n").trim()}\n$$`}
+        markdown={mathMarkdown}
         markdownStyle={markdownStyle}
         md4cFlags={{ latexMath: true }}
         containerStyle={{ flexShrink: 1, minWidth: 0 }}
         flavor="github"
-        selectable
+        selectable={!citeMenu}
+        enableBlockContextMenu={!citeMenu}
         selectionColor={textStyle.selectionColor}
         selectionHandleColor={textStyle.selectionHandleColor}
         onSelectionCopy={notifyClipboardWriteStart}
         accessibilityLabels={accessibilityLabels}
         selectionMenuConfig={selectionMenuConfig}
       />
-    ) : undefined;
+    );
+    return citeMenu && citeCode.length > 0 ? (
+      <Menu
+        shouldOpenOnLongPress
+        actions={[
+          { id: "cite", title: citeMenu.citeLabel, image: "quote.bubble" },
+          { id: "copy", title: citeMenu.copyLabel, image: "doc.on.doc" },
+          { id: "copy-markdown", title: citeMenu.copyMarkdownLabel, image: "doc.text" },
+        ]}
+        style={{ flexShrink: 1, minWidth: 0 }}
+        onPressAction={({ nativeEvent }) => {
+          if (nativeEvent.event === "cite") citeMenu.onCiteText(citeCode);
+          else
+            copyTextWithHaptic(
+              nativeEvent.event === "copy-markdown"
+                ? fencedCodeMarkdown(block.code, block.language)
+                : citeCode,
+            );
+        }}
+      >
+        {mathView}
+      </Menu>
+    ) : (
+      mathView
+    );
   }
-  if (renderer.kind === "highlight" && markdownStyle.codeBlock) {
+  if (
+    markdownStyle.codeBlock &&
+    (renderer.kind === "highlight" || (renderer.kind === "native" && citeMenu !== undefined))
+  ) {
+    const language =
+      renderer.kind === "highlight"
+        ? renderer.language
+        : resolveHighlightLanguage({ language: block.language.toLowerCase() });
     return (
       <HighlightedCodeBlock
         code={block.code}
         fence={block.language}
-        language={renderer.language}
+        language={language}
         complete={block.isComplete}
         scheme={scheme}
         textStyle={textStyle}
         codeStyle={markdownStyle.codeBlock}
+        onCiteText={citeMenu?.onCiteText}
       />
     );
   }
@@ -401,6 +444,15 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     () => ({ ...baseMarkdownStyle, linkVariants }),
     [baseMarkdownStyle, linkVariants],
   );
+  const citeMenu =
+    props.blockQuoteMenuEnabled && props.onCiteText
+      ? {
+          citeLabel: gt({ context: "verb, quote selected text" })`Cite`,
+          copyLabel: gt({ context: "verb" })`Copy`,
+          copyMarkdownLabel: gt`Copy as Markdown`,
+          onCiteText: props.onCiteText,
+        }
+      : undefined;
   const renderers = {
     image: renderImage
       ? (block: MarkdownImageBlock) => {
@@ -421,6 +473,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
         themeAppearance,
         accessibilityLabels,
         selectionMenuConfig,
+        citeMenu,
       ),
   };
   const resolveNativeImageSource = useRetryingImageSource(resolveImageSource);
@@ -514,6 +567,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
           enableTaskListItemToggle={props.onTaskListItemPress !== undefined}
           onTaskListItemPress={props.onTaskListItemPress}
           enableCodeBlockWrapToggle
+          enableBlockContextMenu={props.enableBlockContextMenu}
           spoilerOverlay="solid"
           onLinkPress={
             props.onLinkPress || props.onImagePress ? ({ url }) => onLinkPress(url) : undefined

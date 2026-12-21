@@ -292,7 +292,7 @@ export function ServerUpdateSection(props: {
         ? m(msg("Installing update…"))
         : m(msg("Downloading update…"))
     : props.outdated && release === null
-      ? m(msg`This app needs a newer version of ${{ product: "Tcode-Plus" }} on this machine.`)
+      ? m(msg`This app needs a newer version of ${{ product: "TPlus Code" }} on this machine.`)
       : release === null
         ? null
         : release.targetVersion === null
@@ -302,7 +302,7 @@ export function ServerUpdateSection(props: {
   return (
     <GroupedSection
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      title="Tcode-Plus"
+      title="TPlus Code"
     >
       <TextBlock
         title={version === null ? m(msg("Update required")) : m(msg`Version ${{ version }}`)}
@@ -451,7 +451,10 @@ export function ProvidersSection(props: { readonly environmentId: EnvironmentId 
         .map((provider) => {
           const name = provider.displayName ?? provider.driver;
           const installed = provider.installed
-            ? (provider.version ?? m(msg("Version unknown")))
+            ? ((config.settings.plus?.["plus.workspace.cliVersions"] !== false &&
+              provider.installedVersion !== undefined
+                ? provider.installedVersion
+                : provider.version) ?? m(msg("Version unknown")))
             : m(msg("Not installed"));
           const latest = provider.versionAdvisory?.latestVersion;
           const update = provider.updateState;
@@ -467,6 +470,10 @@ export function ProvidersSection(props: { readonly environmentId: EnvironmentId 
                   update === undefined || update.status === "idle"
                     ? undefined
                     : (update.message ?? m(PROVIDER_UPDATE_LABELS[update.status])),
+                  config.settings.plus?.["plus.workspace.cliVersions"] !== false &&
+                  provider.versionAdvisory?.status === "current"
+                    ? m(msg("Up to date"))
+                    : undefined,
                   provider.compatibilityAdvisory?.message,
                   provider.unavailableReason ?? provider.message,
                   provider.versionAdvisory?.status === "behind_latest" &&

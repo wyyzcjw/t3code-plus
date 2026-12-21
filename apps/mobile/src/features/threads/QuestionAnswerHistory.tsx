@@ -5,6 +5,7 @@ import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import type { getQuestionAnswerHistory } from "@t3tools/client-runtime/work-log/user-input";
 import { AppText as Text } from "../../components/ui/AppText";
 import { assetImageSource } from "../../lib/assetImageSource";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { useAssetUrl } from "../../state/assets";
 
 function AnswerFile(props: {
@@ -40,11 +41,17 @@ export function QuestionAnswerHistory(props: {
   environmentId: EnvironmentId;
   entries: ReturnType<typeof getQuestionAnswerHistory>["entries"];
 }) {
+  const numbered =
+    useMobileFlag("plus.mobile.enhancedQuestions", props.environmentId) && props.entries.length > 1;
   return (
     <View className="ms-8 gap-2 pt-1.5">
-      {props.entries.map(({ id, question, text, attachments }) => (
+      {props.entries.map(({ id, question, text, attachments }, index) => (
         <View key={id} className="gap-1">
-          {question ? <Text className="text-sm text-foreground-muted">{question}</Text> : null}
+          {question ? (
+            <Text className="text-sm text-foreground-muted">
+              {numbered ? index + 1 + " · " + question : question}
+            </Text>
+          ) : null}
           {text ? <Text className="ms-3 text-sm text-foreground">{text}</Text> : null}
           {attachments.map((attachment) => (
             <AnswerFile

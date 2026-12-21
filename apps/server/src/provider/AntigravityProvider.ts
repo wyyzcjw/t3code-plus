@@ -256,6 +256,8 @@ interface AntigravityProviderOptions {
   >;
   readonly supportsTextGeneration: Effect.Effect<boolean>;
   readonly probeUsage?: Effect.Effect<AntigravityUsageResult>;
+  /** Custom minimum interval (ms) between automatic throttled usage probes (Plus T19). */
+  readonly getUsageRefreshIntervalMs?: Effect.Effect<number>;
   /** Whether the user lets `probeUsage` read the sign-in. Absent means not allowed. */
   readonly usageAccess?: Effect.Effect<boolean>;
   readonly clearUsage?: Effect.Effect<void>;
@@ -395,11 +397,10 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
     if (!(yield* usageAccess)) return yield* denyUsage;
     if (pendingAccountClears > 0) return;
     const now = yield* Clock.currentTimeMillis;
-    if (
-      throttled &&
-      lastUsageReadAt !== undefined &&
-      now - lastUsageReadAt < USAGE_REFRESH_INTERVAL_MS
-    ) {
+    const minIntervalMs = options.getUsageRefreshIntervalMs
+      ? yield* options.getUsageRefreshIntervalMs
+      : USAGE_REFRESH_INTERVAL_MS;
+    if (throttled && lastUsageReadAt !== undefined && now - lastUsageReadAt < minIntervalMs) {
       return;
     }
     lastUsageReadAt = now;

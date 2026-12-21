@@ -190,6 +190,7 @@ import {
   type TimelineRow,
 } from "./Timeline.tsx";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard.tsx";
+import { PlusCyberPolicyRecoveryCard } from "../../plus/recovery/PlusCyberPolicyRecoveryCard.tsx";
 import {
   syncWorktreeSetupDetails,
   useWorktreeSetup,
@@ -1241,6 +1242,13 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
         {shell ? (
           <UsageLimitRecoveryCard
             key={shell.latestRun?.runId}
+            thread={shell}
+            environmentId={environmentId}
+          />
+        ) : null}
+        {shell ? (
+          <PlusCyberPolicyRecoveryCard
+            key={`cyber:${shell.latestRun?.runId ?? shell.id}`}
             thread={shell}
             environmentId={environmentId}
           />

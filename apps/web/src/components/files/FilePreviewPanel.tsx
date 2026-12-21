@@ -1,3 +1,5 @@
+import { useCitations } from "../../plus/citations/useSideChatCitations";
+import { PlusFileSelectionQuote } from "../../plus/citations/PlusFileSelectionQuote";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { type FileTabMode, useRightPanelStore } from "~/rightPanelStore";
 import {
@@ -1017,6 +1019,7 @@ function EditableFileSurface({
   };
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const toolbarElementRef = useRef<HTMLDivElement | null>(null);
+  const unifiedCitations = useCitations() !== null;
   const [selectionDismissRevision, setSelectionDismissRevision] = useState(0);
   const [scrollContainer, setScrollContainer] = useState<HTMLElement | null>(null);
   const setSurfaceElement = (node: HTMLDivElement | null) => {
@@ -1388,7 +1391,7 @@ function EditableFileSurface({
         </Virtualizer>
         <FileSelectionToolbar
           container={scrollContainer}
-          disabled={hasOpenCommentForm}
+          disabled={hasOpenCommentForm || unifiedCitations}
           resetKey={`${externalFile.cacheKey}:${selectionDismissRevision}`}
           watchKeyboard
           toolbarElementRef={toolbarElementRef}
@@ -1518,6 +1521,7 @@ function FilePreviewPanelContent({
     attachment === undefined ? resolveFilePreviewPath(requestedPath, cwd) : requestedPath;
   const draft = typeof composerDraftTarget === "string";
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
+  const citations = useCitations();
   const quoteReadOnlySelection = (filePath: string, selection: ReadOnlySourceQuoteSelection) => {
     addReviewComment(
       composerDraftTarget,
@@ -2174,7 +2178,12 @@ function FilePreviewPanelContent({
               revealLine={revealLine}
               revealRequestId={revealRequestId}
               wordWrap={wordWrap}
-              onQuoteSelection={(selection) => quoteReadOnlySelection(relativePath, selection)}
+              {...(!citations
+                ? {
+                    onQuoteSelection: (selection: ReadOnlySourceQuoteSelection) =>
+                      quoteReadOnlySelection(relativePath, selection),
+                  }
+                : {})}
             />
           ) : relativePath &&
             absolutePath &&
@@ -2269,7 +2278,12 @@ function FilePreviewPanelContent({
                 text={file.data.contents}
                 onPostRender={fileLineReveal("codeView")}
                 wordWrap={wordWrap}
-                onQuoteSelection={(selection) => quoteReadOnlySelection(relativePath, selection)}
+                {...(!citations
+                  ? {
+                      onQuoteSelection: (selection: ReadOnlySourceQuoteSelection) =>
+                        quoteReadOnlySelection(relativePath, selection),
+                    }
+                  : {})}
               />
             ) : (
               <DiffWorkerPoolProvider>
@@ -2299,6 +2313,15 @@ function FilePreviewPanelContent({
               comparison={fileComparison}
               revealRequestId={revealRequestId}
               canRender={canToggleRendered}
+            />
+          ) : null}
+          {citations && previewPath && !isMedia && !renderMermaid && !renderBrowserFile ? (
+            <PlusFileSelectionQuote
+              composerDraftTarget={composerDraftTarget}
+              filePath={attachment ? attachment.name : previewPath}
+              fileContents={file.data?.contents ?? null}
+              editorRef={fileEditorRef}
+              {...citations.fileProps}
             />
           ) : null}
         </div>

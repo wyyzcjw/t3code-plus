@@ -847,7 +847,7 @@ function TaskForm({
     if (draft.schedule.mode === "once" && !offersOnce) {
       Dialog.alert(
         gt`Once is not available here`,
-        gt`This environment runs an older ${{ product: "Tcode-Plus" }}. Update it to schedule a one-time task, or pick another schedule.`,
+        gt`This environment runs an older ${{ product: "TPlus Code" }}. Update it to schedule a one-time task, or pick another schedule.`,
       );
       return;
     }

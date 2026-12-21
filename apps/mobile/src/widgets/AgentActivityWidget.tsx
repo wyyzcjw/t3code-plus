@@ -182,7 +182,7 @@ export function AgentActivityWidget(
           ]}
         >
           {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated */}
-          {summary || (accessory ? "Tcode-Plus" : "")}
+          {summary || (accessory ? "TPlus Code" : "")}
         </Text>
         <Spacer minLength={0} />
       </HStack>

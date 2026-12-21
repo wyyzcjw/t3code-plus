@@ -1,3 +1,4 @@
+import { useRememberSection } from "../../plus/settings/rememberSection";
 import {
   lazy,
   Suspense,
@@ -152,6 +153,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const preloadSection = useSettingsSectionPrefetch();
   const currentHash = useLocation({ select: (location) => location.hash });
   const activePath = SETTINGS_DETAIL_PAGE_PARENTS[pathname] ?? pathname;
+  const remember = useRememberSection(activePath);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const compactSearchButtonRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
@@ -535,6 +537,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                             return (
                               <SidebarMenuItem key={to}>
                                 <SidebarMenuButton
+                                  ref={isActive && remember ? scrollResultIntoView : undefined}
                                   data-settings-section={to}
                                   aria-current={isActive ? "page" : undefined}
                                   isActive={isActive}

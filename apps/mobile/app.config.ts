@@ -73,26 +73,26 @@ const RELEASE_ASSETS = {
 
 const VARIANT_CONFIG = {
   development: {
-    appName: "Tcode-Plus Dev",
-    scheme: "tcodeplus-dev",
-    iosBundleIdentifier: "com.wyyzcjw.tcodeplus.dev",
-    androidPackage: "com.wyyzcjw.tcodeplus.dev",
+    appName: "TPlus Code Dev",
+    scheme: "tpluscode-dev",
+    iosBundleIdentifier: "com.wyyzcjw.tpluscode.dev",
+    androidPackage: "com.wyyzcjw.tpluscode.dev",
     relyingParty: "clerk.t3.codes",
     assets: DEVELOPMENT_ASSETS,
   },
   preview: {
-    appName: "Tcode-Plus Preview",
-    scheme: "tcodeplus-preview",
-    iosBundleIdentifier: "com.wyyzcjw.tcodeplus.preview",
-    androidPackage: "com.wyyzcjw.tcodeplus.preview",
+    appName: "TPlus Code Preview",
+    scheme: "tpluscode-preview",
+    iosBundleIdentifier: "com.wyyzcjw.tpluscode.preview",
+    androidPackage: "com.wyyzcjw.tpluscode.preview",
     relyingParty: "clerk.t3.codes",
     assets: PREVIEW_ASSETS,
   },
   production: {
-    appName: "Tcode-Plus",
-    scheme: "tcodeplus",
-    iosBundleIdentifier: "com.wyyzcjw.tcodeplus",
-    androidPackage: "com.wyyzcjw.tcodeplus",
+    appName: "TPlus Code",
+    scheme: "tpluscode",
+    iosBundleIdentifier: "com.wyyzcjw.tpluscode",
+    androidPackage: "com.wyyzcjw.tpluscode",
     relyingParty: "clerk.t3.codes",
     assets: RELEASE_ASSETS,
   },
@@ -232,11 +232,11 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 // Match iOS PostScript names on Android so RN and the native composer share fonts before runtime loading.
 
 const microphonePermission =
-  "Allow T3 Code to use your microphone for voice input and video recording.";
+  "Allow TPlus Code to use your microphone for voice input and video recording.";
 
 const config: ExpoConfig = {
   name: variant.appName,
-  slug: "tcode-plus",
+  slug: "tplus-code",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.2",
@@ -270,6 +270,21 @@ const config: ExpoConfig = {
       "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
     },
     infoPlist: {
+      CFBundleDevelopmentRegion: "en",
+      CFBundleLocalizations: [
+        "en",
+        "zh-Hans",
+        "zh-Hant",
+        "de",
+        "es",
+        "fr",
+        "ja",
+        "ko",
+        "pl",
+        "pt-BR",
+        "ru",
+        "sv",
+      ],
       UISupportedInterfaceOrientations: [
         "UIInterfaceOrientationPortrait",
         "UIInterfaceOrientationLandscapeLeft",
@@ -279,11 +294,11 @@ const config: ExpoConfig = {
         NSAllowsArbitraryLoads: true,
       },
       NSLocalNetworkUsageDescription:
-        "Allow Tcode-Plus to connect to servers on your local network or tailnet.",
+        "Allow TPlus Code to connect to servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
       NSPhotoLibraryAddUsageDescription:
-        "Allow Tcode-Plus to save images and videos to your photo library.",
+        "Allow TPlus Code to save images and videos to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,

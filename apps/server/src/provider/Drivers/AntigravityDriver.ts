@@ -87,6 +87,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import type { AntigravityAdapterRuntimeInput } from "../../orchestration-v2/Adapters/AntigravityAdapter.ts";
 import { ProviderDriverError } from "../Errors.ts";
+import { resolveAntigravityProbeIntervalMs } from "@t3tools/shared/plus/cyberPolicyRecovery";
 import {
   AntigravityProbeIncompatibility,
   makeAntigravityProvider,
@@ -1153,6 +1154,10 @@ export const AntigravityDriver: ProviderDriver<
       ),
       probe,
       probeUsage: usage.probe,
+      getUsageRefreshIntervalMs: host.settings.get.pipe(
+        Effect.map((current) => resolveAntigravityProbeIntervalMs(current.plus, 5 * 60_000)),
+        Effect.orElseSucceed(() => 60 * 60_000),
+      ),
       usageAccess,
       clearUsage: usage.clear,
       readAccountEmail: usage.accountEmail,

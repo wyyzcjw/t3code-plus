@@ -11,7 +11,7 @@ import {
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
-import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
+import { FolderIcon, FolderPlusIcon, ListTreeIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
@@ -57,6 +57,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
+import { PlusProjectChoice } from "~/plus/new-chat/PlusNewChat";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
@@ -71,12 +72,14 @@ function identityKey(value: string) {
 }
 
 interface DraftHeroHeadlineProps {
+  readonly tray?: boolean;
   readonly draftId: DraftId | null;
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectTitle: string | null;
 }
 
 export function DraftHeroHeadline({
+  tray = false,
   draftId,
   activeProjectRef,
   activeProjectTitle,
@@ -188,6 +191,7 @@ export function DraftHeroHeadline({
 
   const projectSelector = shouldShowProjectMenu ? (
     <DraftHeroProjectPicker
+      tray={tray}
       pickableGroups={pickableGroups}
       activeProjectRef={activeProjectRef}
       activeProjectKey={activeProjectKey}
@@ -204,12 +208,42 @@ export function DraftHeroHeadline({
   ) : (
     <button
       type="button"
+      data-draft-project-trigger={tray ? "" : undefined}
       onClick={openAddProject}
-      className="pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className={
+        tray
+          ? "inline-flex h-full min-w-0 cursor-pointer items-center"
+          : "pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      }
     >
-      <DraftProjectName value={resolvedProjectTitle ?? gt`Add a project`} singleLine />
+      {tray && <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />}
+      <DraftProjectName
+        value={
+          tray && isScratchDraft ? gt`No project` : (resolvedProjectTitle ?? gt`Add a project`)
+        }
+        singleLine
+      />
     </button>
   );
+
+  const startAndFocusScratch = () =>
+    void startScratch().then((started) => {
+      if (started) {
+        document.querySelector<HTMLElement>("[data-draft-project-trigger]")?.focus();
+      }
+    });
+
+  if (tray) {
+    const selected = hasResolvedProject && !isScratchDraft;
+    return (
+      <PlusProjectChoice
+        selected={selected}
+        onClear={selected && scratchWorkspaceRoot !== null ? startAndFocusScratch : undefined}
+      >
+        {projectSelector}
+      </PlusProjectChoice>
+    );
+  }
 
   const noProjectShortcut = shortcutLabelForCommand(keybindings, "chat.newWithoutProject");
   const orStartWithoutProject =
@@ -220,13 +254,7 @@ export function DraftHeroHeadline({
             <InlineButton
               tone="muted"
               className="pointer-events-auto"
-              onClick={() =>
-                void startScratch().then((started) => {
-                  if (started) {
-                    document.querySelector<HTMLElement>("[data-draft-project-trigger]")?.focus();
-                  }
-                })
-              }
+              onClick={startAndFocusScratch}
             />
           }
         >
@@ -283,6 +311,7 @@ export function DraftHeroHeadline({
 }
 
 function DraftHeroProjectPicker({
+  tray,
   pickableGroups,
   activeProjectRef,
   activeProjectKey,
@@ -296,6 +325,7 @@ function DraftHeroProjectPicker({
   onSelectProject,
   onOpenAddProject,
 }: {
+  readonly tray: boolean;
   readonly pickableGroups: readonly SidebarProjectSnapshot[];
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectKey: string;
@@ -424,14 +454,19 @@ function DraftHeroProjectPicker({
         <TooltipTrigger
           render={
             <ComboboxTrigger
-              render={<InlineButton tone="picker" />}
+              render={tray ? <button type="button" /> : <InlineButton tone="picker" />}
               // A combobox is named only by attributes, never by the project name inside it.
               aria-label={triggerLabel}
               data-draft-project-trigger=""
-              className="pointer-events-auto min-w-0 max-w-full align-baseline"
+              className={
+                tray
+                  ? "inline-flex h-full min-w-0 cursor-pointer items-center"
+                  : "pointer-events-auto min-w-0 max-w-full align-baseline"
+              }
             />
           }
         >
+          {tray && <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />}
           <DraftProjectName value={triggerLabel} singleLine />
         </TooltipTrigger>
         {resolvedProjectTitle && !isScratchDraft ? (

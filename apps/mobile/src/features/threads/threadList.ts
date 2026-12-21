@@ -1,3 +1,4 @@
+import { organizeActive, type Organization } from "@t3tools/client-runtime/plus/threadLayout";
 import {
   adjacentGroupMembers,
   threadGroupIcons,
@@ -683,6 +684,7 @@ export function buildThreadListRowItems(input: {
 const sortSettledThreadsReusingLast = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 export function buildThreadListItems(input: {
+  readonly organization?: Organization | null;
   readonly pendingOrder?: PendingThreadOrder | null;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly environmentId: EnvironmentId | null;
@@ -804,12 +806,14 @@ export function buildThreadListItems(input: {
     applyPendingThreadOrder(partition.pinnedThreads, "pinned", pending),
   );
   const orderedActive =
-    projectFolders !== null || workingShelfEnabled
-      ? partition.activeThreads
-      : adjacentGroupMembers(
-          applyPendingThreadOrder(partition.activeThreads, "active", pending),
-          true,
-        );
+    input.organization && input.organization !== "default"
+      ? organizeActive(partition.activeThreads, input.organization)
+      : projectFolders !== null || workingShelfEnabled
+        ? partition.activeThreads
+        : adjacentGroupMembers(
+            applyPendingThreadOrder(partition.activeThreads, "active", pending),
+            true,
+          );
   const selectedThreadKey = input.selectedThreadKey ?? null;
   const shelves = deriveThreadListShelves({
     workingThreads: partition.workingThreads,

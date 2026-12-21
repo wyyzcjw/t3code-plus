@@ -1,5 +1,9 @@
 import type { VoiceInputErrorCode, VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { useAtomValue } from "@effect/atom-react";
+import { AsyncResult } from "effect/reactivity";
+import { isVoiceInputButtonVisible } from "../../plus/chat/composerControls";
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { mobilePreferencesAtom } from "../../state/preferences";
 import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import { memo, use, useEffect, useRef, useState } from "react";
@@ -292,6 +296,20 @@ export function ComposerDictationButton(props: {
   const gt = useGT();
   const navigation = useNavigation();
   const phase = props.state.phase;
+  const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
+  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const preferences = AsyncResult.isSuccess(preferencesResult)
+    ? preferencesResult.value
+    : undefined;
+  if (
+    !isVoiceInputButtonVisible({
+      chatEnhancementsEnabled,
+      preferences,
+      phase,
+    })
+  ) {
+    return null;
+  }
   if (!props.isAvailable) {
     if (phase !== "error" || props.state.errorCode === "no-speech") return null;
     const closeInspectorSheet = use(InspectorSheetContext);

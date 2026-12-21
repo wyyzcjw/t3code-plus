@@ -1,3 +1,4 @@
+import { useLowPowerModeEnabled } from "../../plus/power/lowPowerMode";
 import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
 import { GlassContainer, GlassView } from "expo-glass-effect";
 import { useGT, plural, part } from "gt-react-native";
@@ -76,14 +77,15 @@ export function FloatingWorkingControl(props: {
 }) {
   const gt = useGT();
   const { width: windowWidth } = useWindowDimensions();
-  const reducedMotion = useReducedMotion();
+  const lowPower = useLowPowerModeEnabled();
+  const reducedMotion = useReducedMotion() || lowPower;
   const [overlayWidth, setOverlayWidth] = useState(windowWidth);
   const [queueWidth, setQueueWidth] = useState(0);
   const [actionWidth, setActionWidth] = useState(0);
   const [extensionWidth, setExtensionWidth] = useState(0);
   const extensionStatus = props.extensionStatus ?? null;
   const extensionOnly = props.status?.kind === "extension";
-  const useGlass = NATIVE_LIQUID_GLASS_SUPPORTED && !extensionOnly;
+  const useGlass = !lowPower && NATIVE_LIQUID_GLASS_SUPPORTED && !extensionOnly;
   const actions: ReadonlyArray<FloatingStatusAction> =
     props.status?.kind === "goal"
       ? props.status.actions
@@ -115,8 +117,12 @@ export function FloatingWorkingControl(props: {
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- animates the Reanimated separation value when scroll-to-end visibility changes
   useEffect(() => {
-    separationProgress.set(withTiming(props.showScrollToEnd ? 1 : 0, CONTROL_TIMING));
-  }, [props.showScrollToEnd, separationProgress]);
+    separationProgress.set(
+      lowPower
+        ? Number(props.showScrollToEnd)
+        : withTiming(props.showScrollToEnd ? 1 : 0, CONTROL_TIMING),
+    );
+  }, [props.showScrollToEnd, separationProgress, lowPower]);
 
   const lift = props.lift;
   const liftStyle = useAnimatedStyle(() => ({
@@ -139,7 +145,7 @@ export function FloatingWorkingControl(props: {
     }
     const first = measuredWidthRef.current === null;
     measuredWidthRef.current = width;
-    capsuleWidth.set(first ? width : withTiming(width, CONTROL_TIMING));
+    capsuleWidth.set(first || lowPower ? width : withTiming(width, CONTROL_TIMING));
   };
   const hasStatus = props.status !== null;
   const hasCapsule = hasStatus || hasQueue || hasAgents || hasPreview;
@@ -378,7 +384,7 @@ export function FloatingWorkingControl(props: {
             />
           </Animated.View>
         </View>
-      ) : NATIVE_LIQUID_GLASS_SUPPORTED ? (
+      ) : !lowPower && NATIVE_LIQUID_GLASS_SUPPORTED ? (
         <UniwindGlassView
           colorScheme={props.colorScheme}
           glassEffectStyle="regular"

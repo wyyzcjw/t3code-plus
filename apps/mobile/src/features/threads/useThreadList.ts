@@ -1,3 +1,4 @@
+import type { Organization } from "@t3tools/client-runtime/plus/threadLayout";
 import {
   buildBoringProjectFolderScopes,
   resolveProjectFolderNewThreadProject,
@@ -184,6 +185,7 @@ export function useThreadList(input: {
   readonly pendingOrder: LayoutInput["pendingOrder"];
   readonly shelfPreferencesLoaded: boolean;
   readonly toggledGroupKeys?: ReadonlySet<string>;
+  readonly organization?: Organization | null;
   readonly workingShelfEnabled: boolean;
   readonly workingShelfExpanded: boolean;
   readonly projectFolders?: ThreadListProjectFolders | null;
@@ -194,7 +196,11 @@ export function useThreadList(input: {
   // Rows hold resolved text, so two builds of an unchanged row compare equal; a language switch rebuilds them.
   const messages = useMessages();
   const { threads, workingShelfEnabled, projectFolders = null } = input;
-  const activeReorderDisabled = workingShelfEnabled || projectFolders !== null;
+  const organization = input.organization ?? null;
+  const activeReorderDisabled =
+    (!!organization && organization !== "default") ||
+    workingShelfEnabled ||
+    projectFolders !== null;
   const layoutTime = useMemo(
     () => threadListLayoutTime({ threads, now: input.now, searchQuery: input.searchQuery }),
     [threads, input.now, input.searchQuery],
@@ -291,6 +297,7 @@ export function useThreadList(input: {
   const layout = useMemo(
     () =>
       buildThreadListItems({
+        organization,
         pendingOrder: input.pendingOrder,
         threads: threads.filter((thread) => thread.archivedAt === null),
         environmentId: input.environmentId,
@@ -339,6 +346,7 @@ export function useThreadList(input: {
       input.environmentLabelById,
       input.queuedThreadKeys,
       input.settledLimit,
+      organization,
       layoutTime,
       workingShelfEnabled,
       input.workingShelfExpanded,

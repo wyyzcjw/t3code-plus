@@ -1766,7 +1766,7 @@ export const ServerSettings = Schema.Struct({
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   /**
-   * Tcode-Plus feature switches, keyed by full switch id (e.g. "plus.workspace.tray").
+   * TPlus Code feature switches, keyed by full switch id (e.g. "plus.workspace.tray").
    * Unknown keys are preserved so newer Plus builds can add switches without a schema change;
    * defaults live in the web registry (apps/web/src/plus/registry.ts).
    */

@@ -1,3 +1,5 @@
+import { VersionDetails } from "../../plus/cli-versions/VersionDetails";
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { Spinner } from "~/components/ui/spinner";
 
@@ -884,6 +886,7 @@ export function ProviderInstanceCard({
     enabled && liveProvider?.auth.status === "authenticated"
       ? (providerAuthLabel(liveProvider.auth, m) ?? null)
       : null;
+  const cliVersions = usePlusFlag(environmentId, "plus.workspace.cliVersions");
   const versionLabel = getProviderVersionLabel(liveProvider?.version);
   const updateAdvisory = getProviderVersionAdvisoryPresentation(
     liveProvider?.versionAdvisory,
@@ -1326,7 +1329,7 @@ export function ProviderInstanceCard({
           {driverOption.badgeLabel}
         </Badge>
       ) : null}
-      {versionCodeNode}
+      {cliVersions && environmentId && liveProvider && enabled ? null : versionCodeNode}
       {versionAdvisoryNode}
       <span
         inert={readOnly}
@@ -1362,6 +1365,15 @@ export function ProviderInstanceCard({
           {editorStatusNode}
         </div>
       </ProviderStatusDiagnostic>
+      {cliVersions && environmentId && liveProvider && enabled ? (
+        <VersionDetails
+          key={liveProvider.instanceId}
+          environmentId={environmentId}
+          provider={liveProvider}
+          config={instance.config}
+          readOnly={readOnly}
+        />
+      ) : null}
       {restartNotice ? (
         <p aria-live="polite" className="text-xs leading-snug [overflow-wrap:anywhere]">
           {restartNotice}

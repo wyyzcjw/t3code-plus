@@ -13,6 +13,8 @@ import {
   saveMobilePreferences,
 } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { COMPOSER_ATTACHMENT_ACTIONS } from "../../plus/chat/composerControls";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
@@ -41,7 +43,11 @@ export function SettingsFollowUpRouteScreen() {
   const insets = useSafeAreaInsets();
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
+  const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
   const preferencesReady = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
+  const preferences = AsyncResult.isSuccess(preferencesResult)
+    ? preferencesResult.value
+    : undefined;
   const selectedBehavior = AsyncResult.isSuccess(preferencesResult)
     ? (preferencesResult.value.followUpBehavior ?? DEFAULT_FOLLOW_UP_BEHAVIOR)
     : null;
@@ -98,6 +104,31 @@ export function SettingsFollowUpRouteScreen() {
           }}
         />
       </SettingsSection>
+      {chatEnhancementsEnabled ? (
+        <>
+          <SettingsSection title={gt`Message input`}>
+            <SettingsSwitchRow
+              label={gt`Show voice input button`}
+              value={preferences?.showVoiceInputButton === true}
+              disabled={!preferencesReady}
+              onValueChange={(showVoiceInputButton) =>
+                void savePreferences({ showVoiceInputButton })
+              }
+            />
+          </SettingsSection>
+          <SettingsSection title={gt`Plus menu`}>
+            {COMPOSER_ATTACHMENT_ACTIONS.map(({ preference, title }) => (
+              <SettingsSwitchRow
+                key={preference}
+                label={m(title)}
+                value={preferences?.[preference] !== false}
+                disabled={!preferencesReady}
+                onValueChange={(value) => void savePreferences({ [preference]: value })}
+              />
+            ))}
+          </SettingsSection>
+        </>
+      ) : null}
       <SettingsSection title={gt`Attachments`}>
         <SettingsSwitchRow
           label={gt`Resize image attachments`}

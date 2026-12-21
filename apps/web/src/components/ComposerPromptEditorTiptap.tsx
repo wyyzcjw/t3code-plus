@@ -14,6 +14,12 @@ import {
   type JSONContent,
   type TiptapEditorHTMLElement,
 } from "@tiptap/core";
+import { usePlusFlag } from "../plus/usePlusFlag";
+import {
+  ComposerCjkMarkdownExtension,
+  convertCjkCodeFenceOnEnter,
+  exitCjkCodeBlockOnClosingFence,
+} from "../plus/cjk/composerCjkMarkdown";
 import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { Paragraph } from "@tiptap/extension-paragraph";
 import StarterKit from "@tiptap/starter-kit";
@@ -1172,6 +1178,10 @@ function replaceSkillChips(
 }
 
 export function ComposerPromptEditorTiptap(props: ComposerPromptEditorProps) {
+  const cjk =
+    usePlusFlag(use(ComposerContextActionsContext).environmentId, "plus.composer.cjkInput") &&
+    !!props.richTextEnabled &&
+    !props.literalText;
   const restoreFocusRef = useRef(false);
   const { onChange: onPromptChange, literalText = false } = props;
   const [selection, setSelection] = useState<{
@@ -1200,7 +1210,8 @@ export function ComposerPromptEditorTiptap(props: ComposerPromptEditorProps) {
   // the exact Markdown offset here.
   return (
     <ComposerPromptEditorTiptapInner
-      key={literalText ? "literal" : props.richTextEnabled ? "rich" : "plain"}
+      cjk={cjk}
+      key={literalText ? "literal" : cjk ? "rich-cjk" : props.richTextEnabled ? "rich" : "plain"}
       {...props}
       restoreFocusRef={restoreFocusRef}
       cursor={
@@ -1351,10 +1362,12 @@ function createComposerExtensions(richText: boolean) {
 }
 
 const RICH_TEXT_EXTENSIONS = createComposerExtensions(true);
+const CJK_EXTENSIONS = [...RICH_TEXT_EXTENSIONS, ComposerCjkMarkdownExtension];
 const PLAIN_TEXT_EXTENSIONS = createComposerExtensions(false);
 
 function ComposerPromptEditorTiptapInner(
   props: ComposerPromptEditorProps & {
+    cjk: boolean;
     initialExpandedCursor: number;
     restoreFocusRef: RefObject<boolean>;
   },
@@ -1710,7 +1723,11 @@ function ComposerPromptEditorTiptapInner(
 
   const editor = useEditor(
     {
-      extensions: richText ? RICH_TEXT_EXTENSIONS : PLAIN_TEXT_EXTENSIONS,
+      extensions: props.cjk
+        ? CJK_EXTENSIONS
+        : richText
+          ? RICH_TEXT_EXTENSIONS
+          : PLAIN_TEXT_EXTENSIONS,
       editable: !disabled,
       // The composer parses pasted and dropped text itself; paste rules would restyle literal `*`.
       enablePasteRules: false,
@@ -1954,12 +1971,16 @@ function ComposerPromptEditorTiptapInner(
               const dispatch = (tr: typeof view.state.tr) => view.dispatch(tr.scrollIntoView());
               return (
                 exitCodeBlockOnClosingFence(view.state, dispatch) ||
+                (props.cjk && exitCjkCodeBlockOnClosingFence(view.state, dispatch)) ||
                 exitCodeBlockOnTrailingBlankLines(view) ||
                 indentedNewlineInCodeBlock(view.state, dispatch) ||
                 newlineInCode(view.state, dispatch)
               );
             }
-            if (convertCodeFenceOnEnter(view.state, (tr) => view.dispatch(tr))) {
+            if (
+              convertCodeFenceOnEnter(view.state, (tr) => view.dispatch(tr)) ||
+              (props.cjk && convertCjkCodeFenceOnEnter(view.state, (tr) => view.dispatch(tr)))
+            ) {
               event.preventDefault();
               event.stopPropagation();
               return true;

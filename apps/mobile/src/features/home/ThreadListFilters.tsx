@@ -1,3 +1,4 @@
+import { useOrganizationMenu } from "../../plus/thread-list/useOrganization";
 import { useGT } from "gt-react-native";
 import { Pressable, ScrollView } from "react-native";
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -19,10 +20,14 @@ export function ThreadListFilters(props: {
   readonly onProjectChange: (projectKey: string | null) => void;
   readonly selectionActive?: boolean;
   readonly onToggleSelectionMode?: () => void;
+  readonly needsDecisionCount?: number;
+  readonly needsDecisionActive?: boolean;
+  readonly onToggleNeedsDecision?: () => void;
   /** List padding the scroller bleeds through so pills start where row content does. */
   readonly gutter: number;
 }) {
   const gt = useGT();
+  const organization = useOrganizationMenu();
   const { themeAppearance } = useAppearancePreferences();
   const selectedEnvironment = props.environments.find(
     (environment) => environment.environmentId === props.selectedEnvironmentId,
@@ -37,6 +42,31 @@ export function ThreadListFilters(props: {
       style={{ marginHorizontal: -props.gutter, overflow: "visible" }}
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 2, paddingBottom: 10, gap: 8 }}
     >
+      {props.onToggleNeedsDecision &&
+      ((props.needsDecisionCount ?? 0) > 0 || props.needsDecisionActive) ? (
+        <Chip
+          label={gt`Needs decision (${{ count: props.needsDecisionCount ?? 0 }})`}
+          accessibilityLabel={gt`Filter threads needing a decision`}
+          icon="exclamationmark.circle"
+          selected={props.needsDecisionActive}
+          glass
+          colorScheme={themeAppearance}
+          onPress={props.onToggleNeedsDecision}
+        />
+      ) : null}
+      {organization.mode ? (
+        <ListFilterMenu
+          label={organization.options.find((o) => o.selected)?.title ?? organization.title}
+          accessibilityLabel={organization.title}
+          active={organization.mode !== "default"}
+          actions={organization.options.map((o) => ({
+            id: o.id,
+            title: o.title,
+            state: o.selected ? "on" : "off",
+          }))}
+          onSelect={(id) => organization.options.find((o) => o.id === id)?.onPress()}
+        />
+      ) : null}
       <ListFilterMenu
         label={selectedEnvironment?.label ?? gt`All environments`}
         selectionIcon={selectedEnvironment?.icon}

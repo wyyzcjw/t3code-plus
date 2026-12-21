@@ -145,8 +145,8 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
         ? gt`Update ${{ environment: environment.environmentLabel }}?`
         : gt`Update environment?`,
       capabilities.serverSelfUpdate === "desktop-managed"
-        ? gt`Install ${{ product: "Tcode-Plus" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
-        : gt`Install ${{ product: "Tcode-Plus" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
+        ? gt`Install ${{ product: "TPlus Code" }} ${{ version: targetVersion }}. The desktop app will close and relaunch. Running threads may be interrupted.`
+        : gt`Install ${{ product: "TPlus Code" }} ${{ version: targetVersion }}. The server will restart and reconnect. Running threads may be interrupted.`,
       [
         { text: gt`Cancel`, style: "cancel" },
         {
@@ -281,7 +281,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
             {config && !outdated ? (
               <>
                 {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated */}
-                <SettingsSection title="Tcode-Plus">
+                <SettingsSection title="TPlus Code">
                   <View className="gap-1 p-4">
                     <Text className="text-base text-foreground">
                       <T>
@@ -322,7 +322,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                       <Text className="text-sm text-foreground-muted">
                         {capabilities?.serverSelfUpdate === "desktop-managed"
                           ? gt`Update the desktop app on this machine.`
-                          : gt`Update and restart ${{ product: "Tcode-Plus" }} on this machine.`}
+                          : gt`Update and restart ${{ product: "TPlus Code" }} on this machine.`}
                       </Text>
                     ) : null}
                   </View>
@@ -401,13 +401,23 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                             {provider.versionAdvisory?.latestVersion
                               ? gt`${{
                                   version: provider.installed
-                                    ? (provider.version ?? gt`Version unknown`)
+                                    ? ((config.settings.plus?.["plus.workspace.cliVersions"] !==
+                                        false && provider.installedVersion !== undefined
+                                        ? provider.installedVersion
+                                        : provider.version) ?? gt`Version unknown`)
                                     : gt`Not installed`,
                                 }} · Latest ${{ latest: provider.versionAdvisory.latestVersion }}`
                               : provider.installed
-                                ? (provider.version ?? gt`Version unknown`)
+                                ? ((config.settings.plus?.["plus.workspace.cliVersions"] !==
+                                    false && provider.installedVersion !== undefined
+                                    ? provider.installedVersion
+                                    : provider.version) ?? gt`Version unknown`)
                                 : gt`Not installed`}
                           </Text>
+                          {config.settings.plus?.["plus.workspace.cliVersions"] !== false &&
+                          provider.versionAdvisory?.status === "current" ? (
+                            <Text className="text-sm text-foreground-muted">{gt`Up to date`}</Text>
+                          ) : null}
                           {provider.updateState && provider.updateState.status !== "idle" ? (
                             <Text
                               selectable

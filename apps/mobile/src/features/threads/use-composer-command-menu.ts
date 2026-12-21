@@ -1,3 +1,12 @@
+import {
+  detectPlusTrigger,
+  withCjkTriggerLeadingSpace,
+} from "@t3tools/shared/plus/cjkComposerTrigger";
+import {
+  applyMobileFilterEnvironmentPrefs,
+  useMobileEnvironmentPrefs,
+} from "../../plus/environments/mobileEnvironmentPrefs";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import * as Dialog from "../../components/ui/Dialog";
 import type {
@@ -106,8 +115,8 @@ function composerSelectionAtEnd(draftMessage: string): ComposerEditorSelection {
  * still has the text it was placed in. Otherwise the composer's own caret is
  * clamped to the draft, and a caret from another owner starts at the end.
  */
-export function detectComposerMenuTrigger(text: string, cursor: number) {
-  const trigger = detectComposerTrigger(text, cursor);
+export function detectComposerMenuTrigger(text: string, cursor: number, cjk = false) {
+  const trigger = cjk ? detectPlusTrigger(text, cursor) : detectComposerTrigger(text, cursor);
   return trigger && !isInsideMarkdownCode(text, cursor) ? trigger : null;
 }
 
@@ -269,6 +278,7 @@ export function buildComposerModelItems(
 }
 
 export function resolveComposerCommandSelection(input: {
+  readonly cjk?: boolean;
   readonly draftMessage: string;
   readonly trigger: Pick<ComposerTrigger, "rangeStart" | "rangeEnd">;
   readonly item: ComposerCommandItem;
@@ -286,10 +296,18 @@ export function resolveComposerCommandSelection(input: {
   } else if (item.type === "model") {
     replacement = `${formatComposerModelMention(item.option.selection.instanceId, item.option.selection.model)} `;
   }
-  return replaceTextRange(draftMessage, trigger.rangeStart, trigger.rangeEnd, replacement);
+  return replaceTextRange(
+    draftMessage,
+    trigger.rangeStart,
+    trigger.rangeEnd,
+    input.cjk && (item.type === "path" || item.type === "model")
+      ? withCjkTriggerLeadingSpace(draftMessage, trigger.rangeStart, replacement)
+      : replacement,
+  );
 }
 
 export function useComposerCommandMenu({
+  cjk = false,
   draftMessage,
   ownerKey,
   environmentId,
@@ -316,6 +334,7 @@ export function useComposerCommandMenu({
   onForkLatest,
   offersSideChat = false,
 }: {
+  readonly cjk?: boolean;
   readonly draftMessage: string;
   readonly ownerKey: string | null;
   readonly environmentId: EnvironmentId | null;
@@ -390,11 +409,17 @@ export function useComposerCommandMenu({
     setSelection(nextSelection);
   };
 
+  const unifiedEnvEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", environmentId);
+  const { prefs: mobileEnvPrefs } = useMobileEnvironmentPrefs();
+  const orderedEnvironments = unifiedEnvEnabled
+    ? applyMobileFilterEnvironmentPrefs(environments, mobileEnvPrefs)
+    : environments;
+
   const trigger = (() => {
     if (!enabled || selection.start !== selection.end) {
       return null;
     }
-    return detectComposerMenuTrigger(draftMessage, selection.end);
+    return detectComposerMenuTrigger(draftMessage, selection.end, cjk);
   })();
   const pathSearch = useComposerPathSearch({
     environmentId,
@@ -589,7 +614,12 @@ export function useComposerCommandMenu({
         : [];
       const environmentItems = environmentId
         ? matchComposerEnvironmentItems(
-            { environments, linkedEnvironments, environmentId, query: trigger.query },
+            {
+              environments: orderedEnvironments,
+              linkedEnvironments,
+              environmentId,
+              query: trigger.query,
+            },
             messages,
           )
         : [];
@@ -677,7 +707,7 @@ export function useComposerCommandMenu({
       const end = rangeEnd + offset;
       const extended = /\S/u.test(text[end] ?? "") && text[end] !== draftMessage[rangeEnd];
       if (extended && live.end <= end) return;
-      const mapped = detectComposerMenuTrigger(text, extended ? live.end : end);
+      const mapped = detectComposerMenuTrigger(text, extended ? live.end : end, cjk);
       if (!mapped || mapped.kind !== trigger.kind || mapped.rangeStart !== rangeStart + offset)
         return;
       active = mapped;
@@ -740,7 +770,13 @@ export function useComposerCommandMenu({
         text,
         active.rangeStart,
         active.rangeEnd,
-        `${formatComposerContextReference(record)} `,
+        cjk
+          ? withCjkTriggerLeadingSpace(
+              text,
+              active.rangeStart,
+              `${formatComposerContextReference(record)} `,
+            )
+          : `${formatComposerContextReference(record)} `,
       );
       onChangeDraftMessage(result.text);
       if (!alreadyAttached) {
@@ -775,7 +811,13 @@ export function useComposerCommandMenu({
         text,
         active.rangeStart,
         active.rangeEnd,
-        `${formatComposerContextReference(record)} `,
+        cjk
+          ? withCjkTriggerLeadingSpace(
+              text,
+              active.rangeStart,
+              `${formatComposerContextReference(record)} `,
+            )
+          : `${formatComposerContextReference(record)} `,
       );
       onChangeDraftMessage(result.text);
       if (!alreadyAttached) {
@@ -810,7 +852,13 @@ export function useComposerCommandMenu({
         text,
         active.rangeStart,
         active.rangeEnd,
-        `${formatComposerContextReference(record)} `,
+        cjk
+          ? withCjkTriggerLeadingSpace(
+              text,
+              active.rangeStart,
+              `${formatComposerContextReference(record)} `,
+            )
+          : `${formatComposerContextReference(record)} `,
       );
       onChangeDraftMessage(result.text);
       const draft = getComposerDraftSnapshot(ownerKey);
@@ -854,7 +902,12 @@ export function useComposerCommandMenu({
       return;
     }
 
-    const result = resolveComposerCommandSelection({ draftMessage: text, trigger: active, item });
+    const result = resolveComposerCommandSelection({
+      draftMessage: text,
+      trigger: active,
+      item,
+      cjk,
+    });
     setSelection({ start: result.cursor, end: result.cursor });
     onChangeDraftMessage(result.text);
   };

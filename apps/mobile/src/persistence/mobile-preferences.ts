@@ -183,6 +183,10 @@ export interface Preferences {
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
   readonly dictationEnabled?: boolean;
   readonly rawAudioEnabled?: boolean;
+  readonly showVoiceInputButton?: boolean;
+  readonly showCameraAction?: boolean;
+  readonly showPhotoLibraryAction?: boolean;
+  readonly showFilesAction?: boolean;
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
   readonly toolCallVisibility?: ToolCallVisibility;
@@ -305,6 +309,10 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
     rawAudioEnabled?: boolean;
+    showVoiceInputButton?: boolean;
+    showCameraAction?: boolean;
+    showPhotoLibraryAction?: boolean;
+    showFilesAction?: boolean;
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;
     toolCallVisibility?: ToolCallVisibility;
@@ -402,7 +410,13 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     preferences.androidNavigationStyle = parsed.androidNavigationStyle;
   }
   if (typeof parsed.baseFontSize === "number") preferences.baseFontSize = parsed.baseFontSize;
-  if (parsed.fontId === "system" || parsed.fontId === "dm-sans") preferences.fontId = parsed.fontId;
+  if (
+    parsed.fontId === "system" ||
+    parsed.fontId === "dm-sans" ||
+    parsed.fontId === "pingfang-sc"
+  ) {
+    preferences.fontId = parsed.fontId;
+  }
   if (parsed.monoFontId === "system" || parsed.monoFontId === "meslo") {
     preferences.monoFontId = parsed.monoFontId;
   }
@@ -480,6 +494,18 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.rawAudioEnabled === "boolean") {
     preferences.rawAudioEnabled = parsed.rawAudioEnabled;
+  }
+  if (typeof parsed.showVoiceInputButton === "boolean") {
+    preferences.showVoiceInputButton = parsed.showVoiceInputButton;
+  }
+  if (typeof parsed.showCameraAction === "boolean") {
+    preferences.showCameraAction = parsed.showCameraAction;
+  }
+  if (typeof parsed.showPhotoLibraryAction === "boolean") {
+    preferences.showPhotoLibraryAction = parsed.showPhotoLibraryAction;
+  }
+  if (typeof parsed.showFilesAction === "boolean") {
+    preferences.showFilesAction = parsed.showFilesAction;
   }
   if (Array.isArray(parsed.microphones)) {
     preferences.microphones = parsed.microphones.flatMap((entry): MicrophoneEntry[] => {

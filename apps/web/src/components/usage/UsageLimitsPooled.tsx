@@ -1,3 +1,12 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import {
+  applyPlusLimitPreferences,
+  clearHiddenPlusUsagePrefs,
+  PlusUsageHiddenToolbar,
+  PlusUsagePoolHeaderControls,
+  UsageAccountManageDialog,
+  usePlusUsageDisplayState,
+} from "../../plus/usage-accounts/UsageAccountManageDialog";
 import {
   CHATGPT_USAGE_URL,
   collectHttpQuotaSources,
@@ -756,10 +765,12 @@ function PoolSection({
   pool,
   now,
   links,
+  headerControls,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
   readonly links: readonly ExternalUsageLink[];
+  readonly headerControls?: ReactNode;
 }) {
   const color = barColor(pool.driver);
   const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
@@ -781,6 +792,7 @@ function PoolSection({
         {links.map((link) => (
           <ExternalUsageInfo key={`${link.driver}:${link.url}`} link={link} />
         ))}
+        {headerControls}
       </div>
       {windows.map((window) => {
         const details =
@@ -812,7 +824,24 @@ export function UsageLimitsPooled({
   const m = useMessages();
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
-  const pools = collectLimitPools(collectLimitAccounts(presentations), now);
+  const plusAccountMgmt = usePlusFlag(null, "plus.usage.accountManagement");
+  const { prefs, canWrite, savePrefs } = usePlusUsageDisplayState();
+  const [showHidden, setShowHidden] = useState(false);
+  const [managingDriver, setManagingDriver] = useState<string | null>(null);
+  const accounts = collectLimitAccounts(presentations);
+  const poolView = plusAccountMgmt
+    ? applyPlusLimitPreferences(accounts, now, prefs, showHidden)
+    : {
+        visiblePools: [...collectLimitPools(accounts, now)],
+        allOrderedPools: [...collectLimitPools(accounts, now)],
+        hiddenPoolCount: 0,
+      };
+  const pools = poolView.visiblePools;
+  const allPoolKeys = poolView.allOrderedPools.map((pool) => pool.driver);
+  const managingPool =
+    managingDriver !== null
+      ? (poolView.allOrderedPools.find((pool) => pool.driver === managingDriver) ?? null)
+      : null;
   const quotaSources = collectHttpQuotaSources(presentations);
   const notices = collectLimitNotices(presentations, m);
   const externalLinks = collectExternalUsageLinks(presentations, m);
@@ -821,7 +850,20 @@ export function UsageLimitsPooled({
   );
   return (
     <div className="flex flex-col gap-8">
+      {plusAccountMgmt ? (
+        <PlusUsageHiddenToolbar
+          hiddenPoolCount={poolView.hiddenPoolCount}
+          showHidden={showHidden}
+          canWrite={canWrite}
+          onToggleShowHidden={() => setShowHidden(!showHidden)}
+          onRestoreAll={() => {
+            void savePrefs(clearHiddenPlusUsagePrefs(prefs));
+            setShowHidden(false);
+          }}
+        />
+      ) : null}
       {pools.length === 0 &&
+      poolView.hiddenPoolCount === 0 &&
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
@@ -836,10 +878,34 @@ export function UsageLimitsPooled({
               pool={pool}
               now={now}
               links={externalLinks.filter((link) => link.driver === pool.driver)}
+              headerControls={
+                plusAccountMgmt ? (
+                  <PlusUsagePoolHeaderControls
+                    pool={pool}
+                    poolKeys={allPoolKeys}
+                    prefs={prefs}
+                    canWrite={canWrite}
+                    onSavePrefs={savePrefs}
+                    onOpenManage={setManagingDriver}
+                  />
+                ) : undefined
+              }
             />
           </Fragment>
         ))}
       </SegmentPopoverContext>
+      {plusAccountMgmt ? (
+        <UsageAccountManageDialog
+          pool={managingPool}
+          prefs={prefs}
+          canWrite={canWrite}
+          open={managingPool !== null}
+          onOpenChange={(open) => {
+            if (!open) setManagingDriver(null);
+          }}
+          onSavePrefs={savePrefs}
+        />
+      ) : null}
       <Popover handle={segmentPopover} actionsRef={segmentPopoverActions}>
         {({ payload }) =>
           payload ? (

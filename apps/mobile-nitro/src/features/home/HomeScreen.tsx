@@ -1,3 +1,11 @@
+import { isThreadNeedsDecision } from "@t3tools/client-runtime/plus/safeCleanup";
+import { machineScopes, type Organization } from "@t3tools/client-runtime/plus/threadLayout";
+import { applyCustomOrder } from "@t3tools/shared/plus/usageModelPresentation";
+import { useNitroEnvironmentPrefs } from "../../plus/environments/PlusNitroEnvironmentsView.tsx";
+import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
+import { serverEnvironment as plusServer } from "../../state/server.ts";
+import { Atom as PlusAtom } from "effect/reactivity";
+const noMachine = PlusAtom.make(null);
 import { useAtomValue } from "@effect/atom-react";
 import type {
   EnvironmentProject,
@@ -653,15 +661,27 @@ function ChatsContent() {
   const connectedEnvironments = environments.filter(
     (environment) => environment.connectionState === "connected",
   );
-  const filterEnvironments = useMemo(
-    () =>
-      environments
-        .filter((environment) => environment.isEnabled)
-        .toSorted((left, right) =>
-          labelCollator.compare(left.environmentLabel, right.environmentLabel),
-        ),
-    [environments],
-  );
+  const unifiedEnvEnabled = useAnyNitroPlusFlag("plus.mobile.unifiedEnvironments", true);
+  const { prefs: nitroEnvPrefs } = useNitroEnvironmentPrefs();
+  const filterEnvironments = useMemo(() => {
+    const enabledItems = environments
+      .filter((environment) => environment.isEnabled)
+      .toSorted((left, right) =>
+        labelCollator.compare(left.environmentLabel, right.environmentLabel),
+      );
+    if (!unifiedEnvEnabled) return enabledItems;
+    const ordered = applyCustomOrder(
+      enabledItems,
+      (item) => item.environmentId,
+      nitroEnvPrefs.order,
+    );
+    return nitroEnvPrefs.aliases
+      ? ordered.map((item) => {
+          const alias = nitroEnvPrefs.aliases?.[item.environmentId];
+          return alias ? { ...item, environmentLabel: alias } : item;
+        })
+      : ordered;
+  }, [environments, unifiedEnvEnabled, nitroEnvPrefs]);
   const savedFilters = preferences.threadListFilters;
   const environmentFilter: EnvironmentId | "all" =
     savedFilters.environmentId !== null &&
@@ -709,8 +729,54 @@ function ChatsContent() {
     [],
   );
   const machineByEnvironmentId = listEnvironments.machineByEnvironmentId;
+  const machine = environmentFilter === "all" ? environments[0]?.environmentId : environmentFilter;
+  const enabled = useAtomValue(
+    machine ? plusServer.configValueAtom(machine) : noMachine,
+    (config) => config?.settings.plus?.["plus.mobile.threadGrouping"] !== false,
+  );
+  const safeCleanupEnabled = useAtomValue(
+    machine ? plusServer.configValueAtom(machine) : noMachine,
+    (config) => config?.settings.plus?.["plus.workspace.safeThreadCleanup"] !== false,
+  );
+  const [needsDecisionOnly, setNeedsDecisionOnly] = useState(false);
+  const needsDecisionCount = useMemo(
+    () =>
+      threads.filter(
+        (thread) =>
+          thread.archivedAt === null &&
+          (environmentFilter === "all" || thread.environmentId === environmentFilter) &&
+          (projectRefs === null ||
+            projectRefs.some(
+              (ref) =>
+                ref.environmentId === thread.environmentId && ref.projectId === thread.projectId,
+            )) &&
+          isThreadNeedsDecision(thread),
+      ).length,
+    [threads, environmentFilter, projectRefs],
+  );
+  const effectiveNeedsDecisionOnly =
+    safeCleanupEnabled && needsDecisionOnly && needsDecisionCount > 0;
+  const [choice, setChoice] = useState<Organization>("default");
+  const organization = enabled ? choice : "default";
   const { chipGroups, chipsKey } = useMemo(() => {
     const chipGroups = [
+      ...(enabled
+        ? [
+            filterGroup<Organization>(
+              m(msg("Organize chats")),
+              [
+                { value: "default", label: m(msg("Default")) },
+                { value: "project", label: m(msg("Group by project")) },
+                { value: "machine", label: m(msg("Group by machine")) },
+                { value: "status", label: m(msg("Needs attention first")) },
+                { value: "activity", label: m(msg("Recently active")) },
+                { value: "created", label: m(msg("Newest first")) },
+              ],
+              organization,
+              setChoice,
+            ),
+          ]
+        : []),
       filterGroup(
         m(msg({ context: "filter menu heading" })`Environment`),
         [
@@ -737,8 +803,21 @@ function ChatsContent() {
         (value) => saveFilters({ projectKey: value === "all" ? null : value }),
       ),
     ];
-    return { chipGroups, chipsKey: JSON.stringify(chipGroups.map((group) => group.items)) };
+    return {
+      chipGroups,
+      chipsKey: JSON.stringify([
+        safeCleanupEnabled,
+        needsDecisionCount,
+        effectiveNeedsDecisionOnly,
+        ...chipGroups.map((group) => group.items),
+      ]),
+    };
   }, [
+    safeCleanupEnabled,
+    needsDecisionCount,
+    effectiveNeedsDecisionOnly,
+    enabled,
+    organization,
     environmentFilter,
     filterEnvironments,
     m,
@@ -747,7 +826,23 @@ function ChatsContent() {
     projectOptions,
     saveFilters,
   ]);
-  const listChips: ReadonlyArray<FilterGroup | ChipButton> = chipGroups;
+  const listChips: ReadonlyArray<FilterGroup | ChipButton> = useMemo(
+    () =>
+      safeCleanupEnabled && (needsDecisionCount > 0 || effectiveNeedsDecisionOnly)
+        ? [
+            {
+              id: "needs-decision",
+              label: m(msg`Needs decision (${{ count: needsDecisionCount }})`),
+              icon: "exclamationmark.circle" as const,
+              active: effectiveNeedsDecisionOnly,
+              onPress: () =>
+                setNeedsDecisionOnly((current) => !(current && needsDecisionCount > 0)),
+            } satisfies ChipButton,
+            ...chipGroups,
+          ]
+        : chipGroups,
+    [safeCleanupEnabled, needsDecisionCount, effectiveNeedsDecisionOnly, m, chipGroups],
+  );
 
   const searchEnvironmentIds =
     environmentFilter === "all"
@@ -799,16 +894,29 @@ function ChatsContent() {
 
   const now = useThreadListNow(threads, focused);
   const layoutTime = threadListLayoutTime({ threads, now, searchQuery: query });
-  const workingShelfEnabled = preferences.workingShelfEnabled;
-  const boringSidebarEnabled = preferences.boringSidebarEnabled;
-  const activeReorderDisabled = workingShelfEnabled || boringSidebarEnabled;
+  const workingShelfEnabled = organization === "default" && preferences.workingShelfEnabled;
+  const boringSidebarEnabled =
+    organization === "machine" ||
+    organization === "project" ||
+    (organization === "default" && preferences.boringSidebarEnabled);
+  const activeReorderDisabled =
+    organization !== "default" || workingShelfEnabled || boringSidebarEnabled;
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
   const { projectFolders, folderScopeByKey } = useMemo(() => {
     if (!boringSidebarEnabled) {
       return { projectFolders: null, folderScopeByKey: new Map<string, HomeProjectScope>() };
     }
     const scopes = buildBoringProjectFolderScopes({
-      projectScopes,
+      projectScopes:
+        organization === "machine"
+          ? machineScopes(
+              projectScopes,
+              environments.map((e) => ({
+                label: e.environmentLabel,
+                environmentId: e.environmentId,
+              })),
+            )
+          : projectScopes,
       threads,
       filterScope: projectScope,
     });
@@ -821,6 +929,8 @@ function ChatsContent() {
       } satisfies ThreadListProjectFolders,
     };
   }, [
+    organization,
+    environments,
     boringSidebarEnabled,
     projectScopes,
     threads,
@@ -916,11 +1026,19 @@ function ChatsContent() {
       ),
     [countUnloadedSettled, threads, olderSettledScopes],
   );
+  const filteredThreads = useMemo(
+    () =>
+      effectiveNeedsDecisionOnly
+        ? threads.filter((thread) => isThreadNeedsDecision(thread))
+        : threads,
+    [effectiveNeedsDecisionOnly, threads],
+  );
   const layout = useMemo(
     () =>
       buildThreadListItems({
+        organization,
         pendingOrder,
-        threads,
+        threads: filteredThreads,
         environmentId: environmentFilter === "all" ? null : environmentFilter,
         projectRefs,
         searchQuery: query,
@@ -945,7 +1063,7 @@ function ChatsContent() {
       }),
     [
       pendingOrder,
-      threads,
+      filteredThreads,
       environmentFilter,
       projectRefs,
       query,
@@ -955,6 +1073,7 @@ function ChatsContent() {
       selectedThreadKey,
       settledVisibleCount,
       layoutTime,
+      organization,
       workingShelfEnabled,
       workingShelfExpanded,
       projectFolders,
@@ -1727,7 +1846,7 @@ function ChatsContent() {
       <NavigationBar
         title={{
           // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-          text: "Tcode-Plus",
+          text: "TPlus Code",
           brand: true,
           ...(connectionStatus === null
             ? {}

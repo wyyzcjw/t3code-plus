@@ -25,6 +25,7 @@ import {
 import { MissingWorkspaceCard } from "./ThreadWorkspaceSheet";
 import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
+import { PlusCyberPolicyRecoveryCard } from "../../plus/recovery/PlusCyberPolicyRecoveryCard";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
@@ -2062,6 +2063,11 @@ function ThreadDetailBody(
                     </View>
                     <UsageLimitRecoveryCard
                       key={props.selectedThread.latestRun?.runId}
+                      thread={props.selectedThread}
+                      environmentId={props.environmentId}
+                    />
+                    <PlusCyberPolicyRecoveryCard
+                      key={`cyber:${props.selectedThread.latestRun?.runId ?? props.selectedThread.id}`}
                       thread={props.selectedThread}
                       environmentId={props.environmentId}
                     />

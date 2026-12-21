@@ -5,8 +5,11 @@ import {
 } from "@t3tools/contracts";
 import type { ProviderAdapterSessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
+import { isPlusSenderNoteHidden } from "@t3tools/shared/plus/cyberPolicyRecovery";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 
+import * as ServerSettings from "../serverSettings.ts";
 import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
 import { withMessageReferences } from "./NotificationMailbox.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -53,16 +56,21 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
             )
             .toSorted((a, b) => a.ordinal - b.ordinal)
         : [];
+    const settingsOpt = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+    const hideSenderNote = Option.isSome(settingsOpt)
+      ? yield* settingsOpt.value.getSettings.pipe(
+          Effect.map((s) => isPlusSenderNoteHidden(s.plus)),
+          Effect.orElseSucceed(() => false),
+        )
+      : false;
     const promptMessages = [...carriedSteers, providerMessage];
     const promptText = promptMessages
       .map((part, index) => {
-        const text = withMessageSenderNote(
-          part,
-          projectComposerContextForProvider({
-            text: part.text,
-            records: part.context?.records ?? [],
-          }),
-        );
+        const projected = projectComposerContextForProvider({
+          text: part.text,
+          records: part.context?.records ?? [],
+        });
+        const text = hideSenderNote ? projected : withMessageSenderNote(part, projected);
         return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
           ? `User message:\n${text}`
           : text;

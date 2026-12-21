@@ -1,3 +1,4 @@
+import { PlusLocalMachine } from "~/plus/new-chat/PlusNewChat";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -167,6 +168,7 @@ interface BranchToolbarProps {
   onComposerFocusRequest?: () => void;
   composerTarget?: ComposerThreadTarget | undefined;
   /** Shown at the end of the composer strip, such as the new thread's permissions. */
+  draftProjectPicker?: ReactNode;
   trailing?: ReactNode;
   availableEnvironments?: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
@@ -759,6 +761,7 @@ export const BranchToolbar = memo(function BranchToolbar({
   composerTarget,
   availableEnvironments,
   onEnvironmentChange,
+  draftProjectPicker,
   trailing,
 }: BranchToolbarProps) {
   const m = useMessages();
@@ -910,60 +913,74 @@ export const BranchToolbar = memo(function BranchToolbar({
     );
   }
 
+  const machine =
+    showEnvironmentIndicator && availableEnvironments ? (
+      <BranchToolbarEnvironmentSelector
+        autoEnvironmentLabel={autoEnvironmentLabel}
+        onAutoEnvironment={onAutoEnvironment}
+        envLocked={machineLocked}
+        environmentId={environmentId}
+        availableEnvironments={availableEnvironments}
+        {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
+        {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
+      />
+    ) : null;
+  const workspace = showGitControls ? (
+    <BranchToolbarEnvModeSelector
+      forceNewWorktree={forceNewWorktree}
+      envLocked={envModeLocked}
+      effectiveEnvMode={effectiveEnvMode}
+      activeWorktreePath={activeWorktreePath}
+      onEnvModeChange={onEnvModeChange}
+      previousWorktreeLabel={previousWorktreeLabel}
+      previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
+      onUsePreviousWorktree={onUsePreviousWorktree}
+    />
+  ) : null;
+
   return (
     <ComposerSurface.ContextStrip
       ref={attachStrip}
       data-compact={labelsOverflow ? "" : undefined}
-      className={cn("gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground")}
+      className={
+        draftProjectPicker
+          ? "mx-(--chat-composer-drawer-inset) w-auto gap-1.5 rounded-t-2xl bg-(--plus-draft-tray)! px-3 py-1.25 text-(length:--plus-draft-label-size) text-foreground"
+          : "gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
+      }
     >
-      {showGitControls ? (
-        <div className="contents @xl/composer-surface:hidden">
-          <RunContextSelector {...runContextProps} />
-        </div>
-      ) : null}
-      {showGitControls || showEnvironmentIndicator ? (
-        <div
-          className={cn(
-            "min-h-7 min-w-10 items-center gap-1 sm:min-h-6",
-            showGitControls ? "hidden @xl/composer-surface:flex" : "flex",
-            "flex-1",
-          )}
-        >
-          {showEnvironmentIndicator && availableEnvironments && (
-            <>
-              <BranchToolbarEnvironmentSelector
-                autoEnvironmentLabel={autoEnvironmentLabel}
-                onAutoEnvironment={onAutoEnvironment}
-                envLocked={machineLocked}
-                environmentId={environmentId}
-                availableEnvironments={availableEnvironments}
-                {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-                {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
-              />
-              {showGitControls ? (
+      {draftProjectPicker ? (
+        <>
+          {machine ?? <PlusLocalMachine />}
+          {draftProjectPicker}
+          {workspace && <div className="ml-auto flex min-w-0">{workspace}</div>}
+        </>
+      ) : (
+        <>
+          {showGitControls ? (
+            <div className="contents @xl/composer-surface:hidden">
+              <RunContextSelector {...runContextProps} />
+            </div>
+          ) : null}
+          {showGitControls || showEnvironmentIndicator ? (
+            <div
+              className={cn(
+                "min-h-7 min-w-10 flex-1 items-center gap-1 sm:min-h-6",
+                showGitControls ? "hidden @xl/composer-surface:flex" : "flex",
+              )}
+            >
+              {machine}
+              {machine && workspace ? (
                 <Separator
                   orientation="vertical"
                   className="mx-0.5 h-3.5!"
                   data-composer-context-control
                 />
               ) : null}
-            </>
-          )}
-          {showGitControls ? (
-            <BranchToolbarEnvModeSelector
-              forceNewWorktree={forceNewWorktree}
-              envLocked={envModeLocked}
-              effectiveEnvMode={effectiveEnvMode}
-              activeWorktreePath={activeWorktreePath}
-              onEnvModeChange={onEnvModeChange}
-              previousWorktreeLabel={previousWorktreeLabel}
-              previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
-              onUsePreviousWorktree={onUsePreviousWorktree}
-            />
+              {workspace}
+            </div>
           ) : null}
-        </div>
-      ) : null}
-
+        </>
+      )}
       {offersRepositoryChoice ? (
         <WorktreeRepositoriesControl
           project={activeProject}

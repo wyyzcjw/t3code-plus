@@ -1,3 +1,7 @@
+import {
+  seedSideChatSelection,
+  type SideChatSelection,
+} from "../../plus/citations/sideChatSelection";
 import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -38,7 +42,11 @@ export type SideChatMessage = Pick<
 > & { readonly titleSeed: string };
 
 /** What a new side chat starts with: a message it sends, or a prompt left unsent in its composer. */
-type SideChatStart = { readonly message?: SideChatMessage; readonly draft?: string };
+type SideChatStart = {
+  readonly selection?: SideChatSelection;
+  readonly message?: SideChatMessage;
+  readonly draft?: string;
+};
 
 /**
  * Starts side chats from `threadRef`, or offers none when it is null. `open` forks the thread,
@@ -168,6 +176,7 @@ export function useSideChat(input: {
       const drafts = useComposerDraftStore.getState();
       if (modelSelection !== undefined) drafts.setModelSelection(targetRef, modelSelection);
       if (draft !== undefined) drafts.setPrompt(targetRef, draft);
+      if (content.selection) seedSideChatSelection(targetRef, targetThreadId, content.selection);
     }
     useRightPanelStore.getState().openThread(threadRef, targetThreadId);
     return true;
@@ -183,6 +192,7 @@ export function useSideChat(input: {
   return {
     available: input.threadRef !== null,
     open: useStableCallback((message?: SideChatMessage) => begin(message ? { message } : {})),
+    openWithSelection: useStableCallback((selection: SideChatSelection) => begin({ selection })),
     openDraft: useStableCallback((draft: string) => {
       if (!input.threadRef || pendingRef.current) return false;
       void begin({ draft });

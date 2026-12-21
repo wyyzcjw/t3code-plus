@@ -8,6 +8,7 @@ import WidgetKit
 
 @ExpoModule("T3NativeControls")
 public final class T3NativeControlsModule: Module {
+  private var powerObserver: NSObjectProtocol?
   private let presentationSources = T3PresentationSources()
   private var videoPresentation: T3NativeVideoPresentation?
   private var filePresentation: T3NativeFilePresentation?
@@ -17,7 +18,19 @@ public final class T3NativeControlsModule: Module {
   private var finishedFilePreview: String?
 
   public func definition() -> ModuleDefinition {
-    Events("videoPlaybackChange")
+    Events("videoPlaybackChange", "lowPowerModeChange")
+    Function("isLowPowerModeEnabled") { ProcessInfo.processInfo.isLowPowerModeEnabled }
+    OnStartObserving("lowPowerModeChange") {
+      self.powerObserver = NotificationCenter.default.addObserver(
+        forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main
+      ) { [weak self] _ in
+        self?.sendEvent("lowPowerModeChange", ["enabled": ProcessInfo.processInfo.isLowPowerModeEnabled])
+      }
+    }
+    OnStopObserving("lowPowerModeChange") {
+      if let observer = self.powerObserver { NotificationCenter.default.removeObserver(observer) }
+      self.powerObserver = nil
+    }
     Constants {
       if #available(iOS 26.0, *) {
         return [
@@ -120,6 +133,8 @@ public final class T3NativeControlsModule: Module {
     }.runOnQueue(.main)
 
     OnDestroy {
+      if let observer = self.powerObserver { NotificationCenter.default.removeObserver(observer) }
+      self.powerObserver = nil
       let presentation = self.videoPresentation
       let file = self.filePresentation
       let images = self.imageViewer

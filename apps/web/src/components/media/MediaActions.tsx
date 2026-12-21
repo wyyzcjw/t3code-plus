@@ -1,3 +1,4 @@
+import { useCitations } from "../../plus/citations/useSideChatCitations";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import {
@@ -147,7 +148,9 @@ export function MediaActions({
   showTooltip?: boolean;
 }) {
   const m = useMessages();
-  const { save, copyImage, canReadMedia, assertCanReadMedia } = useMediaActions(source);
+  const citations = useCitations();
+  const { save, copyImage, canReadMedia, assertCanReadMedia, readAttachmentFile } =
+    useMediaActions(source);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const menuOpen = useRef(false);
   const reference = source.reference;
@@ -167,7 +170,18 @@ export function MediaActions({
         typeof navigator !== "undefined" &&
         Boolean(focusedClipboard()?.write) &&
         typeof ClipboardItem !== "undefined";
-      const items: ContextMenuItem<MediaActionId>[] = [];
+      const items: ContextMenuItem<MediaActionId | "cite" | "cite-side">[] = [];
+      if (isImage && citations?.image) {
+        items.push({ id: "cite", label: m(msg("Add to chat")), disabled: unavailable });
+        if (citations.terminalProps.onAddTerminalContextToSideChat)
+          items.push({
+            id: "cite-side",
+            label: citations.terminalProps.hasOpenSideChat
+              ? m(msg("Add to side chat"))
+              : m(msg("Ask in side chat")),
+            disabled: unavailable,
+          });
+      }
       if (reference?.kind === "file") {
         items.push({ id: "copy-full-path", label: m(msg("Copy full path")) });
         if (reference.relativePath)
@@ -196,6 +210,13 @@ export function MediaActions({
 
       const action = await api.contextMenu.show(items, position, menuSource);
       if (!action) return;
+      if (action === "cite" || action === "cite-side") {
+        failureTitle = m(msg("Could not complete media action"));
+        assertCanReadMedia();
+        if (!(await citations?.image?.(readAttachmentFile, action === "cite-side")))
+          throw new Error(failureTitle);
+        return;
+      }
       failureTitle =
         action === "copy-full-path"
           ? m(msg("Could not copy full path"))

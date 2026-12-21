@@ -1,4 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
+import {
+  applyNitroEnvironmentCandidatePrefs,
+  useNitroEnvironmentPrefs,
+} from "../../plus/environments/PlusNitroEnvironmentsView.tsx";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import {
   type ComposerEnvironmentCandidate,
@@ -766,13 +771,18 @@ function MenuPopover(props: {
       ? environmentPresentations.presentationsAtom
       : NO_PRESENTATIONS,
   );
-  const environments: ComposerEnvironmentCandidate[] = [...presentations].map(
+  const unifiedEnvEnabled = useNitroPlusFlag(environmentId, "plus.mobile.unifiedEnvironments");
+  const { prefs: nitroEnvPrefs } = useNitroEnvironmentPrefs();
+  const rawEnvironments: ComposerEnvironmentCandidate[] = [...presentations].map(
     ([candidateId, presentation]) => ({
       environmentId: candidateId,
       label: presentation.entry.target.label,
       machine: resolveEnvironmentMachineKind(presentation.serverConfig),
     }),
   );
+  const environments = unifiedEnvEnabled
+    ? applyNitroEnvironmentCandidatePrefs(rawEnvironments, nitroEnvPrefs)
+    : rawEnvironments;
   const peerLinkNamesResult = useAtomValue(
     trigger.kind === "path" && props.mentionsEnvironments
       ? peerLinkEnvironment.names({ environmentId, input: {} })

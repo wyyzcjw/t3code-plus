@@ -153,7 +153,7 @@ export function NotificationsScreen() {
     }
     void alertOpenSettings(
       mNow(msg("Disable notifications")),
-      mNow(msg`Open system Settings to disable notifications for ${{ product: "Tcode-Plus" }}.`),
+      mNow(msg`Open system Settings to disable notifications for ${{ product: "TPlus Code" }}.`),
     );
   };
 
@@ -336,7 +336,7 @@ export function NotificationsScreen() {
                 void showAlert(
                   mNow(msg("Couldn't open Settings")),
                   mNow(
-                    msg`Open Android Settings, select ${{ product: "Tcode-Plus" }}, then enable Live Updates in Notifications.`,
+                    msg`Open Android Settings, select ${{ product: "TPlus Code" }}, then enable Live Updates in Notifications.`,
                   ),
                 );
               }

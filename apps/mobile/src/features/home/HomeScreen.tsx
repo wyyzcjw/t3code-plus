@@ -1,3 +1,13 @@
+import { isThreadNeedsDecision } from "@t3tools/client-runtime/plus/safeCleanup";
+import { machineScopes } from "@t3tools/client-runtime/plus/threadLayout";
+import {
+  applyMobileFilterEnvironmentPrefs,
+  useMobileEnvironmentPrefs,
+} from "../../plus/environments/mobileEnvironmentPrefs";
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { Chip } from "../../components/ui/Chip";
+import { useOrganizationMenu } from "../../plus/thread-list/useOrganization";
+import { useLowPowerModeEnabled } from "../../plus/power/lowPowerMode";
 import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 
@@ -258,6 +268,7 @@ function renderHomeScrollView(props: ScrollViewProps) {
 
 export function HomeScreen(props: HomeScreenProps) {
   const gt = useGT();
+  const lowPower = useLowPowerModeEnabled();
   const rowLayout = useThreadRowLayout();
   const threadSwipes = useThreadSwipes();
   const m = useMessages();
@@ -479,9 +490,9 @@ export function HomeScreen(props: HomeScreenProps) {
     loaded: shelfPreferencesLoaded,
     settledShelfExpanded,
     snoozedShelfExpanded,
-    workingShelfEnabled,
+    workingShelfEnabled: nativeWorking,
     workingShelfExpanded,
-    boringSidebarEnabled,
+    boringSidebarEnabled: nativeFolders,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -490,6 +501,57 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
+  const organization = useOrganizationMenu();
+  const unifiedEnvEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", null);
+  const { prefs: mobileEnvPrefs } = useMobileEnvironmentPrefs();
+  const presentedEnvironments = useMemo(
+    () =>
+      unifiedEnvEnabled
+        ? applyMobileFilterEnvironmentPrefs(props.environments, mobileEnvPrefs)
+        : props.environments,
+    [unifiedEnvEnabled, props.environments, mobileEnvPrefs],
+  );
+  const safeCleanupEnabled = useMobileFlag(
+    "plus.workspace.safeThreadCleanup",
+    props.selectedEnvironmentId,
+  );
+  const [needsDecisionOnly, setNeedsDecisionOnly] = useState(false);
+  const needsDecisionCount = useMemo(
+    () =>
+      props.threads.filter(
+        (thread) =>
+          thread.archivedAt === null &&
+          (props.selectedEnvironmentId === null ||
+            thread.environmentId === props.selectedEnvironmentId) &&
+          (scopedProjectGroup === null ||
+            scopedProjectGroup.projectRefs.some(
+              (ref) =>
+                ref.environmentId === thread.environmentId && ref.projectId === thread.projectId,
+            )) &&
+          isThreadNeedsDecision(thread),
+      ).length,
+    [props.threads, props.selectedEnvironmentId, scopedProjectGroup],
+  );
+  const effectiveNeedsDecisionOnly =
+    safeCleanupEnabled && needsDecisionOnly && needsDecisionCount > 0;
+  const filteredThreads = useMemo(
+    () =>
+      effectiveNeedsDecisionOnly
+        ? props.threads.filter((thread) => isThreadNeedsDecision(thread))
+        : props.threads,
+    [effectiveNeedsDecisionOnly, props.threads],
+  );
+  const useMachines = organization.mode === "machine";
+  const boringSidebarEnabled =
+    useMachines ||
+    organization.mode === "project" ||
+    ((!organization.mode || organization.mode === "default") && nativeFolders);
+  const workingShelfEnabled =
+    organization.mode === "status" ||
+    organization.mode === "activity" ||
+    organization.mode === "created"
+      ? false
+      : nativeWorking;
   const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
   const listedThreadGroups = readListedThreadGroups(props.threads);
   const {
@@ -500,7 +562,9 @@ export function HomeScreen(props: HomeScreenProps) {
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
     enabled: boringSidebarEnabled,
-    projectScopes,
+    projectScopes: useMachines
+      ? machineScopes(projectScopes, presentedEnvironments)
+      : projectScopes,
     threads: props.threads,
     filterScope: scopedProjectGroup,
     collapsedKeys: collapsedProjectFolderKeys,
@@ -532,7 +596,8 @@ export function HomeScreen(props: HomeScreenProps) {
     olderSettledShelf,
     olderSettledFailed,
   } = useThreadList({
-    threads: props.threads,
+    organization: organization.mode,
+    threads: filteredThreads,
     pendingTasks: props.pendingTasks,
     environmentId: props.selectedEnvironmentId,
     projectRefs: scopedProjectGroup === null ? null : scopedProjectGroup.projectRefs,
@@ -1003,7 +1068,7 @@ export function HomeScreen(props: HomeScreenProps) {
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
-          environments={props.environments}
+          environments={presentedEnvironments}
           projects={pickableProjectGroups(
             sortHomeProjectScopes({
               scopes: projectScopes,
@@ -1019,6 +1084,13 @@ export function HomeScreen(props: HomeScreenProps) {
           selectedProjectKey={props.selectedProjectKey}
           onEnvironmentChange={props.onEnvironmentChange}
           onProjectChange={props.onProjectChange}
+          needsDecisionCount={needsDecisionCount}
+          needsDecisionActive={effectiveNeedsDecisionOnly}
+          onToggleNeedsDecision={
+            safeCleanupEnabled
+              ? () => setNeedsDecisionOnly((current) => !(current && needsDecisionCount > 0))
+              : undefined
+          }
           selectionActive={selectionMode}
           onToggleSelectionMode={
             visibleThreads.length > 0 || selectionMode
@@ -1026,6 +1098,16 @@ export function HomeScreen(props: HomeScreenProps) {
               : undefined
           }
         />
+      ) : safeCleanupEnabled && (needsDecisionCount > 0 || effectiveNeedsDecisionOnly) ? (
+        <View className="flex-row px-5 pt-1 pb-2.5">
+          <Chip
+            label={gt`Needs decision (${{ count: needsDecisionCount }})`}
+            accessibilityLabel={gt`Filter threads needing a decision`}
+            icon="exclamationmark.circle"
+            selected={effectiveNeedsDecisionOnly}
+            onPress={() => setNeedsDecisionOnly((current) => !(current && needsDecisionCount > 0))}
+          />
+        </View>
       ) : null}
     </>
   );
@@ -1098,7 +1180,7 @@ export function HomeScreen(props: HomeScreenProps) {
           <SwipeableScrollGateProvider enabled={swipeEnabled} activation={swipeRowActivation}>
             <GestureDetector gesture={homeScrollGesture}>
               <AnimatedLegendList
-                itemLayoutAnimation={THREAD_LIST_ROW_LAYOUT}
+                itemLayoutAnimation={lowPower ? undefined : THREAD_LIST_ROW_LAYOUT}
                 ref={listRef}
                 onLayout={shelfAnchor.sync}
                 onLoad={() => {

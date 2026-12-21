@@ -4,9 +4,12 @@ import { Platform, StyleSheet, View, type ColorValue } from "react-native";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";
 
-export function GlassBackdrop(props: { readonly fallbackColor?: ColorValue }) {
+export function GlassBackdrop(props: {
+  readonly reduceEffects?: boolean;
+  readonly fallbackColor?: ColorValue;
+}) {
   const { themeAppearance, themeVariables } = useAppearancePreferences();
-  const supportsBlur = Platform.OS === "ios";
+  const supportsBlur = !props.reduceEffects && Platform.OS === "ios";
   const color = props.fallbackColor ?? themeVariables["--color-glass-fallback"];
   const colorStyle = {
     backgroundColor:

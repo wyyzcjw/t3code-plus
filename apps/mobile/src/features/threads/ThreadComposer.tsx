@@ -1,3 +1,5 @@
+import { useDraftSync } from "../../plus/drafts/useDraftSync";
+import { cjkInputEnabled } from "@t3tools/shared/plus/cjkComposerTrigger";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ComposerTextPaste } from "../../native/T3ComposerEditor.types";
@@ -342,6 +344,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     context: draftContext,
   } = useComposerDraft(composerDraftKey);
   const queuedEdit = props.queuedEdit ?? null;
+  useDraftSync(
+    !props.isDraft &&
+      !queuedEdit &&
+      props.serverConfig?.settings.plus["plus.workspace.draftSync"] === true,
+    { environmentId: props.environmentId, threadId: props.selectedThread.id },
+    composerDraftKey,
+  );
   const ownsActiveDraft = () =>
     props.isDraft || getQueuedRunEdit(composerOwnerKey)?.runId === queuedEdit?.edit.runId;
   const queuedEditAttachments =
@@ -466,7 +475,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     undefined,
     props.selectedThread.projectId,
   );
+  const cjk = cjkInputEnabled(props.serverConfig?.settings.plus);
   const composerMenu = useComposerCommandMenu({
+    cjk,
     projects,
     draftMessage: draftMessage,
     ownerKey: composerDraftKey,
@@ -797,7 +808,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       environmentId: props.environmentId,
       threadTitle: props.selectedThread.title,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
-      projectTitle: props.environmentLabel ?? "Tcode-Plus",
+      projectTitle: props.environmentLabel ?? "TPlus Code",
     });
   };
 
@@ -1104,6 +1115,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               {/* TalkBack orders siblings by position; outside this row the editor reads after Send. */}
               <Animated.View style={compactEditor.editorStyle}>
                 <ComposerEditor
+                  cjk={cjk}
                   hidden={props.hidden}
                   draftKey={composerDraftKey}
                   environmentId={props.environmentId}

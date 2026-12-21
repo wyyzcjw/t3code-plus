@@ -30,8 +30,18 @@ const FONT_CHOICES: ReadonlyArray<FontChoice<MobileFontId>> = [
     id: "system",
     label: msg({ context: "font choice: the device's own system font" })`System`,
     // oxlint-disable-next-line t3code/no-untranslated-copy -- typeface names are not translated
-    detail: Platform.OS === "ios" ? "SF Pro" : "Roboto",
+    detail: Platform.OS === "ios" ? "SF Pro / PingFang" : "Roboto",
   },
+  ...(Platform.OS === "ios"
+    ? ([
+        {
+          id: "pingfang-sc" as const,
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- typeface names are not translated
+          label: "PingFang SC",
+          detail: msg("Simplified Chinese system typeface"),
+        },
+      ] as const)
+    : []),
   { id: "dm-sans", label: msg({ context: "font choice: the DM Sans typeface name" })`DM Sans` },
 ];
 

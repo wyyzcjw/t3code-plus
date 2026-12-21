@@ -1,3 +1,4 @@
+import { useOrganizationMenu } from "../../plus/thread-list/useOrganization";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
 import { use } from "react";
@@ -57,6 +58,7 @@ import { buildHomeListFilterMenuItems, homeListFilterEnvironments } from "./home
 
 export function HomeRouteScreen() {
   const gt = useGT();
+  const organization = useOrganizationMenu();
   const m = useMessages();
   const nativePrimaryColumn = use(NativePrimaryColumnContext);
   const { layout, setPrimarySidebarSearchQuery, startNewTask } = useAdaptiveWorkspaceLayout();
@@ -217,20 +219,23 @@ export function HomeRouteScreen() {
         }}
         filter={{
           customized: selectedEnvironmentId !== null || selectedProjectKey !== null,
-          items: buildHomeListFilterMenuItems(
-            {
-              environments,
-              projects: projectFilterOptions,
-              selectedEnvironmentId,
-              selectedProjectKey,
-              onEnvironmentChange: setSelectedEnvironmentId,
-              onProjectChange: setSelectedProjectKey,
-              ...(hasSelectableThreads && !effectiveSelection.active
-                ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
-                : {}),
-            },
-            m,
-          ),
+          items: [
+            ...organization.menu,
+            ...buildHomeListFilterMenuItems(
+              {
+                environments,
+                projects: projectFilterOptions,
+                selectedEnvironmentId,
+                selectedProjectKey,
+                onEnvironmentChange: setSelectedEnvironmentId,
+                onProjectChange: setSelectedProjectKey,
+                ...(hasSelectableThreads && !effectiveSelection.active
+                  ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
+                  : {}),
+              },
+              m,
+            ),
+          ],
         }}
       />
 

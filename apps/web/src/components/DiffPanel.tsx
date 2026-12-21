@@ -1,3 +1,5 @@
+import { useCitations } from "../plus/citations/useSideChatCitations";
+import { PlusDiffSelectionQuote } from "../plus/citations/PlusDiffSelectionQuote";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -1050,6 +1052,7 @@ export default function DiffPanel({
     remainingFileCount > 0 ? (
       <DiffFileLoadingBoundary load={loadNextFiles} count={remainingFileCount} />
     ) : null;
+  const citations = useCitations();
   const codeViewFiles = shownFileEntries.map(({ fileDiff, fileKey, fileVersion }) => ({
     fileDiff,
     filePath: resolveFileDiffPath(fileDiff),
@@ -2113,6 +2116,14 @@ export default function DiffPanel({
                       ...(currentLoadDiffFiles ? { loadDiffFiles } : {}),
                     }}
                   />
+                  {citations && visible ? (
+                    <PlusDiffSelectionQuote
+                      composerDraftTarget={composerDraftTarget}
+                      visible={visible}
+                      knownFilePaths={codeViewFiles.map((entry) => entry.filePath)}
+                      {...citations.fileProps}
+                    />
+                  ) : null}
                 </div>
                 {fileTreeOpen ? (
                   <FileExplorerPane

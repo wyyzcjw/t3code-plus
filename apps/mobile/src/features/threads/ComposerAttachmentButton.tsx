@@ -1,19 +1,17 @@
-import type { MenuAction } from "@react-native-menu/menu";
+import { useAtomValue } from "@effect/atom-react";
+import { AsyncResult } from "effect/reactivity";
 import { msg, useGT, useMessages } from "gt-react-native";
-import type { ReactNode } from "react";
-import { Pressable } from "react-native";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Pressable, View } from "react-native";
 
-import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
+import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import type { ComposerMediaSource } from "../../lib/composerImages";
+import { filterEnabledAttachmentActions } from "../../plus/chat/composerControls";
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { mobilePreferencesAtom } from "../../state/preferences";
 import { useComposerCamera } from "./ComposerCamera";
-
-const MEDIA_MENU_ACTIONS: MenuAction[] = [
-  { id: "camera", title: msg("Take Photo"), image: "camera" },
-  { id: "photos", title: msg("Photo Library"), image: "photo" },
-];
-const FILES_MENU_ACTION: MenuAction = { id: "files", title: msg("Choose Files"), image: "folder" };
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
@@ -27,57 +25,78 @@ export function ComposerAttachmentButton(props: {
   const m = useMessages();
   const { scale } = useAndroidControlSizing();
   const { camera, captureMedia } = useComposerCamera();
-  const label = props.children ? gt`Add image` : gt`Add attachment`;
-  const button = props.children ?? (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: props.disabled }}
-      className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
-      disabled={props.disabled}
-    >
-      <SymbolView
-        name="plus"
-        size={Math.round((props.size === "large" ? 26 : 20) * scale)}
-        weight="regular"
-        tintColorClassName="accent-icon"
-        type="monochrome"
-      />
-    </Pressable>
-  );
+  const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
+  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const preferences = AsyncResult.isSuccess(preferencesResult)
+    ? preferencesResult.value
+    : undefined;
 
-  const actions =
-    props.supportsFiles && props.onPickFiles
-      ? [...MEDIA_MENU_ACTIONS, FILES_MENU_ACTION]
-      : MEDIA_MENU_ACTIONS;
+  const actions = filterEnabledAttachmentActions({
+    chatEnhancementsEnabled,
+    preferences,
+    supportsFiles: Boolean(props.supportsFiles && props.onPickFiles),
+  }).map((action) => ({
+    id: action.id,
+    title: m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title),
+    image: action.image,
+  }));
+
+  if (actions.length === 0) {
+    return props.children ? null : <View className="w-3" />;
+  }
+
+  const pick = (id: string) => {
+    if (props.disabled) return;
+    if (id === "camera") void props.onPickMedia({ captureMedia });
+    else if (id === "photos") void props.onPickMedia("library");
+    else if (id === "files") void props.onPickFiles?.();
+  };
+
+  const single = chatEnhancementsEnabled && actions.length === 1 ? actions[0] : undefined;
+  const label = single?.title ?? (props.children ? gt`Add image` : gt`Add attachment`);
+  const onDirectPress = single ? () => pick(single.id) : undefined;
+
+  const button =
+    props.children !== undefined ? (
+      onDirectPress && isValidElement(props.children) ? (
+        cloneElement(
+          props.children as ReactElement<{ accessibilityLabel?: string; onPress?: () => void }>,
+          { accessibilityLabel: label, onPress: onDirectPress },
+        )
+      ) : (
+        props.children
+      )
+    ) : (
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        onPress={onDirectPress}
+        accessibilityState={{ disabled: props.disabled }}
+        className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
+        disabled={props.disabled}
+      >
+        <SymbolView
+          name="plus"
+          size={Math.round((props.size === "large" ? 26 : 20) * scale)}
+          weight="regular"
+          tintColorClassName="accent-icon"
+          type="monochrome"
+        />
+      </Pressable>
+    );
 
   return (
     <>
       {camera}
-      {props.disabled ? (
+      {props.disabled || single ? (
         button
       ) : (
         <Menu
           accessible
           accessibilityLabel={label}
           accessibilityRole="button"
-          actions={actions.map((action) => ({
-            ...action,
-            title: m(
-              action.id === "camera" && props.supportsFiles
-                ? msg("Take Photo or Video")
-                : action.title,
-            ),
-          }))}
-          onPressAction={({ nativeEvent }) => {
-            if (nativeEvent.event === "camera") {
-              void props.onPickMedia({ captureMedia });
-            } else if (nativeEvent.event === "photos") {
-              void props.onPickMedia("library");
-            } else if (nativeEvent.event === "files") {
-              void props.onPickFiles?.();
-            }
-          }}
+          actions={actions}
+          onPressAction={({ nativeEvent }) => pick(nativeEvent.event)}
         >
           {button}
         </Menu>

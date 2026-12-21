@@ -1,3 +1,4 @@
+import { settingsEntry } from "../plus/settings/rememberSection";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
@@ -220,6 +221,6 @@ function SettingsRouteLayout() {
 export const Route = createFileRoute("/_chat/settings")({
   validateSearch: validateSettingsRouteSearch,
   search: { middlewares: [retainSettingsScope] },
-  beforeLoad: redirectSettingsEntry,
+  beforeLoad: (args) => redirectSettingsEntry(args, settingsEntry),
   component: SettingsRouteLayout,
 });

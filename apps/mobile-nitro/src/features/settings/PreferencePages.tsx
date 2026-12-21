@@ -6,6 +6,7 @@ import { Platform } from "nitro-ui-core";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 
 import { SUPPORTED_LOCALES, useMessages } from "../../i18n/messages.ts";
+import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import {
   preferencesAtom,
@@ -206,6 +207,7 @@ export function ChatScreen() {
   const m = useMessages();
   const preferences = useAtomValue(preferencesAtom);
   const preferencesLoaded = useAtomValue(preferencesLoadedAtom);
+  const chatEnhancementsEnabled = useAnyNitroPlusFlag("plus.mobile.chatEnhancements", true);
   return (
     <SettingsPage>
       <GroupedSection title={m(msg("While the agent is running"))}>
@@ -237,6 +239,40 @@ export function ChatScreen() {
           }
         />
       </GroupedSection>
+      {chatEnhancementsEnabled ? (
+        <>
+          <GroupedSection title={m(msg("Message input"))}>
+            <ToggleRow
+              title={m(msg("Show voice input button"))}
+              value={preferences.showVoiceInputButton}
+              disabled={!preferencesLoaded}
+              onChange={(showVoiceInputButton) => void savePreferences({ showVoiceInputButton })}
+            />
+          </GroupedSection>
+          <GroupedSection title={m(msg("Plus menu"))}>
+            <ToggleRow
+              title={m(msg("Take Photo or Video"))}
+              value={preferences.showCameraAction}
+              disabled={!preferencesLoaded}
+              onChange={(showCameraAction) => void savePreferences({ showCameraAction })}
+            />
+            <ToggleRow
+              title={m(msg("Photo Library"))}
+              value={preferences.showPhotoLibraryAction}
+              disabled={!preferencesLoaded}
+              onChange={(showPhotoLibraryAction) =>
+                void savePreferences({ showPhotoLibraryAction })
+              }
+            />
+            <ToggleRow
+              title={m(msg("Choose Files"))}
+              value={preferences.showFilesAction}
+              disabled={!preferencesLoaded}
+              onChange={(showFilesAction) => void savePreferences({ showFilesAction })}
+            />
+          </GroupedSection>
+        </>
+      ) : null}
       <GroupedSection title={m(msg("Attachments"))}>
         <ToggleRow
           title={m(msg("Resize image attachments"))}

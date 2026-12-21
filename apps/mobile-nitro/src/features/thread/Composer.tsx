@@ -1,3 +1,11 @@
+import { useDraftSync } from "../../plus/drafts/useDraftSync.ts";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
+import {
+  cjkInputEnabled,
+  detectPlusTrigger,
+  withCjkTriggerLeadingSpace,
+} from "@t3tools/shared/plus/cjkComposerTrigger";
+import { normalizeCjkMarkdownEdit } from "@t3tools/shared/plus/cjkMarkdownEdit";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -208,9 +216,15 @@ const EDITOR_FILL_LAYOUT = { flex: 1 } as const;
 
 type Selection = { readonly start: number; readonly end: number };
 
-function triggerAt(text: string, selection: Selection | null): ComposerTrigger | null {
+function triggerAt(
+  text: string,
+  selection: Selection | null,
+  cjk: boolean,
+): ComposerTrigger | null {
   if (selection === null || selection.start !== selection.end) return null;
-  const trigger = detectComposerTrigger(text, selection.end);
+  const trigger = cjk
+    ? detectPlusTrigger(text, selection.end)
+    : detectComposerTrigger(text, selection.end);
   return trigger !== null && !isInsideMarkdownCode(text, selection.end) ? trigger : null;
 }
 
@@ -649,8 +663,17 @@ export const Composer = memo(function Composer(props: {
   // The handed-off text stays visible; this keeps it from being sent again or edited into the
   // stored draft, which the opened thread's composer reads.
   const [handingOff, setHandingOff] = useState(false);
-  const { followUpBehavior, composerEnterBehavior, rawAudioEnabled, dictationEnabled } =
-    useAtomValue(preferencesAtom);
+  const {
+    followUpBehavior,
+    composerEnterBehavior,
+    rawAudioEnabled,
+    dictationEnabled,
+    showVoiceInputButton,
+  } = useAtomValue(preferencesAtom);
+  const chatEnhancementsEnabled = useNitroPlusFlag(
+    props.threadRef.environmentId,
+    "plus.mobile.chatEnhancements",
+  );
   // The draft's fitted text height, whether it has its own row above the controls (apps/mobile's
   // expanded editor), and the width it had inline, so a draft that fits there collapses again.
   const [textSize, setTextSize] = useState({
@@ -661,6 +684,7 @@ export const Composer = memo(function Composer(props: {
   const savingEdit = useQueuedRunEditSaving(props.threadRef);
   // Resolved once and shared, so the command menu and its hooks don't each subscribe again.
   const picks = useThreadPicks(props.threadRef);
+  const cjk = cjkInputEnabled(picks.config?.settings.plus);
   const local = useComposerLocalCommands(props.threadRef, props.run !== undefined, picks);
   const { project, cwd } = useComposerWorkspace(props.threadRef, props.run !== undefined, picks);
   // What the draft's `$skill` and `model:` mentions chip as.
@@ -725,7 +749,7 @@ export const Composer = memo(function Composer(props: {
 
   const track = (text: string, range: Selection | null) => {
     selection.current = range;
-    const next = triggerAt(text, range);
+    const next = triggerAt(text, range, cjk);
     setTrigger((current) => (sameTrigger(current, next) ? current : next));
   };
 
@@ -760,14 +784,16 @@ export const Composer = memo(function Composer(props: {
         (draftKey !== expectedDraftKey ||
           !navigation.isFocused() ||
           menuTrigger !== trigger ||
-          !sameTrigger(triggerAt(draftRef.current, selection.current), menuTrigger))
+          !sameTrigger(triggerAt(draftRef.current, selection.current, cjk), menuTrigger))
       )
         return false;
       const result = replaceTextRange(
         draftRef.current,
         menuTrigger.rangeStart,
         menuTrigger.rangeEnd,
-        replacement,
+        cjk && menuTrigger.kind === "path"
+          ? withCjkTriggerLeadingSpace(draftRef.current, menuTrigger.rangeStart, replacement)
+          : replacement,
       );
       replaceDraft(result.text, result.cursor);
       return true;
@@ -785,6 +811,12 @@ export const Composer = memo(function Composer(props: {
 
   // A composer that opened before the saved drafts were read takes its own once they are.
   const draftsReady = useComposerDraftsReady();
+  useDraftSync(
+    draftsReady && !queuedEdit && picks.config?.settings.plus["plus.workspace.draftSync"] === true,
+    props.threadRef,
+    draftKey,
+    latestReplaceDraft,
+  );
   useEffect(() => {
     if (!draftsReady || draftRef.current !== "") return;
     const saved = readComposerDraft(draftKey).text;
@@ -1501,6 +1533,7 @@ export const Composer = memo(function Composer(props: {
 
   const attachButton = (
     <AttachButton
+      environmentId={environmentId}
       size={BUTTON}
       enabled={editable}
       supportsFiles={supportsFiles}
@@ -1522,7 +1555,8 @@ export const Composer = memo(function Composer(props: {
       {/* The expanded row spells out the model, as apps/mobile's expanded toolbar does. */}
       <ModelChip threadRef={props.threadRef} compact={!expanded} />
       {expanded ? <View layout={{ flex: 1 }} /> : null}
-      {dictation.isAvailable || dictating ? (
+      {dictating ||
+      (dictation.isAvailable && (!chatEnhancementsEnabled || showVoiceInputButton)) ? (
         <RoundButton
           icon={phase === "recording" ? "stop.fill" : "mic"}
           onPress={phase === "recording" ? dictation.stop : () => void startVoiceInput()}
@@ -1817,6 +1851,16 @@ export const Composer = memo(function Composer(props: {
                     // UIKit places its caret after the typed space once this edit returns.
                     requestAnimationFrame(() => editor.current?.setSelection(end, end));
                     return;
+                  }
+                  if (cjk && state.selectionStart === state.selectionEnd) {
+                    const normalized = normalizeCjkMarkdownEdit(draftRef.current, state.text);
+                    if (normalized !== state.text) {
+                      replaceDraft(
+                        normalized,
+                        state.selectionStart + normalized.length - state.text.length,
+                      );
+                      return;
+                    }
                   }
                   draftRef.current = state.text;
                   setDraft(state.text);
