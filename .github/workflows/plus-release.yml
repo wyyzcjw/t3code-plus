@@ -1,6 +1,6 @@
 name: Plus Release
 
-# Tcode-Plus releases: pushing a v<upstream>-plus.<n> tag publishes a
+# TPlus Code releases: pushing a v<upstream>-plus.<n> tag publishes a
 # GitHub Release (notes from the matching CHANGELOG.md section) and builds
 # unsigned desktop clients for macOS / Windows / Linux on GitHub runners,
 # attaching them plus SHA256SUMS. workflow_dispatch with a tag input
@@ -45,7 +45,7 @@ jobs:
                   body = "## " + section.strip() + "\n"
                   break
           if body is None:
-              body = f"Tcode-Plus {tag}. See CHANGELOG.md.\n"
+              body = f"TPlus Code {tag}. See CHANGELOG.md.\n"
           open("/tmp/release-notes.md", "w").write(body)
           PYEOF
 
@@ -57,7 +57,7 @@ jobs:
             echo "Release $TAG already exists; keeping it."
           else
             gh release create "$TAG" \
-              --title "Tcode-Plus $TAG" \
+              --title "TPlus Code $TAG" \
               --notes-file /tmp/release-notes.md
           fi
 
@@ -170,7 +170,7 @@ jobs:
             case "$f" in
               *.dmg|*.zip|*.exe|*.AppImage|*.deb)
                 ext="${f##*.}"
-                cp "$f" "upload/Tcode-Plus-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}"
+                cp "$f" "upload/TPlus-Code-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}"
                 ;;
             esac
           done
@@ -181,7 +181,7 @@ jobs:
             for f in release-clients/*.dmg release-clients/*.zip; do
               [ -e "$f" ] || continue
               ext="${f##*.}"
-              sed -i.bak "s|$(basename "$f")|Tcode-Plus-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}|g" upload/latest-mac.yml
+              sed -i.bak "s|$(basename "$f")|TPlus-Code-${version}-${{ matrix.asset_platform }}-${{ matrix.arch }}.${ext}|g" upload/latest-mac.yml
             done
             rm -f upload/latest-mac.yml.bak
             cat upload/latest-mac.yml
@@ -255,7 +255,7 @@ jobs:
           test -n "$app"
           mkdir -p Payload
           cp -R "$app" Payload/
-          ipa="Tcode-Plus-${version}-ios-arm64.ipa"
+          ipa="TPlus-Code-${version}-ios-arm64.ipa"
           zip -qry "$ipa" Payload
           ls -la "$ipa"
           if unzip -p "$ipa" 'Payload/*.app/main.jsbundle' 2>/dev/null | grep -aq "pk_live_\|relay.t3.codes"; then echo "::notice::cloud config present in IPA bundle"; else echo "::warning::cloud config not found in IPA jsbundle"; fi
@@ -280,8 +280,8 @@ jobs:
           for a in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E 'windows|linux|macos-x64' || true); do
             gh release delete-asset "$TAG" "$a" --yes || true
           done
-          gh release download "$TAG" --pattern 'Tcode-Plus-*' --clobber
-          sha256sum Tcode-Plus-* > SHA256SUMS
+          gh release download "$TAG" --pattern 'TPlus-Code-*' --clobber
+          sha256sum TPlus-Code-* > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" SHA256SUMS --clobber
           cd ..
@@ -290,7 +290,7 @@ jobs:
           tag = os.environ["TAG"]
           text = open("CHANGELOG.md").read()
           sections = re.split(r"(?m)^## ", text)
-          body = f"Tcode-Plus {tag}. See CHANGELOG.md.\n"
+          body = f"TPlus Code {tag}. See CHANGELOG.md.\n"
           for section in sections[1:]:
               if section.startswith(tag):
                   body = "## " + section.strip() + "\n"
@@ -304,7 +304,7 @@ jobs:
           Unsigned builds (no Apple/Windows code-signing certificate):
 
           - **macOS** (arm64 `.dmg`): Gatekeeper will warn on first launch — right-click the app and choose Open, or allow it under System Settings → Privacy & Security. In-app auto-update cannot pass Squirrel signature validation on unsigned builds; update by downloading the new `.dmg` manually (`latest-mac.yml` + update `.zip` are attached for completeness).
-          - **iOS** (`.ipa`, unsigned): re-sign before installing, e.g. with AltStore / SideStore or your own Apple Developer certificate. Bundle id `com.wyyzcjw.tcodeplus`.
+          - **iOS** (`.ipa`, unsigned): re-sign before installing, e.g. with AltStore / SideStore or your own Apple Developer certificate. Bundle id `com.wyyzcjw.tpluscode`.
 
           These builds connect to the official T3 Connect cloud service
           (public client configuration from upstream `.env.example`); free
@@ -312,7 +312,7 @@ jobs:
           work due to bundle id / APNs topic restrictions — attempted, not
           guaranteed.
 
-          Verify downloads against `SHA256SUMS`. Tcode-Plus is an unofficial
+          Verify downloads against `SHA256SUMS`. TPlus Code is an unofficial
           fork based on the T3 Code source code and is not affiliated with or
           endorsed by T3 Tools, Inc.
           EOF

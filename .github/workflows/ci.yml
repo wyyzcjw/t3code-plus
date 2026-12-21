@@ -1,6 +1,6 @@
 name: CI
 
-# Tcode-Plus: upstream CI needs Blacksmith runners, which are not available
+# TPlus Code: upstream CI needs Blacksmith runners, which are not available
 # in this repository (runs queue forever). Manual dispatch only here;
 # .github/workflows/plus-ci.yml is this repo's gate. When syncing upstream,
 # keep this trigger block and take the rest of the file from upstream.

@@ -1,6 +1,418 @@
 {
+  "693ea2b78c273b2a": "설치됨",
+  "8dcb6743dc763353": "최신",
+  "457377948253d53f": "버전 확인 실패",
+  "101b90ab48df7212": "Attach files, threads, or context",
+  "381257a452cd37a6": "Attachments menu",
+  "7c8a99810c58391e": "Open file",
+  "20a5276333d82975": "Pull Request",
+  "dd229ea5a5a19c23": "Open PR",
+  "917ac656b79a6303": "Local files & images",
+  "8c24e4e557126f04": "Attach code, docs, or screenshots from computer",
+  "b2f5215efdd3001e": "Attach all files from a directory",
+  "509a461bc24d0107": "Attachments",
+  "130bfebf7b9bb95b": "Browser tab",
+  "644be91396b8333e": "Open tabs",
+  "82a3df936f84a7e2": "Workspace files",
+  "edb9a18f0af4a5f9": "Pull Requests",
+  "4fc681996b45aa82": "Environments",
+  "1aca617d7bf65114": "Remote",
+  "4b9ad59e6ad0acc6": "Skills & plugins",
+  "dd83c08a92325daf": "Attach skill to this message",
+  "9052ccf4ed81fff7": "Recent threads",
+  "8b2e097c0d628c8a": "Side chat",
+  "caec82e109ca3484": "Thread",
+  "229b4ebf71c25dcc": "Search files, tabs, PRs, threads, or skills...",
+  "ce46dad2328d08a3": "Loading workspace files...",
+  "283eb170e84759fb": "Attached",
+  "5d7b1f80c7237533": "No matching files, threads, PRs, or skills",
+  "38f55a055287ff08": "↑↓ Select · Enter Attach · Shift+Enter Keep open · Esc Close",
+  "4a478a1e77a2df34": ["Switch to ", ["mode"], "?"],
+  "96679780fe2b832c": "Switch permissions?",
+  "f43013daa6ba6b91": [
+    "Permissions: ",
+    ["mode"],
+    " (your default for new threads). ",
+    ["description"]
+  ],
+  "8d410de444730858": "How should actions be approved?",
+  "5474603cad54e7d0": "Ultrafast",
+  "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
+  "4941e2f0833d151b": "Switch",
+  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
+  "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
+  "2bba8490579e4c32": "Choose model",
+  "814aeb3be245e800": "Locked",
+  "1a72bbbe42a2aaa1": "로그인 필요",
+  "2b2a670d42a82cb0": "꺼짐",
+  "2ad613a74f345962": [["server"], " 활성화 실패"],
+  "f2e939f68d8fbbfb": [["server"], " 비활성화 실패"],
+  "759b3c919c2c8398": [["server"], " 전환"],
+  "329a8a0418d0e479": [["count"], "개 로그인 필요"],
+  "26b34c03a151fb1f": [["count"], "개 연결 불가"],
+  "aca65c58e0097e90": "커넥터",
+  "3ca39af6a988ab8c": "커넥터 새로고침",
+  "d078c1ffc2f0e313": "커넥터",
+  "3e38a1728bc3bed7": "추론",
+  "423f75e76fff026a": "활성 컨텍스트",
+  "33ca2955ef490a23": "남은 공간",
+  "a66d8ebf89556d52": "세션을 압축할 수 없습니다",
+  "97127f0f9abad30b": "세션 컨텍스트 압축 중",
+  "de7f446026fe37da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["스킬 ", ["count"], "개"],
+        "other": ["스킬 ", ["count"], "개"]
+      }
+    ]
+  ],
+  "5a35794ecaa8c27c": "도구 호출",
+  "b3cb58409ab93c69": "사용 가능한 스킬",
+  "58ddcec98af64dff": [
+    "자동 압축까지 ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "9d8ddf85cfcf72ef": "수동 압축 가능",
+  "685cad667b308110": "세션 압축",
+  "1f4235c03fcdb4db": "명령 정체 알림",
+  "0b426e02c82fd10d": "명령이 입력을 기다리면 알립니다. 자동으로 중지하지 않습니다.",
+  "f83e6addddd48fb1": "모바일 질문 카드",
+  "dd87da9b5b02cce7": "선택한 항목과 추가 설명을 함께 유지합니다.",
+  "233ae22e5ec276a3": "iOS 저전력 모드",
+  "7567f3fec5f85e61": "절전 시 유리 효과와 움직임을 줄입니다.",
+  "727f86d3ae1f5ab5": "모바일 채팅 정리",
+  "0e20ad9f5f77d9ad": "모바일에서 채팅을 분류하고 정렬합니다.",
+  "5f63917ef544ed5f": "에이전트 CLI 버전",
+  "c733d39aea2b733f": "이 컴퓨터의 설치 버전과 최신 버전을 표시합니다.",
+  "94b3c538c16f9c41": "컴퓨터 부하 기록",
+  "fc04f43b6a20086f": "펼쳐서 CPU, 메모리, 디스크 사용량을 비교합니다.",
+  "e28e119a06d76ca7": "모바일 통합 환경 목록",
+  "f48f5c8d035c0e15": "모바일 머신을 정렬 가능한 단일 목록으로 통합하고 연결 맵 보기를 제공합니다.",
+  "aaf23d31dd39e3bb": "정책 차단 복구 및 안전한 할당량 폴링",
+  "8e05154826d5f875": "안전 정책에 의해 차단된 턴을 다른 모델로 이어가고 Antigravity 할당량 조회 간격을 설정합니다.",
+  "a14f878747821503": "안전한 Worktree 정리 및 결정 필요 필터",
+  "734fd154d0a0408d": "Worktree 스레드 삭제 전 미커밋 변경과 활성 세션을 확인하고 모바일에서 결정이 필요한 대화를 필터링합니다.",
+  "ade803e61f8632ec": "발신자 컨텍스트 메모 생략",
+  "35541a9632ae2625": "프롬프트 앞에 [User sent this message from ...] 메타데이터를 붙이지 않습니다.",
+  "76db19ce7d6e1dc4": "이 명령이 입력을 기다리는 중일 수 있습니다.",
+  "c86ca00f0a4a898b": "3분간 출력이 없습니다. 아직 실행 중일 수 있습니다.",
+  "2a0f3a6da283f667": "계속 기다리기",
+  "5b50252c3397a00a": "중지 후 재시도 준비",
+  "6ee801afff4a592c": "턴 중지",
+  "16b76098ba1dd453": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["read ", ["count"], " time"],
+        "other": ["read ", ["count"], " times"]
+      }
+    ]
+  ],
+  "52357214d09dfdfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["edited ", ["count"], " time"],
+        "other": ["edited ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
+  "29512b490af4a6da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed this turn"],
+        "other": [["count"], " files changed this turn"]
+      }
+    ]
+  ],
+  "c16ceb101dca768d": ["Open diff for ", ["path"]],
+  "700eeffdd8ca12b3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["and ", ["count"], " more file"],
+        "other": ["and ", ["count"], " more files"]
+      }
+    ]
+  ],
+  "cb73df1c43aaaf6b": [["name"], " 계정 메모"],
+  "1f089b88d8447eb6": [["provider"], " 위로 이동"],
+  "224edbc635c7b80f": [["provider"], " 아래로 이동"],
+  "7922912a9d636ede": [["provider"], " 계정 및 할당량 창 관리"],
+  "b02e4c2247fa9604": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["숨겨진 제공자 카드 ", ["count"], "개"],
+        "other": ["숨겨진 제공자 카드 ", ["count"], "개"]
+      }
+    ]
+  ],
+  "bc11a91889e42f1c": [["provider"], " 카드 표시"],
+  "23b96d90f1c99c6a": "계정 위로 이동",
+  "ba854b1d0ed19654": "계정 아래로 이동",
+  "fd23483cf00d0208": [["name"], " 계정 표시"],
+  "b389ecdde85ab756": [["window"], " 할당량 창 표시"],
+  "67dad1c337e181f0": "메모",
+  "9f90d63bcad3e2a7": "관리",
+  "0cfc803d81a5f716": "필터링된 항목 숨기기",
+  "fa5dc8cc1025c9fd": "숨긴 항목 표시",
+  "3492c705b7857371": "모두 복원",
+  "48117dcad80e0c06": "계정 메모, 표시 순서 및 표시할 할당량 창을 기기 간에 맞춤 설정합니다.",
+  "c36c0eaf091357a2": "한도 페이지에 제공자 카드 표시",
+  "5e6950e0fee890cc": "할당량 창",
+  "349a6d0332cb4059": "제공자 초기화",
+  "d6b78e759a045250": "Short",
+  "c367639daf6e26ef": "Long",
+  "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
+  "8434ce806f28ce78": [["provider"], " · Live quota"],
+  "e82abe68d3cab419": "Live quota",
+  "8c0b7424aa60817a": "View full usage",
+  "3b5317146e63e24a": "Quota",
+  "102c62100d14c20e": [
+    ["provider"],
+    " · ",
+    ["pool"],
+    " ",
+    ["pct"],
+    "% remaining, hover for quota details"
+  ],
+  "2bc88a689772526f": [["pool"], " ", ["pct"], "% remaining, hover for quota details"],
+  "72049a630e032141": "View all quotas",
+  "43a7ebaa74517ad0": "Not reported by current provider",
+  "7b6cdd7023acb6bb": "Average model output speed for the active turn (excludes TTFT and tool waits)",
+  "329ff58712056a20": "Average model output speed for the latest completed turn (excludes TTFT and tool waits)",
+  "621877d2d00c2e9f": [["count"], " turns"],
+  "5b38c90a04220bc7": [["count"], " steps"],
+  "c870ab97ab84c4c3": "Turns & steps",
+  "5d34ce2f08984a69": "Live output rate",
+  "b27f2c7f9d3bc9d9": "Last turn output rate",
+  "0899e92869f142b6": "Total tokens",
+  "0ee87dc1e3fcc53e": "Avg cache hit",
+  "379b2591198d6f7a": "Context & stats",
+  "a339964b597abf72": "Context used",
+  "1fb972d0cb05caab": [["used"], " / ", ["max"], " tokens"],
+  "0e01074cc43f8d7d": "Estimated cost",
+  "370c8068120603d2": "Last cache hit",
+  "84173d68900b5a55": "Messages",
+  "d85063b951d1352c": "Auto-compact",
+  "3e2226c17194abb3": [["threshold"], " (", ["left"], " left)"],
+  "8783fd8b539611d5": [["threshold"], " (reached)"],
+  "d909e6fa48a76946": "Last turn",
+  "eae138a96f4d759c": "Turn duration",
+  "c76b30341f69d1a5": "Input / output",
+  "8f1b491761aa1b40": "Token details",
+  "c7544b1b91c150cf": "Used",
+  "86a643ed8bff610a": "Reasoning output",
+  "f07cb2e9ca17a033": "Limit / remaining",
+  "517bdc3c3b458828": [["speed"], " tok/s"],
+  "fd083c79c314391b": ["Context ", ["summary"], ", ", ["speed"], ", hover for details"],
+  "2b5f99342409feed": ["Context ", ["summary"], ", hover for details"],
+  "333af58f186d1abe": [["speed"], ", hover for details"],
+  "be848af7cc508e04": [["used"], " / ", ["total"]],
+  "079123e631586870": ["다음 명령을 비대화형으로 다시 시도하세요.\n", ["command"]],
+  "df59607ab19ac969": "기록 그래프를 선형 차트로 전환",
+  "edcbf1aa6e1b5d51": "기록 그래프를 막대 차트로 전환",
+  "f38b1cb6ba4d29bc": "그래프를 클릭해 선형 차트로 전환",
+  "ca162251b348ef26": "그래프를 클릭해 막대 차트로 전환",
+  "4f037b9505007be4": "디스크 블록을 열 우선 채우기로 전환",
+  "eea9d78e9bdec0ff": "디스크 블록을 행 우선 채우기로 전환",
+  "fe33b0ad948d799c": "블록을 클릭하여 열 우선 채우기로 전환",
+  "6dd4b3377c43a1ec": "블록을 클릭하여 행 우선 채우기로 전환",
+  "898eb01e86332cab": "부하",
+  "29675f639b4e4a49": "최근 5분",
+  "84abaaf04253aea5": "작업이 여유 CPU나 디스크를 기다리고 있어 에이전트가 느리게 실행됩니다.",
+  "70e34369b5e68637": ["평균 부하: ", ["load"]],
+  "cbc1ddf4f13a96c7": "텍스트 초안 동기화",
+  "92b83daa9734a993": "이 컴퓨터에 연결된 기기에서 같은 스레드의 미전송 텍스트를 공유합니다. 첨부 파일은 로컬에 남습니다.",
+  "bd7a3f2db6a4933c": "컴퓨터 필터",
+  "c33fbb6580d1d056": "Shift 클릭으로 여러 대를 선택하고 드래그로 순서를 바꿉니다.",
+  "d30f4cfc06e405d1": "System tray",
+  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
+  "bdec1421e8e57926": "Close to tray",
+  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
+  "7338cb91e3289873": "Notify on completion",
+  "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
+  "ef6a2d9867d2864e": "Files explorer",
+  "6a6ae4e7c71e74e6": "All changes, changed and all files in layers; click to preview, double-click to keep.",
+  "101944c808df945e": "Workspace launcher",
+  "19a96508d14a45a0": "New-tab search with one-key launch.",
+  "0b062f15e1fe341c": "Floating panels",
+  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows.",
+  "361c49f8474b4b59": "Sidebar search",
+  "7d667f7680ca4d59": "Persistent sidebar search with recent searches.",
+  "93574b34e7f02d4b": "선택 영역 인용",
+  "2e9cb2a1553880f0": "이 채팅 또는 사이드 채팅에서 선택한 내용을 인용합니다.",
+  "d98fec42453687a4": "사이드 채팅 그룹화",
+  "3a5e1e85e3540a6c": "계보에서 진행 중이거나 읽지 않은 채팅을 표시하고 읽은 기록은 접습니다.",
+  "832ced4e6fe9bff5": "Timeline folding",
+  "a34aa6f31c20317a": "Folds repeated reads and writes of the same file, with a per-turn file-change card.",
+  "d33b544152ae587f": "사이드 채팅에 추가",
+  "02eb14790e53086b": "열린 사이드 채팅에 선택 영역 추가",
+  "fbaa5530655f7c3d": "새 사이드 채팅에서 선택 영역 질문",
+  "5ab8f4d36fa864ed": "에이전트 실행이 아직 진행 중이며 중지됩니다.",
+  "f90ab3275e5ea0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["미커밋 파일 ", ["count"], "개"],
+        "other": ["미커밋 파일 ", ["count"], "개"]
+      }
+    ]
+  ],
+  "5c6c930efacc6d44": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["병합되지 않은 커밋 ", ["count"], "개"],
+        "other": ["병합되지 않은 커밋 ", ["count"], "개"]
+      }
+    ]
+  ],
+  "c2ba898134e2c16f": "Git 병합, 리베이스 또는 체리픽이 진행 중입니다.",
+  "3a3ee42de829e90b": "Worktree가 분리된 HEAD(detached HEAD) 상태입니다.",
+  "a3db121111e1670c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["열린 터미널 ", ["count"], "개"],
+        "other": ["열린 터미널 ", ["count"], "개"]
+      }
+    ]
+  ],
+  "b1ac380f67a02a48": "정리 전 감지된 항목:",
+  "144c36399c2bc6d0": "환경별 필터",
+  "a65ad03dda72be9a": "전체",
+  "71fd65e81fb1f93c": "New file. Jump to first change",
+  "4aedf95df40836f3": "Deleted file. Jump to first change",
+  "1d973c823fd26724": "Renamed file. Jump to first change",
+  "58499ab5cb4c4570": "Modified file. Jump to first change",
+  "28ce82667d0f4edc": "Keep file tab",
+  "454a6c31b68d4009": "File tab kept",
+  "88f59c13c96666b0": "Open all changes",
+  "da78facf6f32e306": "All changes",
+  "e2fb20ffcf133b45": "Changed files",
+  "5a708c8019a8ea99": "Loading changes…",
+  "d3e4789340b9d01b": "Could not load changes.",
+  "3814675262b9f265": "No matching changed files.",
+  "ed8641f5acb095e1": "No changed files.",
+  "75fe26f0ae06559e": "All files",
+  "82f3015507cadbe6": "Deleted file",
+  "1201361c3689bd9c": "This file no longer has changes.",
+  "0b888d488f6ed1cd": "File deleted. No text content to display.",
+  "40a888104c85723d": "This file has changes, but no text diff to display. Switch to Preview to view it.",
+  "a536a35943c3364f": "File view mode",
+  "eaeadc31fe3f2452": "Launch or jump to: surface, URL, or search",
+  "2207c7a6fa025fc4": ["Floating panel: ", ["title"]],
+  "0be22761480444e9": ["Move floating panel: ", ["title"]],
+  "80a1f617b97ad4ab": "Close floating panel and return to main panel",
+  "7067bb217d1d1bdf": "Swap chat and workspace sides (Alt+S)",
+  "61a8c4f539cc13d9": "Chat running",
+  "e640da892af875a4": "Chat waiting for you",
+  "97d725d89103e9a9": "Chat done",
+  "43b17134a8231d50": "Return to main chat",
+  "be7179ada7363b3f": "Hide inline diff",
+  "a4d8784a0ae99d72": "Show inline diff",
+  "4b63738dad213238": "Open in files explorer",
+  "86889c34ed812b7e": "Binary file changed.",
+  "7831755d9d55c1a2": "No recorded diff for this edit.",
+  "866f0e3d58140251": "The recorded diff was truncated for transport.",
+  "28faa4f07694a01c": "Large diff truncated here; open the diff panel for the full change.",
+  "16374afafb2e300b": "향상 기능을 끄면 원래 동작으로 돌아갑니다.",
+  "d764368f0faeeb7f": "Preset",
+  "0e40d93556e2d639": "Custom combination.",
+  "4223500fe222f30b": "Changing any switch marks the preset as custom. Vanilla turns everything off.",
+  "54ff0c9d830ad8cd": "Plus preset",
+  "b35f3e01cce70c76": "Reset",
+  "1e6f171a4a5cc2fd": "Restore Plus defaults",
+  "d5bf268bc0dc0fc1": "Back to the Full preset defaults. Restart-required items (telemetry) apply after restart.",
+  "cc44d16a4d9be075": "Restore defaults",
+  "b5777c07883f3c09": "설정 섹션 기억",
+  "c944db4fa1e22b14": "이 기기에서 마지막으로 본 설정 섹션을 엽니다.",
+  "7ce6b9eebcacb011": "한중일 입력",
+  "9ceae6bfe0cb2c61": "한국어, 중국어, 일본어 뒤의 @와 전각 마크다운 단축키를 인식합니다.",
+  "b8a69f450a3f81d3": "Composer enhancements",
+  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers.",
+  "fceb86c1d89731b4": "Plus context menu",
+  "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
+  "b36b01172cff365e": "Persistent permissions",
+  "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
+  "4786cf258335d7e3": "Thinking-depth slider",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
+  "b33a6bdb4b4d4759": "Speed tiers",
+  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
+  "3806d09c128305a7": "Ultracode",
+  "429287282636bd2e": "Uses more of your quota while on.",
+  "19b02ae22421758c": "Usage data layer",
+  "565f0c5c98c10349": "Shared by E5 usage displays. Off hides all usage display and stops collection.",
+  "c2fce7ef099d906d": "Usage rings",
+  "18cc6d7401673326": "Bottom-bar quota and context rings, or off.",
+  "81b034426a937a5a": "Rings",
+  "9c8472dd435adfb1": "표 확대",
+  "0de1725e6e5341ad": "표",
+  "565ba264a2b146b7": "스마트 표",
+  "7c76defe483aff6d": "내용에 맞게 열 너비를 조정하고 넓은 표를 확대하며 PNG 내보내기 시 재배치합니다.",
+  "b5a76faf1172104c": "새 스레드 레이아웃",
+  "a69bfaabf06f7fef": "입력창을 하단에 고정하고 그 위에 컴퓨터와 프로젝트 선택기를 표시합니다.",
+  "36fe3d8c45d02212": "New chat at bottom",
+  "d9d4088c70bcfab1": "Pin the new-chat entry to the bottom of the sidebar.",
+  "dbb9037afdecdce9": "Full",
+  "a7367de7f589c449": "Lite",
+  "89400e9a56163a01": "Theme only",
+  "68b6f891c0f5332f": "Vanilla",
+  "b33170f529f000d0": "이 컴퓨터",
+  "bc27e1fdb31811c8": "Server analytics",
+  "17a14cd4c92a4c3a": "Analytics record, flush and owner reporting are no-ops; no anonymous identity is read or generated, and no local account files are read.",
+  "c42dcdd4e0bbde1b": "Relay tracing",
+  "6d04ea2d21b1a5db": "Server and desktop relay tracing is off; clients learn this via relayTracingAllowed.",
+  "de84144740d98113": "Web trace export",
+  "c0aa8c487c3a6d32": "Browser traces are no longer exported to the server OTLP/Axiom channel.",
+  "fca2cbb8ae146e90": "Desktop blocking",
+  "1bad965b624c6d09": "The main process sets T3CODE_TELEMETRY_ENABLED=false and T3CODE_OTEL_SDK_DISABLED=true, and blocks posthog, ingest.t3.codes, axiom and clerk-telemetry domains.",
+  "ddcb477c280bb38d": "Settings status",
+  "e77206d97c11ded8": "This list is read-only; the switch applies as one group after restart.",
+  "d877a39446b6e64a": "안전 정책에 의해 이 턴이 제한되었습니다",
+  "6c5b2a42eb39060d": "다른 모델로 전환해 최근 컨텍스트와 서브에이전트 결과로 계속 진행하거나, 작업 공간 파일 변경 없이 차단된 턴만 되돌립니다.",
+  "ec2621cae801bf20": [["model"], "에서 계속할 수 없습니다"],
+  "1a99e3b3e7b8bda4": "차단된 턴을 되돌릴 수 없습니다",
+  "7b2bfc80864fbeca": "전환 중…",
+  "f664f34d34f81065": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "로 계속"
+  ],
+  "984835181a4edca7": "되돌리는 중…",
+  "1f908a2a65aae47a": "차단된 턴만 되돌리기",
+  "a959d634705a5dc5": "New chat",
+  "7b50568dcea631f1": ["New chat (", ["shortcut"], ")"],
+  "5673fc4f1f20a8fb": "No recent searches yet",
+  "e71f24fe1cc49ef4": ["Remove from recent searches: ", ["query"]],
   "f441204cf912dded": "작업 목록 자동 펼치기",
   "34d4e68a65c75bb7": "대화에서 작업이 업데이트될 때마다 모든 단계를 표시합니다.",
+  "6199ba7baf975c6a": "Inline diff",
+  "20cea2efaca577a6": "Red/green syntax-highlighted diffs in the conversation, folded by default.",
   "a412efdadf33bfca": "이 모델은 오디오를 지원합니다. 음성 설정에서 원본 오디오를 켤 수 있습니다.",
   "86e2b95d33827ca8": "음성 설정",
   "fb3692e31c480e22": "오디오 녹음",
@@ -25,10 +437,10 @@
   "ece7c59acc26a52f": "델타 처리 중",
   "72ff7998c0bc5796": "파일 체크아웃 중",
   "f999afca00c8768e": "멈춤",
-  "1c0b60942485e277": [["organization"], "에서 Tcode-Plus 업데이트를 관리합니다."],
+  "1c0b60942485e277": [["organization"], "에서 TPlus Code 업데이트를 관리합니다."],
   "3790963245580be2": [
     ["organization"],
-    "에서 Tcode-Plus 업데이트를 관리합니다. 안정 버전만 설치할 수 있습니다."
+    "에서 TPlus Code 업데이트를 관리합니다. 안정 버전만 설치할 수 있습니다."
   ],
   "78f24f0bffc911e5": [["organization"], "에서 스레드를 감독 모드로 제한합니다."],
   "3d01047596ba4f86": [["organization"], "에서 스레드를 편집 자동 수락 모드로 제한합니다."],
@@ -55,7 +467,7 @@
     ["providers"],
     " 사용 중에 컨텍스트를 준비합니다. ",
     ["openCode"],
-    "에서는 다음에 Tcode-Plus가 서버를 시작할 때 변경 사항이 적용됩니다. Codex 테스트에서 대기 시간이 7~8초에서 약 20ms으로 줄었습니다. Codex는 원격 압축 v2가 필요하며 다음 턴에 변경 사항을 적용합니다."
+    "에서는 다음에 TPlus Code가 서버를 시작할 때 변경 사항이 적용됩니다. Codex 테스트에서 대기 시간이 7~8초에서 약 20ms으로 줄었습니다. Codex는 원격 압축 v2가 필요하며 다음 턴에 변경 사항을 적용합니다."
   ],
   "5d32a2f2dc3fa825": "기본값 사용",
   "9166fb07e13f1ba7": "돌아왔을 때",
@@ -64,7 +476,7 @@
   "173fdc5b4643db9d": "이 머신에 설치되어 있지 않습니다.",
   "844111bf06abda7b": "쿠키를 읽으려면 키체인 액세스 권한이 필요합니다.",
   "5200d1e06ba2b6af": "키체인에 암호화 키가 없습니다. 해당 브라우저에 한 번 로그인한 후 다시 시도하세요.",
-  "5ca851d41763ed6e": "시스템 설정 → 개인정보 보호 및 보안에서 Tcode-Plus에 전체 디스크 접근 권한을 준 후 다시 시도하세요.",
+  "5ca851d41763ed6e": "시스템 설정 → 개인정보 보호 및 보안에서 TPlus Code에 전체 디스크 접근 권한을 준 후 다시 시도하세요.",
   "0014fd338f658c7e": "쿠키 데이터베이스를 읽을 수 있도록 먼저 브라우저를 종료하세요.",
   "a9c9b92f663fa340": "이 플랫폼에서는 이 브라우저에서 가져올 수 없습니다.",
   "d8429a8868b599d8": "시스템 키링에 액세스할 수 없습니다. 데스크톱 키링이 실행 중이고 잠금 해제되어 있는지 확인한 후 다시 시도하세요.",
@@ -198,11 +610,11 @@
   "883d489d2c10e9c0": [["machine"], "(으)로 이동 수락됨"],
   "9438f05ee269d191": "거부됨",
   "d507ee6caf81d7fd": "닫힘",
-  "127f416f5b8ac336": "macOS는 로컬 에이전트와 도구의 메모리 사용량을 Tcode-Plus의 총 사용량에 포함할 수 있습니다.",
+  "127f416f5b8ac336": "macOS는 로컬 에이전트와 도구의 메모리 사용량을 TPlus Code의 총 사용량에 포함할 수 있습니다.",
   "0720c6a62e83b5b4": [
     "로컬 에이전트와 도구가 약 ",
     ["usage"],
-    "의 메모리를 사용합니다. macOS는 이를 Tcode-Plus의 총 사용량에 포함할 수 있습니다."
+    "의 메모리를 사용합니다. macOS는 이를 TPlus Code의 총 사용량에 포함할 수 있습니다."
   ],
   "cd1f04ec5213bc69": [["reason"], "(으)로 닫음"],
   "37e7b53aa3d58048": "닫음",
@@ -2417,20 +2829,20 @@
   "c74f5d4944999841": [
     "이 클라이언트에는 더 최신 서버가 필요합니다. 연결하려면 ",
     ["host"],
-    "의 Tcode-Plus를 업데이트하세요."
+    "의 TPlus Code를 업데이트하세요."
   ],
   "061db4286660c980": "이 기기는 오프라인입니다",
   "7ada273df5553bca": "이 기기에서 아직 T3 Connect 로그인을 불러오는 중입니다",
   "bc1e9f13486ec3a5": [["host"], "에서 이 기기의 승인을 기다리는 중입니다"],
-  "48914c27b7c236c1": [["host"], "에서 이전 버전의 Tcode-Plus를 실행 중입니다"],
+  "48914c27b7c236c1": [["host"], "에서 이전 버전의 TPlus Code를 실행 중입니다"],
   "1264a8595d7f54c0": "이 기기의 시계가 맞지 않습니다",
   "7f1fbbeca06af652": [["host"], "이(가) T3 Connect 계정에 연결되어 있지 않습니다"],
   "a74cb03733de05dd": "T3 Connect에서 오류를 반환했습니다",
   "9cb566bb725d2984": [["host"], "의 터널을 아직 설정하는 중입니다"],
   "57dea97fc7fb406f": [["host"], "에서 T3 Connect가 켜져 있지 않습니다"],
   "ec84381209552a7a": [["host"], "의 터널이 오프라인입니다"],
-  "ff7dd3aab2eb7853": ["터널은 작동하지만 ", ["host"], "의 Tcode-Plus가 응답하지 않았습니다"],
-  "d5e292bd317ce0f5": [["host"], "의 Tcode-Plus가 예상치 못한 응답을 보냈습니다"],
+  "ff7dd3aab2eb7853": ["터널은 작동하지만 ", ["host"], "의 TPlus Code가 응답하지 않았습니다"],
+  "d5e292bd317ce0f5": [["host"], "의 TPlus Code가 예상치 못한 응답을 보냈습니다"],
   "1eaee247ae41504e": [["host"], "의 터널 주소를 확인할 수 없습니다"],
   "e10f24b8aaffb6cc": [["host"], "의 터널에 대한 보안 연결에 실패했습니다"],
   "89afd6fd3f7e1da0": [["host"], "의 터널이 연결을 거부했습니다"],
@@ -2440,15 +2852,15 @@
   "c987a6d0235cc6c4": "이 기기에서 T3 Connect에 연결할 수 없습니다",
   "8f820ec6dbabefd2": ["이 기기에서 ", ["host"], "의 터널에 연결할 수 없습니다"],
   "5ec39810fe974f5c": ["T3 Connect에서 ", ["host"], "의 터널에 연결할 수 없습니다"],
-  "51ae508ed80acee6": [["host"], "의 Tcode-Plus가 이 기기를 수락하지 않았습니다"],
-  "0bdc021cb93821d7": [["host"], "의 Tcode-Plus가 응답하지 않았습니다"],
+  "51ae508ed80acee6": [["host"], "의 TPlus Code가 이 기기를 수락하지 않았습니다"],
+  "0bdc021cb93821d7": [["host"], "의 TPlus Code가 응답하지 않았습니다"],
   "bb54c41bcdcd711b": [
     ["host"],
     "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
   ],
-  "b3fb340aca1c3cf1": "이 기기를 인터넷에 연결하세요. Tcode-Plus가 자동으로 다시 연결합니다.",
-  "6c121f1343c70355": "잠시 기다리세요. Tcode-Plus가 자동으로 다시 시도합니다.",
-  "50aa3d832d08ed63": "계속 대기 중이면 이 기기에서 Tcode-Plus를 새로 고치거나 다시 시작하세요.",
+  "b3fb340aca1c3cf1": "이 기기를 인터넷에 연결하세요. TPlus Code가 자동으로 다시 연결합니다.",
+  "6c121f1343c70355": "잠시 기다리세요. TPlus Code가 자동으로 다시 시도합니다.",
+  "50aa3d832d08ed63": "계속 대기 중이면 이 기기에서 TPlus Code를 새로 고치거나 다시 시작하세요.",
   "d8acbd125d2486c5": [
     ["host"],
     "에 이미 연결된 기기에서 설정 > 공유 및 액세스를 열고 ",
@@ -2466,7 +2878,7 @@
     ["code"],
     "`를 실행하세요."
   ],
-  "2cdb53a074eaf3e2": [["host"], "의 Tcode-Plus를 업데이트하세요."],
+  "2cdb53a074eaf3e2": [["host"], "의 TPlus Code를 업데이트하세요."],
   "1bac9f2b328d0f1a": [
     "이 기기와 ",
     ["host"],
@@ -2474,17 +2886,17 @@
   ],
   "959db46811a67482": "이 기기가 호스트와 같은 T3 Connect 계정에 로그인되어 있는지 확인하세요.",
   "08623649139481e8": [["host"], "에서 설정 > 공유 및 액세스를 열고 T3 Connect를 켜세요."],
-  "5aa542d96a0586e4": "1분 정도 기다리세요. Tcode-Plus가 자동으로 다시 시도합니다.",
-  "da20a85d67fc4a71": "몇 분 기다리세요. Tcode-Plus가 자동으로 다시 시도합니다.",
+  "5aa542d96a0586e4": "1분 정도 기다리세요. TPlus Code가 자동으로 다시 시도합니다.",
+  "da20a85d67fc4a71": "몇 분 기다리세요. TPlus Code가 자동으로 다시 시도합니다.",
   "e3f82d69d5f4af68": "계속 실패하면 진단 정보를 복사하여 보고하세요.",
-  "22c061bbf746d551": [["host"], "이(가) 깨어 있고 Tcode-Plus가 실행 중인지 확인하세요."],
+  "22c061bbf746d551": [["host"], "이(가) 깨어 있고 TPlus Code가 실행 중인지 확인하세요."],
   "39eb7a38b5f05efa": [
     ["host"],
     "의 VPN 또는 Tailscale 출구 노드가 터널(포트 7844)을 차단할 수 있습니다. 끄거나 터널을 허용하세요."
   ],
-  "3819e28f9f4791d8": [["host"], "에서 Tcode-Plus를 열거나 다시 시작하세요."],
+  "3819e28f9f4791d8": [["host"], "에서 TPlus Code를 열거나 다시 시작하세요."],
   "9bf7e48e6694d2cf": [["host"], "이(가) 깨어 있고 온라인인지 확인하세요."],
-  "66be29976146fa46": "이 기기에서 Tcode-Plus를 다시 시작하세요.",
+  "66be29976146fa46": "이 기기에서 TPlus Code를 다시 시작하세요.",
   "a06bdd94d9a766d7": ["계속 실패하면 이 기기에서 ", ["host"], "을(를) 제거한 후 다시 추가하세요."],
   "a300aff809415eee": "T3 Connect에서 로그아웃한 후 다시 로그인하세요.",
   "e074b845dd506894": "이 기기의 인터넷 연결을 확인하세요.",
@@ -2498,11 +2910,11 @@
     ["host"],
     "의 새 페어링 링크로 다시 페어링하세요."
   ],
-  "af6e26f55b8534f4": [["host"], "에서 Tcode-Plus가 실행 중인지 확인하세요."],
+  "af6e26f55b8534f4": [["host"], "에서 TPlus Code가 실행 중인지 확인하세요."],
   "908211dc25baaa25": "다시 시도하세요. 계속 실패하면 진단 정보를 복사하세요.",
   "d794ec1b0592d85a": "이 기기",
   "febd60fc49e52e52": [["host"], " 터널"],
-  "77cf0dd437e97fc8": [["host"], "의 Tcode-Plus"],
+  "77cf0dd437e97fc8": [["host"], "의 TPlus Code"],
   "19525502f7f9d83d": "원인",
   "142615b813f083e3": "HTTP 상태",
   "5097e97ca9105f0b": "시도 횟수",
@@ -2517,7 +2929,7 @@
   "f5ab5f07f6647836": ["연결 프로필 ", ["connectionId"], "을(를) 사용할 수 없습니다."],
   "1b71a62f4551088c": ["연결 자격 증명 ", ["connectionId"], "을(를) 사용할 수 없습니다."],
   "14c3786a3f156c23": [
-    "이 주소에서 이제 다른 Tcode-Plus 설치가 실행 중입니다(",
+    "이 주소에서 이제 다른 TPlus Code 설치가 실행 중입니다(",
     ["expected"],
     "이(가) 아닌 ",
     ["actual"],
@@ -2537,7 +2949,7 @@
     ["load"],
     ")."
   ],
-  "c8b5aa11f271a13f": [["host"], "의 Tcode-Plus가 너무 바빠서 응답하지 못했습니다."],
+  "c8b5aa11f271a13f": [["host"], "의 TPlus Code가 너무 바빠서 응답하지 못했습니다."],
   "8abbb805af80b2a5": "페어링 정보가 올바르지 않습니다.",
   "f0d1a3ad1f6a872f": [
     "이 주소는 다른 머신인 ",
@@ -2549,9 +2961,9 @@
   "3aebd53b885b54da": "저장된 bearer 자격 증명을 사용할 수 없습니다.",
   "b621c5f18bf15dbe": [
     ["host"],
-    "의 Tcode-Plus는 스스로 업데이트할 수 없으니 직접 업데이트하세요."
+    "의 TPlus Code는 스스로 업데이트할 수 없으니 직접 업데이트하세요."
   ],
-  "eb5348123c451d7e": [["host"], "이(가) 호환되는 Tcode-Plus 버전으로 돌아오지 않았습니다."],
+  "eb5348123c451d7e": [["host"], "이(가) 호환되는 TPlus Code 버전으로 돌아오지 않았습니다."],
   "967e098b5f1cd486": "사용 가능",
   "7ca97056e5a14fad": "오프라인",
   "e5178e2feb17b236": "연결하는 중...",
@@ -2677,7 +3089,7 @@
   "95690dfe04bff138": ["릴레이에서 내부 오류가 발생했습니다(", ["reason"], ")."],
   "451052f59781a678": "릴레이가 요청을 완료하기 전에 시간이 초과되었습니다(HTTP 504). 몇 분 후 다시 시도하세요. 계속 실패하면 보고할 때 추적 ID를 복사하세요.",
   "cd1b7f7fe4209f60": ["릴레이가 예상치 못한 HTTP ", ["status"], "을(를) 반환했습니다."],
-  "9aaa21da01497d8d": "한동안 오프라인이어서 T3 Connect 터널이 제거되었습니다. 해당 컴퓨터에서 Tcode-Plus를 시작하고 최신 버전으로 업데이트하면 다시 연결됩니다.",
+  "9aaa21da01497d8d": "한동안 오프라인이어서 T3 Connect 터널이 제거되었습니다. 해당 컴퓨터에서 TPlus Code를 시작하고 최신 버전으로 업데이트하면 다시 연결됩니다.",
   "2047a3b7ca77f365": "릴레이 DPoP 증명 키를 불러올 수 없습니다.",
   "9516251633488486": "릴레이 DPoP 액세스 토큰 교환 시간이 초과되었습니다.",
   "1860144bdea16f13": "릴레이 환경 목록 조회 시간이 초과되었습니다.",
@@ -3064,12 +3476,12 @@
   "94e485621988ab44": ["경로: ", ["path"]],
   "ff56417bdb195448": ["환경: ", ["environment"]],
   "d4c2ae84e841347e": ["그룹화된 프로젝트 항목 ", ["count"], "개를 제거합니다."],
-  "883dcb0264d65bf1": "해당 스레드와 보관된 스레드는 Tcode-Plus에서 삭제됩니다. 제공자 세션은 유지됩니다.",
-  "f8991a490732b907": "보관된 스레드는 Tcode-Plus에서 삭제됩니다. 제공자 세션은 유지됩니다.",
+  "883dcb0264d65bf1": "해당 스레드와 보관된 스레드는 TPlus Code에서 삭제됩니다. 제공자 세션은 유지됩니다.",
+  "f8991a490732b907": "보관된 스레드는 TPlus Code에서 삭제됩니다. 제공자 세션은 유지됩니다.",
   "bebcd316dae945d9": "디스크의 파일이 아닌 프로젝트 항목만 제거합니다.",
   "35dbd4fa0d95b57e": "이 그룹화된 프로젝트의 다른 항목은 영향을 받지 않습니다.",
   "0e54bead1984a4c7": "이 작업은 되돌릴 수 없습니다.",
-  "fc2ffe5f298d89fa": "이 환경 세션은 더 이상 유효하지 않습니다(invalid_credential). 페이지를 새로 고치거나 Tcode-Plus를 종료했다가 다시 여세요.",
+  "fc2ffe5f298d89fa": "이 환경 세션은 더 이상 유효하지 않습니다(invalid_credential). 페이지를 새로 고치거나 TPlus Code를 종료했다가 다시 여세요.",
   "f35ed412353e4761": "환경이 PR 요청에 응답하지 않았습니다.",
   "fbd8f6c6e68baa18": "환경이 제거되었습니다.",
   "d08ccb18ce9f350f": "환경 HTTP 연결이 준비되지 않았습니다.",
@@ -3131,7 +3543,7 @@
     "(으)로 전환을 다시 시도하세요."
   ],
   "bea831d808c58a30": "서버 업데이트에 실패했습니다:",
-  "806f44c2bf6a1aa6": "Tcode-Plus 도구",
+  "806f44c2bf6a1aa6": "TPlus Code 도구",
   "4794fd5ae2302a97": ["항상 허용 ", ["count"], "개"],
   "7d58eea9b7b3617b": "환경 데이터를 동기화할 수 없습니다.",
   "1f18ce565b54190e": [
@@ -3318,7 +3730,7 @@
   "86fd5e56fce46f08": "설정된 훅",
   "983f531acc51c3c2": "왜 이 질문을 받나요?",
   "2f74dfe54d8347e3": "전체 액세스는 승인을 건너뛰지만, 에이전트 자체 설정의 ask 규칙이 이 작업과 일치하므로 계속 확인을 요청합니다. 이 메시지를 멈추려면 해당 규칙을 제거하거나 범위를 좁히세요.",
-  "ec72bcb7a2beb08b": "전체 액세스는 승인을 건너뛰지만, 에이전트는 경로를 확인할 수 없는 삭제처럼 어떤 설정으로도 건너뛸 수 없는 자체 안전 검사에서는 여전히 멈춥니다. Tcode-Plus는 이를 끌 수 없으므로 요청을 확인하고 예상한 내용이면 승인하세요.",
+  "ec72bcb7a2beb08b": "전체 액세스는 승인을 건너뛰지만, 에이전트는 경로를 확인할 수 없는 삭제처럼 어떤 설정으로도 건너뛸 수 없는 자체 안전 검사에서는 여전히 멈춥니다. TPlus Code는 이를 끌 수 없으므로 요청을 확인하고 예상한 내용이면 승인하세요.",
   "1c7d050a23500052": [
     [
       "count",
@@ -5355,12 +5767,12 @@
   "1d532ae8b2574e59": [
     "이 프롬프트는 ",
     ["maxLength"],
-    "자를 넘어 Tcode-Plus에서 열지 않았습니다."
+    "자를 넘어 TPlus Code에서 열지 않았습니다."
   ],
-  "6c259b0d84925fb1": "이 프롬프트에는 숨겨진 문자만 있어 악성일 수 있습니다. Tcode-Plus에서 열지 않았습니다.",
-  "5ce2e1997e265e92": "이 링크는 Tcode-Plus가 읽을 수 없는 풀 리퀘스트를 가리킵니다.",
+  "6c259b0d84925fb1": "이 프롬프트에는 숨겨진 문자만 있어 악성일 수 있습니다. TPlus Code에서 열지 않았습니다.",
+  "5ce2e1997e265e92": "이 링크는 TPlus Code가 읽을 수 없는 풀 리퀘스트를 가리킵니다.",
   "7e2a2a42f64ae9aa": "이 링크에는 프롬프트가 없습니다.",
-  "a1c2c8fb58478ef7": "이 링크는 Tcode-Plus가 읽을 수 없는 저장소를 가리킵니다.",
+  "a1c2c8fb58478ef7": "이 링크는 TPlus Code가 읽을 수 없는 저장소를 가리킵니다.",
   "f6dd82054d2c8b75": [
     "녹음을 멈추면 ",
     ["environment"],
@@ -5816,7 +6228,7 @@
   "6d29eb163aa86dc7": [["duration"], " 후 만료"],
   "33097b99f6ffff3b": "이 컴퓨터에서는 파일을 사용할 수 없습니다.",
   "5e082ee6394012c0": "파일을 끌 수 없습니다",
-  "e053282fe38fdc95": "버전이 일치하지 않습니다. 클라이언트와 서버를 같은 Tcode-Plus 버전으로 맞춰 보세요.",
+  "e053282fe38fdc95": "버전이 일치하지 않습니다. 클라이언트와 서버를 같은 TPlus Code 버전으로 맞춰 보세요.",
   "5a9071da109c45cb": "해당 테마 파일은 유효한 JSON이 아닙니다.",
   "891e0ec4c7b45484": "VS Code 테마",
   "a7bcc4ed3e4e3383": "해당 VS Code 테마에는 \"editor.background\" 색이 없어 팔레트를 만들 수 없습니다.",
@@ -5892,7 +6304,7 @@
   "3f9563182b529c14": "DPoP 증명에 서명할 수 없습니다.",
   "ff1dd4ea3170126c": "릴레이 클라이언트 사용 가능 여부를 확인할 수 없습니다.",
   "a70625f38285bc8f": [
-    "Tcode-Plus는 ",
+    "TPlus Code는 ",
     ["platform"],
     "-",
     ["arch"],
@@ -6189,7 +6601,7 @@
   "a3bf0c85c10be78d": "사이드 채팅에서는 사이드 채팅을 시작할 수 없습니다.",
   "809d0e3585ae77f9": "서브에이전트 스레드에서는 사이드 채팅을 시작할 수 없습니다.",
   "2bf8fbd744403f7e": "사이드 채팅이 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.",
-  "d8eefaa63f4e7c6d": "사이드 채팅을 사용하려면 이 환경의 Tcode-Plus 서버를 업데이트하세요.",
+  "d8eefaa63f4e7c6d": "사이드 채팅을 사용하려면 이 환경의 TPlus Code 서버를 업데이트하세요.",
   "7ce4baaec52762dd": "사이드 채팅을 시작하려면 메인 창으로 돌아가세요.",
   "04c97ae61f290b83": "사이드 채팅은 첫 메시지 후에 시작됩니다.",
   "48b6684ebd5e0190": "스레드의 워크트리가 설정되면 사용할 수 있습니다.",
@@ -6255,7 +6667,7 @@
   "7ad1ff3a368cfe88": "다음에서 새 스레드...",
   "571ffaa4bc0b1432": "프로젝트 없이 새 스레드",
   "9a9813c9ac981d18": "이슈 분류",
-  "e11e974339bb75ad": "에이전트가 Tcode-Plus 문제를 조사하고 이슈 작성을 돕습니다",
+  "e11e974339bb75ad": "에이전트가 TPlus Code 문제를 조사하고 이슈 작성을 돕습니다",
   "f6386ab1adfc0f0a": "현재 스레드에서 찾기",
   "0a11016604287688": "브라우저 페이지에서 찾기",
   "1e4799a24780496c": "프롬프트 링크 복사",
@@ -6272,7 +6684,7 @@
   "5e80a98bcdfca4b7": "WSL 폴더 열기",
   "62b66356b58cb841": "풀 리퀘스트 열기",
   "6e63446be265174c": "이슈 열기",
-  "c239ef746faef305": "다른 앱에서 Tcode-Plus 사용(MCP)",
+  "c239ef746faef305": "다른 앱에서 TPlus Code 사용(MCP)",
   "c4a57796810f295b": "워크플로 열기",
   "cb786d50180baabf": "사용량 열기",
   "43bf8f748f083289": "다음 작업 영역으로 포커스 이동",
@@ -6582,7 +6994,7 @@
   "2c7dd1701c1e4878": "제공자가 변경 사항 없이 파일 내용을 기록했습니다.",
   "7af7238975f15a8f": "코드를 불러오는 중...",
   "0b9f7b7a24d4faf3": ["머신, ", ["label"]],
-  "6d1ddb14a32cd331": "Tcode-Plus 환경",
+  "6d1ddb14a32cd331": "TPlus Code 환경",
   "6f06b922ea9c03e7": "이 앱에 없는 머신",
   "ad68fc61081a248e": "클라우드 VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -6915,9 +7327,9 @@
   "809d74fd98dd8b0f": "기능 브랜치 체크아웃 후 계속",
   "cfb1a85746fe42a4": "별표 추가하는 중…",
   "567b7f461cf778d0": "별표를 주셔서 감사합니다!",
-  "db949852ac5b4c41": "Tcode-Plus가 성장하는 데 큰 도움이 됩니다.",
+  "db949852ac5b4c41": "TPlus Code가 성장하는 데 큰 도움이 됩니다.",
   "3c5be802ccc64b05": "GitHub 열기",
-  "dd3a8796f47ecdb8": "Tcode-Plus가 마음에 드시나요?",
+  "dd3a8796f47ecdb8": "TPlus Code가 마음에 드시나요?",
   "99020a2649fd8ba8": "GitHub에서 별표로 알려 주세요!",
   "0bd1b8f50cb4b363": "GitHub에서 별표 주기",
   "a9c009ddc444e832": "닫기",
@@ -6925,7 +7337,7 @@
   "ae659281075cedc6": "연결된 컴퓨터 없음",
   "3ad17519c118edf8": "다시 켜거나 다른 컴퓨터를 연결하세요.",
   "1fa714c0c7855545": "에이전트는 내 컴퓨터에서 실행됩니다.",
-  "5ba39b13f1bfe4f5": "에이전트는 내 컴퓨터에서 실행됩니다. 먼저 그 컴퓨터에서 Tcode-Plus를 시작하세요.",
+  "5ba39b13f1bfe4f5": "에이전트는 내 컴퓨터에서 실행됩니다. 먼저 그 컴퓨터에서 TPlus Code를 시작하세요.",
   "0e2f68b7c6915c72": "환경 열기",
   "6b4bbecf3df324fa": "로그인 다시 시도",
   "83be7aade7ff6360": "로그인됨",
@@ -6934,6 +7346,15 @@
   "c65de112b48a66ed": "페어링 링크 추가",
   "bc8ab792af1d656f": "컴퓨터에서 실행:",
   "0ba14e4e920cfa00": "또는 데스크톱 앱 다운로드",
+  "12212ea19901ad6c": [
+    "These commands install the upstream official ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " CLI from t3.codes (not TPlus Code, which is built from source) so this app can connect to that computer."
+  ],
   "0e79b7a6508a6286": "그다음",
   "363b9991fa23d36b": [
     "이미 ",
@@ -7256,7 +7677,7 @@
   "d71dae2d1974f886": ["종료하려면 ", ["shortcut"], "을(를) 한 번 더 누르세요"],
   "95edd468c7119d8f": "보기를 다시 열 수 없습니다",
   "158a785cabe10dda": "작업 영역 패널",
-  "bd64f274f3a7c225": "브라우저 미리 보기는 Tcode-Plus 데스크톱 앱에서만 사용할 수 있습니다.",
+  "bd64f274f3a7c225": "브라우저 미리 보기는 TPlus Code 데스크톱 앱에서만 사용할 수 있습니다.",
   "0391227db64b87f9": "터미널은 프로젝트 스레드에서만 사용할 수 있습니다.",
   "102c7f0fb471514a": "파일은 프로젝트가 열려 있을 때만 사용할 수 있습니다.",
   "f50dec606ae09c8d": "변경 사항은 Git 저장소의 서버 스레드에서만 사용할 수 있습니다.",
@@ -7291,6 +7712,8 @@
   "95a2c55a4faf398d": [["title"], " 음소거"],
   "875970433cb2726c": "기기 탭 이름",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
+  "bac3ce7f805ecbd6": "Return to main panel",
+  "752ab556d2224936": "Float panel",
   "21eea487049664c8": "메인 보기에서 열기",
   "5ecf4ad2b003c0c6": "열린 상태로 유지",
   "c8f1a564df775b96": "이름 바꾸기",
@@ -7303,6 +7726,7 @@
   "d9175a848697d7aa": "작업 영역 패널",
   "e11629372e332e53": "패널 화면 추가",
   "b7d923328bbaa631": ["패널 화면 추가 (", ["shortcut"], ")"],
+  "4da048718933013e": "New tab launcher",
   "eb2279b8e7b7659f": "패널 탭 스크롤",
   "0a4d897ac2f3206b": "탭 왼쪽으로 스크롤",
   "325de97987514769": "탭 오른쪽으로 스크롤",
@@ -7375,7 +7799,7 @@
   "2bf4d5fc40e2f0fa": "다시 실행 명령을 클립보드에 복사하지 못했습니다.",
   "5212684812814585": [
     ["servers"],
-    "의 Tcode-Plus 데스크톱 앱을 업데이트할까요? 해당 머신에서 앱이 닫히고 다시 실행됩니다."
+    "의 TPlus Code 데스크톱 앱을 업데이트할까요? 해당 머신에서 앱이 닫히고 다시 실행됩니다."
   ],
   "4b615738deb70c94": "모두 업데이트",
   "fcd997c4fbc229c5": "업데이트 명령 복사됨",
@@ -7395,7 +7819,7 @@
   "bb3c0629dd10fa7b": "업데이트 명령을 복사할 수 없습니다",
   "1b9a7ec8537ef018": [
     ["serverLabel"],
-    "을(를) 실행하는 Tcode-Plus 데스크톱 앱을 업데이트할까요? 해당 머신에서 앱이 닫히고 다시 실행됩니다."
+    "을(를) 실행하는 TPlus Code 데스크톱 앱을 업데이트할까요? 해당 머신에서 앱이 닫히고 다시 실행됩니다."
   ],
   "791034d8f578b489": "업데이트 명령 복사",
   "e57d9acafee56822": "다시 실행 명령 복사",
@@ -7847,7 +8271,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -7980,9 +8412,9 @@
   "d8b012879dd4aea8": ["이미지 첨부 파일, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["사용할 수 없는 컨텍스트, ", ["label"]],
   "37f1cbba3275d771": "이 설치는 올바른 아키텍처를 사용하고 있습니다.",
-  "0a9ab095e055f9f1": "이 Mac은 Apple Silicon을 사용하지만 Tcode-Plus는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 사용 가능한 업데이트를 다운로드하여 네이티브 Apple Silicon 빌드로 전환하세요.",
-  "f7fa423b8e364a86": "이 Mac은 Apple Silicon을 사용하지만 Tcode-Plus는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다운로드한 Apple Silicon 빌드를 설치하려면 다시 시작하세요.",
-  "8f474b265b1c1c18": "이 Mac은 Apple Silicon을 사용하지만 Tcode-Plus는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다음 앱 업데이트 때 네이티브 Apple Silicon 빌드로 교체됩니다.",
+  "0a9ab095e055f9f1": "이 Mac은 Apple Silicon을 사용하지만 TPlus Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 사용 가능한 업데이트를 다운로드하여 네이티브 Apple Silicon 빌드로 전환하세요.",
+  "f7fa423b8e364a86": "이 Mac은 Apple Silicon을 사용하지만 TPlus Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다운로드한 Apple Silicon 빌드를 설치하려면 다시 시작하세요.",
+  "8f474b265b1c1c18": "이 Mac은 Apple Silicon을 사용하지만 TPlus Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다음 앱 업데이트 때 네이티브 Apple Silicon 빌드로 교체됩니다.",
   "58403ab5a809153d": [
     "업데이트 ",
     ["version"],
@@ -8014,9 +8446,9 @@
   "3ac5c5f3a546423a": [
     "업데이트 ",
     ["version"],
-    "을(를) 설치하고 Tcode-Plus를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요."
+    "을(를) 설치하고 TPlus Code를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요."
   ],
-  "3675d866837f3ca0": "업데이트를 설치하고 Tcode-Plus를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요.",
+  "3675d866837f3ca0": "업데이트를 설치하고 TPlus Code를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요.",
   "592fa6b64e637926": "이 빌드에서는 자동 업데이트를 사용할 수 없습니다.",
   "21f3082feec7a4a3": "업데이트를 사용할 수 없음",
   "785d723afe13e35d": "업데이트 확인",
@@ -8143,7 +8575,7 @@
   ],
   "5931f5f876e1383d": [
     ["label"],
-    "은(는) Tcode-Plus ",
+    "은(는) TPlus Code ",
     ["serverVersion"],
     "을(를) 실행 중이지만 이 데스크톱은 ",
     ["appVersion"],
@@ -8313,7 +8745,7 @@
   "d13cfe60eca8e859": ["첫 커밋 없이 ", ["name"], " 생성됨"],
   "9415847bb6dca558": [["error"], " 프로젝트는 ", ["path"], "에 있습니다."],
   "6d9a543832f6486a": [["error"], " 이 클라이언트가 동기화되면 사이드바에 표시됩니다."],
-  "d2c9a067a5175e4c": "Tcode-Plus에서 프로젝트를 추가할 수 없습니다.",
+  "d2c9a067a5175e4c": "TPlus Code에서 프로젝트를 추가할 수 없습니다.",
   "fb68ae7ea4686b5e": "선택한 환경에 연결한 후 다시 시도하세요.",
   "12c17fc60b42a941": [["environment"], "을(를) 연결한 후 다시 시도하세요."],
   "03a98c96b3759e56": ["현재 환경의 ", ["title"]],
@@ -8347,7 +8779,7 @@
     ["command"],
     "을(를) 실행하세요."
   ],
-  "540d71acaee1e158": "Tcode-Plus에서 새 스레드를 열 수 없습니다.",
+  "540d71acaee1e158": "TPlus Code에서 새 스레드를 열 수 없습니다.",
   "6e01e12de3f3f856": "이 머신에서는 프로젝트 없이 스레드를 시작할 수 없습니다.",
   "2154e532c4f5d9e7": "분류를 시작하는 중…",
   "73a5d7d37a9886ae": "스레드 작업을 사용할 수 없음",
@@ -8525,6 +8957,15 @@
   "3c508acf751e65ff": "변경 후 기록된 내용",
   "d3d4906c67de01ee": "파일 탐색기",
   "3a046338454e5d36": "파일",
+  "f0a09cc6e2ab64f8": "15분",
+  "43c0a4d9b2c9a1a3": "30분",
+  "d87aed5a50460067": "1시간",
+  "fd550b61cd17b19b": "2시간",
+  "da798484bebd1530": "4시간",
+  "d7e2184cf630466f": "6시간",
+  "5acb8ff76f36e56f": "12시간",
+  "1b6bc73683c05e54": "24시간",
+  "9bceb5abcf716d43": "TPlus Code",
   "76711c22a3f59fcb": "오류 보고서를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "7a679c7892b828b7": "오류 보고서를 클립보드에 복사하지 못했습니다.",
   "207c38a9d85f6d9a": "예기치 않은 라우터 오류가 발생했습니다.",
@@ -8570,7 +9011,7 @@
     "을(를) 다시 연결하세요."
   ],
   "886648d451e3a22e": "미리 보기는 데스크톱 전용입니다",
-  "5941315e5a7107f4": "앱 내 미리 보기를 사용하려면 데스크톱 앱에서 Tcode-Plus를 여세요.",
+  "5941315e5a7107f4": "앱 내 미리 보기를 사용하려면 데스크톱 앱에서 TPlus Code를 여세요.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8738,7 +9179,7 @@
   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
   "e9f4b93c4ec30453": "로그인 코드",
   "33194f3e1b80f838": [
-    "다른 앱에서 Tcode-Plus 사용(MCP), 설정 → 공유 및 액세스, 또는 이 머신의",
+    "다른 앱에서 TPlus Code 사용(MCP), 설정 → 공유 및 액세스, 또는 이 머신의",
     " ",
     {
       "t": "code",
@@ -9483,13 +9924,13 @@
   "247271111f0b1553": [["server"], "에 로그인"],
   "44217ed844aab32e": [["server"], " 로그인을 다시 묻지 않기"],
   "7833bb766b06f6d4": "다시 묻지 않기",
-  "6a8ce5846e51d3bd": ["Tcode-Plus 에이전트에서 ", ["server"], " 끄기"],
+  "6a8ce5846e51d3bd": ["TPlus Code 에이전트에서 ", ["server"], " 끄기"],
   "34866ffe6c166212": "끄기",
   "f43fa890850a3e27": "꺼짐",
-  "2354a8fa6832f30f": ["Tcode-Plus 에이전트에서 ", ["server"], " 다시 켜기"],
+  "2354a8fa6832f30f": ["TPlus Code 에이전트에서 ", ["server"], " 다시 켜기"],
   "6e033e6754f40bdd": "켜기",
   "03266c0790a8be16": [["server"], "에 로그인했습니다"],
-  "f52e87345a345e4a": [["server"], " 서버는 Tcode-Plus에서 로그인해야 합니다"],
+  "f52e87345a345e4a": [["server"], " 서버는 TPlus Code에서 로그인해야 합니다"],
   "40444c5493b45927": "에이전트가 이 서버를 사용하려면 로그인이 필요합니다. 브라우저에서 로그인을 완료하세요.",
   "8aecbd38f1facf71": "브라우저에서 액세스를 승인하세요. 그러면 로드되지 않을 수 있는 페이지가 열립니다. 그 페이지의 주소를 복사해 여기에 붙여넣으세요.",
   "2281dc87b05d4a4c": "로그인을 시작하는 중…",
@@ -9775,13 +10216,13 @@
   "0a390286be34ef82": "저장하는 중",
   "aa48b4d278b7fae5": "입력창에서 편집하는 중",
   "49414ffb9aed57ab": "대기열에서 제거",
-  "de5c52c3f47ff209": "Tcode-Plus에서 보냄",
+  "de5c52c3f47ff209": "TPlus Code에서 보냄",
   "ded43a280aed9f20": "스레드 열기",
   "7635dd64bbbe10ec": "자동화 열기",
   "6f0e108a57a89d78": "풀 리퀘스트를 사용할 수 없음",
-  "41a63028636d3638": "풀 리퀘스트를 탐색하려면 이 환경의 Tcode-Plus 서버를 업데이트하세요.",
+  "41a63028636d3638": "풀 리퀘스트를 탐색하려면 이 환경의 TPlus Code 서버를 업데이트하세요.",
   "9d4dd7d1d3c2c1bf": "이슈를 사용할 수 없음",
-  "c9036646186708d6": "이슈를 탐색하려면 이 환경의 Tcode-Plus 서버를 업데이트하세요.",
+  "c9036646186708d6": "이슈를 탐색하려면 이 환경의 TPlus Code 서버를 업데이트하세요.",
   "d11234c744676a1e": [["label"], " 표시"],
   "fe7cbb7c366db384": "키 전체가 초안에 표시되며 전송하면 채팅 기록에도 남습니다.",
   "993dcd04611f9571": "안전하게 저장",
@@ -10499,7 +10940,7 @@
   "75cdbffdefbbae3a": "초고속 모드 켜짐",
   "79c3a186139f8c86": "고속 모드 켜짐",
   "a772b49a38a3db40": "무엇이 잘못되었나요?",
-  "0cb5a221e9e13a4e": "에이전트가 이곳에서 Tcode-Plus의 로그와 소스를 읽고, 수정 사항을 적용하거나 무언가를 게시하기 전에 확인을 요청합니다.",
+  "0cb5a221e9e13a4e": "에이전트가 이곳에서 TPlus Code의 로그와 소스를 읽고, 수정 사항을 적용하거나 무언가를 게시하기 전에 확인을 요청합니다.",
   "b29e1856c4aab31f": "이 머신",
   "275a97b4af3c6482": "터미널용 명령 복사",
   "e7588632064e0364": "복사됨",
@@ -11078,7 +11519,7 @@
   "5f22769ea6e0ca23": "모바일 클라이언트",
   "e3fdf96d0915cc82": "환경에서 알림을 받는 모바일 기기입니다.",
   "fe4e834cd36123fe": "모바일 클라이언트 없음",
-  "3260726e13a6882b": "휴대폰에 Tcode-Plus를 설치하고 T3 Connect에 로그인하면 푸시 알림과 실시간 현황을 받을 수 있습니다.",
+  "3260726e13a6882b": "휴대폰에 TPlus Code를 설치하고 T3 Connect에 로그인하면 푸시 알림과 실시간 현황을 받을 수 있습니다.",
   "de111af2fe5653a6": "모바일 클라이언트를 불러올 수 없습니다",
   "789f6d23627d33da": "T3 Connect 설정",
   "095fd3460c161958": "더 이상 T3 Connect 계정에 없습니다.",
@@ -11258,14 +11699,14 @@
   "cc1b93a186ef9ecd": "실행 파일 검증 중",
   "3d8d39f959fa89d0": "설치 활성화 중",
   "3b60fb128c3c1e17": "릴레이 클라이언트를 설치할까요?",
-  "cf6558acffa20924": "Tcode-Plus가 T3 Connect를 통한 보안 액세스를 위해 이 환경을 준비하고 있습니다.",
-  "c9916e8ceda11dc2": "이 환경을 T3 Connect로 사용하려면 Tcode-Plus에 릴레이 클라이언트가 필요합니다.",
+  "cf6558acffa20924": "TPlus Code가 T3 Connect를 통한 보안 액세스를 위해 이 환경을 준비하고 있습니다.",
+  "c9916e8ceda11dc2": "이 환경을 T3 Connect로 사용하려면 TPlus Code에 릴레이 클라이언트가 필요합니다.",
   "6ea64dac7a097177": [["total"], "단계 중 ", ["step"], "단계"],
   "8ad71d41ce8a808e": "릴레이 클라이언트 설치 진행률",
-  "2eadb8e0944eeee6": "릴레이 클라이언트를 설치하는 동안 Tcode-Plus를 열어 두세요.",
+  "2eadb8e0944eeee6": "릴레이 클라이언트를 설치하는 동안 TPlus Code를 열어 두세요.",
   "0932e0330e2f409d": "관리형 릴레이 클라이언트",
   "09e245b0d699fee4": [
-    "Tcode-Plus가 버전",
+    "TPlus Code가 버전",
     " ",
     {
       "i": 1,
@@ -11330,7 +11771,7 @@
         "v": "v"
       }
     },
-    "에 필요한 비밀번호 또는 확인 코드를 입력하세요. Tcode-Plus는 입력값을 로컬 SSH 프로세스에 전달하고 이 호스트에 다시 사용하도록 메모리에 보관합니다. 디스크에는 기록하지 않습니다."
+    "에 필요한 비밀번호 또는 확인 코드를 입력하세요. TPlus Code는 입력값을 로컬 SSH 프로세스에 전달하고 이 호스트에 다시 사용하도록 메모리에 보관합니다. 디스크에는 기록하지 않습니다."
   ],
   "1c26f62937f27d39": "SSH 키로 비밀번호를 대신할 수 있지만 서버에서 여전히 확인 코드를 요구할 수 있습니다.",
   "542ef10ed251b050": "접기 명령 시간이 초과되었습니다.",
@@ -12247,7 +12688,7 @@
     "에 그 주소를 제공합니다. 각 앱은 여전히 내 승인이 필요합니다."
   ],
   "0433d09e488ada99": ["먼저 ", ["environment"], "에 연결하세요."],
-  "dfeb121b3d5b58c6": [["environment"], "의 Tcode-Plus를 업데이트하세요"],
+  "dfeb121b3d5b58c6": [["environment"], "의 TPlus Code를 업데이트하세요"],
   "77270e69fabec88c": ["이 기기에는 ", ["environment"], "에 대한 릴레이 보기 권한이 필요합니다."],
   "a9698336bd4db2c3": ["해결 방법: ", ["fix"]],
   "36416b5a3acb3ea3": [["environment"], "에서 T3 Connect 켜기"],
@@ -12286,7 +12727,7 @@
       "i": 1,
       "v": "v"
     },
-    "에서 Tcode-Plus를 다시 시작하세요."
+    "에서 TPlus Code를 다시 시작하세요."
   ],
   "82b53d699f86a160": "어떤 앱인가요?",
   "9df5ffc1581d2291": "기타…",
@@ -12375,7 +12816,7 @@
   "4c55f95d7bf70897": "설정을 읽을 수 없습니다",
   "a88b5d1676f9a308": "아직 연결하는 중",
   "a57764994115b134": "저장된 설정을 불러올 수 없습니다.",
-  "ea18b97c64846a15": "Tcode-Plus에서 이 작업 영역을 확인할 수 없습니다.",
+  "ea18b97c64846a15": "TPlus Code에서 이 작업 영역을 확인할 수 없습니다.",
   "cc423ba542c74378": "새로 고침",
   "148cf2b3cf1dc68a": "로그인 코드를 복사하는 동안 클립보드 API를 사용할 수 없습니다.",
   "462408c0af7ee994": "로그인 코드를 클립보드에 복사하지 못했습니다.",
@@ -12519,7 +12960,7 @@
   ],
   "7f07dbeb56cf7789": ["프로젝트를 다시 확인할 수 없습니다. ", ["error"]],
   "37594e7aadec2c39": "휴대폰",
-  "a561dea696a57dbd": "iPhone 및 Android용 Tcode-Plus 앱",
+  "a561dea696a57dbd": "iPhone 및 Android용 TPlus Code 앱",
   "d555ef79e7e50037": "T3 Connect 확인",
   "13cf23e550bff7c3": "T3 Connect가 켜져 있지만 앱이 이 컴퓨터에 연결할 수 없습니다.",
   "2a87380f9cfca8b4": "로그인했습니다. 앱이 연결할 수 있도록 이 컴퓨터를 공유하세요.",
@@ -12571,7 +13012,7 @@
   "216ab7514aea1d61": "에이전트 없이 시작",
   "3ea437f214bc0c1d": "뒤로",
   "b089e0792d542bed": [
-    "Tcode-Plus는 앱 개선을 위해 가명 처리된 제품 사용 데이터를 수집합니다. 거부하려면",
+    "TPlus Code는 앱 개선을 위해 가명 처리된 제품 사용 데이터를 수집합니다. 거부하려면",
     " ",
     {
       "t": "a",
@@ -12601,7 +13042,7 @@
   "2e2db5059c528f47": "둘러보기",
   "53d6f3510e1d2505": "프로젝트 가져오기",
   "01c6bbc1f4d6794d": [
-    "Tcode-Plus는 ",
+    "TPlus Code는 ",
     {
       "i": 1,
       "v": "v"
@@ -12624,7 +13065,7 @@
     },
     " 기록에서"
   ],
-  "0070a15f6b693068": "휴대폰에서 Tcode-Plus 사용",
+  "0070a15f6b693068": "휴대폰에서 TPlus Code 사용",
   "37c66042ce1906da": "휴대폰으로 스캔하여 앱을 받으세요.",
   "1b4364ef89b07f35": "T3 Connect를 확인할 수 없습니다.",
   "7b10d40dd15938e5": "휴대폰에서 이 컴퓨터에 연결할 수 있습니다. 같은 계정으로 앱에 로그인하세요.",
@@ -12726,7 +13167,7 @@
   ],
   "ea8745cfdf25286d": "쿠키 지우기",
   "2f7b5572591cd41e": "캐시 지우기",
-  "08f60905277199d4": "미리 보기는 Tcode-Plus 데스크톱 앱에서만 사용할 수 있습니다.",
+  "08f60905277199d4": "미리 보기는 TPlus Code 데스크톱 앱에서만 사용할 수 있습니다.",
   "4c3c081c81a78125": "브라우저 미리 보기를 제어하려면 미리 보기 액세스 권한으로 이 클라이언트를 다시 페어링하세요.",
   "62b5ae473fdf126c": ["기록에서 ", ["url"], " 제거"],
   "88520f583bd9918c": "세부 정보 숨기기",
@@ -12795,7 +13236,7 @@
   "b0a1af4e89b4e8f3": "선택한 요소를 캡처할 수 없습니다",
   "41ac21fdaa637d6d": "주석은 스크린샷 없이 유지되었습니다.",
   "9549a160004549ab": "페이지가 로드되지 않았습니다. 페이지가 렌더링될 때까지 선택할 수 없습니다",
-  "770d6036de8dbcb7": "이 탭은 Tcode-Plus 데스크톱 앱에서 열려 있습니다.",
+  "770d6036de8dbcb7": "이 탭은 TPlus Code 데스크톱 앱에서 열려 있습니다.",
   "f106196e1bc1a00a": "미리 보기를 분리할 수 없습니다",
   "0e3e43dd1a4b9723": "떠 있는 브라우저 미리 보기",
   "8e68e7854bab1b9f": "분리된 미리 보기 닫기",
@@ -12826,7 +13267,7 @@
   "38227f5b6b4c543f": "이 프롬프트 열기",
   "167cf684e9d85641": "초안으로 열립니다. 보내기를 누를 때까지 아무것도 실행되지 않습니다.",
   "7c0f0bd5e505a698": "이 스레드 열기",
-  "f66c1ed8d17e4dd5": "스레드가 실행되는 머신에 연결되어 있으면 Tcode-Plus에서 열립니다.",
+  "f66c1ed8d17e4dd5": "스레드가 실행되는 머신에 연결되어 있으면 TPlus Code에서 열립니다.",
   "cbc73ea0c2e9b6cb": "내 스레드 중 하나를 엽니다.",
   "368639f5fb5b6e49": ["풀 리퀘스트 ", ["pullRequest"]],
   "b70691c3397cbb6f": ["저장소 ", ["repository"]],
@@ -12837,7 +13278,7 @@
       "plural",
       {
         "other": [
-          "Tcode-Plus가 숨겨진 문자 ",
+          "TPlus Code가 숨겨진 문자 ",
           ["count"],
           "개를 제거했습니다. 보내기 전에 프롬프트를 읽어 보세요."
         ]
@@ -12848,7 +13289,7 @@
   "60abb7032bfcfda5": "데스크톱 앱에서 열기",
   "74da45ffb53c3ab1": "이 프롬프트에 숨겨진 문자가 있었습니다. 악성일 수 있습니다",
   "2053d7c11214c657": "여기서 계속",
-  "5765f408ae142259": "Tcode-Plus 받기",
+  "5765f408ae142259": "TPlus Code 받기",
   "d2e48075c05360e5": "선택 기억하기",
   "f3498c9e655a4498": [
     "링크에서 요청한 ",
@@ -12863,7 +13304,7 @@
     "이(가) 제공하지 않아 해당 제공자의 기본 모델을 사용합니다."
   ],
   "4b20f4873b1cf837": "지금은 프로젝트 없이 스레드를 시작할 수 있는 머신이 없습니다.",
-  "fb8af8e37b486a3b": "이 머신은 링크에서 복제할 수 없습니다. Tcode-Plus를 업데이트하거나 명령 팔레트에서 저장소를 복제하세요.",
+  "fb8af8e37b486a3b": "이 머신은 링크에서 복제할 수 없습니다. TPlus Code를 업데이트하거나 명령 팔레트에서 저장소를 복제하세요.",
   "d15324f768b3e25e": "복제가 시작되었지만 프로젝트가 나타나지 않았습니다.",
   "59be9c259fa76f57": [["repository"], " 복제하는 중"],
   "1fe57bd1a1dcff23": "복제가 끝나면 이 링크를 다시 여세요.",
@@ -12900,9 +13341,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14436,7 +14883,7 @@
   "a29603c0eaad2794": "풀 리퀘스트 검색 또는 label:bug",
   "15ee8bc75c1646fe": "먼저 풀 리퀘스트를 선택하세요",
   "73b5306b70c02abc": "풀 리퀘스트를 불러오는 중…",
-  "7b70b87449bbc2ac": "풀 리퀘스트를 탐색하려면 Tcode-Plus 서버를 업데이트하세요.",
+  "7b70b87449bbc2ac": "풀 리퀘스트를 탐색하려면 TPlus Code 서버를 업데이트하세요.",
   "afacf4f25b6a2a2a": [["error"], " 마지막으로 불러온 풀 리퀘스트를 표시합니다."],
   "0dbb6316a2cd3f42": "풀 리퀘스트 업데이트 중",
   "46980a32845968e2": "더 불러오는 중",
@@ -14451,7 +14898,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14483,8 +14937,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -14962,8 +15432,6 @@
   "3030dbd27556b44d": "채팅에 맞춤",
   "6e884c1f8bd20472": "단어",
   "355a2fee28a2a337": "막대",
-  "9d870d19f23c6721": "기본 제공 테마에만 아트워크가 표시되므로 이 테마는 버전 배지를 표시합니다.",
-  "054c67007b708d88": "기본 제공 테마에만 아트워크가 표시됩니다.",
   "ad0aa38ee9fe8b32": "Dev 및 Nightly 환경을 구분하는 방법을 선택합니다.",
   "ae855c2abea26b43": "사이드바 헤더에 Dev 또는 Nightly 아트워크를 표시합니다.",
   "a995ac8a302b6845": "색 및 테마",
@@ -15131,7 +15599,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -15170,8 +15646,8 @@
   "cd5e05a529847cb4": "시스템 설정을 열 수 없습니다. 허용을 다시 시도하세요.",
   "47fc369e9a4a7dd4": "전체 디스크 접근 권한",
   "a7d90441942c4c42": ["이번 가져오기를 위해 ", ["browser"], "의 쿠키를 읽습니다."],
-  "77251d338cdf52b3": "아직 액세스 권한이 필요합니다. 방금 허용했다면 Tcode-Plus를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
-  "21e392c4f60f319d": "허용한 후에도 액세스가 업데이트되지 않으면 Tcode-Plus를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
+  "77251d338cdf52b3": "아직 액세스 권한이 필요합니다. 방금 허용했다면 TPlus Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
+  "21e392c4f60f319d": "허용한 후에도 액세스가 업데이트되지 않으면 TPlus Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
   "e4955b221bd7c8ed": "프로필 한도에 도달했습니다. 가져올 기존 프로필을 선택하세요.",
   "85ad4f28189b521f": "원본",
   "d61bde17529b8cf1": "대상",
@@ -15237,7 +15713,7 @@
   ],
   "33e46d95a6e43975": "종료했습니다",
   "9623c035979e93f8": [
-    "Tcode-Plus가 ",
+    "TPlus Code가 ",
     {
       "i": 1,
       "v": "v"
@@ -15249,7 +15725,7 @@
       "i": 1,
       "v": "v"
     },
-    "에서 쿠키를 가져오려면 Tcode-Plus에 전체 디스크 접근 권한이 필요합니다. 시스템 설정에서 켠 다음 돌아와서 가져오기를 완료하세요. 가져오기가 끝나면 다시 취소할 수 있습니다."
+    "에서 쿠키를 가져오려면 TPlus Code에 전체 디스크 접근 권한이 필요합니다. 시스템 설정에서 켠 다음 돌아와서 가져오기를 완료하세요. 가져오기가 끝나면 다시 취소할 수 있습니다."
   ],
   "defcbc970d66a405": [
     {
@@ -15299,7 +15775,7 @@
   "23c1cb8450787fa4": "변경 사항 준비 중…",
   "e5303c69b96c06dc": "변경 사항 검토",
   "c2ab637b0bf64772": "데스크톱에 연결하는 중…",
-  "a0b6b4d806b5ec1a": "단축키 연결을 완료하려면 Tcode-Plus를 다시 시작하세요.",
+  "a0b6b4d806b5ec1a": "단축키 연결을 완료하려면 TPlus Code를 다시 시작하세요.",
   "85474a0da7454f91": "데스크톱의 단축키 설정 파일을 사용하세요. 사용자 지정 --config 또는 NIRI_CONFIG로 위치를 바꿀 수 있습니다.",
   "b62fb1454a000d47": "데스크톱의 단축키 설정 파일을 사용하세요. Omarchy에서는 기본 파일이 아닌 자체 바인딩 파일을 사용하세요.",
   "1fea9b88e86bfcea": ["백업: ", ["path"]],
@@ -15313,10 +15789,10 @@
   "256a718904049152": "단축키",
   "8e69f303e7e62311": "단축키를 누르세요. Esc로 취소합니다.",
   "8ab8ef3dc5c9ccbe": "이 변경 사항만 저장됩니다. 백업을 보관합니다.",
-  "95e47bf4ef6fd9ca": "Tcode-Plus가 데스크톱 설정을 읽도록 허용하세요. 저장하기 전에 모든 변경 사항을 여기서 검토합니다.",
+  "95e47bf4ef6fd9ca": "TPlus Code가 데스크톱 설정을 읽도록 허용하세요. 저장하기 전에 모든 변경 사항을 여기서 검토합니다.",
   "0f3ce8b38a3b806f": "문제 해결",
   "b472a7b2482b54bf": "설정 파일",
-  "09015c1f17899798": "Tcode-Plus는 이 파일에 포함된 파일도 읽습니다.",
+  "09015c1f17899798": "TPlus Code는 이 파일에 포함된 파일도 읽습니다.",
   "527020f2ae8b43af": [
     {
       "i": 1,
@@ -15329,7 +15805,7 @@
   "efa55bbb1d3aa45e": "변경 사항 검토",
   "3e02b74615e20d82": "수동 설정",
   "5d5c589966c37d41": [
-    "중지하려면 Tcode-Plus에서 캡처를 끄세요. 키를 해제하려면 ",
+    "중지하려면 TPlus Code에서 캡처를 끄세요. 키를 해제하려면 ",
     {
       "i": 1,
       "v": "v"
@@ -15346,7 +15822,7 @@
   "647aa17e2ff223b1": "연결 제거",
   "182883a609f139c2": "ChatGPT로 계속",
   "6b9b6ebc5d641bc1": "ChatGPT 요금제가 연결되었습니다",
-  "8eadb8b01f860f30": "Tcode-Plus의 해당 사용량은 ChatGPT 요금제를 사용합니다. 공유 사용량과 크레딧 설정은 ChatGPT에서 관리하세요.",
+  "8eadb8b01f860f30": "TPlus Code의 해당 사용량은 ChatGPT 요금제를 사용합니다. 공유 사용량과 크레딧 설정은 ChatGPT에서 관리하세요.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15365,12 +15841,12 @@
   "c194e14b8355cfd1": [
     "새 터미널에서는 ",
     ["path"],
-    "의 다른 t3가 먼저 실행됩니다. Tcode-Plus의 t3를 사용하려면 해당 항목을 제거하세요."
+    "의 다른 t3가 먼저 실행됩니다. TPlus Code의 t3를 사용하려면 해당 항목을 제거하세요."
   ],
   "fa6555b0b7d0ae5c": [
     "WSL (",
     ["distro"],
-    ")의 어느 터미널에서나 Tcode-Plus의 CLI를 `t3`로 실행합니다."
+    ")의 어느 터미널에서나 TPlus Code의 CLI를 `t3`로 실행합니다."
   ],
   "985671631c3dd1db": [
     "WSL (",
@@ -15386,7 +15862,7 @@
     ["path"],
     "에 설치되었지만 아직 PATH에 없습니다. `t3`를 실행하려면 해당 폴더를 PATH에 추가하세요."
   ],
-  "003d296d65c98d09": "어느 터미널에서나 Tcode-Plus의 CLI를 `t3`로 실행합니다.",
+  "003d296d65c98d09": "어느 터미널에서나 TPlus Code의 CLI를 `t3`로 실행합니다.",
   "497204e7b2dfae2d": [["path"], "에 설치되었습니다. 사용하려면 새 터미널을 여세요."],
   "08a21c563e58a6e1": [
     ["path"],
@@ -15489,10 +15965,10 @@
   "73e395d4cb08ad28": "Codex 설치 중.",
   "2d911c334e9f2a0d": "Codex 확인 중.",
   "cbbe7293960a5d6f": ["설치된 Codex 사용 중 · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Tcode-Plus에서 관리 · v", ["version"], "."],
+  "8ab39dcbb580141d": ["TPlus Code에서 관리 · v", ["version"], "."],
   "ce84e0c74d921247": "설치된 Codex 사용 중.",
-  "971ac9e4c3a1fbad": "Tcode-Plus에서 관리합니다.",
-  "76b43259ce12e1d7": "Tcode-Plus가 Codex를 다운로드하고 관리합니다.",
+  "971ac9e4c3a1fbad": "TPlus Code에서 관리합니다.",
+  "76b43259ce12e1d7": "TPlus Code가 Codex를 다운로드하고 관리합니다.",
   "66f98835467ce801": "로그인 마무리 중...",
   "222f13f4adfb81ed": ["OpenAI에서 ", ["email"], "(으)로 계속하세요."],
   "ba40572040ee5f0f": "브라우저에서 로그인을 완료하세요.",
@@ -15513,7 +15989,7 @@
   "06356117a40f80ea": "계정 다시 연결",
   "564d9e9e3de4ea8d": "Codex 설정 상태를 읽을 수 없습니다. 다시 연결한 후 다시 시도하세요.",
   "9a12ec418f919ea5": "바이너리 경로",
-  "1e1898a41b16669f": "Tcode-Plus에서 선택함.",
+  "1e1898a41b16669f": "TPlus Code에서 선택함.",
   "5154ad8f04662671": "Codex 바이너리 경로",
   "3dade534f028d632": "런타임 경로를 읽을 수 없습니다",
   "9fe8ab688d5a67b8": "CODEX_HOME 경로",
@@ -15533,7 +16009,7 @@
     },
     "(으)로 로그인했습니다."
   ],
-  "631ca7968ee42f73": "로그인 후 Tcode-Plus로 돌아오지 않으면 마지막 localhost 페이지의 URL을 붙여 넣으세요.",
+  "631ca7968ee42f73": "로그인 후 TPlus Code로 돌아오지 않으면 마지막 localhost 페이지의 URL을 붙여 넣으세요.",
   "90f46dbf8782cfde": "연결",
   "2c2103f711ffceb5": "브라우저에서 로그인 시도",
   "f2400365e53495c3": "다른 연결 방법",
@@ -15675,7 +16151,7 @@
   "4b3ae2362abf9fda": "WSL 백엔드",
   "40054beb65cb31c5": "(기본값)",
   "d239ed7c6e542da6": "WSL만",
-  "b9afdfa7a2a0bdc8": "WSL 백엔드만 실행합니다. 이 설정을 바꾸면 Tcode-Plus가 다시 시작됩니다.",
+  "b9afdfa7a2a0bdc8": "WSL 백엔드만 실행합니다. 이 설정을 바꾸면 TPlus Code가 다시 시작됩니다.",
   "ba3bf51fa2a6ae22": "WSL만 실행",
   "6a8d63ab52d247dd": "Tailscale Serve를 사용해 MagicDNS HTTPS URL로 이 백엔드를 노출합니다.",
   "98d6a6eacdf5ff2b": "Tailscale HTTPS 켜기",
@@ -15702,8 +16178,8 @@
   "a353886ba6693ab7": "승인된 클라이언트",
   "320abbac2c297ca3": "네트워크 액세스를 켤까요?",
   "e3f8e8aa11137a18": "네트워크 액세스를 끌까요?",
-  "3b8f7de77090e308": "다른 기기가 네트워크를 통해 Tcode-Plus에 연결할 수 있게 합니다. 기기를 페어링하여 액세스 권한을 부여하세요. Tcode-Plus가 다시 시작됩니다.",
-  "c54e82dfb776c756": "로컬 네트워크로 연결된 기기의 연결이 끊어집니다. T3 Connect나 Tailscale HTTPS 같은 기존 터널은 계속 작동합니다. Tcode-Plus가 다시 시작됩니다.",
+  "3b8f7de77090e308": "다른 기기가 네트워크를 통해 TPlus Code에 연결할 수 있게 합니다. 기기를 페어링하여 액세스 권한을 부여하세요. TPlus Code가 다시 시작됩니다.",
+  "c54e82dfb776c756": "로컬 네트워크로 연결된 기기의 연결이 끊어집니다. T3 Connect나 Tailscale HTTPS 같은 기존 터널은 계속 작동합니다. TPlus Code가 다시 시작됩니다.",
   "cbe80eca0e698d0a": "다시 시작하고 켜기",
   "2628614d596fcd69": "다시 시작하고 끄기",
   "a2d5eb6f5a1d67ea": "WSL을 끄고 Windows로 다시 전환할까요?",
@@ -15712,12 +16188,12 @@
   "25514bc3306419ab": "WSL 백엔드 시작",
   "05274816cd0b8669": "WSL 백엔드만 실행할까요?",
   "c3e67c8230a47a12": "Windows 백엔드를 다시 켤까요?",
-  "3cc29418bc44d000": "Tcode-Plus가 Windows 백엔드로 다시 시작됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있으며 WSL을 다시 켜면 다시 사용할 수 있습니다.",
-  "fe18ba9e7509e759": "WSL 백엔드가 중지됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있지만 WSL을 다시 켤 때까지 Tcode-Plus에서 사용할 수 없습니다.",
-  "fbf7274fe7a1fbfe": "Tcode-Plus가 새 배포판에서 WSL 백엔드를 다시 시작합니다. 현재 배포판에서 실행 중인 세션은 중단됩니다.",
+  "3cc29418bc44d000": "TPlus Code가 Windows 백엔드로 다시 시작됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있으며 WSL을 다시 켜면 다시 사용할 수 있습니다.",
+  "fe18ba9e7509e759": "WSL 백엔드가 중지됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있지만 WSL을 다시 켤 때까지 TPlus Code에서 사용할 수 없습니다.",
+  "fbf7274fe7a1fbfe": "TPlus Code가 새 배포판에서 WSL 백엔드를 다시 시작합니다. 현재 배포판에서 실행 중인 세션은 중단됩니다.",
   "bf5ef5a44a36a059": "WSL 백엔드를 Windows 백엔드와 함께 실행할까요, 아니면 Windows 백엔드를 중지하고 WSL만 사용할까요? 나중에 설정에서 바꿀 수 있습니다.",
-  "0255a98cce960cf6": "Tcode-Plus가 다시 시작되고 WSL 백엔드만 실행합니다. 이 설정을 다시 끌 때까지 Windows 쪽 프로젝트에 액세스할 수 없습니다.",
-  "1014abcc6eb046f1": "Tcode-Plus가 다시 시작되고 WSL과 함께 Windows 백엔드를 다시 실행합니다.",
+  "0255a98cce960cf6": "TPlus Code가 다시 시작되고 WSL 백엔드만 실행합니다. 이 설정을 다시 끌 때까지 Windows 쪽 프로젝트에 액세스할 수 없습니다.",
+  "1014abcc6eb046f1": "TPlus Code가 다시 시작되고 WSL과 함께 Windows 백엔드를 다시 실행합니다.",
   "033c5775e5fb5b00": "WSL만 사용",
   "c920939b5c6dd8af": "두 백엔드 모두 실행",
   "81c78109f4ae0e38": "Windows로 전환",
@@ -15747,10 +16223,10 @@
   "5efa21c55ba2ac54": "이 연결로는 액세스 링크를 만들 수 있지만 승인된 클라이언트는 볼 수 없습니다.",
   "40335d08877bc746": "적용하는 중…",
   "84fc63fcbcce915e": "Tailscale HTTPS를 끌까요?",
-  "ffc4349140138783": "Tcode-Plus가 Tailscale Serve 없이 로컬 백엔드를 다시 시작합니다.",
+  "ffc4349140138783": "TPlus Code가 Tailscale Serve 없이 로컬 백엔드를 다시 시작합니다.",
   "336b538d6e55ed78": "다시 시작하는 중…",
   "cd7ad8d91a063d09": "Tailscale HTTPS를 설정할까요?",
-  "fba4061567111460": "Tcode-Plus가 Tailscale Serve를 켠 상태로 로컬 백엔드를 다시 시작하고, Tailscale에 HTTPS 트래픽을 이 백엔드로 프록시하도록 요청합니다.",
+  "fba4061567111460": "TPlus Code가 Tailscale Serve를 켠 상태로 로컬 백엔드를 다시 시작하고, Tailscale에 HTTPS 트래픽을 이 백엔드로 프록시하도록 요청합니다.",
   "2a0148ea9068a814": "HTTPS 포트",
   "7f4f2ba57d3d1c76": "1에서 65535 사이의 포트를 입력하세요.",
   "82af9c66caf2f40c": "HTTPS 엔드포인트",
@@ -15782,10 +16258,10 @@
   "60edca873aeab5aa": "이 데이터베이스에는 기록 정리로 확보된 공간이 아직 남아 있습니다. 각 머신에서 명령을 실행해 공간을 회수하세요. 백그라운드 서비스가 다시 시작됩니다. 데스크톱 앱이 환경을 호스팅한다면 먼저 앱을 종료하세요.",
   "63e94f9165c2d8be": [["environment"], "의 ", ["amount"]],
   "5e566004b35a229c": [["environment"], "에서 ", ["amount"], " 회수 중"],
-  "b1212aaa86cd9e37": ["해당 Tcode-Plus가 다시 시작되며 약 ", ["minutes"], "분 후 복구됩니다."],
+  "b1212aaa86cd9e37": ["해당 TPlus Code가 다시 시작되며 약 ", ["minutes"], "분 후 복구됩니다."],
   "891e6a0042a5823d": [["environment"], "에서 공간을 회수할 수 없습니다"],
   "ef19ce3a31623053": [
-    "해당 Tcode-Plus를 다시 시작합니다. 약 ",
+    "해당 TPlus Code를 다시 시작합니다. 약 ",
     ["minutes"],
     "분 동안 오프라인 상태가 됩니다."
   ],
@@ -15809,7 +16285,7 @@
       "i": 1,
       "v": "v"
     },
-    "의 Tcode-Plus가 중지되고 데이터베이스를 다시 빌드한 뒤 다시 시작됩니다. 약 ",
+    "의 TPlus Code가 중지되고 데이터베이스를 다시 빌드한 뒤 다시 시작됩니다. 약 ",
     {
       "i": 2,
       "v": "v"
@@ -16376,9 +16852,9 @@
   "82af8a0e0d14fc69": "사용자 지정 검색 URL",
   "31d7676b713825e4": "검색어가 들어갈 위치에 %s를 사용하세요.",
   "a34a786b38317a5a": "%s를 포함한 http 또는 https URL을 입력하세요. 그 전까지는 DuckDuckGo로 검색합니다.",
-  "990d57f287b68a18": "풀 리퀘스트 링크를 클릭하면 Tcode-Plus에서 열립니다. 끄면 풀 리퀘스트 링크를 다른 링크처럼 Git 호스트에서 엽니다.",
-  "7db68e9926f245ec": "Tcode-Plus에서 풀 리퀘스트 열기 기본값으로 재설정",
-  "90aa1603550454ad": "Tcode-Plus에서 풀 리퀘스트 열기",
+  "990d57f287b68a18": "풀 리퀘스트 링크를 클릭하면 TPlus Code에서 열립니다. 끄면 풀 리퀘스트 링크를 다른 링크처럼 Git 호스트에서 엽니다.",
+  "7db68e9926f245ec": "TPlus Code에서 풀 리퀘스트 열기 기본값으로 재설정",
+  "90aa1603550454ad": "TPlus Code에서 풀 리퀘스트 열기",
   "62017ef7b25bf4cd": "일부 환경에 기기 설정이 저장되지 않았습니다",
   "1fa14cc049b3d8bc": [["environments"], "을(를) 업데이트할 수 없습니다."],
   "b54d5742ca89d371": "업데이트",
@@ -16609,7 +17085,7 @@
   "0d1271defa812dae": "keybindings.json 열기",
   "ba861fd9cbf4595e": "단축키를 변경하려면 환경을 연결하세요.",
   "d2579ef5c9a5da83": "이 연결로는 단축키를 볼 수 있지만 변경할 수는 없습니다.",
-  "64b7e0256ef5677d": "Tcode-Plus가 아직 이 조건을 인식하지 못합니다. 저장할 수는 있지만 런타임이 제공하지 않으면 일치하지 않을 수 있습니다.",
+  "64b7e0256ef5677d": "TPlus Code가 아직 이 조건을 인식하지 못합니다. 저장할 수는 있지만 런타임이 제공하지 않으면 일치하지 않을 수 있습니다.",
   "be1f3ea0fa490562": "두 조건이 모두 적용될 수 있으면 가장 최근에 일치한 바인딩이 우선합니다.",
   "bc73d7a0c9ccc021": "시각적으로 계속 편집하려면 위의 식을 수정하세요.",
   "7189314b73d9fe61": "할당되지 않음",
@@ -16618,12 +17094,25 @@
   "d4345c90894a3220": "keybindings.json 열기",
   "e56a8d51219efaa0": "검색과 일치하는 단축키가 없습니다.",
   "30744965b7824336": "끔",
+  "28cf0e0889818551": "Streaming tok/s",
+  "6e2aadfbd9fa6231": "Show generation speed while streaming.",
+  "bcb1044892b73080": "Machine load rings",
+  "4e731c21ae9a777c": "CPU, memory and load ring indicators.",
+  "38e7fe33d5e34be8": "Multi-account badges",
+  "a2fd7c04363a3d25": "Letter badges tell accounts of the same provider apart.",
+  "1e68950f84cac73f": "사용량 계정 관리 및 모델 상세",
+  "18d7f0bd6ac4947f": "계정 메모, 제공자 및 한도 창 표시를 관리하고 모델 패밀리와 실행 하네스를 분리해 표시합니다.",
+  "de772c114635e57d": "컨텍스트 인스펙터 및 커넥터",
+  "eb1493c8ed0e5ec0": "스레드 상세에서 컨텍스트 사용 내역을 펼치고 세션을 압축하며 MCP 커넥터를 관리합니다.",
+  "5a35580eb49be0c1": "모바일 사진 스택 및 인용 도구",
+  "2d0dd9eef1c52097": "다중 사진 메시지를 카드로 쌓아 보여주고 길게 눌러 Markdown 블록을 인용하며 입력창 버튼을 맞춤 설정합니다.",
   "67b629d0f2dcabdb": "내가 요청할 때",
   "7649181bd2173f19": "자동",
   "a0027242afc82925": "에이전트가 T3 팀에 피드백을 보내지 않습니다.",
-  "a5660eb857f3a3e2": "요청하면 에이전트가 Tcode-Plus에 관한 짧은 보고서를 보여주고, 승인하면 T3 팀에 보냅니다.",
-  "f3bab99c3035d8e4": "에이전트가 직접 겪은 Tcode-Plus 문제도 보고합니다. 예를 들어 T3 도구가 실패한 경우입니다.",
+  "a5660eb857f3a3e2": "요청하면 에이전트가 TPlus Code에 관한 짧은 보고서를 보여주고, 승인하면 T3 팀에 보냅니다.",
+  "f3bab99c3035d8e4": "에이전트가 직접 겪은 TPlus Code 문제도 보고합니다. 예를 들어 T3 도구가 실패한 경우입니다.",
   "9d32746c0e493ffb": "베타",
+  "57297fa7fdd5fa89": "Restart required",
   "305873990baf4738": "사이드바 스레드를 프로젝트 폴더로 묶습니다. 고정된 스레드는 맨 위에, 다시 알림과 정리됨은 폴더 아래에 유지됩니다.",
   "36cb362e5532a52c": "단순 사이드바 끄기",
   "2538540e3b2f58ed": "단순 사이드바 켜기",
@@ -16648,7 +17137,7 @@
   "8c876bf61f962449": "지원하는 제공자에서는 턴이 끝난 뒤 빈 입력창에 예상되는 다음 메시지를 표시합니다. 웹과 데스크톱에서는 Tab, 모바일에서는 스페이스로 사용합니다. 제안마다 요금제에서 캐시된 요청이 하나 더 발생합니다. 열려 있는 스레드는 변경 사항을 반영하려면 다시 시작해야 할 수 있습니다.",
   "ab8c13ed56c1c28b": "다음 프롬프트 제안",
   "bfe8496c33b2169d": "백그라운드 압축",
-  "4674823505f89562": "에이전트가 Tcode-Plus를 거쳐 HTTP MCP 서버에 연결합니다. Tcode-Plus가 로그인하고 로그인 정보를 에이전트 설정에 남기지 않습니다. 다른 곳에서 로그인한 서버는 여기서 다시 로그인합니다. 열려 있는 스레드는 에이전트가 다시 시작될 때 전환됩니다.",
+  "4674823505f89562": "에이전트가 TPlus Code를 거쳐 HTTP MCP 서버에 연결합니다. TPlus Code가 로그인하고 로그인 정보를 에이전트 설정에 남기지 않습니다. 다른 곳에서 로그인한 서버는 여기서 다시 로그인합니다. 열려 있는 스레드는 에이전트가 다시 시작될 때 전환됩니다.",
   "889c35cc22f62748": "MCP 게이트웨이",
   "a9a30551ce8c448f": "Simlock 기기 호스트",
   "852caba091be79ab": "Mac에서 모든 파일을 쓰는 대신 T3 홈 폴더에 캐시된 체크아웃에서 새 워크트리를 복제합니다. 불가능하면 Git의 일반 체크아웃을 사용합니다. 끄면 캐시가 삭제됩니다.",
@@ -16681,7 +17170,7 @@
       "i": 2,
       "c": "기기"
     },
-    "에서 추가합니다. 알파 기능으로 변경되거나 동작하지 않을 수 있습니다. Tcode-Plus는 Simlock을 설치하지 않습니다."
+    "에서 추가합니다. 알파 기능으로 변경되거나 동작하지 않을 수 있습니다. TPlus Code는 Simlock을 설치하지 않습니다."
   ],
   "3836976622328d61": "이곳의 에이전트가 그곳에서 할 수 있는 작업",
   "b20c269e7ad96f42": "에이전트는 그곳에서 이곳의 자체 모드보다 더 많은 액세스 권한을 얻지 않습니다. 전체 액세스 미만이면 이 링크가 시작한 스레드만 변경할 수 있으며, 해당 머신 자체의 스레드, 프로젝트, 설정은 변경할 수 없습니다.",
@@ -16763,7 +17252,7 @@
   "03860d65c4052ab5": "이미 연결된 머신을 확인하는 중…",
   "6ae265d3fb660da8": "연결된 환경을 불러올 수 없습니다",
   "0b6c86f601844b68": "연결된 환경 없음",
-  "d50466100b38d76a": "VPS처럼 Tcode-Plus를 실행하는 다른 머신을 연결하면 이곳의 에이전트가 그곳에서 스레드를 시작하고 조작할 수 있습니다.",
+  "d50466100b38d76a": "VPS처럼 TPlus Code를 실행하는 다른 머신을 연결하면 이곳의 에이전트가 그곳에서 스레드를 시작하고 조작할 수 있습니다.",
   "193ef0f7d070bed2": [["via"], "에서 ", ["target"], "의 페어링 코드를 가져오지 못했습니다"],
   "bd3cdefd7c725f7f": "대신 해당 주소와 그곳에서 받은 페어링 코드를 입력하세요.",
   "0e731b3862330fb5": "환경을 연결할 수 없습니다",
@@ -16796,7 +17285,7 @@
   "17acf807aa38a29a": [
     "그곳의 세션도 끝내려면 ",
     ["label"],
-    "의 공유 및 액세스에서 \"Tcode-Plus · …\"를 취소하세요."
+    "의 공유 및 액세스에서 \"TPlus Code · …\"를 취소하세요."
   ],
   "135dc50eb50cd920": "링크를 삭제할 수 없습니다",
   "130e51beb6cf5aad": "환경 연결",
@@ -16814,25 +17303,25 @@
   "0437f14dc850d81d": [["environment"], " 부하 기본 설정"],
   "a49a651079f9664d": "공유 프로젝트의 새 스레드는 각 머신의 기본 설정을 반영해 CPU와 메모리 여유가 가장 많은 머신에서 시작됩니다.",
   "eee9cceb562f819c": "이 설정을 변경할 수 없습니다.",
-  "d05c902c7595fac6": "이 컴퓨터에서 에이전트를 실행합니다. 끄면 원격 환경에서만 Tcode-Plus를 사용합니다.",
+  "d05c902c7595fac6": "이 컴퓨터에서 에이전트를 실행합니다. 끄면 원격 환경에서만 TPlus Code를 사용합니다.",
   "6dae9abc78e31699": "꺼져 있습니다. 에이전트는 원격 환경에서만 실행됩니다.",
   "c876a52d35e9bda6": "로컬 환경",
   "98f22d2462790e6b": "로컬 환경을 끌까요?",
   "b0923967c1b81c03": "로컬 환경을 켤까요?",
-  "7df5338e0ff40aa1": "Tcode-Plus가 이 컴퓨터에서 서버를 실행하지 않은 상태로 다시 시작됩니다. 여기서 실행 중인 에이전트와 터미널은 중지되고, 다른 기기는 더 이상 이 컴퓨터에 연결할 수 없습니다. 프로젝트, 기록, 원격 환경에는 영향이 없습니다.",
-  "e23483a27292247a": "Tcode-Plus가 다시 시작되고 이 컴퓨터에서 서버를 다시 실행합니다.",
+  "7df5338e0ff40aa1": "TPlus Code가 이 컴퓨터에서 서버를 실행하지 않은 상태로 다시 시작됩니다. 여기서 실행 중인 에이전트와 터미널은 중지되고, 다른 기기는 더 이상 이 컴퓨터에 연결할 수 없습니다. 프로젝트, 기록, 원격 환경에는 영향이 없습니다.",
+  "e23483a27292247a": "TPlus Code가 다시 시작되고 이 컴퓨터에서 서버를 다시 실행합니다.",
   "ad4c0dc7cb149010": "다시 시작하고 끄기",
   "6cf55bab5d92fa90": "다시 시작하고 켜기",
   "46d479d1b152442f": [["server"], " 저장됨"],
   "d4a54e392cc7b9aa": [["server"], " 추가됨"],
   "f59c4eab59b5c8dd": "MCP 서버 추가",
   "d3262164682ff1f5": [["server"], " 편집"],
-  "66436082d2f0231b": [["server"], "을(를) Tcode-Plus에 추가"],
-  "8c7e8e15a62e2dea": "Tcode-Plus의 연결 방식",
+  "66436082d2f0231b": [["server"], "을(를) TPlus Code에 추가"],
+  "8c7e8e15a62e2dea": "TPlus Code의 연결 방식",
   "b9c4c7d3dfe7987e": "클라이언트 등록",
   "e97d4e7821636f8b": "저장됨. 입력하면 바뀝니다.",
   "29dd981bf838aad1": "클라이언트에 있는 경우에만",
-  "a09e9567c6f08d66": ["Tcode-Plus는 다음 설정을 가져오지 않습니다: ", ["settings"], "."],
+  "a09e9567c6f08d66": ["TPlus Code는 다음 설정을 가져오지 않습니다: ", ["settings"], "."],
   "be21b2f58d2e4c60": "헤더 이름",
   "1894118c5ac15892": "변수 이름",
   "3bcdb4aa83c99ebf": "값",
@@ -16840,7 +17329,7 @@
   "9d81377ebcc1ad8c": [["name"], "의 값"],
   "305dbd9eab931373": "헤더 삭제",
   "a8f1086a51ee475d": "변수 삭제",
-  "6c0859dc1af3b156": "모든 에이전트가 Tcode-Plus에서 받습니다. 에이전트 자체 설정은 그대로 유지됩니다.",
+  "6c0859dc1af3b156": "모든 에이전트가 TPlus Code에서 받습니다. 에이전트 자체 설정은 그대로 유지됩니다.",
   "c6441dec648218e1": "이 환경의 모든 에이전트가 받습니다.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "인수, 한 줄에 하나씩",
@@ -16859,15 +17348,15 @@
   "8bc4b2121710b2ea": "클라이언트 등록",
   "5f35cdb6701a255d": "자동",
   "503855211a14e0ae": "수동",
-  "f119b08bc6441449": "Google처럼 Tcode-Plus가 클라이언트를 등록할 수 없는 서버에는 서버에 직접 등록한 클라이언트를 사용합니다.",
-  "86e96d05466345ab": "서버가 OAuth로 로그인하고 허용하면 Tcode-Plus가 클라이언트를 직접 등록합니다.",
+  "f119b08bc6441449": "Google처럼 TPlus Code가 클라이언트를 등록할 수 없는 서버에는 서버에 직접 등록한 클라이언트를 사용합니다.",
+  "86e96d05466345ab": "서버가 OAuth로 로그인하고 허용하면 TPlus Code가 클라이언트를 직접 등록합니다.",
   "43c1f0f9ff920a00": "클라이언트 ID",
   "c684ff9c409fc8c0": "클라이언트 시크릿",
   "2645be659a9140fb": "발급자(서버 자체가 아닌 경우)",
   "7cdd2d273988c65d": "토큰 엔드포인트(발급자 주소에 없는 경우)",
   "ef9d2fa913e924e7": "이 MCP 서버는 더 이상 존재하지 않습니다.",
   "27b44316eab62b46": "서버 추가",
-  "47ad995f980033f7": "Tcode-Plus에 이미 이 이름의 서버가 있습니다.",
+  "47ad995f980033f7": "TPlus Code에 이미 이 이름의 서버가 있습니다.",
   "d5ae1220fef464ca": "소문자, 숫자, -, _를 사용하고 문자로 시작하세요.",
   "b8f689eb90bde889": "서버를 시작하는 명령을 입력하세요.",
   "5997d8db800cf069": "서버의 URL을 입력하세요.",
@@ -16905,7 +17394,7 @@
   "a70037f5ab490816": [["store"], " 링크"],
   "cdcdc54a444a3636": "휴대폰 카메라로 스캔하세요.",
   "3f2d35c74165d3fb": [
-    "Tcode-Plus에서 여러 ",
+    "TPlus Code에서 여러 ",
     {
       "i": 1,
       "v": "v"
@@ -16918,7 +17407,7 @@
       "c": "자세히 알아보기"
     }
   ],
-  "b98758fde5f1896b": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. Tcode-Plus가 열려 있는 동안 이 기기에 적용됩니다.",
+  "b98758fde5f1896b": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. TPlus Code가 열려 있는 동안 이 기기에 적용됩니다.",
   "8f3543ce0f2efc8f": "알림을 사용하려면 HTTPS로 접속한 지원 브라우저나 데스크톱 앱이 필요합니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
   "ef17f1556922239b": "이 브라우저에서는 알림을 사용할 수 없습니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
   "9ee6f063bf6f5ed6": "브라우저 또는 시스템 설정에서 알림을 허용한 뒤 이 옵션을 다시 선택하세요. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
@@ -17366,7 +17855,7 @@
   "49c842ce00271970": "Kiro CLI 바이너리 경로입니다.",
   "8c50f508a32ef536": "이 환경의 Muse Code 바이너리 경로입니다. 해당 호스트에서 muse login으로 로그인하세요.",
   "55c5e772a15a272b": "OpenCode 바이너리 경로입니다.",
-  "a52641d13d0ce376": "비워 두면 필요할 때 Tcode-Plus가 서버를 실행합니다.",
+  "a52641d13d0ce376": "비워 두면 필요할 때 TPlus Code가 서버를 실행합니다.",
   "85ed7d87f9d82e97": "호스트에 따로 저장됩니다.",
   "05100e67460b0231": "Pi 코딩 에이전트 바이너리 경로입니다.",
   "0cd1d572e8d4d0de": "세션 시작 시 pi --mode rpc에 전달할 추가 CLI 인수입니다.",
@@ -17415,8 +17904,8 @@
   "e466d65f3252de93": [["provider"], "을(를) 업데이트할 수 없습니다"],
   "f3d22b20bb1626fd": "제공자 업데이트 명령을 시작할 수 없습니다.",
   "bf8dc75bfb03ff52": "제공자 인스턴스를 업데이트할 수 없습니다",
-  "16cd2351d95d9dbc": "이 설정은 이 환경에서 실행 중인 Tcode-Plus 버전에 더 이상 없습니다.",
-  "1e152e52e1854268": "이 환경은 이 설정을 지원하지 않습니다. 해당 환경의 Tcode-Plus를 업데이트하세요.",
+  "16cd2351d95d9dbc": "이 설정은 이 환경에서 실행 중인 TPlus Code 버전에 더 이상 없습니다.",
+  "1e152e52e1854268": "이 환경은 이 설정을 지원하지 않습니다. 해당 환경의 TPlus Code를 업데이트하세요.",
   "169deb753849aaea": [["provider"], " 제공자 인스턴스를 제거할까요?"],
   "c7cbf68c5346e288": "제공자 인스턴스를 삭제할 수 없습니다",
   "e2b388715f77b641": "제공자는 삭제되었지만 관리 파일이 남아 있습니다",
@@ -17492,7 +17981,7 @@
   "e91d7f236678f00d": [["environment"], " 풀 리퀘스트 라우팅"],
   "ae4761ddc038b102": "여기서 신뢰하는 머신은 서로의 소스 제어 액세스를 통해 PR 데이터를 읽을 수 있습니다. 두 머신 모두에서 사용하도록 설정하세요. 읽기 및 작업은 해당 권한을 소유한 머신보다 넓은 권한을 사용할 수 있습니다. 이 기기에만 적용됩니다.",
   "add9fe899cdbb545": "이름을 바꾸려면 이 환경에 연결하세요.",
-  "b628f596e7e9e45d": "이름을 바꾸려면 이 환경의 Tcode-Plus를 업데이트하세요.",
+  "b628f596e7e9e45d": "이름을 바꾸려면 이 환경의 TPlus Code를 업데이트하세요.",
   "d9b307729a2ddeaf": "기기 이름",
   "7a5b4572ef7aeae7": "환경 이름 변경",
   "5316e9d9a5da0eb9": [["value"], "초"],
@@ -17534,6 +18023,12 @@
   "bfbd9339bbb8bc6f": "이 페이지가 데스크톱 앱 안에서 실행될 때 사용할 수 있습니다.",
   "7c2af1631c00a70c": "보고된 오류 없음",
   "84b785a582146047": "데스크톱 전용",
+  "eb7b60fe481035dc": "Turn on the usage data layer first.",
+  "51694eea5d56a138": "The parent switch is off.",
+  "8b508851716b92f7": "속도 제한 위험을 줄이기 위한 Antigravity 자동 할당량 확인 최소 간격입니다.",
+  "0456111a974f31b1": "Antigravity 할당량 폴링 간격",
+  "0325345a208bc875": "Active",
+  "5c38d867a92d1716": "Inactive",
   "d280ae3fc4102c9a": "리소스 기록 기간",
   "86df38f50d2697fb": ["CPU 평균 ", ["percent"], "%"],
   "ede60430012b40b4": ["CPU 최대 ", ["percent"], "%"],
@@ -17714,7 +18209,7 @@
   "62af7bbbac72b205": "T3 Connect가 켜져 있습니다. 연결 가능 여부는 아직 확인하지 않았습니다.",
   "fecead165d17a845": "T3 Connect가 동기화되지 않았습니다. 이 환경은 에이전트 활동 게시용으로만 연결되어 있어 다른 기기에서 연결할 수 없습니다. 복구하려면 T3 Connect를 켜세요.",
   "96c9afd98d0a44c0": "이 환경은 T3 Connect에서 제거되었습니다. 다시 연결하려면 호스트에서 `t3 connect link`를 실행하세요.",
-  "a34cfac991ecd766": "호스트에서 `t3 connect link`를 실행한 뒤 그곳에서 Tcode-Plus를 다시 시작하세요.",
+  "a34cfac991ecd766": "호스트에서 `t3 connect link`를 실행한 뒤 그곳에서 TPlus Code를 다시 시작하세요.",
   "6e2e0ba1e1976ebf": "모바일 알림과 실시간 활동으로 활동을 보내려면 로그인하세요.",
   "ca17332d83eb1bd3": "T3 Connect 없이 모바일 알림과 실시간 활동으로 활동을 보냅니다.",
   "d7034d415686736e": "모바일 클라이언트에 에이전트 활동 게시",
@@ -17841,7 +18336,7 @@
   "4f24fa4f183c947d": "잘못된 간격",
   "20ff7cde5d7004c3": "1분 이상의 간격을 입력하세요.",
   "5e234c337a1af33b": "여기에서는 한 번 실행을 사용할 수 없습니다",
-  "5c0fceefa6b12b2c": "이 환경은 이전 버전의 Tcode-Plus를 실행합니다. 일회성 작업을 예약하려면 업데이트하거나 다른 일정을 선택하세요.",
+  "5c0fceefa6b12b2c": "이 환경은 이전 버전의 TPlus Code를 실행합니다. 일회성 작업을 예약하려면 업데이트하거나 다른 일정을 선택하세요.",
   "99799e968e7056d2": "체크아웃 경로가 필요합니다",
   "cab08d42617e77cc": "실행할 체크아웃 경로를 입력하세요.",
   "e9cb2528597b7ea5": "예약된 작업을 저장할 수 없습니다",
@@ -17990,7 +18485,7 @@
       "i": 1,
       "v": "v"
     },
-    "의 Tcode-Plus를 업데이트하세요."
+    "의 TPlus Code를 업데이트하세요."
   ],
   "13d4f258e93f1dc1": "제공자 변수가 읽는 시크릿 제공자를 관리하려면 환경을 연결하세요.",
   "88466f5a03be2419": "환경 전체 설정입니다. 변경하려면 환경을 선택하세요.",
@@ -18095,7 +18590,7 @@
   "c9c17730fd1e34cc": "24시간제",
   "b20f155f055c7bce": "위아래",
   "81d62ef87a847a55": "좌우 분할",
-  "f636a06002e8be68": "바로 종료",
+  "f636a06002e8be68": "직접",
   "3f661cf6f276edfa": "길게 누르기",
   "555bc7814e684f24": "두 번 누르기",
   "99143ca58211f28b": "성공한 항목 숨기기",
@@ -18135,6 +18630,7 @@
   "8e331bd08e2e005e": "호스팅된 앱의 릴리스 채널을 전환합니다.",
   "36c7621ada1896ee": "탐색 항목",
   "660d62a2c17be79f": "테마",
+  "499860ca38e0c4e4": "Privacy",
   "0acdabe0cc54abe7": "시스템 설정 따르기",
   "a0e2f0f6d62630a3": "테마 혼합",
   "7be755d463d8e89c": "변경 사항 색상",
@@ -18313,9 +18809,9 @@
   ],
   "f21837892a7c1322": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
   "4caaafb5bd6e5556": "법적 고지",
-  "3f03f3e80b3c8c28": "Tcode-Plus가 수집하는 가명 처리된 제품 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
+  "3f03f3e80b3c8c28": "TPlus Code가 수집하는 가명 처리된 제품 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
   "839480a750be0623": ["데이터를 처리하는 방법입니다. ", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "Tcode-Plus에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
+  "54519fa37a8ba2b2": "TPlus Code에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -18570,7 +19066,7 @@
   "d2bbafbd1f0b3c3f": "사용자 지정",
   "d09966287c279086": "사이드바 스레드 행",
   "7d30d1a52baa9b9e": "각 스레드 행에 표시할 내용과 위치를 선택하세요.",
-  "6d49999f19231b80": "재설정",
+  "6d49999f19231b80": "초기화",
   "5a0b65cefe9ba43f": "레이아웃 · 항목을 드래그해 이동",
   "7a867ef413c4517b": "간격",
   "0f7bd4a3bc5eb8e5": "작업 중, 완료 같은 스레드 상태는 시간 자리에 표시됩니다. 시간을 숨기면 상태는 맨 위 줄 끝에 남습니다.",
@@ -18678,7 +19174,7 @@
   "7c4ba57761477cff": "앱 텍스트 캡처를 허용할 수 없습니다",
   "f39eb68f8fe1edc6": "이 단축키를 확인할 수 없습니다.",
   "33de3826e1268c6a": "단축키를 누르세요. Esc로 취소합니다.",
-  "fe5dae7423558ddf": ["Tcode-Plus가 이미 \"", ["command"], "\"에 이 단축키를 사용합니다."],
+  "fe5dae7423558ddf": ["TPlus Code가 이미 \"", ["command"], "\"에 이 단축키를 사용합니다."],
   "eb34ce091b425e55": "단축키 확인 중…",
   "8babdbdd84de9c84": "저장할 준비가 되었습니다.",
   "3f6cbae9912730a2": "Ctrl+Shift+2 같은 단축키를 사용해 보세요.",
@@ -18717,7 +19213,7 @@
   "2d192f49e02b8859": "액세스",
   "17c269657b2c23a1": "단축키",
   "1815b62081d354ef": "확장 설치",
-  "61012ca3fada17ac": "Tcode-Plus GNOME 확장을 사용하면 다른 창을 캡처해 초안으로 가져올 수 있습니다. 설치 후 한 번 로그아웃하세요.",
+  "61012ca3fada17ac": "TPlus Code GNOME 확장을 사용하면 다른 창을 캡처해 초안으로 가져올 수 있습니다. 설치 후 한 번 로그아웃하세요.",
   "08a52827eb121ee5": "확장이 설치되었습니다",
   "82803d4b15897dd5": "작업을 저장한 뒤 로그아웃했다가 다시 로그인하세요. 설정이 여기에서 기다리고 있습니다.",
   "7fa9827113b721e0": "확장 업데이트",
@@ -18725,13 +19221,13 @@
   "c0b46f14d6e28750": "GNOME 확장 허용",
   "18d968335ebca0e2": "GNOME 확장을 열고 확장을 켠 뒤 다시 확인하세요.",
   "9f3f07294dea7d56": "확장 사용",
-  "d68983a388835743": "창 캡처를 시작하려면 Tcode-Plus SnapShots를 사용하도록 설정하세요.",
+  "d68983a388835743": "창 캡처를 시작하려면 TPlus Code SnapShots를 사용하도록 설정하세요.",
   "a89203266254bb69": "캡처 준비 완료",
   "f9e09253d998c3a3": "다음으로 단축키를 선택하세요.",
   "76a265aaea458a65": "자동 캡처를 사용할 수 없습니다",
   "a34017c7bb90d72b": "명령 팔레트의 스냅샷 찍기를 사용해 창을 선택하세요.",
   "9368ba432b822921": "확장을 설정할 수 없습니다",
-  "b699ae86604091ff": "GNOME 확장에서 Tcode-Plus SnapShots를 확인한 뒤 다시 시도하세요.",
+  "b699ae86604091ff": "GNOME 확장에서 TPlus Code SnapShots를 확인한 뒤 다시 시도하세요.",
   "b330a212b79494e3": "다시 시도해 보세요",
   "b2ade4e31e35e148": "스냅샷을 확인할 수 없습니다. 계속하려면 다시 시도하세요.",
   "40ad1b4baf743921": "캡처 액세스 확인",
@@ -18740,7 +19236,7 @@
   "0cc7fef8947a1735": "캡처 도우미를 다시 설치한 뒤 다시 확인하세요.",
   "09b4a36d585552d2": "캡처 도우미 업데이트",
   "b360e6afc4560223": "스냅샷 허용",
-  "be40edef8eae1849": "Tcode-Plus의 캡처 도우미를 사용하면 다른 앱을 캡처하고 초안으로 돌아올 수 있습니다. Tcode-Plus에 포함되어 있습니다.",
+  "be40edef8eae1849": "TPlus Code의 캡처 도우미를 사용하면 다른 앱을 캡처하고 초안으로 돌아올 수 있습니다. TPlus Code에 포함되어 있습니다.",
   "1c17416799e52ded": "매번 창 선택",
   "83c414f0c86928ae": "데스크톱이 자동 캡처를 지원하지 않습니다. 대신 캡처할 창을 선택합니다.",
   "f23678ed61f02362": "처음 캡처할 때 데스크톱에서 권한을 요청할 수 있습니다.",
@@ -18771,7 +19267,7 @@
   "065d4e8c98bf7fd1": "도우미 재설치",
   "96f626130ea0ccc5": "캡처에 확인이 필요합니다. 돌아가서 액세스를 확인하세요.",
   "435b1ca4e061c17d": "이 단계를 완료할 수 없습니다. 다시 시도하거나 고급에서 도움말을 확인하세요.",
-  "cb2d986e3d65b30a": "Tcode-Plus에 포함되어 있습니다. 다운로드할 필요가 없습니다.",
+  "cb2d986e3d65b30a": "TPlus Code에 포함되어 있습니다. 다운로드할 필요가 없습니다.",
   "e67452f247cc5272": "확장 사용 안 함",
   "199401965e68b97b": "캡처 도우미 제거",
   "1da20f6040c60f86": [
@@ -18953,7 +19449,7 @@
   "2cc1ee6977e4b43a": "로그인을 완료하려면 GitHub에서 앱을 승인하세요.",
   "7979a498bb621ce5": "개인 토큰이나 gh 로그인보다 훨씬 높은 GitHub API 속도 제한을 제공합니다.",
   "f3884f4e29e50718": "GitHub로 로그인",
-  "edf393ff951b533a": "Tcode-Plus에 오신 것을 환영합니다",
+  "edf393ff951b533a": "TPlus Code에 오신 것을 환영합니다",
   "f932a5c20cca3fa7": "최상의 경험을 위해 아래에서 로그인하세요",
   "4ce0ed431793c08c": "Google로 로그인",
   "ac1c9d60f51adb0b": "이메일로 로그인",
@@ -19566,7 +20062,7 @@
   "2d5c2ae988aab0e2": "테마 파일이 잘못되었습니다.",
   "e0dba26c06830eb7": "파일 선택",
   "7a0519cb192a9918": "읽는 중…",
-  "d9faaa2e9a656592": "Tcode-Plus 또는 VS Code .json 파일을 끌어다 놓으세요",
+  "d9faaa2e9a656592": "TPlus Code 또는 VS Code .json 파일을 끌어다 놓으세요",
   "d9b33fc9ec6e71e5": "테마 추가",
   "bd980445dcea2bc1": "또는 파일 가져오기",
   "00980f2deaad3a4c": "테마 JSON",
@@ -19721,18 +20217,18 @@
   ],
   "7acaee18e3a7470e": [["provider"], "에서 로그인 필요"],
   "30a9a76e5bc07697": [["provider"], "에서 시작하지 못함"],
-  "961326a902d7b9df": ["Tcode-Plus에서 ", ["server"], " 삭제"],
-  "84f36e855a325b37": "Tcode-Plus의 에이전트가 이 서버를 더 이상 불러오지 않습니다. 원래 설정은 유지됩니다. ‘에이전트에서 찾은 서버’에서 다시 켤 수 있습니다.",
+  "961326a902d7b9df": ["TPlus Code에서 ", ["server"], " 삭제"],
+  "84f36e855a325b37": "TPlus Code의 에이전트가 이 서버를 더 이상 불러오지 않습니다. 원래 설정은 유지됩니다. ‘에이전트에서 찾은 서버’에서 다시 켤 수 있습니다.",
   "ed16b7112186fcee": "에이전트에서 찾은 서버",
   "ac0e43322ffe0fa7": "서버 표시 출처",
-  "79a8700babd53540": "이미 Tcode-Plus에 있습니다.",
-  "4d1ac47e59ac5c68": "Tcode-Plus에서 지원하지 않는 SSE를 사용합니다.",
+  "79a8700babd53540": "이미 TPlus Code에 있습니다.",
+  "4d1ac47e59ac5c68": "TPlus Code에서 지원하지 않는 SSE를 사용합니다.",
   "62f675cebd956a18": "꺼짐",
-  "e2ee6e4a9f2bcaaa": "설정에서 꺼져 있습니다. Tcode-Plus가 로그인 정보를 계속 보관합니다.",
+  "e2ee6e4a9f2bcaaa": "설정에서 꺼져 있습니다. TPlus Code가 로그인 정보를 계속 보관합니다.",
   "0462bb0803bc46c8": "로컬",
-  "cc1a9b02fe13c9a9": "이 컴퓨터에서 실행됩니다. Tcode-Plus가 로그인 정보를 계속 보관합니다.",
+  "cc1a9b02fe13c9a9": "이 컴퓨터에서 실행됩니다. TPlus Code가 로그인 정보를 계속 보관합니다.",
   "4fb23f60717d69d3": "일반 HTTP",
-  "507dc2d8e54de112": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 Tcode-Plus가 로그인 정보를 보내지 않습니다. Tcode-Plus가 로그인 정보를 계속 보관합니다.",
+  "507dc2d8e54de112": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 TPlus Code가 로그인 정보를 보내지 않습니다. TPlus Code가 로그인 정보를 계속 보관합니다.",
   "eb18941d08cbd941": "연결 불가",
   "56f2dbd498ad43c7": "로그인 필요 여부를 확인하려 했지만 연결하지 못했습니다.",
   "6e26e63dc5feafca": "헤더 사용",
@@ -19742,7 +20238,7 @@
   "9eac33b5dfe37339": "로그인이 필요 없습니다. 모든 에이전트가 받습니다.",
   "c81395b5770debd2": "로그인이 필요 없습니다. 이 프로젝트의 모든 에이전트가 받습니다.",
   "df44fd2648fe2216": "이 컴퓨터에서 실행되며 에이전트가 직접 시작합니다.",
-  "9707bea3eb79cb1a": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 Tcode-Plus가 로그인 정보를 보내지 않습니다.",
+  "9707bea3eb79cb1a": "다른 컴퓨터로 가는 암호화되지 않은 HTTP이므로 TPlus Code가 로그인 정보를 보내지 않습니다.",
   "87f474254f5564fe": "설정에서 꺼져 있습니다.",
   "d7bf7c4fdd617190": "MCP 서버를 확인하는 중…",
   "0b5843cf39b250c2": "MCP 서버를 확인하지 못했습니다",
@@ -19759,9 +20255,9 @@
   "09699211838572a5": "로그인 필요",
   "4cfc9c05b5b568d7": "기타 서버",
   "ce3e67b64d87bb9c": "로그아웃하는 중…",
-  "1982fcdabf3508e7": "다른 설정에서 이 로그인을 사용하지 않으면 Tcode-Plus에서 로그아웃합니다.",
-  "e1c877654d08f0ac": "에이전트가 더 이상 Tcode-Plus에서 받지 않습니다.",
-  "871c4d2ef9412bb1": "에이전트 자체 설정에 있는 서버입니다. 추가하면 원본 파일을 바꾸지 않고 Tcode-Plus로 복사합니다.",
+  "1982fcdabf3508e7": "다른 설정에서 이 로그인을 사용하지 않으면 TPlus Code에서 로그아웃합니다.",
+  "e1c877654d08f0ac": "에이전트가 더 이상 TPlus Code에서 받지 않습니다.",
+  "871c4d2ef9412bb1": "에이전트 자체 설정에 있는 서버입니다. 추가하면 원본 파일을 바꾸지 않고 TPlus Code로 복사합니다.",
   "7d15dc75ec276b91": "에이전트 설정을 읽는 중…",
   "14f96c8b70800339": "에이전트 설정을 읽지 못했습니다",
   "afa0931235ed3081": "MCP 서버를 찾지 못했습니다",
@@ -19818,7 +20314,7 @@
   ],
   "203b0c7de6b8a59b": [["label"], "(으)로 전환할까요?"],
   "b12bea69716ccd10": "여기에서는 이 앱의 업데이트가 꺼져 있으므로 전환하려면 직접 다시 설치하세요.",
-  "b5e89aa812a44aa8": "다시 시작한 후 Tcode-Plus가 다시 열리지 않으면 직접 여세요.",
+  "b5e89aa812a44aa8": "다시 시작한 후 TPlus Code가 다시 열리지 않으면 직접 여세요.",
   "af1ffbe630449b72": [["label"], "(으)로 전환"],
   "3f2a49a89d19f97d": [
     {
@@ -20078,7 +20574,7 @@
   "d0e96f3fe761fab8": "사용자 지정 엔드포인트",
   "8666717172688da8": "제공자 상태 확인 중",
   "e855a298a345f695": "서버가 설치 및 인증 정보를 보고하기를 기다리는 중입니다.",
-  "c0e943a50a58a9bf": "이 제공자는 설치되어 있지만 Tcode-Plus의 새 세션에서는 사용 안 함으로 설정되어 있습니다.",
+  "c0e943a50a58a9bf": "이 제공자는 설치되어 있지만 TPlus Code의 새 세션에서는 사용 안 함으로 설정되어 있습니다.",
   "0e32cc7d63961210": "찾을 수 없음",
   "f07b905ec4f8c3cb": "PATH에서 CLI를 찾을 수 없습니다.",
   "08edaeb8f59af541": ["인증되지 않음 · ", ["method"]],
@@ -20154,6 +20650,10 @@
   "0ece23c84a555473": "이 체크아웃의 환경은 더 이상 사용할 수 없습니다.",
   "236a3358c0e50ed0": "일반",
   "009cca2f3dd7fb4d": "채팅",
+  "23d80a0a662d3d61": "Plus App theme",
+  "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
+  "c2e1f53b30b96512": "Disable telemetry",
+  "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
   "057b5e3a90013be0": "변경 사항 및 풀 리퀘스트",
   "6cc80e231e32f6d3": "단축키",
   "c1d65ff684515b18": "예약된 작업",
@@ -20426,7 +20926,7 @@
   "5d79960ab601b701": "단축키 선택",
   "2fbd421139ce3c29": "뒤로",
   "c4828c33d09ed09c": "앞으로",
-  "18600b36873c0a35": "Tcode-Plus 홈",
+  "18600b36873c0a35": "TPlus Code 홈",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20443,7 +20943,7 @@
   "559c03ba240f117f": "이 컴퓨터의 서버가 아직 연결되지 않았습니다",
   "4f9941ad8ed5c541": "연결되면 다시 시도하세요.",
   "9a31dcf7a4717ebd": ["\"", ["name"], "\"을(를) 추가할 수 없습니다"],
-  "b77bc7ec08065beb": "Tcode-Plus가 폴더 경로를 읽을 수 없습니다.",
+  "b77bc7ec08065beb": "TPlus Code가 폴더 경로를 읽을 수 없습니다.",
   "975137f883225ea8": "폴더만 프로젝트로 추가할 수 있습니다",
   "b1334089f58d4000": "파일을 첨부하려면 스레드에 끌어다 놓으세요.",
   "ba96aa0a018ba351": "프로젝트를 추가하려면 폴더를 끌어다 놓으세요",
@@ -20464,7 +20964,7 @@
   "cc68f10e6c5a1150": "시스템이 메모리를 확보하는 동안 에이전트가 계속 기다리므로 응답하지 않을 수 있습니다. 가장 큰 에이전트를 중지하면 나머지에 도움이 됩니다.",
   "86bfd4007360f1b2": "디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요.",
   "54088d2b7b56b87b": [
-    "Tcode-Plus가 데이터와 워크트리를 보관하는 곳에 ",
+    "TPlus Code가 데이터와 워크트리를 보관하는 곳에 ",
     ["free"],
     " 남았습니다. 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요."
   ],
@@ -20741,7 +21241,7 @@
   "3d9a2f6b9c114039": "제공자",
   "f4baf8deafbb227d": "건너뜀",
   "f938bb483eb3d189": "마지막에 다시 시작",
-  "c7a96a282279387e": "해당 기기에서 Tcode-Plus를 업데이트하세요",
+  "c7a96a282279387e": "해당 기기에서 TPlus Code를 업데이트하세요",
   "4a537961b4c9ed6d": "연결되지 않음",
   "b65827a0bb2842d9": "수동 업데이트 필요",
   "034c3b83bc55849a": [["channel"], " 채널"],
@@ -21000,7 +21500,7 @@
   "a7be9c004ebea0fa": [["minutes"], "분이 지나도 돌아오지 않음"],
   "2d7f09fb99b5c4a9": "업데이트가 적용되지 않았습니다",
   "03deefc7f37055c1": [
-    "Tcode-Plus가 아직 ",
+    "TPlus Code가 아직 ",
     ["current"],
     "입니다. 업데이트 버튼에서 ",
     ["version"],
@@ -21032,13 +21532,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", ", ["number"], "단계, ", ["summary"]],
   "714f828e9d55616b": [["step"], ", ", ["number"], "단계"],
   "8d802467f2a7f93b": "에이전트 사용량을 표시할까요?",
-  "7722abfa18e471c0": "Tcode-Plus는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
+  "7722abfa18e471c0": "TPlus Code는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
   "d0eb90f0a42166b7": "허용 안 함",
   "c23c1f8ee3808edb": "허용",
   "bdce0ad68690fdc1": "세션 기록과, 한도를 계정에 연결하고 Anthropic에 재설정 크레딧을 조회하기 위한 로그인 정보를 읽습니다.",
   "693a46777fff9c2c": "사용량 데이터베이스와, OpenCode에 Go 한도를 조회하기 위한 Go 키를 읽습니다.",
   "642b2fc0473884a4": "대화 기록과, Google에 한도를 조회하기 위한 로그인 정보를 읽습니다.",
-  "c28218a21b0c1bc4": "Tcode-Plus에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다.",
+  "c28218a21b0c1bc4": "TPlus Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다.",
   "dd05e52097323d6a": "세션 기록을 읽습니다.",
   "7c9ec5cf59c9dbda": "속도 초과: 기간이 지나는 것보다 빠르게 사용 중",
   "5c8b7faca2aff2b3": "기간에 맞는 속도",
@@ -21103,7 +21603,7 @@
     " 후"
   ],
   "8bd6f07136317c8f": "선택한 환경에 구독 한도를 보고하는 제공자가 없습니다.",
-  "2bebb2c9c65ced7b": "Tcode-Plus에서는 ChatGPT 연결의 한도를 표시할 수 없습니다. ChatGPT에서 사용량을 확인하거나, Codex CLI 구독 로그인을 사용하면 여기에서 한도를 볼 수 있습니다.",
+  "2bebb2c9c65ced7b": "TPlus Code에서는 ChatGPT 연결의 한도를 표시할 수 없습니다. ChatGPT에서 사용량을 확인하거나, Codex CLI 구독 로그인을 사용하면 여기에서 한도를 볼 수 있습니다.",
   "d57eef71f53204b9": "비용",
   "794c799ae95f95cd": "가격 없음",
   "f22f04439026c7a9": "토큰",
@@ -21909,7 +22409,7 @@
       "i": 2,
       "v": "v"
     },
-    ", Tcode-Plus ",
+    ", TPlus Code ",
     {
       "i": 3,
       "v": "v"
@@ -21948,9 +22448,9 @@
   "b71568956ab7ff02": [["label"], " 고정"],
   "4b3c32488aeb6888": ["이 기기의 ", ["host"], " 세션이 만료되었습니다"],
   "4f999b756625e3c9": ["이 기기의 ", ["host"], " 액세스 권한이 취소되었습니다"],
-  "2c0262f6931c8c4d": [["host"], "의 Tcode-Plus가 이 기기의 로그인 정보를 받지 못했습니다"],
+  "2c0262f6931c8c4d": [["host"], "의 TPlus Code가 이 기기의 로그인 정보를 받지 못했습니다"],
   "96b19540d3b0d48b": "T3 Connect가 이 기기의 로그인 증명을 거부했습니다",
-  "133b5b6c6db541b9": [["host"], "의 Tcode-Plus가 이 기기의 로그인 증명을 거부했습니다"],
+  "133b5b6c6db541b9": [["host"], "의 TPlus Code가 이 기기의 로그인 증명을 거부했습니다"],
   "99764ff16fb386f2": ["이 기기에는 ", ["host"], "에 액세스할 권한이 없습니다"],
   "f121312ffb55e385": [
     "이 기기의 ",
@@ -22004,7 +22504,7 @@
   ],
   "a424fe10a4cfed9d": [
     ["host"],
-    "의 Tcode-Plus가 이 기기의 로그인을 수락하지 않았습니다. 다시 시도하거나 T3 Connect에서 로그아웃한 후 다시 로그인하세요."
+    "의 TPlus Code가 이 기기의 로그인을 수락하지 않았습니다. 다시 시도하거나 T3 Connect에서 로그아웃한 후 다시 로그인하세요."
   ],
   "57b997ea239b01eb": "환경이 이 요청에 대한 자격 증명을 받지 못했습니다.",
   "4e35f20768655e8d": "환경 세션이 만료되었습니다.",
@@ -22144,7 +22644,7 @@
   "a7ed9f047a895afc": "읽을 때 코드 블록 건너뛰기",
   "c4bc14284dfb850e": "미리 듣기",
   "327315889483ee44": "선택한 음성 제공자로 짧은 샘플을 재생합니다.",
-  "184c28e16922152d": "Tcode-Plus입니다. 에이전트의 응답을 소리 내어 읽을 준비가 되었습니다.",
+  "184c28e16922152d": "TPlus Code입니다. 에이전트의 응답을 소리 내어 읽을 준비가 되었습니다.",
   "95be9183d2878d55": "미리 듣기 중지",
   "92d17671e6a4dff8": "미리 듣기 재생",
   "3b7e02db063aee0c": [
@@ -22176,7 +22676,7 @@
   "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다.",
   "a00650204a67f954": "T3 Connect가 찾은 주소만 직접 페어링할 수 있습니다.",
   "3706b4712aa54731": "직접 페어링하기 전에 이 환경에 연결하세요.",
-  "19ec7f443ee94399": "직접 페어링하려면 이 환경의 Tcode-Plus를 업데이트하세요.",
+  "19ec7f443ee94399": "직접 페어링하려면 이 환경의 TPlus Code를 업데이트하세요.",
   "2f27f3ecb9bf8c15": ["환경에서 페어링 코드를 발급하지 못했습니다: ", ["cause"]],
   "fdf05ae83a79abfe": "이 환경은 더 이상 저장되어 있지 않습니다.",
   "515cd49a93147b17": "이 기기에서 페어링 요청에 서명하지 못했습니다.",
@@ -22302,8 +22802,8 @@
   "36f90da0385c22bf": [["target"], "에 연결 중…"],
   "a225a064cdcfc41a": [["target"], "에서 아직 이 기기를 승인하지 않았습니다."],
   "9a0dec0467a9d35e": [["target"], "에 연결할 수 없습니다."],
-  "308d0f4d21435be5": [["target"], "이(가) Tcode-Plus에서 온라인 상태가 아닙니다."],
-  "8b02d3cdb4d6ac64": "해당 기기에서 Tcode-Plus를 시작한 뒤 다시 연결하면 페어링 코드 없이 연결할 수 있습니다.",
+  "308d0f4d21435be5": [["target"], "이(가) TPlus Code에서 온라인 상태가 아닙니다."],
+  "8b02d3cdb4d6ac64": "해당 기기에서 TPlus Code를 시작한 뒤 다시 연결하면 페어링 코드 없이 연결할 수 있습니다.",
   "fa895ba7c209a3e5": [
     {
       "i": 1,
@@ -22367,7 +22867,7 @@
   "c38ec1ad5100c82e": "수동 업데이트 필요",
   "bfd4ecb7c3b3287e": "다운로드 페이지 열기",
   "f463760dbdf1e4fa": [
-    "이 컴퓨터에서 Tcode-Plus를 ",
+    "이 컴퓨터에서 TPlus Code를 ",
     ["version"],
     " 버전으로 수동 업데이트하세요."
   ],
@@ -22394,8 +22894,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22410,8 +22926,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22481,12 +23013,25 @@
     ]
   ],
   "c9dfe145a351c5d0": "홈 화면 위젯",
-  "f50e3d0a2b067ba7": "이 플랫폼에서는 홈 화면 위젯을 지원하지 않습니다. Tcode-Plus 휴대폰 앱의 다음 버전에서 이 위젯을 추가할 수 있습니다.",
+  "f50e3d0a2b067ba7": "이 플랫폼에서는 홈 화면 위젯을 지원하지 않습니다. TPlus Code 휴대폰 앱의 다음 버전에서 이 위젯을 추가할 수 있습니다.",
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22509,11 +23054,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

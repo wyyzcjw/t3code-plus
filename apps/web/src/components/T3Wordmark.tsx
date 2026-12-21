@@ -1,24 +1,13 @@
 import type { SVGProps } from "react";
 
-// Tcode-Plus T+ mark (own branding). Export name kept for upstream-sync
+// TPlus Code T+ mark (own branding). Export name kept for upstream-sync
 // compatibility; renders no T3 Tools trademark.
 export function T3Wordmark(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg {...props} viewBox="12 20 82 60" xmlns="http://www.w3.org/2000/svg" role="img">
+    <svg {...props} viewBox="0 0 96 56" xmlns="http://www.w3.org/2000/svg" role="img">
       <path
-        d="M18 26h44M40 26v48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="11"
-        strokeLinecap="round"
-      />
-      <path
-        d="M76 50v24M64 62h24"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.6"
-        strokeWidth="10"
-        strokeLinecap="round"
+        fill="currentColor"
+        d="M17.5 56V10.5H0V0H48V10.5H30.5V56H17.5ZM66.25 6H77.75V22.25H94V33.75H77.75V50H66.25V33.75H50V22.25H66.25V6Z"
       />
     </svg>
   );

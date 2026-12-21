@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const sv: Messages = {
   layout: {
-    defaultTitle: "Tcode-Plus",
+    defaultTitle: "TPlus Code",
     defaultDescription: "T3 Code. Kontrollpanelen med öppen källkod för kodagenter.",
     socialImageAlt:
       "T3 Code: kontrollpanelen med öppen källkod för kodagenter, med Claude Code, Codex, OpenCode, Grok Build, Muse Code och Antigravity.",

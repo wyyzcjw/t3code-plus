@@ -2,7 +2,7 @@ import type { Messages } from "./en";
 
 export const ptBR: Messages = {
   layout: {
-    defaultTitle: "Tcode-Plus",
+    defaultTitle: "TPlus Code",
     defaultDescription: "T3 Code. O painel de controle open source para agentes de programação.",
     socialImageAlt:
       "T3 Code: o painel de controle open source para agentes de programação, com Claude Code, Codex, OpenCode, Grok Build, Muse Code e Antigravity.",

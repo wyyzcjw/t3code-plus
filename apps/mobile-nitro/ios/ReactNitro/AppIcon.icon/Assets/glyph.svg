@@ -1,0 +1,16 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tFill" x1="327" y1="364" x2="327" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#EDF4FA"/>
+      <stop offset="100%" stop-color="#C8D5E3"/>
+    </linearGradient>
+    <linearGradient id="plusFill" x1="589" y1="402" x2="589" y2="654" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="38%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <path d="M 222,364 L 432,364 C 442,364 450,372 450,382 L 450,420 C 450,430 442,438 432,438 L 368,438 L 368,674 C 368,684 360,692 350,692 L 304,692 C 294,692 286,684 286,674 L 286,438 L 222,438 C 212,438 204,430 204,420 L 204,382 C 204,372 212,364 222,364 Z" fill="url(#tFill)"/>
+  <path d="M 564,402 L 614,402 C 624,402 632,410 632,420 L 632,485 L 697,485 C 707,485 715,493 715,503 L 715,553 C 715,563 707,571 697,571 L 632,571 L 632,636 C 632,646 624,654 614,654 L 564,654 C 554,654 546,646 546,636 L 546,571 L 481,571 C 471,571 463,563 463,553 L 463,503 C 463,493 471,485 481,485 L 546,485 L 546,420 C 546,410 554,402 564,402 Z" fill="url(#plusFill)"/>
+</svg>

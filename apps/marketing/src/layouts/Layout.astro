@@ -75,7 +75,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Tcode-Plus" />
+    <meta property="og:site_name" content="TPlus Code" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -186,8 +186,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
               loading="lazy"
               decoding="async"
             />
-            <span>&copy; {new Date().getFullYear()} Tcode-Plus contributors · {t.mitLicensed}</span>
-            <span>Tcode-Plus is an unofficial fork based on the T3 Code source code; not affiliated with or endorsed by T3 Tools, Inc.</span>
+            <span>&copy; {new Date().getFullYear()} TPlus Code contributors · {t.mitLicensed}</span>
+            <span>TPlus Code is an unofficial fork based on the T3 Code source code; not affiliated with or endorsed by T3 Tools, Inc.</span>
           </div>
           <div class="footer-links">
             <a href={GITHUB_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">GitHub</a>

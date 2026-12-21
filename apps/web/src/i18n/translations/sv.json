@@ -1,6 +1,419 @@
 {
+  "693ea2b78c273b2a": "Installerad",
+  "8dcb6743dc763353": "Senaste",
+  "457377948253d53f": "Versionskontrollen misslyckades",
+  "101b90ab48df7212": "Attach files, threads, or context",
+  "381257a452cd37a6": "Attachments menu",
+  "7c8a99810c58391e": "Open file",
+  "20a5276333d82975": "Pull Request",
+  "dd229ea5a5a19c23": "Open PR",
+  "917ac656b79a6303": "Local files & images",
+  "8c24e4e557126f04": "Attach code, docs, or screenshots from computer",
+  "b2f5215efdd3001e": "Attach all files from a directory",
+  "509a461bc24d0107": "Attachments",
+  "130bfebf7b9bb95b": "Browser tab",
+  "644be91396b8333e": "Open tabs",
+  "82a3df936f84a7e2": "Workspace files",
+  "edb9a18f0af4a5f9": "Pull Requests",
+  "4fc681996b45aa82": "Environments",
+  "1aca617d7bf65114": "Remote",
+  "4b9ad59e6ad0acc6": "Skills & plugins",
+  "dd83c08a92325daf": "Attach skill to this message",
+  "9052ccf4ed81fff7": "Recent threads",
+  "8b2e097c0d628c8a": "Side chat",
+  "caec82e109ca3484": "Thread",
+  "229b4ebf71c25dcc": "Search files, tabs, PRs, threads, or skills...",
+  "ce46dad2328d08a3": "Loading workspace files...",
+  "283eb170e84759fb": "Attached",
+  "5d7b1f80c7237533": "No matching files, threads, PRs, or skills",
+  "38f55a055287ff08": "↑↓ Select · Enter Attach · Shift+Enter Keep open · Esc Close",
+  "4a478a1e77a2df34": ["Switch to ", ["mode"], "?"],
+  "96679780fe2b832c": "Switch permissions?",
+  "f43013daa6ba6b91": [
+    "Permissions: ",
+    ["mode"],
+    " (your default for new threads). ",
+    ["description"]
+  ],
+  "8d410de444730858": "How should actions be approved?",
+  "5474603cad54e7d0": "Ultrafast",
+  "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
+  "4941e2f0833d151b": "Switch",
+  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
+  "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
+  "2bba8490579e4c32": "Choose model",
+  "814aeb3be245e800": "Locked",
+  "1a72bbbe42a2aaa1": "Inloggning krävs",
+  "2b2a670d42a82cb0": "Avstängd",
+  "2ad613a74f345962": ["Kunde inte aktivera ", ["server"]],
+  "f2e939f68d8fbbfb": ["Kunde inte inaktivera ", ["server"]],
+  "759b3c919c2c8398": ["Växla ", ["server"]],
+  "329a8a0418d0e479": [["count"], " kräver inloggning"],
+  "26b34c03a151fb1f": [["count"], " ej nåbar"],
+  "aca65c58e0097e90": "Anslutningar",
+  "3ca39af6a988ab8c": "Uppdatera anslutningar",
+  "d078c1ffc2f0e313": "Anslutningar",
+  "3e38a1728bc3bed7": "Resonemang",
+  "423f75e76fff026a": "Aktiv kontext",
+  "33ca2955ef490a23": "Ledigt utrymme",
+  "a66d8ebf89556d52": "Kunde inte komprimera sessionen",
+  "97127f0f9abad30b": "Komprimerar sessionskontext",
+  "de7f446026fe37da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " färdighet"],
+        "other": [["count"], " färdigheter"]
+      }
+    ]
+  ],
+  "5a35794ecaa8c27c": "Verktygsanrop",
+  "b3cb58409ab93c69": "Tillgängliga färdigheter",
+  "58ddcec98af64dff": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "till autokomprimering"
+  ],
+  "9d8ddf85cfcf72ef": "Manuell komprimering tillgänglig",
+  "685cad667b308110": "Komprimera session",
+  "1f4235c03fcdb4db": "Varning för fastnat kommando",
+  "0b426e02c82fd10d": "Varna om ett kommando väntar på inmatning. Avbryt aldrig automatiskt.",
+  "f83e6addddd48fb1": "Frågekort på mobilen",
+  "dd87da9b5b02cce7": "Behåll val och kommentarer tillsammans på mobilen.",
+  "233ae22e5ec276a3": "Strömsparläge i iOS",
+  "7567f3fec5f85e61": "Minska glaseffekter och rörelser i strömsparläge.",
+  "727f86d3ae1f5ab5": "Ordna mobilchattar",
+  "0e20ad9f5f77d9ad": "Gruppera och sortera chattar på mobilen.",
+  "5f63917ef544ed5f": "Agenternas CLI-versioner",
+  "c733d39aea2b733f": "Visa installerade och senaste versioner på datorn.",
+  "94b3c538c16f9c41": "Belastningshistorik",
+  "fc04f43b6a20086f": "Expandera för att jämföra processor, minne och disk.",
+  "e28e119a06d76ca7": "Enhetliga mobilmiljöer",
+  "f48f5c8d035c0e15": "Kombinerar mobila datorer i en sorterbar lista med en anslutningskarta.",
+  "aaf23d31dd39e3bb": "Policyåterställning och säker kvotkontroll",
+  "8e05154826d5f875": "Återuppta säkerhetsflaggade turer på andra modeller och ställ in Antigravitys kvotintervall.",
+  "a14f878747821503": "Säker worktree-rensning och beslutsfilter",
+  "734fd154d0a0408d": "Kontrollerar osparade ändringar och aktiva sessioner före borttagning av worktree-trådar och filtrerar chattar som kräver beslut.",
+  "ade803e61f8632ec": "Utelämna avsändarkontextnotering",
+  "35541a9632ae2625": "Hoppa över att lägga till [User sent this message from ...]-metadata före prompts.",
+  "76db19ce7d6e1dc4": "Kommandot kan vänta på inmatning.",
+  "c86ca00f0a4a898b": "Inga utdata på tre minuter. Uppgiften kan fortfarande köras.",
+  "2a0f3a6da283f667": "Fortsätt vänta",
+  "5b50252c3397a00a": "Stoppa och förbered nytt försök",
+  "6ee801afff4a592c": "Stoppa tur",
+  "16b76098ba1dd453": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["read ", ["count"], " time"],
+        "other": ["read ", ["count"], " times"]
+      }
+    ]
+  ],
+  "52357214d09dfdfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["edited ", ["count"], " time"],
+        "other": ["edited ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
+  "29512b490af4a6da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed this turn"],
+        "other": [["count"], " files changed this turn"]
+      }
+    ]
+  ],
+  "c16ceb101dca768d": ["Open diff for ", ["path"]],
+  "700eeffdd8ca12b3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["and ", ["count"], " more file"],
+        "other": ["and ", ["count"], " more files"]
+      }
+    ]
+  ],
+  "cb73df1c43aaaf6b": ["Kontoanteckning för ", ["name"]],
+  "1f089b88d8447eb6": ["Flytta upp ", ["provider"]],
+  "224edbc635c7b80f": ["Flytta ner ", ["provider"]],
+  "7922912a9d636ede": ["Hantera konton och kvotfönster för ", ["provider"]],
+  "b02e4c2247fa9604": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dolt leverantörskort"],
+        "other": [["count"], " dolda leverantörskort"]
+      }
+    ]
+  ],
+  "bc11a91889e42f1c": ["Visa ", ["provider"], "-kort"],
+  "23b96d90f1c99c6a": "Flytta upp konto",
+  "ba854b1d0ed19654": "Flytta ner konto",
+  "fd23483cf00d0208": ["Visa konto ", ["name"]],
+  "b389ecdde85ab756": ["Visa kvotfönster ", ["window"]],
+  "67dad1c337e181f0": "Anteckning",
+  "9f90d63bcad3e2a7": "Hantera",
+  "0cfc803d81a5f716": "Dölj filtrerade",
+  "fa5dc8cc1025c9fd": "Visa dolda",
+  "3492c705b7857371": "Återställ alla",
+  "48117dcad80e0c06": "Anpassa kontoanteckningar, visningsordning och synliga kvotfönster på dina enheter.",
+  "c36c0eaf091357a2": "Visa leverantörskort på gränssidan",
+  "5e6950e0fee890cc": "Kvotfönster",
+  "349a6d0332cb4059": "Återställ leverantör",
+  "d6b78e759a045250": "Short",
+  "c367639daf6e26ef": "Long",
+  "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
+  "8434ce806f28ce78": [["provider"], " · Live quota"],
+  "e82abe68d3cab419": "Live quota",
+  "8c0b7424aa60817a": "View full usage",
+  "3b5317146e63e24a": "Quota",
+  "102c62100d14c20e": [
+    ["provider"],
+    " · ",
+    ["pool"],
+    " ",
+    ["pct"],
+    "% remaining, hover for quota details"
+  ],
+  "2bc88a689772526f": [["pool"], " ", ["pct"], "% remaining, hover for quota details"],
+  "72049a630e032141": "View all quotas",
+  "43a7ebaa74517ad0": "Not reported by current provider",
+  "7b6cdd7023acb6bb": "Average model output speed for the active turn (excludes TTFT and tool waits)",
+  "329ff58712056a20": "Average model output speed for the latest completed turn (excludes TTFT and tool waits)",
+  "621877d2d00c2e9f": [["count"], " turns"],
+  "5b38c90a04220bc7": [["count"], " steps"],
+  "c870ab97ab84c4c3": "Turns & steps",
+  "5d34ce2f08984a69": "Live output rate",
+  "b27f2c7f9d3bc9d9": "Last turn output rate",
+  "0899e92869f142b6": "Total tokens",
+  "0ee87dc1e3fcc53e": "Avg cache hit",
+  "379b2591198d6f7a": "Context & stats",
+  "a339964b597abf72": "Context used",
+  "1fb972d0cb05caab": [["used"], " / ", ["max"], " tokens"],
+  "0e01074cc43f8d7d": "Estimated cost",
+  "370c8068120603d2": "Last cache hit",
+  "84173d68900b5a55": "Messages",
+  "d85063b951d1352c": "Auto-compact",
+  "3e2226c17194abb3": [["threshold"], " (", ["left"], " left)"],
+  "8783fd8b539611d5": [["threshold"], " (reached)"],
+  "d909e6fa48a76946": "Last turn",
+  "eae138a96f4d759c": "Turn duration",
+  "c76b30341f69d1a5": "Input / output",
+  "8f1b491761aa1b40": "Token details",
+  "c7544b1b91c150cf": "Used",
+  "86a643ed8bff610a": "Reasoning output",
+  "f07cb2e9ca17a033": "Limit / remaining",
+  "517bdc3c3b458828": [["speed"], " tok/s"],
+  "fd083c79c314391b": ["Context ", ["summary"], ", ", ["speed"], ", hover for details"],
+  "2b5f99342409feed": ["Context ", ["summary"], ", hover for details"],
+  "333af58f186d1abe": [["speed"], ", hover for details"],
+  "be848af7cc508e04": [["used"], " / ", ["total"]],
+  "079123e631586870": ["Försök igen med följande kommando utan interaktiva frågor.\n", ["command"]],
+  "df59607ab19ac969": "Byt historikdiagram till linjediagram",
+  "edcbf1aa6e1b5d51": "Byt historikdiagram till stapeldiagram",
+  "f38b1cb6ba4d29bc": "Klicka på diagrammet för att byta till linjediagram",
+  "ca162251b348ef26": "Klicka på diagrammet för att byta till stapeldiagram",
+  "4f037b9505007be4": "Växla diskblock till kolumnvis fyllning",
+  "eea9d78e9bdec0ff": "Växla diskblock till radvis fyllning",
+  "fe33b0ad948d799c": "Klicka på blocken för att fylla kolumnvis",
+  "6dd4b3377c43a1ec": "Klicka på blocken för att fylla radvis",
+  "898eb01e86332cab": "Belastning",
+  "29675f639b4e4a49": "Senaste 5 min",
+  "84abaaf04253aea5": "Arbetet väntar på en ledig processor eller på disken, så agenterna går långsamt.",
+  "70e34369b5e68637": ["Medelbelastning: ", ["load"]],
+  "cbc1ddf4f13a96c7": "Synka textutkast",
+  "92b83daa9734a993": "Dela oskickad text i samma tråd mellan enheter anslutna till den här datorn. Bilagor sparas lokalt.",
+  "bd7a3f2db6a4933c": "Datorfilter",
+  "c33fbb6580d1d056": "Skift-klicka för att välja flera datorer och dra för att sortera.",
+  "d30f4cfc06e405d1": "System tray",
+  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
+  "bdec1421e8e57926": "Close to tray",
+  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
+  "7338cb91e3289873": "Notify on completion",
+  "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
+  "ef6a2d9867d2864e": "Files explorer",
+  "6a6ae4e7c71e74e6": "All changes, changed and all files in layers; click to preview, double-click to keep.",
+  "101944c808df945e": "Workspace launcher",
+  "19a96508d14a45a0": "New-tab search with one-key launch.",
+  "0b062f15e1fe341c": "Floating panels",
+  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows.",
+  "361c49f8474b4b59": "Sidebar search",
+  "7d667f7680ca4d59": "Persistent sidebar search with recent searches.",
+  "93574b34e7f02d4b": "Citera markering",
+  "2e9cb2a1553880f0": "Citera markeringen här eller i en sidochatt.",
+  "d98fec42453687a4": "Gruppera sidochattar",
+  "3a5e1e85e3540a6c": "Visa aktiva och olästa sidochattar i trädet och fäll ihop lästa.",
+  "832ced4e6fe9bff5": "Timeline folding",
+  "a34aa6f31c20317a": "Folds repeated reads and writes of the same file, with a per-turn file-change card.",
+  "d33b544152ae587f": "Lägg till i sidochatt",
+  "02eb14790e53086b": "Lägg till markeringen i öppen sidochatt",
+  "fbaa5530655f7c3d": "Fråga om markeringen i en ny sidochatt",
+  "5ab8f4d36fa864ed": "En agentkörning pågår fortfarande och kommer att stoppas.",
+  "f90ab3275e5ea0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil utan commit"],
+        "other": [["count"], " filer utan commit"]
+      }
+    ]
+  ],
+  "5c6c930efacc6d44": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ej sammanslagen commit"],
+        "other": [["count"], " ej sammanslagna commits"]
+      }
+    ]
+  ],
+  "c2ba898134e2c16f": "En Git-merge, rebase eller cherry-pick pågår.",
+  "3a3ee42de829e90b": "Worktree har en fristående HEAD (detached HEAD).",
+  "a3db121111e1670c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen terminal"],
+        "other": [["count"], " öppna terminaler"]
+      }
+    ]
+  ],
+  "b1ac380f67a02a48": "Upptäckt före rensning:",
+  "144c36399c2bc6d0": "Filtrera på miljö",
+  "a65ad03dda72be9a": "Alla",
+  "71fd65e81fb1f93c": "New file. Jump to first change",
+  "4aedf95df40836f3": "Deleted file. Jump to first change",
+  "1d973c823fd26724": "Renamed file. Jump to first change",
+  "58499ab5cb4c4570": "Modified file. Jump to first change",
+  "28ce82667d0f4edc": "Keep file tab",
+  "454a6c31b68d4009": "File tab kept",
+  "88f59c13c96666b0": "Open all changes",
+  "da78facf6f32e306": "All changes",
+  "e2fb20ffcf133b45": "Changed files",
+  "5a708c8019a8ea99": "Loading changes…",
+  "d3e4789340b9d01b": "Could not load changes.",
+  "3814675262b9f265": "No matching changed files.",
+  "ed8641f5acb095e1": "No changed files.",
+  "75fe26f0ae06559e": "All files",
+  "82f3015507cadbe6": "Deleted file",
+  "1201361c3689bd9c": "This file no longer has changes.",
+  "0b888d488f6ed1cd": "File deleted. No text content to display.",
+  "40a888104c85723d": "This file has changes, but no text diff to display. Switch to Preview to view it.",
+  "a536a35943c3364f": "File view mode",
+  "eaeadc31fe3f2452": "Launch or jump to: surface, URL, or search",
+  "2207c7a6fa025fc4": ["Floating panel: ", ["title"]],
+  "0be22761480444e9": ["Move floating panel: ", ["title"]],
+  "80a1f617b97ad4ab": "Close floating panel and return to main panel",
+  "7067bb217d1d1bdf": "Swap chat and workspace sides (Alt+S)",
+  "61a8c4f539cc13d9": "Chat running",
+  "e640da892af875a4": "Chat waiting for you",
+  "97d725d89103e9a9": "Chat done",
+  "43b17134a8231d50": "Return to main chat",
+  "be7179ada7363b3f": "Hide inline diff",
+  "a4d8784a0ae99d72": "Show inline diff",
+  "4b63738dad213238": "Open in files explorer",
+  "86889c34ed812b7e": "Binary file changed.",
+  "7831755d9d55c1a2": "No recorded diff for this edit.",
+  "866f0e3d58140251": "The recorded diff was truncated for transport.",
+  "28faa4f07694a01c": "Large diff truncated here; open the diff panel for the full change.",
+  "16374afafb2e300b": "Stäng av en förbättring för att återställa det ursprungliga beteendet.",
+  "d764368f0faeeb7f": "Preset",
+  "0e40d93556e2d639": "Custom combination.",
+  "4223500fe222f30b": "Changing any switch marks the preset as custom. Vanilla turns everything off.",
+  "54ff0c9d830ad8cd": "Plus preset",
+  "b35f3e01cce70c76": "Reset",
+  "1e6f171a4a5cc2fd": "Restore Plus defaults",
+  "d5bf268bc0dc0fc1": "Back to the Full preset defaults. Restart-required items (telemetry) apply after restart.",
+  "cc44d16a4d9be075": "Restore defaults",
+  "b5777c07883f3c09": "Kom ihåg inställningsavsnitt",
+  "c944db4fa1e22b14": "Öppna det senaste avsnittet på den här enheten.",
+  "7ce6b9eebcacb011": "CJK-inmatning",
+  "9ceae6bfe0cb2c61": "Känn igen @ efter kinesisk, japansk och koreansk text och Markdown-genvägar i full bredd.",
+  "b8a69f450a3f81d3": "Composer enhancements",
+  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers.",
+  "fceb86c1d89731b4": "Plus context menu",
+  "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
+  "b36b01172cff365e": "Persistent permissions",
+  "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
+  "4786cf258335d7e3": "Thinking-depth slider",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
+  "b33a6bdb4b4d4759": "Speed tiers",
+  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
+  "3806d09c128305a7": "Ultracode",
+  "429287282636bd2e": "Uses more of your quota while on.",
+  "19b02ae22421758c": "Usage data layer",
+  "565f0c5c98c10349": "Shared by E5 usage displays. Off hides all usage display and stops collection.",
+  "c2fce7ef099d906d": "Usage rings",
+  "18cc6d7401673326": "Bottom-bar quota and context rings, or off.",
+  "81b034426a937a5a": "Rings",
+  "9c8472dd435adfb1": "Förstora tabell",
+  "0de1725e6e5341ad": "Tabell",
+  "565ba264a2b146b7": "Smarta tabeller",
+  "7c76defe483aff6d": "Anpassa kolumner till innehållet, förstora breda tabeller och anpassa PNG-exporten.",
+  "b5a76faf1172104c": "Layout för nya trådar",
+  "a69bfaabf06f7fef": "Behåll skrivfältet längst ned med val av dator och projekt ovanför.",
+  "36fe3d8c45d02212": "New chat at bottom",
+  "d9d4088c70bcfab1": "Pin the new-chat entry to the bottom of the sidebar.",
+  "dbb9037afdecdce9": "Full",
+  "a7367de7f589c449": "Lite",
+  "89400e9a56163a01": "Theme only",
+  "68b6f891c0f5332f": "Vanilla",
+  "b33170f529f000d0": "Den här datorn",
+  "bc27e1fdb31811c8": "Server analytics",
+  "17a14cd4c92a4c3a": "Analytics record, flush and owner reporting are no-ops; no anonymous identity is read or generated, and no local account files are read.",
+  "c42dcdd4e0bbde1b": "Relay tracing",
+  "6d04ea2d21b1a5db": "Server and desktop relay tracing is off; clients learn this via relayTracingAllowed.",
+  "de84144740d98113": "Web trace export",
+  "c0aa8c487c3a6d32": "Browser traces are no longer exported to the server OTLP/Axiom channel.",
+  "fca2cbb8ae146e90": "Desktop blocking",
+  "1bad965b624c6d09": "The main process sets T3CODE_TELEMETRY_ENABLED=false and T3CODE_OTEL_SDK_DISABLED=true, and blocks posthog, ingest.t3.codes, axiom and clerk-telemetry domains.",
+  "ddcb477c280bb38d": "Settings status",
+  "e77206d97c11ded8": "This list is read-only; the switch applies as one group after restart.",
+  "d877a39446b6e64a": "Säkerhetspolicyn flaggade denna tur",
+  "6c5b2a42eb39060d": "Byt till en annan modell för att fortsätta med senaste kontext, eller återställ endast den flaggade turen utan att ändra filer.",
+  "ec2621cae801bf20": ["Kunde inte fortsätta på ", ["model"]],
+  "1a99e3b3e7b8bda4": "Kunde inte återställa flaggad tur",
+  "7b2bfc80864fbeca": "Byter…",
+  "f664f34d34f81065": [
+    "Fortsätt med ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "984835181a4edca7": "Återställer…",
+  "1f908a2a65aae47a": "Återställ flaggad tur",
+  "a959d634705a5dc5": "New chat",
+  "7b50568dcea631f1": ["New chat (", ["shortcut"], ")"],
+  "5673fc4f1f20a8fb": "No recent searches yet",
+  "e71f24fe1cc49ef4": ["Remove from recent searches: ", ["query"]],
   "f441204cf912dded": "Fäll ut uppgiftslistor automatiskt",
   "34d4e68a65c75bb7": "Visa alla steg varje gång uppgifterna uppdateras i chatten.",
+  "6199ba7baf975c6a": "Inline diff",
+  "20cea2efaca577a6": "Red/green syntax-highlighted diffs in the conversation, folded by default.",
   "a412efdadf33bfca": "Den här modellen stöder ljud. Du kan aktivera originalljud i röstinställningarna.",
   "86e2b95d33827ca8": "Röstinställningar",
   "fb3692e31c480e22": "Spela in ljud",
@@ -25,10 +438,10 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [["organization"], " hanterar uppdateringar av Tcode-Plus."],
+  "1c0b60942485e277": [["organization"], " hanterar uppdateringar av TPlus Code."],
   "3790963245580be2": [
     ["organization"],
-    " hanterar uppdateringar av Tcode-Plus. Bara stabila versioner kan installeras."
+    " hanterar uppdateringar av TPlus Code. Bara stabila versioner kan installeras."
   ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
@@ -64,7 +477,7 @@
     ["providers"],
     ". För ",
     ["openCode"],
-    " börjar ändringarna gälla nästa gång Tcode-Plus startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+    " börjar ändringarna gälla nästa gång TPlus Code startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
   ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
@@ -73,7 +486,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge Tcode-Plus Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "5ca851d41763ed6e": "Ge TPlus Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -227,11 +640,11 @@
   "883d489d2c10e9c0": ["Godkänd för ", ["machine"]],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
-  "127f416f5b8ac336": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för Tcode-Plus.",
+  "127f416f5b8ac336": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för TPlus Code.",
   "0720c6a62e83b5b4": [
     "Lokala agenter och deras verktyg använder cirka ",
     ["usage"],
-    ". macOS kan räkna in detta i minnesanvändningen för Tcode-Plus."
+    ". macOS kan räkna in detta i minnesanvändningen för TPlus Code."
   ],
   "cd1f04ec5213bc69": ["stängde det här som ", ["reason"]],
   "37e7b53aa3d58048": "stängde det här",
@@ -2741,22 +3154,22 @@
     "."
   ],
   "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera Tcode-Plus på ",
+    "Den här klienten kräver en nyare server. Uppdatera TPlus Code på ",
     ["host"],
     " för att ansluta."
   ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
-  "48914c27b7c236c1": [["host"], " kör en äldre Tcode-Plus"],
+  "48914c27b7c236c1": [["host"], " kör en äldre TPlus Code"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
   "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
-  "ff7dd3aab2eb7853": ["Tunneln fungerar, men Tcode-Plus på ", ["host"], " svarade inte"],
-  "d5e292bd317ce0f5": ["Tcode-Plus på ", ["host"], " skickade ett oväntat svar"],
+  "ff7dd3aab2eb7853": ["Tunneln fungerar, men TPlus Code på ", ["host"], " svarade inte"],
+  "d5e292bd317ce0f5": ["TPlus Code på ", ["host"], " skickade ett oväntat svar"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
@@ -2766,16 +3179,16 @@
   "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
-  "51ae508ed80acee6": ["Tcode-Plus på ", ["host"], " godtog inte den här enheten"],
-  "0bdc021cb93821d7": ["Tcode-Plus på ", ["host"], " svarade inte"],
+  "51ae508ed80acee6": ["TPlus Code på ", ["host"], " godtog inte den här enheten"],
+  "0bdc021cb93821d7": ["TPlus Code på ", ["host"], " svarade inte"],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
     " eller kör `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. Tcode-Plus återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. Tcode-Plus försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om Tcode-Plus på den här enheten.",
+  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. TPlus Code återansluter av sig själv.",
+  "6c121f1343c70355": "Vänta en stund. TPlus Code försöker igen av sig själv.",
+  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om TPlus Code på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -2795,7 +3208,7 @@
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Uppdatera Tcode-Plus på ", ["host"], "."],
+  "2cdb53a074eaf3e2": ["Uppdatera TPlus Code på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
@@ -2807,18 +3220,18 @@
     ["host"],
     " och aktivera T3 Connect."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. Tcode-Plus försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. Tcode-Plus försöker igen av sig själv.",
+  "5aa542d96a0586e4": "Vänta en minut. TPlus Code försöker igen av sig själv.",
+  "da20a85d67fc4a71": "Vänta några minuter. TPlus Code försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "22c061bbf746d551": ["Se till att ", ["host"], " är vaken och att Tcode-Plus körs på den."],
+  "22c061bbf746d551": ["Se till att ", ["host"], " är vaken och att TPlus Code körs på den."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "3819e28f9f4791d8": ["Öppna eller starta om Tcode-Plus på ", ["host"], "."],
+  "3819e28f9f4791d8": ["Öppna eller starta om TPlus Code på ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
-  "66be29976146fa46": "Starta om Tcode-Plus på den här enheten.",
+  "66be29976146fa46": "Starta om TPlus Code på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
@@ -2836,11 +3249,11 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Se till att Tcode-Plus körs på ", ["host"], "."],
+  "af6e26f55b8534f4": ["Se till att TPlus Code körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
-  "77cf0dd437e97fc8": ["Tcode-Plus på ", ["host"]],
+  "77cf0dd437e97fc8": ["TPlus Code på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -2859,7 +3272,7 @@
     " är inte tillgänglig."
   ],
   "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan Tcode-Plus-installation (",
+    "Den här adressen kör nu en annan TPlus Code-installation (",
     ["actual"],
     ", inte ",
     ["expected"],
@@ -2886,7 +3299,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["Tcode-Plus på ", ["host"], " var för upptagen för att svara."],
+  "c8b5aa11f271a13f": ["TPlus Code på ", ["host"], " var för upptagen för att svara."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -2897,11 +3310,11 @@
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
   "b621c5f18bf15dbe": [
-    "Uppdatera Tcode-Plus på ",
+    "Uppdatera TPlus Code på ",
     ["host"],
     " manuellt; det kan inte uppdatera sig självt."
   ],
-  "eb5348123c451d7e": [["host"], " kom inte tillbaka med en kompatibel version av Tcode-Plus."],
+  "eb5348123c451d7e": [["host"], " kom inte tillbaka med en kompatibel version av TPlus Code."],
   "967e098b5f1cd486": "Tillgänglig",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Ansluter...",
@@ -3035,7 +3448,7 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta Tcode-Plus på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta TPlus Code på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -3406,12 +3819,12 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från Tcode-Plus. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från Tcode-Plus. Leverantörssessioner behålls.",
+  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från TPlus Code. Leverantörssessioner behålls.",
+  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från TPlus Code. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Tcode-Plus igen.",
+  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna TPlus Code igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -3473,7 +3886,7 @@
     " igen."
   ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
-  "806f44c2bf6a1aa6": "Tcode-Plus-verktyg",
+  "806f44c2bf6a1aa6": "TPlus Code-verktyg",
   "4794fd5ae2302a97": ["Alltid tillåtna: ", ["count"]],
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -3669,7 +4082,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. Tcode-Plus kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. TPlus Code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -5737,12 +6150,12 @@
   "1d532ae8b2574e59": [
     "Den här prompten är längre än ",
     ["maxLength"],
-    " tecken, så Tcode-Plus öppnade den inte."
+    " tecken, så TPlus Code öppnade den inte."
   ],
-  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Tcode-Plus öppnade den inte.",
-  "5ce2e1997e265e92": "Den här länken pekar på en pull request som Tcode-Plus inte kan läsa.",
+  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. TPlus Code öppnade den inte.",
+  "5ce2e1997e265e92": "Den här länken pekar på en pull request som TPlus Code inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som Tcode-Plus inte kan läsa.",
+  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som TPlus Code inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     ["environment"],
@@ -6205,7 +6618,7 @@
   "6d29eb163aa86dc7": ["Går ut om ", ["duration"]],
   "33097b99f6ffff3b": "Filen är inte tillgänglig på den här datorn.",
   "5e082ee6394012c0": "Det gick inte att dra filen",
-  "e053282fe38fdc95": "Versionerna matchar inte. Försök synka klienten och servern till samma Tcode-Plus-version.",
+  "e053282fe38fdc95": "Versionerna matchar inte. Försök synka klienten och servern till samma TPlus Code-version.",
   "5a9071da109c45cb": "Temafilen är inte giltig JSON.",
   "891e0ec4c7b45484": "VS Code-tema",
   "a7bcc4ed3e4e3383": "VS Code-temat har ingen ”editor.background”-färg, så det finns inget att bygga en palett från.",
@@ -6281,7 +6694,7 @@
   "3f9563182b529c14": "Kunde inte signera DPoP-beviset.",
   "ff1dd4ea3170126c": "Kunde inte kontrollera om reläklienten är tillgänglig.",
   "a70625f38285bc8f": [
-    "Tcode-Plus kan inte installera reläklienten automatiskt på ",
+    "TPlus Code kan inte installera reläklienten automatiskt på ",
     ["platform"],
     "-",
     ["arch"],
@@ -6584,7 +6997,7 @@
   "a3bf0c85c10be78d": "Sidochattar kan inte starta sidochattar.",
   "809d0e3585ae77f9": "Subagenttrådar kan inte starta sidochattar.",
   "2bf8fbd744403f7e": "Sidochattar är inte redo än. Försök igen om en stund.",
-  "d8eefaa63f4e7c6d": "Uppdatera den här miljöns Tcode-Plus-server för att använda sidochattar.",
+  "d8eefaa63f4e7c6d": "Uppdatera den här miljöns TPlus Code-server för att använda sidochattar.",
   "7ce4baaec52762dd": "Återgå till huvudfönstret för att starta en sidochatt.",
   "04c97ae61f290b83": "Sidochattar startar efter det första meddelandet.",
   "48b6684ebd5e0190": "Tillgängligt när trådens worktree har konfigurerats.",
@@ -6651,7 +7064,7 @@
   "7ad1ff3a368cfe88": "Ny tråd i...",
   "571ffaa4bc0b1432": "Ny tråd utan projekt",
   "9a9813c9ac981d18": "Triagera ett ärende",
-  "e11e974339bb75ad": "En agent undersöker ett problem i Tcode-Plus och hjälper till att skapa ett ärende",
+  "e11e974339bb75ad": "En agent undersöker ett problem i TPlus Code och hjälper till att skapa ett ärende",
   "f6386ab1adfc0f0a": "Sök i aktuell tråd",
   "0a11016604287688": "Sök på sidan i webbläsaren",
   "1e4799a24780496c": "Kopiera promptlänk",
@@ -6668,7 +7081,7 @@
   "5e80a98bcdfca4b7": "Öppna WSL-mapp",
   "62b66356b58cb841": "Öppna pull requests",
   "6e63446be265174c": "Öppna ärenden",
-  "c239ef746faef305": "Använd Tcode-Plus i en annan app (MCP)",
+  "c239ef746faef305": "Använd TPlus Code i en annan app (MCP)",
   "c4a57796810f295b": "Öppna arbetsflöden",
   "cb786d50180baabf": "Öppna användning",
   "43bf8f748f083289": "Fokusera nästa område i arbetsytan",
@@ -6977,7 +7390,7 @@
   "2c7dd1701c1e4878": "Leverantören sparade filinnehåll utan diff.",
   "7af7238975f15a8f": "Läser in kod...",
   "0b9f7b7a24d4faf3": ["Dator, ", ["label"]],
-  "6d1ddb14a32cd331": "Tcode-Plus-miljö",
+  "6d1ddb14a32cd331": "TPlus Code-miljö",
   "6f06b922ea9c03e7": "Datorn finns inte i den här appen",
   "ad68fc61081a248e": "Moln-VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7311,9 +7724,9 @@
   "809d74fd98dd8b0f": "Checka ut funktionsgren och fortsätt",
   "cfb1a85746fe42a4": "Stjärnmärker…",
   "567b7f461cf778d0": "Tack för stjärnan!",
-  "db949852ac5b4c41": "Det hjälper verkligen Tcode-Plus att växa.",
+  "db949852ac5b4c41": "Det hjälper verkligen TPlus Code att växa.",
   "3c5be802ccc64b05": "Öppna GitHub",
-  "dd3a8796f47ecdb8": "Gillar du Tcode-Plus?",
+  "dd3a8796f47ecdb8": "Gillar du TPlus Code?",
   "99020a2649fd8ba8": "Ge oss en stjärna på GitHub och berätta det!",
   "0bd1b8f50cb4b363": "Stjärnmärk på GitHub",
   "a9c009ddc444e832": "Stäng",
@@ -7321,7 +7734,7 @@
   "ae659281075cedc6": "Ingen dator ansluten",
   "3ad17519c118edf8": "Slå på den igen eller anslut en annan dator.",
   "1fa714c0c7855545": "Dina agenter körs på din dator.",
-  "5ba39b13f1bfe4f5": "Dina agenter körs på din dator. Starta Tcode-Plus där först.",
+  "5ba39b13f1bfe4f5": "Dina agenter körs på din dator. Starta TPlus Code där först.",
   "0e2f68b7c6915c72": "Öppna Miljöer",
   "6b4bbecf3df324fa": "Försök logga in igen",
   "83be7aade7ff6360": "Inloggad",
@@ -7330,6 +7743,15 @@
   "c65de112b48a66ed": "Lägg till parkopplingslänk",
   "bc8ab792af1d656f": "Kör på din dator:",
   "0ba14e4e920cfa00": "Eller ladda ned skrivbordsappen",
+  "12212ea19901ad6c": [
+    "These commands install the upstream official ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " CLI from t3.codes (not TPlus Code, which is built from source) so this app can connect to that computer."
+  ],
   "0e79b7a6508a6286": "Sedan",
   "363b9991fa23d36b": [
     "Hoppa över installationen om du redan har ",
@@ -7668,7 +8090,7 @@
   "d71dae2d1974f886": ["Tryck på ", ["shortcut"], " igen för att avsluta"],
   "95edd468c7119d8f": "Kunde inte öppna vyn igen",
   "158a785cabe10dda": "Arbetsytepanel",
-  "bd64f274f3a7c225": "Webbläsarförhandsvisningar finns bara i skrivbordsappen Tcode-Plus.",
+  "bd64f274f3a7c225": "Webbläsarförhandsvisningar finns bara i skrivbordsappen TPlus Code.",
   "0391227db64b87f9": "Terminalytor finns bara i en projekttråd.",
   "102c7f0fb471514a": "Filer är bara tillgängliga när ett projekt är öppet.",
   "f50dec606ae09c8d": "Diff är bara tillgänglig för servertrådar i Git-repon.",
@@ -7703,6 +8125,8 @@
   "95a2c55a4faf398d": ["Stäng av ljudet för ", ["title"]],
   "875970433cb2726c": "Namn på enhetsflik",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
+  "bac3ce7f805ecbd6": "Return to main panel",
+  "752ab556d2224936": "Float panel",
   "21eea487049664c8": "Öppna i huvudvyn",
   "5ecf4ad2b003c0c6": "Håll öppen",
   "c8f1a564df775b96": "Byt namn",
@@ -7715,6 +8139,7 @@
   "d9175a848697d7aa": "Arbetsytepanel",
   "e11629372e332e53": "Lägg till panelyta",
   "b7d923328bbaa631": ["Lägg till panelyta (", ["shortcut"], ")"],
+  "4da048718933013e": "New tab launcher",
   "eb2279b8e7b7659f": "Rulla panelflikar",
   "0a4d897ac2f3206b": "Rulla flikar åt vänster",
   "325de97987514769": "Rulla flikar åt höger",
@@ -7786,7 +8211,7 @@
   "d301890d58e8e79d": "Urklipps-API:t är inte tillgängligt vid kopiering av omstartskommandot.",
   "2bf4d5fc40e2f0fa": "Kunde inte kopiera omstartskommandot till urklipp.",
   "5212684812814585": [
-    "Uppdatera Tcode-Plus-skrivbordsapparna på ",
+    "Uppdatera TPlus Code-skrivbordsapparna på ",
     ["servers"],
     "? De stängs och startas om på de datorerna."
   ],
@@ -7809,7 +8234,7 @@
   ],
   "bb3c0629dd10fa7b": "Kunde inte kopiera uppdateringskommandot",
   "1b9a7ec8537ef018": [
-    "Uppdatera Tcode-Plus-skrivbordsappen som kör ",
+    "Uppdatera TPlus Code-skrivbordsappen som kör ",
     ["serverLabel"],
     "? Den stängs och startas om på den datorn."
   ],
@@ -8342,7 +8767,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8351,7 +8780,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8489,9 +8922,9 @@
   "d8b012879dd4aea8": ["Bildbilaga, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Otillgänglig kontext, ", ["label"]],
   "37f1cbba3275d771": "Den här installationen använder rätt arkitektur.",
-  "0a9ab095e055f9f1": "Den här Macen har Apple Silicon, men Tcode-Plus kör fortfarande Intel-versionen under Rosetta. Ladda ned den tillgängliga uppdateringen för att byta till den inbyggda Apple Silicon-versionen.",
-  "f7fa423b8e364a86": "Den här Macen har Apple Silicon, men Tcode-Plus kör fortfarande Intel-versionen under Rosetta. Starta om för att installera den nedladdade Apple Silicon-versionen.",
-  "8f474b265b1c1c18": "Den här Macen har Apple Silicon, men Tcode-Plus kör fortfarande Intel-versionen under Rosetta. Nästa appuppdatering ersätter den med den inbyggda Apple Silicon-versionen.",
+  "0a9ab095e055f9f1": "Den här Macen har Apple Silicon, men TPlus Code kör fortfarande Intel-versionen under Rosetta. Ladda ned den tillgängliga uppdateringen för att byta till den inbyggda Apple Silicon-versionen.",
+  "f7fa423b8e364a86": "Den här Macen har Apple Silicon, men TPlus Code kör fortfarande Intel-versionen under Rosetta. Starta om för att installera den nedladdade Apple Silicon-versionen.",
+  "8f474b265b1c1c18": "Den här Macen har Apple Silicon, men TPlus Code kör fortfarande Intel-versionen under Rosetta. Nästa appuppdatering ersätter den med den inbyggda Apple Silicon-versionen.",
   "58403ab5a809153d": [
     "Uppdateringen ",
     ["version"],
@@ -8531,9 +8964,9 @@
   "3ac5c5f3a546423a": [
     "Installera uppdateringen ",
     ["version"],
-    " och starta om Tcode-Plus?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter."
+    " och starta om TPlus Code?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter."
   ],
-  "3675d866837f3ca0": "Installera uppdateringen och starta om Tcode-Plus?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
+  "3675d866837f3ca0": "Installera uppdateringen och starta om TPlus Code?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
   "592fa6b64e637926": "Automatiska uppdateringar är inte tillgängliga i den här versionen.",
   "21f3082feec7a4a3": "Uppdateringar är inte tillgängliga",
   "785d723afe13e35d": "Sök efter uppdateringar",
@@ -8662,7 +9095,7 @@
   ],
   "5931f5f876e1383d": [
     ["label"],
-    " kör Tcode-Plus ",
+    " kör TPlus Code ",
     ["serverVersion"],
     ", men den här skrivbordsappen är ",
     ["appVersion"],
@@ -8845,7 +9278,7 @@
   "d13cfe60eca8e859": ["Skapade ", ["name"], " utan en första commit"],
   "9415847bb6dca558": [["error"], " Projektet finns i ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " Det visas i sidofältet när den här klienten har kommit ikapp."],
-  "d2c9a067a5175e4c": "Tcode-Plus kunde inte lägga till projektet.",
+  "d2c9a067a5175e4c": "TPlus Code kunde inte lägga till projektet.",
   "fb68ae7ea4686b5e": "Anslut den valda miljön och försök igen.",
   "12c17fc60b42a941": ["Anslut ", ["environment"], " och försök igen."],
   "03a98c96b3759e56": [["title"], " i den aktuella miljön"],
@@ -8883,7 +9316,7 @@
     ["command"],
     " i en terminal på den datorn i stället."
   ],
-  "540d71acaee1e158": "Tcode-Plus kunde inte öppna en ny tråd.",
+  "540d71acaee1e158": "TPlus Code kunde inte öppna en ny tråd.",
   "6e01e12de3f3f856": "Den här datorn kan inte starta trådar utan ett projekt.",
   "2154e532c4f5d9e7": "Startar felsökning…",
   "73a5d7d37a9886ae": "Trådåtgärder är inte tillgängliga",
@@ -9070,6 +9503,15 @@
   "3c508acf751e65ff": "Inspelat innehåll efter",
   "d3d4906c67de01ee": "Utforskaren",
   "3a046338454e5d36": "Filer",
+  "f0a09cc6e2ab64f8": "15m",
+  "43c0a4d9b2c9a1a3": "30m",
+  "d87aed5a50460067": "1h",
+  "fd550b61cd17b19b": "2h",
+  "da798484bebd1530": "4h",
+  "d7e2184cf630466f": "6h",
+  "5acb8ff76f36e56f": "12h",
+  "1b6bc73683c05e54": "24h",
+  "9bceb5abcf716d43": "TPlus Code",
   "76711c22a3f59fcb": "Urklipps-API:t är inte tillgängligt vid kopiering av felrapporten.",
   "7a679c7892b828b7": "Kunde inte kopiera felrapporten till urklipp.",
   "207c38a9d85f6d9a": "Ett oväntat routerfel uppstod.",
@@ -9114,7 +9556,7 @@
     " för att ändra dess inställningar."
   ],
   "886648d451e3a22e": "Förhandsvisning finns bara i skrivbordsappen",
-  "5941315e5a7107f4": "Öppna Tcode-Plus i skrivbordsappen för att använda förhandsvisningen i appen.",
+  "5941315e5a7107f4": "Öppna TPlus Code i skrivbordsappen för att använda förhandsvisningen i appen.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -9286,7 +9728,7 @@
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
   "e9f4b93c4ec30453": "Inloggningskod",
   "33194f3e1b80f838": [
-    "Hämta en från Använd Tcode-Plus i en annan app (MCP), Inställningar → Delning och åtkomst eller",
+    "Hämta en från Använd TPlus Code i en annan app (MCP), Inställningar → Delning och åtkomst eller",
     " ",
     {
       "t": "code",
@@ -10053,13 +10495,13 @@
   "247271111f0b1553": ["Logga in på ", ["server"]],
   "44217ed844aab32e": ["Fråga inte igen om inloggning till ", ["server"]],
   "7833bb766b06f6d4": "Fråga inte igen",
-  "6a8ce5846e51d3bd": ["Stäng av ", ["server"], " för agenter i Tcode-Plus"],
+  "6a8ce5846e51d3bd": ["Stäng av ", ["server"], " för agenter i TPlus Code"],
   "34866ffe6c166212": "Stäng av",
   "f43fa890850a3e27": "Avstängd",
-  "2354a8fa6832f30f": ["Slå på ", ["server"], " igen för agenter i Tcode-Plus"],
+  "2354a8fa6832f30f": ["Slå på ", ["server"], " igen för agenter i TPlus Code"],
   "6e033e6754f40bdd": "Slå på",
   "03266c0790a8be16": ["Inloggad på ", ["server"]],
-  "f52e87345a345e4a": [["server"], " behöver en inloggning i Tcode-Plus"],
+  "f52e87345a345e4a": [["server"], " behöver en inloggning i TPlus Code"],
   "40444c5493b45927": "Agenten behöver den här inloggningen för att använda servern. Du slutför den i webbläsaren.",
   "8aecbd38f1facf71": "Godkänn åtkomsten i webbläsaren. Den öppnar sedan en sida som kanske inte laddas: kopiera sidans adress och klistra in den här.",
   "2281dc87b05d4a4c": "Startar inloggningen…",
@@ -10362,13 +10804,13 @@
   "0a390286be34ef82": "Sparar",
   "aa48b4d278b7fae5": "Redigeras i inmatningsfältet",
   "49414ffb9aed57ab": "Ta bort från kön",
-  "de5c52c3f47ff209": "Skickat av Tcode-Plus",
+  "de5c52c3f47ff209": "Skickat av TPlus Code",
   "ded43a280aed9f20": "Öppna tråd",
   "7635dd64bbbe10ec": "Öppna automatisering",
   "6f0e108a57a89d78": "Pull requests är inte tillgängliga",
-  "41a63028636d3638": "Uppdatera den här miljöns Tcode-Plus-server för att bläddra bland pull requests.",
+  "41a63028636d3638": "Uppdatera den här miljöns TPlus Code-server för att bläddra bland pull requests.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
-  "c9036646186708d6": "Uppdatera Tcode-Plus-servern i den här miljön för att bläddra bland ärenden.",
+  "c9036646186708d6": "Uppdatera TPlus Code-servern i den här miljön för att bläddra bland ärenden.",
   "d11234c744676a1e": ["Visa ", ["label"]],
   "fe7cbb7c366db384": "Hela nyckeln visas i utkastet och i chatthistoriken om du skickar det.",
   "993dcd04611f9571": "Spara säkert",
@@ -11105,7 +11547,7 @@
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
   "79c3a186139f8c86": "Snabbläge på",
   "a772b49a38a3db40": "Vad gick fel?",
-  "0cb5a221e9e13a4e": "Agenten läser Tcode-Pluss loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
+  "0cb5a221e9e13a4e": "Agenten läser TPlus Codes loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "275a97b4af3c6482": "Kopiera kommando, för en terminal",
   "e7588632064e0364": "Kopierat",
@@ -11707,7 +12149,7 @@
   "5f22769ea6e0ca23": "Mobilklienter",
   "e3fdf96d0915cc82": "Mobila enheter som får aviseringar från dina miljöer.",
   "fe4e834cd36123fe": "Inga mobilklienter",
-  "3260726e13a6882b": "Installera Tcode-Plus på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
+  "3260726e13a6882b": "Installera TPlus Code på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
   "de111af2fe5653a6": "Kunde inte läsa in mobilklienter",
   "789f6d23627d33da": "T3 Connect-inställningar",
   "095fd3460c161958": "Den finns inte längre på ditt T3 Connect-konto.",
@@ -11890,14 +12332,14 @@
   "cc1b93a186ef9ecd": "Validerar den körbara filen",
   "3d8d39f959fa89d0": "Aktiverar installationen",
   "3b60fb128c3c1e17": "Installera reläklienten?",
-  "cf6558acffa20924": "Tcode-Plus förbereder den här miljön för säker åtkomst via T3 Connect.",
-  "c9916e8ceda11dc2": "Tcode-Plus behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
+  "cf6558acffa20924": "TPlus Code förbereder den här miljön för säker åtkomst via T3 Connect.",
+  "c9916e8ceda11dc2": "TPlus Code behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
   "6ea64dac7a097177": [["step"], " av ", ["total"]],
   "8ad71d41ce8a808e": "Förlopp för installationen av reläklienten",
-  "2eadb8e0944eeee6": "Håll Tcode-Plus öppet medan reläklienten installeras.",
+  "2eadb8e0944eeee6": "Håll TPlus Code öppet medan reläklienten installeras.",
   "0932e0330e2f409d": "Hanterad reläklient",
   "09e245b0d699fee4": [
-    "Tcode-Plus laddar ned och installerar version",
+    "TPlus Code laddar ned och installerar version",
     " ",
     {
       "i": 1,
@@ -11960,7 +12402,7 @@
         "v": "v"
       }
     },
-    ". Tcode-Plus skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. Tcode-Plus skriver det inte till disk."
+    ". TPlus Code skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. TPlus Code skriver det inte till disk."
   ],
   "1c26f62937f27d39": "SSH-nycklar kan ersätta ett lösenord, men servern kan fortfarande kräva en verifieringskod.",
   "542ef10ed251b050": "Vikkommandot fick timeout.",
@@ -12899,7 +13341,7 @@
     " den adressen. Varje app behöver fortfarande ditt godkännande."
   ],
   "0433d09e488ada99": ["Anslut till ", ["environment"], " först."],
-  "dfeb121b3d5b58c6": ["Uppdatera Tcode-Plus på ", ["environment"]],
+  "dfeb121b3d5b58c6": ["Uppdatera TPlus Code på ", ["environment"]],
   "77270e69fabec88c": ["Den här enheten behöver behörigheten Visa relä på ", ["environment"], "."],
   "a9698336bd4db2c3": ["Åtgärd: ", ["fix"]],
   "36416b5a3acb3ea3": ["Aktivera T3 Connect för ", ["environment"]],
@@ -12935,7 +13377,7 @@
   "88f60e3d23ebcdd8": "Kontrollerar T3 Connect…",
   "5492129175e04f8d": "Ditt T3 Connect-konto har slut på tunnlar.",
   "303d2bfe3f92dfd1": [
-    "Starta om Tcode-Plus på ",
+    "Starta om TPlus Code på ",
     {
       "i": 1,
       "v": "v"
@@ -13029,7 +13471,7 @@
   "4c55f95d7bf70897": "Kunde inte läsa inställningarna",
   "a88b5d1676f9a308": "Ansluter fortfarande",
   "a57764994115b134": "Dina sparade inställningar kunde inte läsas in.",
-  "ea18b97c64846a15": "Tcode-Plus kunde inte bekräfta den här arbetsytan.",
+  "ea18b97c64846a15": "TPlus Code kunde inte bekräfta den här arbetsytan.",
   "cc423ba542c74378": "Läs in igen",
   "148cf2b3cf1dc68a": "Urklipps-API:t är inte tillgängligt när inloggningskoden kopieras.",
   "462408c0af7ee994": "Det gick inte att kopiera inloggningskoden till urklipp.",
@@ -13179,7 +13621,7 @@
   ],
   "7f07dbeb56cf7789": ["Kunde inte kontrollera projekten igen. ", ["error"]],
   "37594e7aadec2c39": "Telefon",
-  "a561dea696a57dbd": "Tcode-Plus-appen för iPhone och Android",
+  "a561dea696a57dbd": "TPlus Code-appen för iPhone och Android",
   "d555ef79e7e50037": "Kontrollera T3 Connect",
   "13cf23e550bff7c3": "T3 Connect är på, men appen kan inte nå den här datorn.",
   "2a87380f9cfca8b4": "Inloggad. Dela den här datorn så att appen kan nå den.",
@@ -13231,7 +13673,7 @@
   "216ab7514aea1d61": "Starta utan agent",
   "3ea437f214bc0c1d": "Tillbaka",
   "b089e0792d542bed": [
-    "Tcode-Plus samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
+    "TPlus Code samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
     " ",
     {
       "t": "a",
@@ -13264,7 +13706,7 @@
   "2e2db5059c528f47": "Bläddra",
   "53d6f3510e1d2505": "Ta med dina projekt",
   "01c6bbc1f4d6794d": [
-    "Tcode-Plus kan läsa din sessionshistorik från ",
+    "TPlus Code kan läsa din sessionshistorik från ",
     {
       "i": 1,
       "v": "v"
@@ -13289,7 +13731,7 @@
     },
     "-historik"
   ],
-  "0070a15f6b693068": "Använd Tcode-Plus på telefonen",
+  "0070a15f6b693068": "Använd TPlus Code på telefonen",
   "37c66042ce1906da": "Skanna med telefonen för att skaffa appen.",
   "1b4364ef89b07f35": "Kunde inte kontrollera T3 Connect.",
   "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
@@ -13393,7 +13835,7 @@
   ],
   "ea8745cfdf25286d": "Rensa cookies",
   "2f7b5572591cd41e": "Rensa cache",
-  "08f60905277199d4": "Förhandsvisning finns bara i skrivbordsappen Tcode-Plus.",
+  "08f60905277199d4": "Förhandsvisning finns bara i skrivbordsappen TPlus Code.",
   "4c3c081c81a78125": "Parkoppla den här klienten igen med förhandsvisningsåtkomst för att styra webbläsarförhandsvisningar.",
   "62b5ae473fdf126c": ["Ta bort ", ["url"], " från historiken"],
   "88520f583bd9918c": "Dölj detaljer",
@@ -13462,7 +13904,7 @@
   "b0a1af4e89b4e8f3": "Kunde inte fånga det valda elementet",
   "41ac21fdaa637d6d": "Anteckningen behölls utan skärmbilden.",
   "9549a160004549ab": "Sidan lästes inte in. Välj är inte tillgängligt förrän sidan har renderats",
-  "770d6036de8dbcb7": "Den här fliken är öppen i skrivbordsappen Tcode-Plus.",
+  "770d6036de8dbcb7": "Den här fliken är öppen i skrivbordsappen TPlus Code.",
   "f106196e1bc1a00a": "Det gick inte att bryta ut förhandsvisningen",
   "0e3e43dd1a4b9723": "Svävande webbläsarförhandsvisning",
   "8e68e7854bab1b9f": "Stäng utbruten förhandsvisning",
@@ -13493,7 +13935,7 @@
   "38227f5b6b4c543f": "Öppna den här prompten",
   "167cf684e9d85641": "Den öppnas som ett utkast. Ingenting körs förrän du trycker på Skicka.",
   "7c0f0bd5e505a698": "Öppna den här tråden",
-  "f66c1ed8d17e4dd5": "Den öppnas i Tcode-Plus om du är ansluten till datorn den körs på.",
+  "f66c1ed8d17e4dd5": "Den öppnas i TPlus Code om du är ansluten till datorn den körs på.",
   "cbc73ea0c2e9b6cb": "Öppnar en av dina trådar.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repo ", ["repository"]],
@@ -13504,12 +13946,12 @@
       "plural",
       {
         "one": [
-          "Tcode-Plus tog bort ",
+          "TPlus Code tog bort ",
           ["count"],
           " dolt tecken. Läs prompten innan du skickar den."
         ],
         "other": [
-          "Tcode-Plus tog bort ",
+          "TPlus Code tog bort ",
           ["count"],
           " dolda tecken. Läs prompten innan du skickar den."
         ]
@@ -13520,7 +13962,7 @@
   "60abb7032bfcfda5": "Öppna i skrivbordsappen",
   "74da45ffb53c3ab1": "Den här prompten hade dolda tecken och kan vara skadlig",
   "2053d7c11214c657": "Fortsätt här",
-  "5765f408ae142259": "Skaffa Tcode-Plus",
+  "5765f408ae142259": "Skaffa TPlus Code",
   "d2e48075c05360e5": "Kom ihåg mitt val",
   "f3498c9e655a4498": [
     "Länken bad om ",
@@ -13535,7 +13977,7 @@
     " inte erbjuder här, så dess standardmodell används."
   ],
   "4b20f4873b1cf837": "Ingen av dina datorer kan starta en tråd utan projekt just nu.",
-  "fb8af8e37b486a3b": "Den här datorn kan inte klona från en länk. Uppdatera Tcode-Plus på den eller klona repot från kommandopaletten.",
+  "fb8af8e37b486a3b": "Den här datorn kan inte klona från en länk. Uppdatera TPlus Code på den eller klona repot från kommandopaletten.",
   "d15324f768b3e25e": "Kloningen startade, men projektet dök inte upp.",
   "59be9c259fa76f57": ["Klonar ", ["repository"]],
   "1fe57bd1a1dcff23": "Öppna länken igen när kloningen är klar.",
@@ -13571,7 +14013,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15214,7 +15666,7 @@
   "a29603c0eaad2794": "Sök pull requests eller label:bug",
   "15ee8bc75c1646fe": "Välj en pull request först",
   "73b5306b70c02abc": "Läser in pull requests…",
-  "7b70b87449bbc2ac": "Uppdatera dina Tcode-Plus-servrar för att bläddra bland pull requests.",
+  "7b70b87449bbc2ac": "Uppdatera dina TPlus Code-servrar för att bläddra bland pull requests.",
   "afacf4f25b6a2a2a": [["error"], " Visar de senast inlästa pull requests."],
   "0dbb6316a2cd3f42": "Uppdaterar pull requests",
   "46980a32845968e2": "Läser in fler",
@@ -15229,7 +15681,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15261,10 +15720,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15776,8 +16249,6 @@
   "3030dbd27556b44d": "Samma som chatten",
   "6e884c1f8bd20472": "Ord",
   "355a2fee28a2a337": "Staplar",
-  "9d870d19f23c6721": "Bara inbyggda teman visar grafik, så det här temat visar versionsetiketten.",
-  "054c67007b708d88": "Bara inbyggda teman visar grafik.",
   "ad0aa38ee9fe8b32": "Välj hur Dev- och Nightly-miljöer identifieras.",
   "ae855c2abea26b43": "Visa Dev- eller Nightly-grafik i sidofältets sidhuvud.",
   "a995ac8a302b6845": "Färger och teman",
@@ -15946,7 +16417,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -15986,8 +16466,8 @@
   "cd5e05a529847cb4": "Kunde inte öppna Systeminställningar. Försök med Tillåt igen.",
   "47fc369e9a4a7dd4": "Full skivåtkomst",
   "a7d90441942c4c42": ["Läs cookies från ", ["browser"], " för den här importen."],
-  "77251d338cdf52b3": "Åtkomst krävs fortfarande. Avsluta och öppna Tcode-Plus igen om du precis tillät det, och försök sedan importera igen.",
-  "21e392c4f60f319d": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna Tcode-Plus igen och försök sedan importera igen.",
+  "77251d338cdf52b3": "Åtkomst krävs fortfarande. Avsluta och öppna TPlus Code igen om du precis tillät det, och försök sedan importera igen.",
+  "21e392c4f60f319d": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna TPlus Code igen och försök sedan importera igen.",
   "e4955b221bd7c8ed": "Du har nått gränsen för profiler. Välj en befintlig profil att importera till.",
   "85ad4f28189b521f": "Från",
   "d61bde17529b8cf1": "Till",
@@ -16065,7 +16545,7 @@
   ],
   "33e46d95a6e43975": "Jag har avslutat den",
   "9623c035979e93f8": [
-    "Låt Tcode-Plus läsa cookies från ",
+    "Låt TPlus Code läsa cookies från ",
     {
       "i": 1,
       "v": "v"
@@ -16077,7 +16557,7 @@
       "i": 1,
       "v": "v"
     },
-    " behöver Tcode-Plus Full skivåtkomst. Aktivera det i Systeminställningar och kom sedan tillbaka för att slutföra importen. Du kan återkalla det igen när importen är klar."
+    " behöver TPlus Code Full skivåtkomst. Aktivera det i Systeminställningar och kom sedan tillbaka för att slutföra importen. Du kan återkalla det igen när importen är klar."
   ],
   "defcbc970d66a405": [
     "Importera från ",
@@ -16128,7 +16608,7 @@
   "23c1cb8450787fa4": "Förbereder ändringar…",
   "e5303c69b96c06dc": "Granska ändringar",
   "c2ab637b0bf64772": "Ansluter till ditt skrivbord…",
-  "a0b6b4d806b5ec1a": "Starta om Tcode-Plus för att slutföra anslutningen av ditt kortkommando.",
+  "a0b6b4d806b5ec1a": "Starta om TPlus Code för att slutföra anslutningen av ditt kortkommando.",
   "85474a0da7454f91": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. En anpassad --config eller NIRI_CONFIG kan ändra dess plats.",
   "b62fb1454a000d47": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. På Omarchy använder du din egen bindningsfil, inte dess standardfil.",
   "1fea9b88e86bfcea": ["Säkerhetskopia: ", ["path"]],
@@ -16142,10 +16622,10 @@
   "256a718904049152": "Kortkommando",
   "8e69f303e7e62311": "Tryck på ditt kortkommando. Esc avbryter.",
   "8ab8ef3dc5c9ccbe": "Bara de här ändringarna sparas. Vi behåller en säkerhetskopia.",
-  "95e47bf4ef6fd9ca": "Låt Tcode-Plus läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
+  "95e47bf4ef6fd9ca": "Låt TPlus Code läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
   "0f3ce8b38a3b806f": "Felsökning",
   "b472a7b2482b54bf": "Inställningsfil",
-  "09015c1f17899798": "Tcode-Plus läser också alla filer som den här filen inkluderar.",
+  "09015c1f17899798": "TPlus Code läser också alla filer som den här filen inkluderar.",
   "527020f2ae8b43af": [
     "Länkad till ",
     {
@@ -16159,7 +16639,7 @@
   "efa55bbb1d3aa45e": "Granska ändringar",
   "3e02b74615e20d82": "Manuell konfiguration",
   "5d5c589966c37d41": [
-    "Stäng av inspelning i Tcode-Plus för att stoppa den. Ta bort kortkommandot från ",
+    "Stäng av inspelning i TPlus Code för att stoppa den. Ta bort kortkommandot från ",
     {
       "i": 1,
       "v": "v"
@@ -16175,7 +16655,7 @@
   "647aa17e2ff223b1": "Ta bort anslutning",
   "182883a609f139c2": "Fortsätt med ChatGPT",
   "6b9b6ebc5d641bc1": "Ditt ChatGPT-abonnemang är anslutet",
-  "8eadb8b01f860f30": "Kvalificerad användning i Tcode-Plus använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
+  "8eadb8b01f860f30": "Kvalificerad användning i TPlus Code använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -16193,10 +16673,10 @@
   "c194e14b8355cfd1": [
     "En annan t3 i ",
     ["path"],
-    " körs först i en ny terminal. Ta bort den för att använda Tcode-Pluss."
+    " körs först i en ny terminal. Ta bort den för att använda TPlus Codes."
   ],
   "fa6555b0b7d0ae5c": [
-    "Kör Tcode-Pluss CLI som `t3` från valfri terminal i WSL (",
+    "Kör TPlus Codes CLI som `t3` från valfri terminal i WSL (",
     ["distro"],
     ")."
   ],
@@ -16214,7 +16694,7 @@
     ["path"],
     ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
   ],
-  "003d296d65c98d09": "Kör Tcode-Pluss CLI som `t3` från valfri terminal.",
+  "003d296d65c98d09": "Kör TPlus Codes CLI som `t3` från valfri terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -16323,10 +16803,10 @@
   "73e395d4cb08ad28": "Installerar Codex.",
   "2d911c334e9f2a0d": "Kontrollerar Codex.",
   "cbbe7293960a5d6f": ["Använder ditt installerade Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Hanteras av Tcode-Plus · v", ["version"], "."],
+  "8ab39dcbb580141d": ["Hanteras av TPlus Code · v", ["version"], "."],
   "ce84e0c74d921247": "Använder ditt installerade Codex.",
-  "971ac9e4c3a1fbad": "Hanteras av Tcode-Plus.",
-  "76b43259ce12e1d7": "Tcode-Plus laddar ned och hanterar Codex åt dig.",
+  "971ac9e4c3a1fbad": "Hanteras av TPlus Code.",
+  "76b43259ce12e1d7": "TPlus Code laddar ned och hanterar Codex åt dig.",
   "66f98835467ce801": "Slutför inloggningen...",
   "222f13f4adfb81ed": ["Fortsätt som ", ["email"], " hos OpenAI."],
   "ba40572040ee5f0f": "Slutför inloggningen i webbläsaren.",
@@ -16347,7 +16827,7 @@
   "06356117a40f80ea": "Återanslut konto",
   "564d9e9e3de4ea8d": "Kunde inte läsa konfigurationsstatusen för Codex. Återanslut och försök igen.",
   "9a12ec418f919ea5": "Sökväg till binärfil",
-  "1e1898a41b16669f": "Vald av Tcode-Plus.",
+  "1e1898a41b16669f": "Vald av TPlus Code.",
   "5154ad8f04662671": "Sökväg till Codex-binärfilen",
   "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
   "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
@@ -16369,7 +16849,7 @@
     },
     "."
   ],
-  "631ca7968ee42f73": "Om inloggningen inte återvänder till Tcode-Plus, klistra in URL:en från den sista localhost-sidan.",
+  "631ca7968ee42f73": "Om inloggningen inte återvänder till TPlus Code, klistra in URL:en från den sista localhost-sidan.",
   "90f46dbf8782cfde": "Anslut",
   "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
   "f2400365e53495c3": "Andra sätt att ansluta",
@@ -16514,7 +16994,7 @@
   "4b3ae2362abf9fda": "WSL-backend",
   "40054beb65cb31c5": "(standard)",
   "d239ed7c6e542da6": "Endast WSL",
-  "b9afdfa7a2a0bdc8": "Kör bara WSL-backenden. Tcode-Plus startar om när detta ändras.",
+  "b9afdfa7a2a0bdc8": "Kör bara WSL-backenden. TPlus Code startar om när detta ändras.",
   "ba3bf51fa2a6ae22": "Kör endast WSL",
   "6a8d63ab52d247dd": "Använd Tailscale Serve för att exponera den här backenden via en HTTPS-URL i MagicDNS.",
   "98d6a6eacdf5ff2b": "Aktivera Tailscale HTTPS",
@@ -16537,8 +17017,8 @@
   "a353886ba6693ab7": "Auktoriserade klienter",
   "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
   "e3f8e8aa11137a18": "Inaktivera nätverksåtkomst?",
-  "3b8f7de77090e308": "Låt dina andra enheter ansluta till Tcode-Plus via nätverket. Parkoppla enheter för att ge dem åtkomst. Tcode-Plus startas om.",
-  "c54e82dfb776c756": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. Tcode-Plus startas om.",
+  "3b8f7de77090e308": "Låt dina andra enheter ansluta till TPlus Code via nätverket. Parkoppla enheter för att ge dem åtkomst. TPlus Code startas om.",
+  "c54e82dfb776c756": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. TPlus Code startas om.",
   "cbe80eca0e698d0a": "Starta om och aktivera",
   "2628614d596fcd69": "Starta om och inaktivera",
   "a2d5eb6f5a1d67ea": "Stänga av WSL och byta tillbaka till Windows?",
@@ -16547,12 +17027,12 @@
   "25514bc3306419ab": "Starta WSL-backenden",
   "05274816cd0b8669": "Köra bara WSL-backenden?",
   "c3e67c8230a47a12": "Aktivera Windows-backenden igen?",
-  "3cc29418bc44d000": "Tcode-Plus startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
-  "fe18ba9e7509e759": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i Tcode-Plus förrän du aktiverar WSL igen.",
-  "fbf7274fe7a1fbfe": "Tcode-Plus startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
+  "3cc29418bc44d000": "TPlus Code startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
+  "fe18ba9e7509e759": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i TPlus Code förrän du aktiverar WSL igen.",
+  "fbf7274fe7a1fbfe": "TPlus Code startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
   "bf5ef5a44a36a059": "Köra WSL-backenden parallellt med Windows-backenden, eller stoppa Windows-backenden och bara använda WSL? Du kan ändra det senare i Inställningar.",
-  "0255a98cce960cf6": "Tcode-Plus startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
-  "1014abcc6eb046f1": "Tcode-Plus startar om och startar Windows-backenden igen parallellt med WSL.",
+  "0255a98cce960cf6": "TPlus Code startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
+  "1014abcc6eb046f1": "TPlus Code startar om och startar Windows-backenden igen parallellt med WSL.",
   "033c5775e5fb5b00": "Använd endast WSL",
   "c920939b5c6dd8af": "Kör båda backendarna",
   "81c78109f4ae0e38": "Byt till Windows",
@@ -16582,10 +17062,10 @@
   "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
   "40335d08877bc746": "Tillämpar…",
   "84fc63fcbcce915e": "Inaktivera Tailscale HTTPS?",
-  "ffc4349140138783": "Tcode-Plus startar om den lokala backenden utan Tailscale Serve.",
+  "ffc4349140138783": "TPlus Code startar om den lokala backenden utan Tailscale Serve.",
   "336b538d6e55ed78": "Startar om…",
   "cd7ad8d91a063d09": "Konfigurera Tailscale HTTPS?",
-  "fba4061567111460": "Tcode-Plus startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
+  "fba4061567111460": "TPlus Code startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
   "2a0148ea9068a814": "HTTPS-port",
   "7f4f2ba57d3d1c76": "Ange en port mellan 1 och 65535.",
   "82af9c66caf2f40c": "HTTPS-slutpunkt",
@@ -16617,9 +17097,9 @@
   "60edca873aeab5aa": "Databaserna håller fortfarande utrymme som frigjorts av historikrensning. Kör kommandot på varje dator för att återta det. Det startar om bakgrundstjänsten. Avsluta skrivbordsappen först om den är värd för miljön.",
   "63e94f9165c2d8be": [["amount"], " på ", ["environment"]],
   "5e566004b35a229c": ["Återtar ", ["amount"], " på ", ["environment"]],
-  "b1212aaa86cd9e37": ["Tcode-Plus där startar om och är tillbaka om cirka ", ["minutes"], " min."],
+  "b1212aaa86cd9e37": ["TPlus Code där startar om och är tillbaka om cirka ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Kunde inte återta utrymme på ", ["environment"]],
-  "ef19ce3a31623053": ["Startar om Tcode-Plus där. Det är offline i cirka ", ["minutes"], " min."],
+  "ef19ce3a31623053": ["Startar om TPlus Code där. Det är offline i cirka ", ["minutes"], " min."],
   "127d03b4d22e1c7e": ["Senaste försöket misslyckades: ", ["reason"]],
   "2b083cdcf213ce2f": "Återta",
   "32441d85d8403ba4": "Kopiera kommando",
@@ -16637,7 +17117,7 @@
     "?"
   ],
   "40864ced7f2450e1": [
-    "Tcode-Plus på ",
+    "TPlus Code på ",
     {
       "i": 1,
       "v": "v"
@@ -17236,9 +17716,9 @@
   "82af8a0e0d14fc69": "Anpassad sök-URL",
   "31d7676b713825e4": "Använd %s där söktermerna ska stå.",
   "a34a786b38317a5a": "Ange en http- eller https-URL som innehåller %s. Sökningar använder DuckDuckGo tills dess.",
-  "990d57f287b68a18": "När du klickar på en länk till en pull request öppnas den i Tcode-Plus. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
-  "7db68e9926f245ec": "Återställ Öppna pull requests i Tcode-Plus till standard",
-  "90aa1603550454ad": "Öppna pull requests i Tcode-Plus",
+  "990d57f287b68a18": "När du klickar på en länk till en pull request öppnas den i TPlus Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
+  "7db68e9926f245ec": "Återställ Öppna pull requests i TPlus Code till standard",
+  "90aa1603550454ad": "Öppna pull requests i TPlus Code",
   "62017ef7b25bf4cd": "Enhetsinställningarna sparades inte i alla miljöer",
   "1fa14cc049b3d8bc": ["Kunde inte uppdatera ", ["environments"], "."],
   "b54d5742ca89d371": "Uppdatera",
@@ -17465,7 +17945,7 @@
   "0d1271defa812dae": "Öppna keybindings.json",
   "ba861fd9cbf4595e": "Anslut en miljö för att ändra kortkommandon.",
   "d2579ef5c9a5da83": "Den här anslutningen kan visa kortkommandon men inte ändra dem.",
-  "64b7e0256ef5677d": "Tcode-Plus känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
+  "64b7e0256ef5677d": "TPlus Code känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
   "be1f3ea0fa490562": "Den senaste matchande bindningen vinner när båda villkoren kan gälla.",
   "bc73d7a0c9ccc021": "Rätta uttrycket ovan för att fortsätta redigera visuellt.",
   "7189314b73d9fe61": "Ej tilldelat",
@@ -17474,12 +17954,25 @@
   "d4345c90894a3220": "Öppna keybindings.json",
   "e56a8d51219efaa0": "Inga kortkommandon matchar sökningen.",
   "30744965b7824336": "Av",
+  "28cf0e0889818551": "Streaming tok/s",
+  "6e2aadfbd9fa6231": "Show generation speed while streaming.",
+  "bcb1044892b73080": "Machine load rings",
+  "4e731c21ae9a777c": "CPU, memory and load ring indicators.",
+  "38e7fe33d5e34be8": "Multi-account badges",
+  "a2fd7c04363a3d25": "Letter badges tell accounts of the same provider apart.",
+  "1e68950f84cac73f": "Användningskonton och modelldetaljer",
+  "18d7f0bd6ac4947f": "Hantera kontoanteckningar, synlighet för leverantörer och fönster samt separera modellfamilj från värd.",
+  "de772c114635e57d": "Kontextinspektör och anslutningar",
+  "eb1493c8ed0e5ec0": "Visa kontextfördelning, komprimera sessionen och hantera MCP-anslutningar i tråddetaljer.",
+  "5a35580eb49be0c1": "Mobila fotostaplar och citatverktyg",
+  "2d0dd9eef1c52097": "Stapla meddelanden med flera foton, citera Markdown-block med långtryck och anpassa inmatningsfältet.",
   "67b629d0f2dcabdb": "När jag ber om det",
   "7649181bd2173f19": "Automatisk",
   "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
-  "a5660eb857f3a3e2": "När du ber om det visar agenter en kort rapport om Tcode-Plus och skickar den till T3-teamet om du godkänner den.",
-  "f3bab99c3035d8e4": "Agenter rapporterar även problem med Tcode-Plus som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
+  "a5660eb857f3a3e2": "När du ber om det visar agenter en kort rapport om TPlus Code och skickar den till T3-teamet om du godkänner den.",
+  "f3bab99c3035d8e4": "Agenter rapporterar även problem med TPlus Code som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
+  "57297fa7fdd5fa89": "Restart required",
   "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
   "36cb362e5532a52c": "Stäng av enkelt sidofält",
   "2538540e3b2f58ed": "Slå på enkelt sidofält",
@@ -17504,7 +17997,7 @@
   "8c876bf61f962449": "Visa ett förutsagt nästa meddelande i det tomma inmatningsfältet efter en omgång, för leverantörer som stöder det. Tab använder det på webben och datorn, mellanslag i mobilen. Varje förslag är en extra cachad begäran i ditt abonnemang. Öppna trådar kan behöva startas om för att ta in en ändring.",
   "ab8c13ed56c1c28b": "Föreslå nästa prompt",
   "bfe8496c33b2169d": "Komprimering i bakgrunden",
-  "4674823505f89562": "Agenter når HTTP MCP-servrar via Tcode-Plus, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
+  "4674823505f89562": "Agenter når HTTP MCP-servrar via TPlus Code, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
   "889c35cc22f62748": "MCP-gateway",
   "a9a30551ce8c448f": "Simlock-enhetsvärdar",
   "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
@@ -17537,7 +18030,7 @@
       "i": 2,
       "c": "Enheter"
     },
-    ". En alfaversion som kan ändras eller sluta fungera. Tcode-Plus installerar aldrig Simlock."
+    ". En alfaversion som kan ändras eller sluta fungera. TPlus Code installerar aldrig Simlock."
   ],
   "3836976622328d61": "Vad agenter här får göra där",
   "b20c269e7ad96f42": "En agent får aldrig mer åtkomst där än sitt eget läge här. Utan full åtkomst kan den bara ändra trådar som den här länken startade, inte den datorns egna trådar, projekt eller inställningar.",
@@ -17625,7 +18118,7 @@
   "03860d65c4052ab5": "Kontrollerar vilka datorer som redan är länkade…",
   "6ae265d3fb660da8": "Kunde inte läsa in länkade miljöer",
   "0b6c86f601844b68": "Inga länkade miljöer",
-  "d50466100b38d76a": "Länka en annan dator som kör Tcode-Plus, till exempel en VPS, så att agenter här kan starta och styra trådar där.",
+  "d50466100b38d76a": "Länka en annan dator som kör TPlus Code, till exempel en VPS, så att agenter här kan starta och styra trådar där.",
   "193ef0f7d070bed2": [["via"], " kunde inte hämta en parkopplingskod från ", ["target"]],
   "bd3cdefd7c725f7f": "Ange dess adress och en parkopplingskod därifrån i stället.",
   "0e731b3862330fb5": "Kunde inte länka miljön",
@@ -17651,7 +18144,7 @@
   ],
   "0c2beb684fd0c722": [["label"], " svarade inte"],
   "17acf807aa38a29a": [
-    "Återkalla ”Tcode-Plus · …” under Delning och åtkomst på ",
+    "Återkalla ”TPlus Code · …” under Delning och åtkomst på ",
     ["label"],
     " för att avsluta sessionen där också."
   ],
@@ -17671,25 +18164,25 @@
   "0437f14dc850d81d": ["Belastningsinställning för ", ["environment"]],
   "a49a651079f9664d": "Nya trådar i delade projekt startar på den dator som har mest ledig CPU och minne, viktat efter varje dators inställning.",
   "eee9cceb562f819c": "Det gick inte att ändra inställningen.",
-  "d05c902c7595fac6": "Kör agenter på den här datorn. Stäng av för att bara använda Tcode-Plus med fjärrmiljöer.",
+  "d05c902c7595fac6": "Kör agenter på den här datorn. Stäng av för att bara använda TPlus Code med fjärrmiljöer.",
   "6dae9abc78e31699": "Avstängd. Agenter körs bara i fjärrmiljöer.",
   "c876a52d35e9bda6": "Lokal miljö",
   "98f22d2462790e6b": "Stänga av den lokala miljön?",
   "b0923967c1b81c03": "Aktivera den lokala miljön?",
-  "7df5338e0ff40aa1": "Tcode-Plus startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
-  "e23483a27292247a": "Tcode-Plus startar om och börjar köra en server på den här datorn igen.",
+  "7df5338e0ff40aa1": "TPlus Code startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
+  "e23483a27292247a": "TPlus Code startar om och börjar köra en server på den här datorn igen.",
   "ad4c0dc7cb149010": "Starta om och stäng av",
   "6cf55bab5d92fa90": "Starta om och aktivera",
   "46d479d1b152442f": [["server"], " sparades"],
   "d4a54e392cc7b9aa": [["server"], " lades till"],
   "f59c4eab59b5c8dd": "Lägg till en MCP-server",
   "d3262164682ff1f5": ["Redigera ", ["server"]],
-  "66436082d2f0231b": ["Lägg till ", ["server"], " i Tcode-Plus"],
-  "8c7e8e15a62e2dea": "Hur Tcode-Plus når den",
+  "66436082d2f0231b": ["Lägg till ", ["server"], " i TPlus Code"],
+  "8c7e8e15a62e2dea": "Hur TPlus Code når den",
   "b9c4c7d3dfe7987e": "Klientregistrering",
   "e97d4e7821636f8b": "Sparat. Skriv för att ersätta det.",
   "29dd981bf838aad1": "Bara om klienten har en",
-  "a09e9567c6f08d66": ["Tcode-Plus behåller inte de här inställningarna: ", ["settings"], "."],
+  "a09e9567c6f08d66": ["TPlus Code behåller inte de här inställningarna: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Rubriknamn",
   "1894118c5ac15892": "Variabelnamn",
   "3bcdb4aa83c99ebf": "Värde",
@@ -17697,7 +18190,7 @@
   "9d81377ebcc1ad8c": ["Värde för ", ["name"]],
   "305dbd9eab931373": "Ta bort rubrik",
   "a8f1086a51ee475d": "Ta bort variabel",
-  "6c0859dc1af3b156": "Alla agenter får den från Tcode-Plus. Agentens egen konfiguration förblir som den är.",
+  "6c0859dc1af3b156": "Alla agenter får den från TPlus Code. Agentens egen konfiguration förblir som den är.",
   "c6441dec648218e1": "Alla agenter i den här miljön får den.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Argument, ett per rad",
@@ -17717,15 +18210,15 @@
   "8bc4b2121710b2ea": "Klientregistrering",
   "5f35cdb6701a255d": "Automatisk",
   "503855211a14e0ae": "Manuell",
-  "f119b08bc6441449": "Använd en klient du registrerat hos servern, för servrar som Googles som inte låter Tcode-Plus registrera en.",
-  "86e96d05466345ab": "Tcode-Plus registrerar själv en klient när servern loggar in med OAuth och tillåter det.",
+  "f119b08bc6441449": "Använd en klient du registrerat hos servern, för servrar som Googles som inte låter TPlus Code registrera en.",
+  "86e96d05466345ab": "TPlus Code registrerar själv en klient när servern loggar in med OAuth och tillåter det.",
   "43c1f0f9ff920a00": "Klient-ID",
   "c684ff9c409fc8c0": "Klienthemlighet",
   "2645be659a9140fb": "Utfärdare, om det inte är serverns egen",
   "7cdd2d273988c65d": "Tokenslutpunkt, om den inte finns på utfärdarens adress",
   "ef9d2fa913e924e7": "MCP-servern finns inte längre.",
   "27b44316eab62b46": "Lägg till server",
-  "47ad995f980033f7": "Tcode-Plus har redan en server med det här namnet.",
+  "47ad995f980033f7": "TPlus Code har redan en server med det här namnet.",
   "d5ae1220fef464ca": "Använd gemener, siffror, - och _, och börja med en bokstav.",
   "b8f689eb90bde889": "Ange kommandot som startar servern.",
   "5997d8db800cf069": "Ange serverns URL.",
@@ -17768,7 +18261,7 @@
       "i": 1,
       "v": "v"
     },
-    "-konton i Tcode-Plus.",
+    "-konton i TPlus Code.",
     " ",
     {
       "t": "a",
@@ -17776,7 +18269,7 @@
       "c": "Mer info"
     }
   ],
-  "b98758fde5f1896b": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan Tcode-Plus är öppen.",
+  "b98758fde5f1896b": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan TPlus Code är öppen.",
   "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
   "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
@@ -18234,7 +18727,7 @@
   "49c842ce00271970": "Sökväg till Kiro CLI-binären.",
   "8c50f508a32ef536": "Sökväg till Muse Code-binären i den här miljön. Logga in med muse login på den värden.",
   "55c5e772a15a272b": "Sökväg till OpenCode-binären.",
-  "a52641d13d0ce376": "Lämna tomt för att låta Tcode-Plus starta servern vid behov.",
+  "a52641d13d0ce376": "Lämna tomt för att låta TPlus Code starta servern vid behov.",
   "85ed7d87f9d82e97": "Lagras separat på värden.",
   "05100e67460b0231": "Sökväg till binären för kodagenten Pi.",
   "0cd1d572e8d4d0de": "Extra CLI-argument som skickas till pi --mode rpc när sessionen startar.",
@@ -18283,8 +18776,8 @@
   "e466d65f3252de93": ["Kunde inte uppdatera ", ["provider"]],
   "f3d22b20bb1626fd": "Leverantörens uppdateringskommando kunde inte startas.",
   "bf8dc75bfb03ff52": "Kunde inte uppdatera leverantörsinstansen",
-  "16cd2351d95d9dbc": "Den här inställningen finns inte längre i den Tcode-Plus-version som den här miljön kör.",
-  "1e152e52e1854268": "Miljön stöder inte den här inställningen. Uppdatera Tcode-Plus där.",
+  "16cd2351d95d9dbc": "Den här inställningen finns inte längre i den TPlus Code-version som den här miljön kör.",
+  "1e152e52e1854268": "Miljön stöder inte den här inställningen. Uppdatera TPlus Code där.",
   "169deb753849aaea": ["Ta bort leverantörsinstansen ", ["provider"], "?"],
   "c7cbf68c5346e288": "Kunde inte ta bort leverantörsinstansen",
   "e2b388715f77b641": "Leverantören togs bort, men hanterade filer finns kvar",
@@ -18361,7 +18854,7 @@
   "e91d7f236678f00d": ["Routning av pull requests för ", ["environment"]],
   "ae4761ddc038b102": "Datorer du litar på här kan läsa PR-data via varandras åtkomst till versionshantering. Aktivera på båda datorerna. Läs och agera kan använda bredare behörigheter än den dator som äger dem. Gäller bara den här enheten.",
   "add9fe899cdbb545": "Anslut till den här miljön för att byta namn på den.",
-  "b628f596e7e9e45d": "Uppdatera Tcode-Plus i den här miljön för att byta namn på den.",
+  "b628f596e7e9e45d": "Uppdatera TPlus Code i den här miljön för att byta namn på den.",
   "d9b307729a2ddeaf": "Datornamn",
   "7a5b4572ef7aeae7": "Byt namn på miljö",
   "5316e9d9a5da0eb9": [["value"], " s"],
@@ -18405,6 +18898,12 @@
   "bfbd9339bbb8bc6f": "Tillgängligt när sidan körs i skrivbordsappen.",
   "7c2af1631c00a70c": "Inga rapporterade fel",
   "84b785a582146047": "Endast skrivbord",
+  "eb7b60fe481035dc": "Turn on the usage data layer first.",
+  "51694eea5d56a138": "The parent switch is off.",
+  "8b508851716b92f7": "Minsta intervall mellan automatiska kvotkontroller i Antigravity för att minska risken för begränsning.",
+  "0456111a974f31b1": "Antigravity kvotkontrollintervall",
+  "0325345a208bc875": "Active",
+  "5c38d867a92d1716": "Inactive",
   "d280ae3fc4102c9a": "Period för resurshistorik",
   "86df38f50d2697fb": ["CPU snitt ", ["percent"], " %"],
   "ede60430012b40b4": ["CPU topp ", ["percent"], " %"],
@@ -18603,7 +19102,7 @@
   "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
   "fecead165d17a845": "T3 Connect är inte synkroniserat. Miljön är bara länkad för att publicera agentaktivitet, så andra enheter kan inte ansluta. Slå på T3 Connect för att reparera det.",
   "96c9afd98d0a44c0": "Miljön togs bort från T3 Connect. Kör `t3 connect link` på värden för att länka den igen.",
-  "a34cfac991ecd766": "Kör `t3 connect link` på värden och starta sedan om Tcode-Plus där.",
+  "a34cfac991ecd766": "Kör `t3 connect link` på värden och starta sedan om TPlus Code där.",
   "6e2e0ba1e1976ebf": "Logga in för att skicka aktivitet till mobilaviseringar och liveaktiviteter.",
   "ca17332d83eb1bd3": "Skicka aktivitet till mobilaviseringar och liveaktiviteter utan T3 Connect.",
   "d7034d415686736e": "Publicera agentaktivitet till mobilklienter",
@@ -18731,7 +19230,7 @@
   "4f24fa4f183c947d": "Ogiltigt intervall",
   "20ff7cde5d7004c3": "Ange ett intervall på minst en minut.",
   "5e234c337a1af33b": "En gång är inte tillgängligt här",
-  "5c0fceefa6b12b2c": "Den här miljön kör en äldre version av Tcode-Plus. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
+  "5c0fceefa6b12b2c": "Den här miljön kör en äldre version av TPlus Code. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
   "99799e968e7056d2": "Sökväg till utcheckningen krävs",
   "cab08d42617e77cc": "Ange sökvägen till utcheckningen som ska köras i.",
   "e9cb2528597b7ea5": "Kunde inte spara den schemalagda uppgiften",
@@ -18877,7 +19376,7 @@
   "89f807b5e63060fe": "Växla kontots synlighet",
   "c65abbd37077ac5b": ["Leverantör som inte stöds (", ["kind"], ")"],
   "4894cdf29cd39a41": [
-    "Uppdatera Tcode-Plus på ",
+    "Uppdatera TPlus Code på ",
     {
       "i": 1,
       "v": "v"
@@ -19033,6 +19532,7 @@
   "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "36c7621ada1896ee": "Navigeringsposter",
   "660d62a2c17be79f": "Tema",
+  "499860ca38e0c4e4": "Privacy",
   "0acdabe0cc54abe7": "Följ systemet",
   "a0e2f0f6d62630a3": "Temablandning",
   "7be755d463d8e89c": "Diff-färger",
@@ -19211,9 +19711,9 @@
   ],
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som Tcode-Plus samlar in.",
+  "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som TPlus Code samlar in.",
   "839480a750be0623": ["Hur vi hanterar dina data. ", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "Meddelanden för beroenden, resurser och valfria verktyg som Tcode-Plus använder.",
+  "54519fa37a8ba2b2": "Meddelanden för beroenden, resurser och valfria verktyg som TPlus Code använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -19576,7 +20076,7 @@
   "7c4ba57761477cff": "Kunde inte tillåta fångst av apptext",
   "f39eb68f8fe1edc6": "Kunde inte kontrollera kortkommandot.",
   "33de3826e1268c6a": "Tryck på ditt kortkommando. Esc avbryter.",
-  "fe5dae7423558ddf": ["Tcode-Plus använder redan detta för ”", ["command"], "”."],
+  "fe5dae7423558ddf": ["TPlus Code använder redan detta för ”", ["command"], "”."],
   "eb34ce091b425e55": "Kontrollerar kortkommandot…",
   "8babdbdd84de9c84": "Redo att spara.",
   "3f6cbae9912730a2": "Prova ett kortkommando som Ctrl+Shift+2.",
@@ -19615,7 +20115,7 @@
   "2d192f49e02b8859": "Åtkomst",
   "17c269657b2c23a1": "Kortkommando",
   "1815b62081d354ef": "Installera tillägget",
-  "61012ca3fada17ac": "Med GNOME-tillägget för Tcode-Plus kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
+  "61012ca3fada17ac": "Med GNOME-tillägget för TPlus Code kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
   "08a52827eb121ee5": "Tillägget är installerat",
   "82803d4b15897dd5": "Spara ditt arbete och logga sedan ut och in igen. Din konfiguration väntar här.",
   "7fa9827113b721e0": "Uppdatera tillägget",
@@ -19623,13 +20123,13 @@
   "c0b46f14d6e28750": "Tillåt GNOME-tillägg",
   "18d968335ebca0e2": "Öppna GNOME Extensions och slå på tillägg, och kontrollera sedan igen.",
   "9f3f07294dea7d56": "Aktivera tillägget",
-  "d68983a388835743": "Aktivera Tcode-Plus SnapShots för att börja fånga fönster.",
+  "d68983a388835743": "Aktivera TPlus Code SnapShots för att börja fånga fönster.",
   "a89203266254bb69": "Skärmfångsten är redo",
   "f9e09253d998c3a3": "Välj sedan ditt kortkommando.",
   "76a265aaea458a65": "Automatisk fångst är inte tillgänglig",
   "a34017c7bb90d72b": "Använd Ta ögonblicksbild i kommandopaletten för att välja ett fönster.",
   "9368ba432b822921": "Kunde inte konfigurera tillägget",
-  "b699ae86604091ff": "Kontrollera Tcode-Plus SnapShots i GNOME Extensions och försök sedan igen.",
+  "b699ae86604091ff": "Kontrollera TPlus Code SnapShots i GNOME Extensions och försök sedan igen.",
   "b330a212b79494e3": "Vi försöker igen",
   "b2ade4e31e35e148": "Kunde inte kontrollera ögonblicksbilder. Försök igen för att fortsätta.",
   "40ad1b4baf743921": "Kontrollera åtkomst för skärmfångst",
@@ -19638,7 +20138,7 @@
   "0cc7fef8947a1735": "Försök installera om fångsthjälpen och kontrollera sedan igen.",
   "09b4a36d585552d2": "Uppdatera fångsthjälpen",
   "b360e6afc4560223": "Tillåt ögonblicksbilder",
-  "be40edef8eae1849": "Med Tcode-Pluss fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Tcode-Plus.",
+  "be40edef8eae1849": "Med TPlus Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i TPlus Code.",
   "1c17416799e52ded": "Välj ett fönster varje gång",
   "83c414f0c86928ae": "Ditt skrivbord stöder inte automatisk fångst. Du väljer i stället vilket fönster som ska fångas.",
   "f23678ed61f02362": "Ditt skrivbord kan be om behörighet första gången du fångar.",
@@ -19669,7 +20169,7 @@
   "065d4e8c98bf7fd1": "Installera om hjälpen",
   "96f626130ea0ccc5": "Skärmfångsten behöver åtgärdas. Gå tillbaka för att kontrollera åtkomsten.",
   "435b1ca4e061c17d": "Kunde inte slutföra det här steget. Försök igen eller se Avancerat för hjälp.",
-  "cb2d986e3d65b30a": "Ingår i Tcode-Plus. Ingen nedladdning behövs.",
+  "cb2d986e3d65b30a": "Ingår i TPlus Code. Ingen nedladdning behövs.",
   "e67452f247cc5272": "Inaktivera tillägget",
   "199401965e68b97b": "Ta bort fångsthjälpen",
   "1da20f6040c60f86": [
@@ -19856,7 +20356,7 @@
   "2cc1ee6977e4b43a": "Godkänn appen på GitHub för att slutföra inloggningen.",
   "7979a498bb621ce5": "En mycket högre gräns för GitHub API än en personlig token eller gh login.",
   "f3884f4e29e50718": "Logga in med GitHub",
-  "edf393ff951b533a": "Välkommen till Tcode-Plus",
+  "edf393ff951b533a": "Välkommen till TPlus Code",
   "f932a5c20cca3fa7": "Logga in nedan för bästa upplevelse",
   "4ce0ed431793c08c": "Logga in med Google",
   "ac1c9d60f51adb0b": "Logga in med e-post",
@@ -20495,7 +20995,7 @@
   "2d5c2ae988aab0e2": "Temafilen är ogiltig.",
   "e0dba26c06830eb7": "Välj filer",
   "7a0519cb192a9918": "Läser…",
-  "d9faaa2e9a656592": "Släpp .json-filer från Tcode-Plus eller VS Code",
+  "d9faaa2e9a656592": "Släpp .json-filer från TPlus Code eller VS Code",
   "d9b33fc9ec6e71e5": "Lägg till ett tema",
   "bd980445dcea2bc1": "eller importera en fil",
   "00980f2deaad3a4c": "Tema-JSON",
@@ -20662,18 +21162,18 @@
   ],
   "7acaee18e3a7470e": ["Inloggning krävs för ", ["provider"]],
   "30a9a76e5bc07697": ["Kunde inte starta i ", ["provider"]],
-  "961326a902d7b9df": ["Ta bort ", ["server"], " från Tcode-Plus"],
-  "84f36e855a325b37": "Agenter i Tcode-Plus slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
+  "961326a902d7b9df": ["Ta bort ", ["server"], " från TPlus Code"],
+  "84f36e855a325b37": "Agenter i TPlus Code slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
   "ed16b7112186fcee": "Hittade i dina agenter",
   "ac0e43322ffe0fa7": "Visa servrar från",
-  "79a8700babd53540": "Redan i Tcode-Plus.",
-  "4d1ac47e59ac5c68": "Använder SSE, som Tcode-Plus inte stöder.",
+  "79a8700babd53540": "Redan i TPlus Code.",
+  "4d1ac47e59ac5c68": "Använder SSE, som TPlus Code inte stöder.",
   "62f675cebd956a18": "Avstängd",
-  "e2ee6e4a9f2bcaaa": "Avstängd i inställningarna. Tcode-Plus har kvar inloggningen.",
+  "e2ee6e4a9f2bcaaa": "Avstängd i inställningarna. TPlus Code har kvar inloggningen.",
   "0462bb0803bc46c8": "Lokal",
-  "cc1a9b02fe13c9a9": "Körs på den här datorn. Tcode-Plus har kvar inloggningen.",
+  "cc1a9b02fe13c9a9": "Körs på den här datorn. TPlus Code har kvar inloggningen.",
   "4fb23f60717d69d3": "Okrypterad HTTP",
-  "507dc2d8e54de112": "Okrypterad HTTP till en annan dator; Tcode-Plus skickar ingen inloggning dit. Tcode-Plus har kvar inloggningen.",
+  "507dc2d8e54de112": "Okrypterad HTTP till en annan dator; TPlus Code skickar ingen inloggning dit. TPlus Code har kvar inloggningen.",
   "eb18941d08cbd941": "Nåddes inte",
   "56f2dbd498ad43c7": "Kunde inte nå den för att kontrollera inloggning.",
   "6e26e63dc5feafca": "Använder rubriker",
@@ -20683,7 +21183,7 @@
   "9eac33b5dfe37339": "Behöver ingen inloggning. Alla agenter får den.",
   "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
   "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
-  "9707bea3eb79cb1a": "Okrypterad HTTP till en annan dator; Tcode-Plus skickar ingen inloggning dit.",
+  "9707bea3eb79cb1a": "Okrypterad HTTP till en annan dator; TPlus Code skickar ingen inloggning dit.",
   "87f474254f5564fe": "Avstängd i inställningarna.",
   "d7bf7c4fdd617190": "Kontrollerar dina MCP-servrar …",
   "0b5843cf39b250c2": "Kunde inte kontrollera dina MCP-servrar",
@@ -20700,9 +21200,9 @@
   "09699211838572a5": "Kräver inloggning",
   "4cfc9c05b5b568d7": "Andra servrar",
   "ce3e67b64d87bb9c": "Loggar ut …",
-  "1982fcdabf3508e7": "Tcode-Plus loggar ut dig om ingen annan konfiguration använder inloggningen.",
-  "e1c877654d08f0ac": "Agenterna slutar få den från Tcode-Plus.",
-  "871c4d2ef9412bb1": "Servrar från dina agenters egna konfigurationer. När du lägger till en kopieras den till Tcode-Plus utan att ändra deras filer.",
+  "1982fcdabf3508e7": "TPlus Code loggar ut dig om ingen annan konfiguration använder inloggningen.",
+  "e1c877654d08f0ac": "Agenterna slutar få den från TPlus Code.",
+  "871c4d2ef9412bb1": "Servrar från dina agenters egna konfigurationer. När du lägger till en kopieras den till TPlus Code utan att ändra deras filer.",
   "7d15dc75ec276b91": "Läser dina agenters konfigurationer …",
   "14f96c8b70800339": "Det gick inte att läsa dina agenters konfigurationer",
   "afa0931235ed3081": "Inga MCP-servrar hittades",
@@ -20755,7 +21255,7 @@
   ],
   "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
   "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "b5e89aa812a44aa8": "Om Tcode-Plus inte öppnas igen efter omstarten öppnar du det igen.",
+  "b5e89aa812a44aa8": "Om TPlus Code inte öppnas igen efter omstarten öppnar du det igen.",
   "af1ffbe630449b72": ["Byt till ", ["label"]],
   "3f2a49a89d19f97d": [
     "Byt till ",
@@ -21015,7 +21515,7 @@
   "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
   "8666717172688da8": "Kontrollerar leverantörsstatus",
   "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
-  "c0e943a50a58a9bf": "Leverantören är installerad men inaktiverad för nya sessioner i Tcode-Plus.",
+  "c0e943a50a58a9bf": "Leverantören är installerad men inaktiverad för nya sessioner i TPlus Code.",
   "0e32cc7d63961210": "Hittades inte",
   "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
   "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
@@ -21091,6 +21591,10 @@
   "0ece23c84a555473": "Utcheckningens miljö är inte längre tillgänglig.",
   "236a3358c0e50ed0": "Allmänt",
   "009cca2f3dd7fb4d": "Chatt",
+  "23d80a0a662d3d61": "Plus App theme",
+  "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
+  "c2e1f53b30b96512": "Disable telemetry",
+  "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
   "057b5e3a90013be0": "Diffar och pull requests",
   "6cc80e231e32f6d3": "Kortkommandon",
   "c1d65ff684515b18": "Schemalagda uppgifter",
@@ -21376,7 +21880,7 @@
   "5d79960ab601b701": "Välj kortkommando",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
-  "18600b36873c0a35": "Tcode-Plus start",
+  "18600b36873c0a35": "TPlus Code start",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -21394,7 +21898,7 @@
   "559c03ba240f117f": "Datorns server är inte ansluten än",
   "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
   "9a31dcf7a4717ebd": ["Kunde inte lägga till ”", ["name"], "”"],
-  "b77bc7ec08065beb": "Tcode-Plus kunde inte läsa mappens sökväg.",
+  "b77bc7ec08065beb": "TPlus Code kunde inte läsa mappens sökväg.",
   "975137f883225ea8": "Endast mappar kan läggas till som projekt",
   "b1334089f58d4000": "Släpp filer på en tråd för att bifoga dem.",
   "ba96aa0a018ba351": "Släpp mappar för att lägga till projekt",
@@ -21416,7 +21920,7 @@
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
   "54088d2b7b56b87b": [
     ["free"],
-    " kvar där Tcode-Plus sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+    " kvar där TPlus Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
   ],
   "a2ef71d438eccb33": "Vissa uppgifter väntar på en ledig processor.",
   "17fa2f20e4ca5c3f": "Vissa uppgifter väntar på att läsning eller skrivning till disken ska bli klar.",
@@ -21710,7 +22214,7 @@
   "3d9a2f6b9c114039": "Leverantörer",
   "f4baf8deafbb227d": "Överhoppad",
   "f938bb483eb3d189": "startar om sist",
-  "c7a96a282279387e": "uppdatera Tcode-Plus på den datorn",
+  "c7a96a282279387e": "uppdatera TPlus Code på den datorn",
   "4a537961b4c9ed6d": "inte ansluten",
   "b65827a0bb2842d9": "behöver uppdateras manuellt",
   "034c3b83bc55849a": ["på kanalen ", ["channel"]],
@@ -21982,7 +22486,7 @@
   "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
   "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
   "03deefc7f37055c1": [
-    "Tcode-Plus har fortfarande ",
+    "TPlus Code har fortfarande ",
     ["current"],
     ". Installera ",
     ["version"],
@@ -22014,13 +22518,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", steg ", ["number"]],
   "8d802467f2a7f93b": "Visa agenternas användning?",
-  "7722abfa18e471c0": "Tcode-Plus läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+  "7722abfa18e471c0": "TPlus Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "d0eb90f0a42166b7": "Tillåt inte",
   "c23c1f8ee3808edb": "Tillåt",
   "bdce0ad68690fdc1": "Läser sessionshistoriken och inloggningen för att koppla gränserna till ditt konto och fråga Anthropic om dina återställningskrediter.",
   "693a46777fff9c2c": "Läser användningsdatabasen och Go-nyckeln för att fråga OpenCode om dina Go-gränser.",
   "642b2fc0473884a4": "Läser konversationshistoriken och inloggningen för att fråga Google om dina gränser.",
-  "c28218a21b0c1bc4": "Frågar Grok Build om kontots användning med API-nyckeln du gav Tcode-Plus.",
+  "c28218a21b0c1bc4": "Frågar Grok Build om kontots användning med API-nyckeln du gav TPlus Code.",
   "dd05e52097323d6a": "Läser sessionshistoriken.",
   "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
   "5c8b7faca2aff2b3": "I takt med fönstret",
@@ -22092,7 +22596,7 @@
     }
   ],
   "8bd6f07136317c8f": "Ingen leverantör i de valda miljöerna rapporterar abonnemangsgränser.",
-  "2bebb2c9c65ced7b": "Tcode-Plus kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
+  "2bebb2c9c65ced7b": "TPlus Code kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
   "d57eef71f53204b9": "Kostnad",
   "794c799ae95f95cd": "Utan pris",
   "f22f04439026c7a9": "Token",
@@ -22929,7 +23433,7 @@
       "i": 2,
       "v": "v"
     },
-    ", Tcode-Plus ",
+    ", TPlus Code ",
     {
       "i": 3,
       "v": "v"
@@ -22968,9 +23472,9 @@
   "b71568956ab7ff02": ["Fäst ", ["label"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
-  "2c0262f6931c8c4d": ["Tcode-Plus på ", ["host"], " tog inte emot den här enhetens inloggning"],
+  "2c0262f6931c8c4d": ["TPlus Code på ", ["host"], " tog inte emot den här enhetens inloggning"],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
-  "133b5b6c6db541b9": ["Tcode-Plus på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
+  "133b5b6c6db541b9": ["TPlus Code på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
   "f121312ffb55e385": [
     "Den här enhetens session på ",
@@ -23024,7 +23528,7 @@
     " som ger de behörigheter som behövs."
   ],
   "a424fe10a4cfed9d": [
-    "Tcode-Plus på ",
+    "TPlus Code på ",
     ["host"],
     " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
   ],
@@ -23182,7 +23686,7 @@
   "a7ed9f047a895afc": "Hoppa över kodblock vid uppläsning",
   "c4bc14284dfb850e": "Förhandsvisning",
   "327315889483ee44": "Spelar upp ett kort exempel med den valda talleverantören.",
-  "184c28e16922152d": "Det här är Tcode-Plus. Agentens svar är redo att läsas upp.",
+  "184c28e16922152d": "Det här är TPlus Code. Agentens svar är redo att läsas upp.",
   "95be9183d2878d55": "Stoppa förhandsvisningen",
   "92d17671e6a4dff8": "Spela upp förhandsvisning",
   "3b7e02db063aee0c": [
@@ -23214,7 +23718,7 @@
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
   "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
-  "19ec7f443ee94399": "Uppdatera Tcode-Plus i den här miljön för att parkoppla direkt.",
+  "19ec7f443ee94399": "Uppdatera TPlus Code i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": ["Miljön kunde inte utfärda en parkopplingskod: ", ["cause"]],
   "fdf05ae83a79abfe": "Den här miljön är inte längre sparad.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
@@ -23348,8 +23852,8 @@
   "36f90da0385c22bf": ["Ansluter till ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " har inte godkänt den här enheten än."],
   "9a0dec0467a9d35e": ["Kunde inte ansluta till ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " är inte online i Tcode-Plus."],
-  "8b02d3cdb4d6ac64": "Starta Tcode-Plus där och återanslut sedan för att länka utan parkopplingskod.",
+  "308d0f4d21435be5": [["target"], " är inte online i TPlus Code."],
+  "8b02d3cdb4d6ac64": "Starta TPlus Code där och återanslut sedan för att länka utan parkopplingskod.",
   "fa895ba7c209a3e5": [
     "Din session på ",
     {
@@ -23413,7 +23917,7 @@
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "bfd4ecb7c3b3287e": "Öppna nedladdningssidan",
-  "f463760dbdf1e4fa": ["Uppdatera Tcode-Plus till ", ["version"], " manuellt på den här datorn."],
+  "f463760dbdf1e4fa": ["Uppdatera TPlus Code till ", ["version"], " manuellt på den här datorn."],
   "280f5129804c69ed": [["label"], " (valfritt)"],
   "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "3b2d9ef9d4799c03": "Öppna trådar",
@@ -23566,12 +24070,25 @@
     ]
   ],
   "c9dfe145a351c5d0": "Hemskärmswidget",
-  "f50e3d0a2b067ba7": "Hemskärmswidgetar stöds inte på den här plattformen. Nästa version av Tcode-Plus-appen för telefonen kan lägga till den här widgeten.",
+  "f50e3d0a2b067ba7": "Hemskärmswidgetar stöds inte på den här plattformen. Nästa version av TPlus Code-appen för telefonen kan lägga till den här widgeten.",
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23595,11 +24112,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

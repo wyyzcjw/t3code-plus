@@ -1,6 +1,419 @@
 {
+  "693ea2b78c273b2a": "Zainstalowana",
+  "8dcb6743dc763353": "Najnowsza",
+  "457377948253d53f": "Błąd sprawdzania wersji",
+  "101b90ab48df7212": "Attach files, threads, or context",
+  "381257a452cd37a6": "Attachments menu",
+  "7c8a99810c58391e": "Open file",
+  "20a5276333d82975": "Pull Request",
+  "dd229ea5a5a19c23": "Open PR",
+  "917ac656b79a6303": "Local files & images",
+  "8c24e4e557126f04": "Attach code, docs, or screenshots from computer",
+  "b2f5215efdd3001e": "Attach all files from a directory",
+  "509a461bc24d0107": "Attachments",
+  "130bfebf7b9bb95b": "Browser tab",
+  "644be91396b8333e": "Open tabs",
+  "82a3df936f84a7e2": "Workspace files",
+  "edb9a18f0af4a5f9": "Pull Requests",
+  "4fc681996b45aa82": "Environments",
+  "1aca617d7bf65114": "Remote",
+  "4b9ad59e6ad0acc6": "Skills & plugins",
+  "dd83c08a92325daf": "Attach skill to this message",
+  "9052ccf4ed81fff7": "Recent threads",
+  "8b2e097c0d628c8a": "Side chat",
+  "caec82e109ca3484": "Thread",
+  "229b4ebf71c25dcc": "Search files, tabs, PRs, threads, or skills...",
+  "ce46dad2328d08a3": "Loading workspace files...",
+  "283eb170e84759fb": "Attached",
+  "5d7b1f80c7237533": "No matching files, threads, PRs, or skills",
+  "38f55a055287ff08": "↑↓ Select · Enter Attach · Shift+Enter Keep open · Esc Close",
+  "4a478a1e77a2df34": ["Switch to ", ["mode"], "?"],
+  "96679780fe2b832c": "Switch permissions?",
+  "f43013daa6ba6b91": [
+    "Permissions: ",
+    ["mode"],
+    " (your default for new threads). ",
+    ["description"]
+  ],
+  "8d410de444730858": "How should actions be approved?",
+  "5474603cad54e7d0": "Ultrafast",
+  "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
+  "4941e2f0833d151b": "Switch",
+  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
+  "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
+  "2bba8490579e4c32": "Choose model",
+  "814aeb3be245e800": "Locked",
+  "1a72bbbe42a2aaa1": "Wymaga logowania",
+  "2b2a670d42a82cb0": "Wyłączone",
+  "2ad613a74f345962": ["Nie udało się włączyć ", ["server"]],
+  "f2e939f68d8fbbfb": ["Nie udało się wyłączyć ", ["server"]],
+  "759b3c919c2c8398": ["Przełącz ", ["server"]],
+  "329a8a0418d0e479": [["count"], " wymaga logowania"],
+  "26b34c03a151fb1f": [["count"], " nieosiągalny"],
+  "aca65c58e0097e90": "Konektory",
+  "3ca39af6a988ab8c": "Odśwież konektory",
+  "d078c1ffc2f0e313": "Konektory",
+  "3e38a1728bc3bed7": "Rozumowanie",
+  "423f75e76fff026a": "Aktywny kontekst",
+  "33ca2955ef490a23": "Wolne miejsce",
+  "a66d8ebf89556d52": "Nie udało się skompaktować sesji",
+  "97127f0f9abad30b": "Kompaktowanie kontekstu sesji",
+  "de7f446026fe37da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " umiejętność"],
+        "other": [["count"], " umiejętności"]
+      }
+    ]
+  ],
+  "5a35794ecaa8c27c": "Wywołania narzędzi",
+  "b3cb58409ab93c69": "Dostępne umiejętności",
+  "58ddcec98af64dff": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "do autokompaktowania"
+  ],
+  "9d8ddf85cfcf72ef": "Dostępne ręczne kompaktowanie",
+  "685cad667b308110": "Kompaktuj sesję",
+  "1f4235c03fcdb4db": "Ostrzeżenia o zastoju",
+  "0b426e02c82fd10d": "Powiadom o możliwym oczekiwaniu na dane bez zatrzymywania polecenia.",
+  "f83e6addddd48fb1": "Pytania na telefonie",
+  "dd87da9b5b02cce7": "Zachowaj zaznaczenia i dodatkowe uwagi razem.",
+  "233ae22e5ec276a3": "Tryb niskiego zużycia energii iOS",
+  "7567f3fec5f85e61": "Ogranicz efekty szkła i ruch w trybie oszczędzania energii.",
+  "727f86d3ae1f5ab5": "Organizacja czatów",
+  "0e20ad9f5f77d9ad": "Grupuj i sortuj czaty na telefonie.",
+  "5f63917ef544ed5f": "Wersje CLI agentów",
+  "c733d39aea2b733f": "Pokaż wersje zainstalowane i najnowsze na tym komputerze.",
+  "94b3c538c16f9c41": "Historia obciążenia",
+  "fc04f43b6a20086f": "Rozwiń, aby porównać użycie procesora, pamięci i dysku.",
+  "e28e119a06d76ca7": "Zunifikowane środowiska mobilne",
+  "f48f5c8d035c0e15": "Łączy maszyny mobilne w jedną sortowalną listę z widokiem mapy połączeń.",
+  "aaf23d31dd39e3bb": "Odzyskiwanie po blokadzie zasad i bezpieczne odpytywanie limitów",
+  "8e05154826d5f875": "Wznawiaj tury oznaczone przez zasady bezpieczeństwa na innym modelu i ustawiaj interwał Antigravity.",
+  "a14f878747821503": "Bezpieczne czyszczenie worktree i filtr decyzji",
+  "734fd154d0a0408d": "Sprawdza niezacommitowane zmiany i aktywne sesje przed usunięciem wątku worktree oraz filtruje czaty wymagające decyzji.",
+  "ade803e61f8632ec": "Pomiń notatkę o kontekście nadawcy",
+  "35541a9632ae2625": "Pomija dodawanie metadanych [User sent this message from ...] na początku promptów.",
+  "76db19ce7d6e1dc4": "Polecenie może oczekiwać na dane.",
+  "c86ca00f0a4a898b": "Brak wyniku przez trzy minuty. Zadanie może nadal działać.",
+  "2a0f3a6da283f667": "Czekaj dalej",
+  "5b50252c3397a00a": "Zatrzymaj i przygotuj ponowienie",
+  "6ee801afff4a592c": "Zatrzymaj turę",
+  "16b76098ba1dd453": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["read ", ["count"], " time"],
+        "other": ["read ", ["count"], " times"]
+      }
+    ]
+  ],
+  "52357214d09dfdfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["edited ", ["count"], " time"],
+        "other": ["edited ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
+  "29512b490af4a6da": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed this turn"],
+        "other": [["count"], " files changed this turn"]
+      }
+    ]
+  ],
+  "c16ceb101dca768d": ["Open diff for ", ["path"]],
+  "700eeffdd8ca12b3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["and ", ["count"], " more file"],
+        "other": ["and ", ["count"], " more files"]
+      }
+    ]
+  ],
+  "cb73df1c43aaaf6b": ["Notatka konta dla ", ["name"]],
+  "1f089b88d8447eb6": ["Przesuń ", ["provider"], " w górę"],
+  "224edbc635c7b80f": ["Przesuń ", ["provider"], " w dół"],
+  "7922912a9d636ede": ["Zarządzaj kontami i oknami limitów ", ["provider"]],
+  "b02e4c2247fa9604": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ukryta karta dostawcy"],
+        "other": [["count"], " ukrytych kart dostawców"]
+      }
+    ]
+  ],
+  "bc11a91889e42f1c": ["Pokaż kartę ", ["provider"]],
+  "23b96d90f1c99c6a": "Przesuń konto w górę",
+  "ba854b1d0ed19654": "Przesuń konto w dół",
+  "fd23483cf00d0208": ["Pokaż konto ", ["name"]],
+  "b389ecdde85ab756": ["Pokaż okno limitu ", ["window"]],
+  "67dad1c337e181f0": "Notatka",
+  "9f90d63bcad3e2a7": "Zarządzaj",
+  "0cfc803d81a5f716": "Ukryj odfiltrowane",
+  "fa5dc8cc1025c9fd": "Pokaż ukryte",
+  "3492c705b7857371": "Przywróć wszystko",
+  "48117dcad80e0c06": "Dostosuj notatki kont, kolejność wyświetlania i widoczne okna limitów na wszystkich urządzeniach.",
+  "c36c0eaf091357a2": "Pokaż kartę dostawcy na stronie limitów",
+  "5e6950e0fee890cc": "Okna limitów",
+  "349a6d0332cb4059": "Resetuj dostawcę",
+  "d6b78e759a045250": "Short",
+  "c367639daf6e26ef": "Long",
+  "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
+  "8434ce806f28ce78": [["provider"], " · Live quota"],
+  "e82abe68d3cab419": "Live quota",
+  "8c0b7424aa60817a": "View full usage",
+  "3b5317146e63e24a": "Quota",
+  "102c62100d14c20e": [
+    ["provider"],
+    " · ",
+    ["pool"],
+    " ",
+    ["pct"],
+    "% remaining, hover for quota details"
+  ],
+  "2bc88a689772526f": [["pool"], " ", ["pct"], "% remaining, hover for quota details"],
+  "72049a630e032141": "View all quotas",
+  "43a7ebaa74517ad0": "Not reported by current provider",
+  "7b6cdd7023acb6bb": "Average model output speed for the active turn (excludes TTFT and tool waits)",
+  "329ff58712056a20": "Average model output speed for the latest completed turn (excludes TTFT and tool waits)",
+  "621877d2d00c2e9f": [["count"], " turns"],
+  "5b38c90a04220bc7": [["count"], " steps"],
+  "c870ab97ab84c4c3": "Turns & steps",
+  "5d34ce2f08984a69": "Live output rate",
+  "b27f2c7f9d3bc9d9": "Last turn output rate",
+  "0899e92869f142b6": "Total tokens",
+  "0ee87dc1e3fcc53e": "Avg cache hit",
+  "379b2591198d6f7a": "Context & stats",
+  "a339964b597abf72": "Context used",
+  "1fb972d0cb05caab": [["used"], " / ", ["max"], " tokens"],
+  "0e01074cc43f8d7d": "Estimated cost",
+  "370c8068120603d2": "Last cache hit",
+  "84173d68900b5a55": "Messages",
+  "d85063b951d1352c": "Auto-compact",
+  "3e2226c17194abb3": [["threshold"], " (", ["left"], " left)"],
+  "8783fd8b539611d5": [["threshold"], " (reached)"],
+  "d909e6fa48a76946": "Last turn",
+  "eae138a96f4d759c": "Turn duration",
+  "c76b30341f69d1a5": "Input / output",
+  "8f1b491761aa1b40": "Token details",
+  "c7544b1b91c150cf": "Used",
+  "86a643ed8bff610a": "Reasoning output",
+  "f07cb2e9ca17a033": "Limit / remaining",
+  "517bdc3c3b458828": [["speed"], " tok/s"],
+  "fd083c79c314391b": ["Context ", ["summary"], ", ", ["speed"], ", hover for details"],
+  "2b5f99342409feed": ["Context ", ["summary"], ", hover for details"],
+  "333af58f186d1abe": [["speed"], ", hover for details"],
+  "be848af7cc508e04": [["used"], " / ", ["total"]],
+  "079123e631586870": ["Powtórz poniższe polecenie bez pytań interaktywnych.\n", ["command"]],
+  "df59607ab19ac969": "Przełącz na wykres liniowy",
+  "edcbf1aa6e1b5d51": "Przełącz na wykres słupkowy",
+  "f38b1cb6ba4d29bc": "Kliknij, aby pokazać linię",
+  "ca162251b348ef26": "Kliknij, aby pokazać słupki",
+  "4f037b9505007be4": "Wypełniaj kolumnami",
+  "eea9d78e9bdec0ff": "Wypełniaj wierszami",
+  "fe33b0ad948d799c": "Kliknij, aby wypełniać kolumnami",
+  "6dd4b3377c43a1ec": "Kliknij, aby wypełniać wierszami",
+  "898eb01e86332cab": "Obciążenie",
+  "29675f639b4e4a49": "Ostatnie 5 min",
+  "84abaaf04253aea5": "Zadania czekają na procesor lub dysk, co spowalnia agentów.",
+  "70e34369b5e68637": ["Średnie obciążenie ", ["load"]],
+  "cbc1ddf4f13a96c7": "Synchronizuj szkice tekstowe",
+  "92b83daa9734a993": "Udostępniaj niewysłany tekst tego samego wątku urządzeniom połączonym z tym komputerem. Załączniki pozostają lokalne.",
+  "bd7a3f2db6a4933c": "Filtr komputerów",
+  "c33fbb6580d1d056": "Klikaj z Shift, aby wybrać kilka komputerów. Przeciągaj, aby je uporządkować.",
+  "d30f4cfc06e405d1": "System tray",
+  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
+  "bdec1421e8e57926": "Close to tray",
+  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
+  "7338cb91e3289873": "Notify on completion",
+  "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
+  "ef6a2d9867d2864e": "Files explorer",
+  "6a6ae4e7c71e74e6": "All changes, changed and all files in layers; click to preview, double-click to keep.",
+  "101944c808df945e": "Workspace launcher",
+  "19a96508d14a45a0": "New-tab search with one-key launch.",
+  "0b062f15e1fe341c": "Floating panels",
+  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows.",
+  "361c49f8474b4b59": "Sidebar search",
+  "7d667f7680ca4d59": "Persistent sidebar search with recent searches.",
+  "93574b34e7f02d4b": "Cytuj zaznaczenie",
+  "2e9cb2a1553880f0": "Cytuj zaznaczenie tutaj lub na czacie bocznym.",
+  "d98fec42453687a4": "Grupuj czaty boczne",
+  "3a5e1e85e3540a6c": "Pokaż aktywne i nieprzeczytane czaty w drzewie i zwiń przeczytane.",
+  "832ced4e6fe9bff5": "Timeline folding",
+  "a34aa6f31c20317a": "Folds repeated reads and writes of the same file, with a per-turn file-change card.",
+  "d33b544152ae587f": "Dodaj do czatu bocznego",
+  "02eb14790e53086b": "Dodaj zaznaczenie do otwartego czatu bocznego",
+  "fbaa5530655f7c3d": "Zapytaj o zaznaczenie w nowym czacie bocznym",
+  "5ab8f4d36fa864ed": "Zadanie agenta nadal trwa i zostanie zatrzymane.",
+  "f90ab3275e5ea0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " niezacommitowany plik"],
+        "other": [["count"], " niezacommitowanych plików"]
+      }
+    ]
+  ],
+  "5c6c930efacc6d44": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " niescalony commit"],
+        "other": [["count"], " niescalonych commitów"]
+      }
+    ]
+  ],
+  "c2ba898134e2c16f": "Trwa operacja Git merge, rebase lub cherry-pick.",
+  "3a3ee42de829e90b": "Worktree znajduje się w stanie odłączonego HEAD.",
+  "a3db121111e1670c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " otwarty terminal"],
+        "other": [["count"], " otwartych terminali"]
+      }
+    ]
+  ],
+  "b1ac380f67a02a48": "Wykryto przed czyszczeniem:",
+  "144c36399c2bc6d0": "Filtruj według środowiska",
+  "a65ad03dda72be9a": "Wszystkie",
+  "71fd65e81fb1f93c": "New file. Jump to first change",
+  "4aedf95df40836f3": "Deleted file. Jump to first change",
+  "1d973c823fd26724": "Renamed file. Jump to first change",
+  "58499ab5cb4c4570": "Modified file. Jump to first change",
+  "28ce82667d0f4edc": "Keep file tab",
+  "454a6c31b68d4009": "File tab kept",
+  "88f59c13c96666b0": "Open all changes",
+  "da78facf6f32e306": "All changes",
+  "e2fb20ffcf133b45": "Changed files",
+  "5a708c8019a8ea99": "Loading changes…",
+  "d3e4789340b9d01b": "Could not load changes.",
+  "3814675262b9f265": "No matching changed files.",
+  "ed8641f5acb095e1": "No changed files.",
+  "75fe26f0ae06559e": "All files",
+  "82f3015507cadbe6": "Deleted file",
+  "1201361c3689bd9c": "This file no longer has changes.",
+  "0b888d488f6ed1cd": "File deleted. No text content to display.",
+  "40a888104c85723d": "This file has changes, but no text diff to display. Switch to Preview to view it.",
+  "a536a35943c3364f": "File view mode",
+  "eaeadc31fe3f2452": "Launch or jump to: surface, URL, or search",
+  "2207c7a6fa025fc4": ["Floating panel: ", ["title"]],
+  "0be22761480444e9": ["Move floating panel: ", ["title"]],
+  "80a1f617b97ad4ab": "Close floating panel and return to main panel",
+  "7067bb217d1d1bdf": "Swap chat and workspace sides (Alt+S)",
+  "61a8c4f539cc13d9": "Chat running",
+  "e640da892af875a4": "Chat waiting for you",
+  "97d725d89103e9a9": "Chat done",
+  "43b17134a8231d50": "Return to main chat",
+  "be7179ada7363b3f": "Hide inline diff",
+  "a4d8784a0ae99d72": "Show inline diff",
+  "4b63738dad213238": "Open in files explorer",
+  "86889c34ed812b7e": "Binary file changed.",
+  "7831755d9d55c1a2": "No recorded diff for this edit.",
+  "866f0e3d58140251": "The recorded diff was truncated for transport.",
+  "28faa4f07694a01c": "Large diff truncated here; open the diff panel for the full change.",
+  "16374afafb2e300b": "Wyłącz ulepszenie, aby przywrócić pierwotne działanie.",
+  "d764368f0faeeb7f": "Preset",
+  "0e40d93556e2d639": "Custom combination.",
+  "4223500fe222f30b": "Changing any switch marks the preset as custom. Vanilla turns everything off.",
+  "54ff0c9d830ad8cd": "Plus preset",
+  "b35f3e01cce70c76": "Reset",
+  "1e6f171a4a5cc2fd": "Restore Plus defaults",
+  "d5bf268bc0dc0fc1": "Back to the Full preset defaults. Restart-required items (telemetry) apply after restart.",
+  "cc44d16a4d9be075": "Restore defaults",
+  "b5777c07883f3c09": "Zapamiętaj sekcję ustawień",
+  "c944db4fa1e22b14": "Otwórz ostatnią sekcję ustawień na tym urządzeniu.",
+  "7ce6b9eebcacb011": "Wprowadzanie CJK",
+  "9ceae6bfe0cb2c61": "Rozpoznawaj @ po tekście chińskim, japońskim i koreańskim oraz pełnoszerokie skróty Markdown.",
+  "b8a69f450a3f81d3": "Composer enhancements",
+  "b4cd395f9d894c2b": "Attachment menu, persistent permissions, thinking-depth slider and speed tiers.",
+  "fceb86c1d89731b4": "Plus context menu",
+  "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
+  "b36b01172cff365e": "Persistent permissions",
+  "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
+  "4786cf258335d7e3": "Thinking-depth slider",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
+  "b33a6bdb4b4d4759": "Speed tiers",
+  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
+  "3806d09c128305a7": "Ultracode",
+  "429287282636bd2e": "Uses more of your quota while on.",
+  "19b02ae22421758c": "Usage data layer",
+  "565f0c5c98c10349": "Shared by E5 usage displays. Off hides all usage display and stops collection.",
+  "c2fce7ef099d906d": "Usage rings",
+  "18cc6d7401673326": "Bottom-bar quota and context rings, or off.",
+  "81b034426a937a5a": "Rings",
+  "9c8472dd435adfb1": "Powiększ tabelę",
+  "0de1725e6e5341ad": "Tabela",
+  "565ba264a2b146b7": "Inteligentne tabele",
+  "7c76defe483aff6d": "Dopasuj kolumny, powiększ szerokie tabele i dostosuj układ przy eksporcie PNG.",
+  "b5a76faf1172104c": "Układ nowego wątku",
+  "a69bfaabf06f7fef": "Zachowaj pole wiadomości na dole, a nad nim wybór komputera i projektu.",
+  "36fe3d8c45d02212": "New chat at bottom",
+  "d9d4088c70bcfab1": "Pin the new-chat entry to the bottom of the sidebar.",
+  "dbb9037afdecdce9": "Full",
+  "a7367de7f589c449": "Lite",
+  "89400e9a56163a01": "Theme only",
+  "68b6f891c0f5332f": "Vanilla",
+  "b33170f529f000d0": "Ten komputer",
+  "bc27e1fdb31811c8": "Server analytics",
+  "17a14cd4c92a4c3a": "Analytics record, flush and owner reporting are no-ops; no anonymous identity is read or generated, and no local account files are read.",
+  "c42dcdd4e0bbde1b": "Relay tracing",
+  "6d04ea2d21b1a5db": "Server and desktop relay tracing is off; clients learn this via relayTracingAllowed.",
+  "de84144740d98113": "Web trace export",
+  "c0aa8c487c3a6d32": "Browser traces are no longer exported to the server OTLP/Axiom channel.",
+  "fca2cbb8ae146e90": "Desktop blocking",
+  "1bad965b624c6d09": "The main process sets T3CODE_TELEMETRY_ENABLED=false and T3CODE_OTEL_SDK_DISABLED=true, and blocks posthog, ingest.t3.codes, axiom and clerk-telemetry domains.",
+  "ddcb477c280bb38d": "Settings status",
+  "e77206d97c11ded8": "This list is read-only; the switch applies as one group after restart.",
+  "d877a39446b6e64a": "Zasady bezpieczeństwa oznaczyły tę turę",
+  "6c5b2a42eb39060d": "Przełącz na inny model, aby kontynuować z ostatnim kontekstem, lub cofnij tylko oznaczoną turę bez zmiany plików roboczych.",
+  "ec2621cae801bf20": ["Nie udało się kontynuować na ", ["model"]],
+  "1a99e3b3e7b8bda4": "Nie udało się cofnąć oznaczonej tury",
+  "7b2bfc80864fbeca": "Przełączanie…",
+  "f664f34d34f81065": [
+    "Kontynuuj z ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "984835181a4edca7": "Cofanie…",
+  "1f908a2a65aae47a": "Cofnij oznaczoną turę",
+  "a959d634705a5dc5": "New chat",
+  "7b50568dcea631f1": ["New chat (", ["shortcut"], ")"],
+  "5673fc4f1f20a8fb": "No recent searches yet",
+  "e71f24fe1cc49ef4": ["Remove from recent searches: ", ["query"]],
   "f441204cf912dded": "Automatycznie rozwijaj listy zadań",
   "34d4e68a65c75bb7": "Pokazuj wszystkie kroki przy każdej aktualizacji zadań w rozmowie.",
+  "6199ba7baf975c6a": "Inline diff",
+  "20cea2efaca577a6": "Red/green syntax-highlighted diffs in the conversation, folded by default.",
   "a412efdadf33bfca": "Ten model obsługuje dźwięk. W ustawieniach głosu możesz włączyć oryginalne audio.",
   "86e2b95d33827ca8": "Ustawienia głosu",
   "fb3692e31c480e22": "Nagraj dźwięk",
@@ -25,10 +438,10 @@
   "ece7c59acc26a52f": "Rozwiązywanie delt",
   "72ff7998c0bc5796": "Checkout plików",
   "f999afca00c8768e": "Utknął",
-  "1c0b60942485e277": [["organization"], " zarządza aktualizacjami Tcode-Plus."],
+  "1c0b60942485e277": [["organization"], " zarządza aktualizacjami TPlus Code."],
   "3790963245580be2": [
     ["organization"],
-    " zarządza aktualizacjami Tcode-Plus. Instalować można tylko wersje stabilne."
+    " zarządza aktualizacjami TPlus Code. Instalować można tylko wersje stabilne."
   ],
   "78f24f0bffc911e5": [["organization"], " ogranicza wątki do trybu Nadzorowany."],
   "3d01047596ba4f86": [
@@ -68,7 +481,7 @@
     ["providers"],
     ". W przypadku ",
     ["openCode"],
-    " zmiany zaczną obowiązywać przy następnym uruchomieniu serwera przez Tcode-Plus. W testach Codex przerwy skróciły się z 7–8 sekund do około 20 ms. Codex wymaga zdalnej kompakcji v2 i stosuje zmiany od następnej tury."
+    " zmiany zaczną obowiązywać przy następnym uruchomieniu serwera przez TPlus Code. W testach Codex przerwy skróciły się z 7–8 sekund do około 20 ms. Codex wymaga zdalnej kompakcji v2 i stosuje zmiany od następnej tury."
   ],
   "5d32a2f2dc3fa825": "Użyj domyślnej",
   "9166fb07e13f1ba7": "Gdy wrócisz",
@@ -77,7 +490,7 @@
   "173fdc5b4643db9d": "Nie zainstalowano na tym komputerze.",
   "844111bf06abda7b": "Potrzebuje dostępu do Pęku kluczy, aby odczytać swoje pliki cookie.",
   "5200d1e06ba2b6af": "Brak klucza szyfrowania w Twoim Pęku kluczy. Zaloguj się raz w tej przeglądarce, a następnie spróbuj ponownie.",
-  "5ca851d41763ed6e": "Nadaj Tcode-Plus pełny dostęp do dysku w Ustawienia systemowe → Prywatność i ochrona, a następnie spróbuj ponownie.",
+  "5ca851d41763ed6e": "Nadaj TPlus Code pełny dostęp do dysku w Ustawienia systemowe → Prywatność i ochrona, a następnie spróbuj ponownie.",
   "0014fd338f658c7e": "Najpierw zamknij przeglądarkę, aby można było odczytać jej bazę plików cookie.",
   "a9c9b92f663fa340": "Import z tej przeglądarki nie jest możliwy na tej platformie.",
   "d8429a8868b599d8": "Nie udało się uzyskać dostępu do systemowego pęku kluczy. Upewnij się, że pęk kluczy pulpitu działa i jest odblokowany, a następnie spróbuj ponownie.",
@@ -239,11 +652,11 @@
   "883d489d2c10e9c0": ["Zaakceptowano dla ", ["machine"]],
   "9438f05ee269d191": "Odrzucono",
   "d507ee6caf81d7fd": "Zamknięto",
-  "127f416f5b8ac336": "macOS może wliczać pamięć lokalnych agentów i ich narzędzi do pamięci używanej przez Tcode-Plus.",
+  "127f416f5b8ac336": "macOS może wliczać pamięć lokalnych agentów i ich narzędzi do pamięci używanej przez TPlus Code.",
   "0720c6a62e83b5b4": [
     "Lokalni agenci i ich narzędzia używają około ",
     ["usage"],
-    ". macOS może wliczać tę pamięć do zużycia Tcode-Plus."
+    ". macOS może wliczać tę pamięć do zużycia TPlus Code."
   ],
   "cd1f04ec5213bc69": ["zamknął to jako ", ["reason"]],
   "37e7b53aa3d58048": "zamknął to",
@@ -3390,22 +3803,22 @@
     "."
   ],
   "c74f5d4944999841": [
-    "Ten klient wymaga nowszego serwera. Zaktualizuj Tcode-Plus na ",
+    "Ten klient wymaga nowszego serwera. Zaktualizuj TPlus Code na ",
     ["host"],
     ", aby się połączyć."
   ],
   "061db4286660c980": "To urządzenie jest offline",
   "7ada273df5553bca": "To urządzenie nadal ładuje logowanie T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " czeka na zatwierdzenie tego urządzenia"],
-  "48914c27b7c236c1": [["host"], " ma starszą wersję Tcode-Plus"],
+  "48914c27b7c236c1": [["host"], " ma starszą wersję TPlus Code"],
   "1264a8595d7f54c0": "Zegar tego urządzenia jest źle ustawiony",
   "7f1fbbeca06af652": [["host"], " nie jest powiązany z Twoim kontem T3 Connect"],
   "a74cb03733de05dd": "T3 Connect zwróciło błąd",
   "9cb566bb725d2984": ["Tunel hosta ", ["host"], " jest jeszcze konfigurowany"],
   "57dea97fc7fb406f": ["T3 Connect nie jest włączone na ", ["host"]],
   "ec84381209552a7a": ["Tunel hosta ", ["host"], " jest offline"],
-  "ff7dd3aab2eb7853": ["Tunel działa, ale Tcode-Plus na ", ["host"], " nie odpowiedział"],
-  "d5e292bd317ce0f5": ["Tcode-Plus na ", ["host"], " wysłał nieoczekiwaną odpowiedź"],
+  "ff7dd3aab2eb7853": ["Tunel działa, ale TPlus Code na ", ["host"], " nie odpowiedział"],
+  "d5e292bd317ce0f5": ["TPlus Code na ", ["host"], " wysłał nieoczekiwaną odpowiedź"],
   "1eaee247ae41504e": ["Adres tunelu hosta ", ["host"], " nie mógł zostać rozpoznany"],
   "e10f24b8aaffb6cc": ["Bezpieczne połączenie z tunelem hosta ", ["host"], " nie powiodło się"],
   "89afd6fd3f7e1da0": ["Tunel hosta ", ["host"], " odmówił połączenia"],
@@ -3415,16 +3828,16 @@
   "c987a6d0235cc6c4": "To urządzenie nie może połączyć się z T3 Connect",
   "8f820ec6dbabefd2": ["To urządzenie nie może połączyć się z tunelem hosta ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect nie mogło połączyć się z tunelem hosta ", ["host"]],
-  "51ae508ed80acee6": ["Tcode-Plus na ", ["host"], " nie zaakceptował tego urządzenia"],
-  "0bdc021cb93821d7": ["Tcode-Plus na ", ["host"], " nie odpowiedział"],
+  "51ae508ed80acee6": ["TPlus Code na ", ["host"], " nie zaakceptował tego urządzenia"],
+  "0bdc021cb93821d7": ["TPlus Code na ", ["host"], " nie odpowiedział"],
   "bb54c41bcdcd711b": [
     "Na ",
     ["host"],
     " sprawdź Ustawienia > Udostępnianie i dostęp albo uruchom `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Połącz to urządzenie z internetem. Tcode-Plus połączy się ponownie samodzielnie.",
-  "6c121f1343c70355": "Odczekaj chwilę. Tcode-Plus spróbuje ponownie samodzielnie.",
-  "50aa3d832d08ed63": "Jeśli nadal czeka, odśwież lub uruchom ponownie Tcode-Plus na tym urządzeniu.",
+  "b3fb340aca1c3cf1": "Połącz to urządzenie z internetem. TPlus Code połączy się ponownie samodzielnie.",
+  "6c121f1343c70355": "Odczekaj chwilę. TPlus Code spróbuje ponownie samodzielnie.",
+  "50aa3d832d08ed63": "Jeśli nadal czeka, odśwież lub uruchom ponownie TPlus Code na tym urządzeniu.",
   "d8acbd125d2486c5": [
     "Na urządzeniu już połączonym z ",
     ["host"],
@@ -3444,7 +3857,7 @@
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Zaktualizuj Tcode-Plus na ", ["host"], "."],
+  "2cdb53a074eaf3e2": ["Zaktualizuj TPlus Code na ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Włącz automatyczną datę i godzinę na tym urządzeniu oraz na ",
     ["host"],
@@ -3456,18 +3869,18 @@
     ["host"],
     " otwórz Ustawienia > Udostępnianie i dostęp i włącz T3 Connect."
   ],
-  "5aa542d96a0586e4": "Odczekaj minutę. Tcode-Plus spróbuje ponownie samodzielnie.",
-  "da20a85d67fc4a71": "Odczekaj kilka minut. Tcode-Plus spróbuje ponownie samodzielnie.",
+  "5aa542d96a0586e4": "Odczekaj minutę. TPlus Code spróbuje ponownie samodzielnie.",
+  "da20a85d67fc4a71": "Odczekaj kilka minut. TPlus Code spróbuje ponownie samodzielnie.",
   "e3f82d69d5f4af68": "Jeśli nadal się nie udaje, skopiuj diagnostykę i zgłoś to.",
-  "22c061bbf746d551": ["Upewnij się, że ", ["host"], " nie śpi i że działa na nim Tcode-Plus."],
+  "22c061bbf746d551": ["Upewnij się, że ", ["host"], " nie śpi i że działa na nim TPlus Code."],
   "39eb7a38b5f05efa": [
     "VPN lub węzeł wyjściowy Tailscale na ",
     ["host"],
     " może blokować tunel (port 7844). Wyłącz go lub zezwól na tunel."
   ],
-  "3819e28f9f4791d8": ["Otwórz lub uruchom ponownie Tcode-Plus na ", ["host"], "."],
+  "3819e28f9f4791d8": ["Otwórz lub uruchom ponownie TPlus Code na ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Upewnij się, że ", ["host"], " nie śpi i jest online."],
-  "66be29976146fa46": "Uruchom ponownie Tcode-Plus na tym urządzeniu.",
+  "66be29976146fa46": "Uruchom ponownie TPlus Code na tym urządzeniu.",
   "a06bdd94d9a766d7": [
     "Jeśli nadal się nie udaje, usuń ",
     ["host"],
@@ -3485,11 +3898,11 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Upewnij się, że na ", ["host"], " działa Tcode-Plus."],
+  "af6e26f55b8534f4": ["Upewnij się, że na ", ["host"], " działa TPlus Code."],
   "908211dc25baaa25": "Spróbuj ponownie. Jeśli nadal się nie udaje, skopiuj diagnostykę.",
   "d794ec1b0592d85a": "To urządzenie",
   "febd60fc49e52e52": ["Tunel ", ["host"]],
-  "77cf0dd437e97fc8": ["Tcode-Plus na ", ["host"]],
+  "77cf0dd437e97fc8": ["TPlus Code na ", ["host"]],
   "19525502f7f9d83d": "Przyczyna",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Próby",
@@ -3504,7 +3917,7 @@
   "f5ab5f07f6647836": ["Profil połączenia ", ["connectionId"], " jest niedostępny."],
   "1b71a62f4551088c": ["Poświadczenie połączenia ", ["connectionId"], " jest niedostępne."],
   "14c3786a3f156c23": [
-    "Ten adres prowadzi teraz do innej instalacji Tcode-Plus (",
+    "Ten adres prowadzi teraz do innej instalacji TPlus Code (",
     ["actual"],
     ", nie ",
     ["expected"],
@@ -3533,7 +3946,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["Tcode-Plus na ", ["host"], " był zbyt zajęty, by odpowiedzieć."],
+  "c8b5aa11f271a13f": ["TPlus Code na ", ["host"], " był zbyt zajęty, by odpowiedzieć."],
   "8abbb805af80b2a5": "Dane parowania są nieprawidłowe.",
   "f0d1a3ad1f6a872f": [
     "Ten adres prowadzi do ",
@@ -3544,11 +3957,11 @@
   "78b74c9039fcde9a": "Edytować można tylko środowiska z zapisanym tokenem bearer.",
   "3aebd53b885b54da": "Zapisane poświadczenie bearer jest niedostępne.",
   "b621c5f18bf15dbe": [
-    "Zaktualizuj Tcode-Plus na ",
+    "Zaktualizuj TPlus Code na ",
     ["host"],
     " ręcznie; nie może zaktualizować się samodzielnie."
   ],
-  "eb5348123c451d7e": [["host"], " nie wrócił na zgodną wersję Tcode-Plus."],
+  "eb5348123c451d7e": [["host"], " nie wrócił na zgodną wersję TPlus Code."],
   "967e098b5f1cd486": "Dostępne",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Łączenie...",
@@ -3690,7 +4103,7 @@
   "95690dfe04bff138": ["Relay napotkało błąd wewnętrzny (", ["reason"], ")."],
   "451052f59781a678": "Relay przekroczyło limit czasu, zanim zakończyło żądanie (HTTP 504). Spróbuj ponownie za kilka minut. Jeśli nadal się nie udaje, skopiuj Trace ID podczas zgłaszania.",
   "cd1b7f7fe4209f60": ["Relay zwróciło nieoczekiwany HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Było offline przez dłuższy czas, więc jego tunel T3 Connect został usunięty. Uruchom Tcode-Plus na tym komputerze i zaktualizuj go do najnowszej wersji, aby połączyć się ponownie.",
+  "9aaa21da01497d8d": "Było offline przez dłuższy czas, więc jego tunel T3 Connect został usunięty. Uruchom TPlus Code na tym komputerze i zaktualizuj go do najnowszej wersji, aby połączyć się ponownie.",
   "2047a3b7ca77f365": "Nie udało się załadować klucza dowodu DPoP relay.",
   "9516251633488486": "Wymiana tokena dostępu DPoP relay przekroczyła limit czasu.",
   "1860144bdea16f13": "Wyświetlanie listy środowisk relay przekroczyło limit czasu.",
@@ -4094,12 +4507,12 @@
   "94e485621988ab44": ["Ścieżka: ", ["path"]],
   "ff56417bdb195448": ["Środowisko: ", ["environment"]],
   "d4c2ae84e841347e": ["To usuwa ", ["count"], " zgrupowanych wpisów projektów."],
-  "883dcb0264d65bf1": "Te wątki i wszystkie zarchiwizowane wątki zostaną usunięte z Tcode-Plus. Sesje dostawców są zachowywane.",
-  "f8991a490732b907": "Wszystkie zarchiwizowane wątki zostaną usunięte z Tcode-Plus. Sesje dostawców są zachowywane.",
+  "883dcb0264d65bf1": "Te wątki i wszystkie zarchiwizowane wątki zostaną usunięte z TPlus Code. Sesje dostawców są zachowywane.",
+  "f8991a490732b907": "Wszystkie zarchiwizowane wątki zostaną usunięte z TPlus Code. Sesje dostawców są zachowywane.",
   "bebcd316dae945d9": "To usuwa tylko wpisy projektów, nie pliki na dysku.",
   "35dbd4fa0d95b57e": "Inne wpisy w tym zgrupowanym projekcie pozostają nietknięte.",
   "0e54bead1984a4c7": "Tego działania nie można cofnąć.",
-  "fc2ffe5f298d89fa": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę lub zamknij i otwórz ponownie Tcode-Plus.",
+  "fc2ffe5f298d89fa": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę lub zamknij i otwórz ponownie TPlus Code.",
   "f35ed412353e4761": "Środowisko nie odpowiedziało na żądanie PR.",
   "fbd8f6c6e68baa18": "Środowisko zostało usunięte.",
   "d08ccb18ce9f350f": "Połączenie HTTP ze środowiskiem nie jest gotowe.",
@@ -4161,7 +4574,7 @@
     "."
   ],
   "bea831d808c58a30": "Aktualizacja serwera nie powiodła się:",
-  "806f44c2bf6a1aa6": "Narzędzia Tcode-Plus",
+  "806f44c2bf6a1aa6": "Narzędzia TPlus Code",
   "4794fd5ae2302a97": ["Zawsze dozwolone: ", ["count"]],
   "7d58eea9b7b3617b": "Nie udało się zsynchronizować danych środowiska.",
   "1f18ce565b54190e": [
@@ -4378,7 +4791,7 @@
   "86fd5e56fce46f08": "Skonfigurowany hook",
   "983f531acc51c3c2": "Dlaczego dostaję to pytanie?",
   "2f74dfe54d8347e3": "Pełny dostęp pomija zatwierdzenia, ale reguła pytania we własnych ustawieniach agenta pasuje do tej akcji, więc nadal pyta. Usuń lub zawęź tę regułę, aby te monity zniknęły.",
-  "ec72bcb7a2beb08b": "Pełny dostęp pomija zatwierdzenia, ale agent nadal zatrzymuje się na kilka własnych sprawdzeń bezpieczeństwa, których żadne ustawienie nie może pominąć, na przykład usunięcie, którego ścieżki nie może zweryfikować. Tcode-Plus nie może ich wyłączyć, więc sprawdź żądanie i zatwierdź je, jeśli jest takie, jakiego się spodziewasz.",
+  "ec72bcb7a2beb08b": "Pełny dostęp pomija zatwierdzenia, ale agent nadal zatrzymuje się na kilka własnych sprawdzeń bezpieczeństwa, których żadne ustawienie nie może pominąć, na przykład usunięcie, którego ścieżki nie może zweryfikować. TPlus Code nie może ich wyłączyć, więc sprawdź żądanie i zatwierdź je, jeśli jest takie, jakiego się spodziewasz.",
   "1c7d050a23500052": [
     [
       "count",
@@ -6479,12 +6892,12 @@
   "1d532ae8b2574e59": [
     "Ten prompt jest dłuższy niż ",
     ["maxLength"],
-    " znaków, więc Tcode-Plus go nie otworzył."
+    " znaków, więc TPlus Code go nie otworzył."
   ],
-  "6c259b0d84925fb1": "Ten prompt zawierał tylko ukryte znaki, więc może być złośliwy. Tcode-Plus go nie otworzył.",
-  "5ce2e1997e265e92": "Ten link wskazuje pull request, którego Tcode-Plus nie może odczytać.",
+  "6c259b0d84925fb1": "Ten prompt zawierał tylko ukryte znaki, więc może być złośliwy. TPlus Code go nie otworzył.",
+  "5ce2e1997e265e92": "Ten link wskazuje pull request, którego TPlus Code nie może odczytać.",
   "7e2a2a42f64ae9aa": "Ten link nie ma promptu.",
-  "a1c2c8fb58478ef7": "Ten link wskazuje repozytorium, którego Tcode-Plus nie może odczytać.",
+  "a1c2c8fb58478ef7": "Ten link wskazuje repozytorium, którego TPlus Code nie może odczytać.",
   "f6dd82054d2c8b75": [
     "Po zatrzymaniu ",
     ["environment"],
@@ -6974,7 +7387,7 @@
   "6d29eb163aa86dc7": ["Wygasa za ", ["duration"]],
   "33097b99f6ffff3b": "Plik jest niedostępny na tym komputerze.",
   "5e082ee6394012c0": "Nie można przeciągnąć pliku",
-  "e053282fe38fdc95": "Niezgodność wersji. Zsynchronizuj klienta i serwer do tej samej wersji Tcode-Plus.",
+  "e053282fe38fdc95": "Niezgodność wersji. Zsynchronizuj klienta i serwer do tej samej wersji TPlus Code.",
   "5a9071da109c45cb": "Ten plik motywu nie jest prawidłowym formatem JSON.",
   "891e0ec4c7b45484": "Motyw VS Code",
   "a7bcc4ed3e4e3383": "Ten motyw VS Code nie ma koloru \"editor.background\", więc nie ma z czego zbudować palety.",
@@ -7050,7 +7463,7 @@
   "3f9563182b529c14": "Nie udało się podpisać dowodu DPoP.",
   "ff1dd4ea3170126c": "Nie udało się sprawdzić dostępności klienta relay.",
   "a70625f38285bc8f": [
-    "Tcode-Plus nie może automatycznie zainstalować klienta relay na ",
+    "TPlus Code nie może automatycznie zainstalować klienta relay na ",
     ["platform"],
     "-",
     ["arch"],
@@ -7375,7 +7788,7 @@
   "a3bf0c85c10be78d": "Czaty boczne nie mogą uruchamiać czatów bocznych.",
   "809d0e3585ae77f9": "Wątki subagentów nie mogą uruchamiać czatów bocznych.",
   "2bf8fbd744403f7e": "Czaty boczne nie są jeszcze gotowe. Spróbuj ponownie za chwilę.",
-  "d8eefaa63f4e7c6d": "Zaktualizuj serwer Tcode-Plus tego środowiska, aby korzystać z czatów bocznych.",
+  "d8eefaa63f4e7c6d": "Zaktualizuj serwer TPlus Code tego środowiska, aby korzystać z czatów bocznych.",
   "7ce4baaec52762dd": "Wróć do głównego okna, aby uruchomić czat boczny.",
   "04c97ae61f290b83": "Czaty boczne uruchamiają się po pierwszej wiadomości.",
   "48b6684ebd5e0190": "Dostępne po skonfigurowaniu worktree wątku.",
@@ -7444,7 +7857,7 @@
   "7ad1ff3a368cfe88": "Nowy wątek w...",
   "571ffaa4bc0b1432": "Nowy wątek bez projektu",
   "9a9813c9ac981d18": "Klasyfikuj zgłoszenie",
-  "e11e974339bb75ad": "Agent bada problem z Tcode-Plus i pomaga utworzyć zgłoszenie",
+  "e11e974339bb75ad": "Agent bada problem z TPlus Code i pomaga utworzyć zgłoszenie",
   "f6386ab1adfc0f0a": "Znajdź w bieżącym wątku",
   "0a11016604287688": "Znajdź na stronie w przeglądarce",
   "1e4799a24780496c": "Skopiuj link do promptu",
@@ -7461,7 +7874,7 @@
   "5e80a98bcdfca4b7": "Otwórz folder WSL",
   "62b66356b58cb841": "Otwórz pull requesty",
   "6e63446be265174c": "Otwórz zgłoszenia",
-  "c239ef746faef305": "Użyj Tcode-Plus w innej aplikacji (MCP)",
+  "c239ef746faef305": "Użyj TPlus Code w innej aplikacji (MCP)",
   "c4a57796810f295b": "Otwórz przepływy pracy",
   "cb786d50180baabf": "Otwórz użycie",
   "43bf8f748f083289": "Przejdź do następnego obszaru workspace",
@@ -7789,7 +8202,7 @@
   "2c7dd1701c1e4878": "Dostawca nagrał zawartość pliku bez diff.",
   "7af7238975f15a8f": "Wczytywanie kodu...",
   "0b9f7b7a24d4faf3": ["Komputer, ", ["label"]],
-  "6d1ddb14a32cd331": "Środowisko Tcode-Plus",
+  "6d1ddb14a32cd331": "Środowisko TPlus Code",
   "6f06b922ea9c03e7": "Komputer nie jest w tej aplikacji",
   "ad68fc61081a248e": "VM w chmurze",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -8123,9 +8536,9 @@
   "809d74fd98dd8b0f": "Checkoutnij gałąź funkcjonalności i kontynuuj",
   "cfb1a85746fe42a4": "Dodawanie gwiazdki…",
   "567b7f461cf778d0": "Dzięki za gwiazdkę!",
-  "db949852ac5b4c41": "To naprawdę pomaga Tcode-Plus rosnąć.",
+  "db949852ac5b4c41": "To naprawdę pomaga TPlus Code rosnąć.",
   "3c5be802ccc64b05": "Otwórz GitHuba",
-  "dd3a8796f47ecdb8": "Podoba Ci się Tcode-Plus?",
+  "dd3a8796f47ecdb8": "Podoba Ci się TPlus Code?",
   "99020a2649fd8ba8": "Daj nam gwiazdkę na GitHubie, żebyśmy wiedzieli!",
   "0bd1b8f50cb4b363": "Daj gwiazdkę na GitHubie",
   "a9c009ddc444e832": "Zamknij",
@@ -8133,7 +8546,7 @@
   "ae659281075cedc6": "Brak podłączonego komputera",
   "3ad17519c118edf8": "Włącz go ponownie lub podłącz inny komputer.",
   "1fa714c0c7855545": "Twoi agenci działają na Twoim komputerze.",
-  "5ba39b13f1bfe4f5": "Twoi agenci działają na Twoim komputerze. Najpierw uruchom Tcode-Plus tam.",
+  "5ba39b13f1bfe4f5": "Twoi agenci działają na Twoim komputerze. Najpierw uruchom TPlus Code tam.",
   "0e2f68b7c6915c72": "Otwórz Środowiska",
   "6b4bbecf3df324fa": "Ponów logowanie",
   "83be7aade7ff6360": "Zalogowano",
@@ -8142,6 +8555,15 @@
   "c65de112b48a66ed": "Dodaj link parowania",
   "bc8ab792af1d656f": "Uruchom na swoim komputerze:",
   "0ba14e4e920cfa00": "Albo pobierz aplikację desktopową",
+  "12212ea19901ad6c": [
+    "These commands install the upstream official ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " CLI from t3.codes (not TPlus Code, which is built from source) so this app can connect to that computer."
+  ],
   "0e79b7a6508a6286": "Potem",
   "363b9991fa23d36b": [
     "Pomiń instalację, jeśli masz już ",
@@ -8500,7 +8922,7 @@
   "d71dae2d1974f886": ["Naciśnij ", ["shortcut"], " ponownie, aby wyjść"],
   "95edd468c7119d8f": "Nie udało się ponownie otworzyć widoku",
   "158a785cabe10dda": "Panel obszaru roboczego",
-  "bd64f274f3a7c225": "Przeglądarka podglądu jest dostępna tylko w aplikacji desktopowej Tcode-Plus.",
+  "bd64f274f3a7c225": "Przeglądarka podglądu jest dostępna tylko w aplikacji desktopowej TPlus Code.",
   "0391227db64b87f9": "Terminale są dostępne tylko z wątku projektu.",
   "102c7f0fb471514a": "Pliki są dostępne tylko wtedy, gdy projekt jest otwarty.",
   "f50dec606ae09c8d": "Diff jest dostępny tylko dla wątków serwera w repozytoriach Git.",
@@ -8535,6 +8957,8 @@
   "95a2c55a4faf398d": ["Wycisz ", ["title"]],
   "875970433cb2726c": "Nazwa karty urządzenia",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
+  "bac3ce7f805ecbd6": "Return to main panel",
+  "752ab556d2224936": "Float panel",
   "21eea487049664c8": "Otwórz w widoku głównym",
   "5ecf4ad2b003c0c6": "Pozostaw otwartą",
   "c8f1a564df775b96": "Zmień nazwę",
@@ -8547,6 +8971,7 @@
   "d9175a848697d7aa": "Panel obszaru roboczego",
   "e11629372e332e53": "Dodaj powierzchnię panelu",
   "b7d923328bbaa631": ["Dodaj powierzchnię panelu (", ["shortcut"], ")"],
+  "4da048718933013e": "New tab launcher",
   "eb2279b8e7b7659f": "Przewiń karty panelu",
   "0a4d897ac2f3206b": "Przewiń karty w lewo",
   "325de97987514769": "Przewiń karty w prawo",
@@ -8618,7 +9043,7 @@
   "d301890d58e8e79d": "Clipboard API jest niedostępne podczas kopiowania polecenia ponownego uruchomienia.",
   "2bf4d5fc40e2f0fa": "Nie udało się skopiować polecenia ponownego uruchomienia do schowka.",
   "5212684812814585": [
-    "Zaktualizować aplikacje desktopowe Tcode-Plus na ",
+    "Zaktualizować aplikacje desktopowe TPlus Code na ",
     ["servers"],
     "? Zostaną zamknięte i ponownie uruchomione na tych komputerach."
   ],
@@ -8641,7 +9066,7 @@
   ],
   "bb3c0629dd10fa7b": "Nie udało się skopiować polecenia aktualizacji",
   "1b9a7ec8537ef018": [
-    "Zaktualizować aplikację desktopową Tcode-Plus, która uruchamia ",
+    "Zaktualizować aplikację desktopową TPlus Code, która uruchamia ",
     ["serverLabel"],
     "? Zostanie zamknięta i ponownie uruchomiona na tym komputerze."
   ],
@@ -9302,7 +9727,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9311,7 +9740,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9320,7 +9753,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9329,7 +9766,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -9475,9 +9916,9 @@
   "d8b012879dd4aea8": ["Załącznik obrazu, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Niedostępny kontekst, ", ["label"]],
   "37f1cbba3275d771": "Ta instalacja używa poprawnej architektury.",
-  "0a9ab095e055f9f1": "Ten Mac ma Apple Silicon, ale Tcode-Plus nadal uruchamia wersję Intel pod Rosettą. Pobierz dostępną aktualizację, aby przełączyć się na natywną wersję Apple Silicon.",
-  "f7fa423b8e364a86": "Ten Mac ma Apple Silicon, ale Tcode-Plus nadal uruchamia wersję Intel pod Rosettą. Uruchom ponownie, aby zainstalować pobraną wersję Apple Silicon.",
-  "8f474b265b1c1c18": "Ten Mac ma Apple Silicon, ale Tcode-Plus nadal uruchamia wersję Intel pod Rosettą. Następna aktualizacja aplikacji zastąpi ją natywną wersją Apple Silicon.",
+  "0a9ab095e055f9f1": "Ten Mac ma Apple Silicon, ale TPlus Code nadal uruchamia wersję Intel pod Rosettą. Pobierz dostępną aktualizację, aby przełączyć się na natywną wersję Apple Silicon.",
+  "f7fa423b8e364a86": "Ten Mac ma Apple Silicon, ale TPlus Code nadal uruchamia wersję Intel pod Rosettą. Uruchom ponownie, aby zainstalować pobraną wersję Apple Silicon.",
+  "8f474b265b1c1c18": "Ten Mac ma Apple Silicon, ale TPlus Code nadal uruchamia wersję Intel pod Rosettą. Następna aktualizacja aplikacji zastąpi ją natywną wersją Apple Silicon.",
   "58403ab5a809153d": [
     "Aktualizacja ",
     ["version"],
@@ -9509,9 +9950,9 @@
   "3ac5c5f3a546423a": [
     "Zainstalować aktualizację ",
     ["version"],
-    " i ponownie uruchomić Tcode-Plus?\n\nWszelkie uruchomione zadania zostaną przerwane. Upewnij się, że jesteś gotowy, zanim kontynuujesz."
+    " i ponownie uruchomić TPlus Code?\n\nWszelkie uruchomione zadania zostaną przerwane. Upewnij się, że jesteś gotowy, zanim kontynuujesz."
   ],
-  "3675d866837f3ca0": "Zainstalować aktualizację i ponownie uruchomić Tcode-Plus?\n\nWszelkie uruchomione zadania zostaną przerwane. Upewnij się, że jesteś gotowy, zanim kontynuujesz.",
+  "3675d866837f3ca0": "Zainstalować aktualizację i ponownie uruchomić TPlus Code?\n\nWszelkie uruchomione zadania zostaną przerwane. Upewnij się, że jesteś gotowy, zanim kontynuujesz.",
   "592fa6b64e637926": "Automatyczne aktualizacje nie są dostępne w tej wersji.",
   "21f3082feec7a4a3": "Aktualizacje niedostępne",
   "785d723afe13e35d": "Sprawdź aktualizacje",
@@ -9652,7 +10093,7 @@
   ],
   "5931f5f876e1383d": [
     ["label"],
-    " uruchamia Tcode-Plus ",
+    " uruchamia TPlus Code ",
     ["serverVersion"],
     ", ale ten desktop to ",
     ["appVersion"],
@@ -9855,7 +10296,7 @@
     ["error"],
     " Pojawi się na pasku bocznym, gdy ten klient nadrobi opóźnienie."
   ],
-  "d2c9a067a5175e4c": "Tcode-Plus nie mógł dodać projektu.",
+  "d2c9a067a5175e4c": "TPlus Code nie mógł dodać projektu.",
   "fb68ae7ea4686b5e": "Połącz wybrane środowisko i spróbuj ponownie.",
   "12c17fc60b42a941": ["Połącz ", ["environment"], " i spróbuj ponownie."],
   "03a98c96b3759e56": [["title"], " na bieżącym środowisku"],
@@ -9893,7 +10334,7 @@
     ["command"],
     " w terminalu na tym komputerze."
   ],
-  "540d71acaee1e158": "Tcode-Plus nie mógł otworzyć nowego wątku.",
+  "540d71acaee1e158": "TPlus Code nie mógł otworzyć nowego wątku.",
   "6e01e12de3f3f856": "Ten komputer nie może rozpoczynać wątków bez projektu.",
   "2154e532c4f5d9e7": "Rozpoczynanie triażu…",
   "73a5d7d37a9886ae": "Działania na wątkach niedostępne",
@@ -10088,6 +10529,15 @@
   "3c508acf751e65ff": "Zarejestrowana treść po",
   "d3d4906c67de01ee": "Eksplorator plików",
   "3a046338454e5d36": "Pliki",
+  "f0a09cc6e2ab64f8": "15m",
+  "43c0a4d9b2c9a1a3": "30m",
+  "d87aed5a50460067": "1h",
+  "fd550b61cd17b19b": "2h",
+  "da798484bebd1530": "4h",
+  "d7e2184cf630466f": "6h",
+  "5acb8ff76f36e56f": "12h",
+  "1b6bc73683c05e54": "24h",
+  "9bceb5abcf716d43": "TPlus Code",
   "76711c22a3f59fcb": "Clipboard API jest niedostępne podczas kopiowania raportu o błędach.",
   "7a679c7892b828b7": "Nie udało się skopiować raportu o błędach do schowka.",
   "207c38a9d85f6d9a": "Wystąpił nieoczekiwany błąd routera.",
@@ -10132,7 +10582,7 @@
     " aby zmienić jego ustawienia."
   ],
   "886648d451e3a22e": "Podgląd tylko na desktopie",
-  "5941315e5a7107f4": "Otwórz Tcode-Plus w aplikacji desktopowej, aby korzystać z podglądu w aplikacji.",
+  "5941315e5a7107f4": "Otwórz TPlus Code w aplikacji desktopowej, aby korzystać z podglądu w aplikacji.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -10308,7 +10758,7 @@
   "c54cc9c75db9dc58": "Zatwierdzaj tylko logowanie, które właśnie rozpocząłeś.",
   "e9f4b93c4ec30453": "Kod logowania",
   "33194f3e1b80f838": [
-    "Uzyskaj go w opcji Użyj Tcode-Plus w innej aplikacji (MCP), w Ustawienia → Udostępnianie i dostęp albo po wykonaniu",
+    "Uzyskaj go w opcji Użyj TPlus Code w innej aplikacji (MCP), w Ustawienia → Udostępnianie i dostęp albo po wykonaniu",
     " ",
     {
       "t": "code",
@@ -11096,13 +11546,13 @@
   "247271111f0b1553": ["Zaloguj się do ", ["server"]],
   "44217ed844aab32e": ["Nie pytaj ponownie o logowanie do ", ["server"]],
   "7833bb766b06f6d4": "Nie pytaj ponownie",
-  "6a8ce5846e51d3bd": ["Wyłącz ", ["server"], " dla agentów w Tcode-Plus"],
+  "6a8ce5846e51d3bd": ["Wyłącz ", ["server"], " dla agentów w TPlus Code"],
   "34866ffe6c166212": "Wyłącz",
   "f43fa890850a3e27": "Wyłączony",
-  "2354a8fa6832f30f": ["Włącz ponownie ", ["server"], " dla agentów w Tcode-Plus"],
+  "2354a8fa6832f30f": ["Włącz ponownie ", ["server"], " dla agentów w TPlus Code"],
   "6e033e6754f40bdd": "Włącz",
   "03266c0790a8be16": ["Zalogowano do ", ["server"]],
-  "f52e87345a345e4a": [["server"], " wymaga zalogowania w Tcode-Plus"],
+  "f52e87345a345e4a": [["server"], " wymaga zalogowania w TPlus Code"],
   "40444c5493b45927": "Agent potrzebuje tego logowania, aby korzystać z serwera. Dokończysz je w przeglądarce.",
   "8aecbd38f1facf71": "Zatwierdź dostęp w przeglądarce. Następnie otworzy się strona, która może się nie wczytać: skopiuj adres tej strony i wklej go tutaj.",
   "2281dc87b05d4a4c": "Rozpoczynanie logowania…",
@@ -11411,13 +11861,13 @@
   "0a390286be34ef82": "Zapisywanie",
   "aa48b4d278b7fae5": "Edytowanie w kompozytorze",
   "49414ffb9aed57ab": "Usuń z kolejki",
-  "de5c52c3f47ff209": "Wysłane przez Tcode-Plus",
+  "de5c52c3f47ff209": "Wysłane przez TPlus Code",
   "ded43a280aed9f20": "Otwórz wątek",
   "7635dd64bbbe10ec": "Otwórz automatyzację",
   "6f0e108a57a89d78": "Pull requesty niedostępne",
-  "41a63028636d3638": "Zaktualizuj serwer Tcode-Plus tego środowiska, aby przeglądać pull requesty.",
+  "41a63028636d3638": "Zaktualizuj serwer TPlus Code tego środowiska, aby przeglądać pull requesty.",
   "9d4dd7d1d3c2c1bf": "Zgłoszenia niedostępne",
-  "c9036646186708d6": "Zaktualizuj serwer Tcode-Plus tego środowiska, aby przeglądać zgłoszenia.",
+  "c9036646186708d6": "Zaktualizuj serwer TPlus Code tego środowiska, aby przeglądać zgłoszenia.",
   "d11234c744676a1e": ["Pokaż ", ["label"]],
   "fe7cbb7c366db384": "Cały klucz pojawi się w wersji roboczej, a po wysłaniu również w historii czatu.",
   "993dcd04611f9571": "Zapisz bezpiecznie",
@@ -12164,7 +12614,7 @@
   "75cdbffdefbbae3a": "Tryb ultraszybki włączony",
   "79c3a186139f8c86": "Tryb szybki włączony",
   "a772b49a38a3db40": "Co poszło nie tak?",
-  "0cb5a221e9e13a4e": "Agent czyta tutaj logi i kod Tcode-Plus i pyta, zanim zastosuje poprawkę albo coś opublikuje.",
+  "0cb5a221e9e13a4e": "Agent czyta tutaj logi i kod TPlus Code i pyta, zanim zastosuje poprawkę albo coś opublikuje.",
   "b29e1856c4aab31f": "Ten komputer",
   "275a97b4af3c6482": "Skopiuj polecenie, do terminala",
   "e7588632064e0364": "Skopiowano",
@@ -12829,7 +13279,7 @@
   "5f22769ea6e0ca23": "Klienci mobilni",
   "e3fdf96d0915cc82": "Urządzenia mobilne, które otrzymują powiadomienia z Twoich środowisk.",
   "fe4e834cd36123fe": "Brak klientów mobilnych",
-  "3260726e13a6882b": "Zainstaluj Tcode-Plus na telefonie i zaloguj się do T3 Connect, aby otrzymywać powiadomienia push i Live Activities.",
+  "3260726e13a6882b": "Zainstaluj TPlus Code na telefonie i zaloguj się do T3 Connect, aby otrzymywać powiadomienia push i Live Activities.",
   "de111af2fe5653a6": "Nie udało się wczytać klientów mobilnych",
   "789f6d23627d33da": "Ustawienia T3 Connect",
   "095fd3460c161958": "Nie ma go już na Twoim koncie T3 Connect.",
@@ -13012,14 +13462,14 @@
   "cc1b93a186ef9ecd": "Walidowanie pliku wykonywalnego",
   "3d8d39f959fa89d0": "Aktywowanie instalacji",
   "3b60fb128c3c1e17": "Zainstalować klienta relay?",
-  "cf6558acffa20924": "Tcode-Plus przygotowuje to środowisko do bezpiecznego dostępu przez T3 Connect.",
-  "c9916e8ceda11dc2": "Tcode-Plus potrzebuje klienta relay, aby udostępnić to środowisko przez T3 Connect.",
+  "cf6558acffa20924": "TPlus Code przygotowuje to środowisko do bezpiecznego dostępu przez T3 Connect.",
+  "c9916e8ceda11dc2": "TPlus Code potrzebuje klienta relay, aby udostępnić to środowisko przez T3 Connect.",
   "6ea64dac7a097177": [["step"], " z ", ["total"]],
   "8ad71d41ce8a808e": "Postęp instalacji klienta relay",
-  "2eadb8e0944eeee6": "Trzymaj Tcode-Plus otwarte podczas instalacji klienta relay.",
+  "2eadb8e0944eeee6": "Trzymaj TPlus Code otwarte podczas instalacji klienta relay.",
   "0932e0330e2f409d": "Zarządzany klient relay",
   "09e245b0d699fee4": [
-    "Tcode-Plus pobierze i zainstaluje wersję",
+    "TPlus Code pobierze i zainstaluje wersję",
     " ",
     {
       "i": 1,
@@ -13082,7 +13532,7 @@
         "v": "v"
       }
     },
-    ". Tcode-Plus przekazuje Twoją odpowiedź do lokalnego procesu SSH i trzyma ją w pamięci, aby ponownie użyć dla tego hosta. Tcode-Plus nie zapisuje jej na dysk."
+    ". TPlus Code przekazuje Twoją odpowiedź do lokalnego procesu SSH i trzyma ją w pamięci, aby ponownie użyć dla tego hosta. TPlus Code nie zapisuje jej na dysk."
   ],
   "1c26f62937f27d39": "Klucze SSH mogą zastąpić hasło, ale Twój serwer może nadal wymagać kodu weryfikacyjnego.",
   "542ef10ed251b050": "Polecenie składania przekroczyło czas oczekiwania.",
@@ -14058,7 +14508,7 @@
     " ten adres. Każda aplikacja nadal wymaga Twojej zgody."
   ],
   "0433d09e488ada99": ["Najpierw połącz się z ", ["environment"], "."],
-  "dfeb121b3d5b58c6": ["Zaktualizuj Tcode-Plus w ", ["environment"]],
+  "dfeb121b3d5b58c6": ["Zaktualizuj TPlus Code w ", ["environment"]],
   "77270e69fabec88c": ["To urządzenie wymaga uprawnienia Podgląd relay w ", ["environment"], "."],
   "a9698336bd4db2c3": ["Poprawka: ", ["fix"]],
   "36416b5a3acb3ea3": ["Włącz T3 Connect dla ", ["environment"]],
@@ -14097,7 +14547,7 @@
   "88f60e3d23ebcdd8": "Sprawdzanie T3 Connect…",
   "5492129175e04f8d": "Konto T3 Connect wykorzystało już wszystkie tunele.",
   "303d2bfe3f92dfd1": [
-    "Zrestartuj Tcode-Plus w ",
+    "Zrestartuj TPlus Code w ",
     {
       "i": 1,
       "v": "v"
@@ -14191,7 +14641,7 @@
   "4c55f95d7bf70897": "Nie udało się odczytać ustawień",
   "a88b5d1676f9a308": "Nadal trwa łączenie",
   "a57764994115b134": "Nie udało się wczytać zapisanych ustawień.",
-  "ea18b97c64846a15": "Tcode-Plus nie mógł potwierdzić tego obszaru roboczego.",
+  "ea18b97c64846a15": "TPlus Code nie mógł potwierdzić tego obszaru roboczego.",
   "cc423ba542c74378": "Przeładuj",
   "148cf2b3cf1dc68a": "Interfejs API schowka jest niedostępny podczas kopiowania kodu logowania.",
   "462408c0af7ee994": "Nie udało się skopiować kodu logowania do schowka.",
@@ -14357,7 +14807,7 @@
   ],
   "7f07dbeb56cf7789": ["Nie udało się ponownie sprawdzić projektów. ", ["error"]],
   "37594e7aadec2c39": "Telefon",
-  "a561dea696a57dbd": "Aplikacja Tcode-Plus na iPhone'a i Androida",
+  "a561dea696a57dbd": "Aplikacja TPlus Code na iPhone'a i Androida",
   "d555ef79e7e50037": "Sprawdź T3 Connect",
   "13cf23e550bff7c3": "T3 Connect jest włączone, ale aplikacja nie może uzyskać dostępu do tego komputera.",
   "2a87380f9cfca8b4": "Zalogowano. Udostępnij ten komputer, aby aplikacja miała do niego dostęp.",
@@ -14433,7 +14883,7 @@
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "3ea437f214bc0c1d": "Wstecz",
   "b089e0792d542bed": [
-    "Tcode-Plus zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
+    "TPlus Code zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
     " ",
     {
       "t": "a",
@@ -14466,7 +14916,7 @@
   "2e2db5059c528f47": "Przeglądaj",
   "53d6f3510e1d2505": "Zaimportuj swoje projekty",
   "01c6bbc1f4d6794d": [
-    "Tcode-Plus może odczytać historię sesji ",
+    "TPlus Code może odczytać historię sesji ",
     {
       "i": 1,
       "v": "v"
@@ -14491,7 +14941,7 @@
     },
     " "
   ],
-  "0070a15f6b693068": "Korzystaj z Tcode-Plus na telefonie",
+  "0070a15f6b693068": "Korzystaj z TPlus Code na telefonie",
   "37c66042ce1906da": "Zeskanuj telefonem, aby pobrać aplikację.",
   "1b4364ef89b07f35": "Nie udało się sprawdzić T3 Connect.",
   "7b10d40dd15938e5": "Twój telefon ma dostęp do tego komputera. Zaloguj się do aplikacji tym samym kontem.",
@@ -14595,7 +15045,7 @@
   ],
   "ea8745cfdf25286d": "Wyczyść pliki cookie",
   "2f7b5572591cd41e": "Wyczyść pamięć podręczną",
-  "08f60905277199d4": "Podgląd jest dostępny tylko w aplikacji komputerowej Tcode-Plus.",
+  "08f60905277199d4": "Podgląd jest dostępny tylko w aplikacji komputerowej TPlus Code.",
   "4c3c081c81a78125": "Sparuj tego klienta ponownie z dostępem do podglądu, aby sterować podglądami przeglądarki.",
   "62b5ae473fdf126c": ["Usuń ", ["url"], " z historii"],
   "88520f583bd9918c": "Ukryj szczegóły",
@@ -14664,7 +15114,7 @@
   "b0a1af4e89b4e8f3": "Nie udało się przechwycić wybranego elementu",
   "41ac21fdaa637d6d": "Adnotacja została zachowana bez zrzutu ekranu.",
   "9549a160004549ab": "Strona się nie wczytała. Wybieranie jest niedostępne do czasu wyrenderowania strony",
-  "770d6036de8dbcb7": "Ta karta jest otwarta w aplikacji komputerowej Tcode-Plus.",
+  "770d6036de8dbcb7": "Ta karta jest otwarta w aplikacji komputerowej TPlus Code.",
   "f106196e1bc1a00a": "Nie udało się odpiąć podglądu",
   "0e3e43dd1a4b9723": "Pływający podgląd przeglądarki",
   "8e68e7854bab1b9f": "Zamknij odpięty podgląd",
@@ -14695,7 +15145,7 @@
   "38227f5b6b4c543f": "Otwórz ten prompt",
   "167cf684e9d85641": "Otwiera się jako wersja robocza. Nic nie zostanie uruchomione, dopóki nie naciśniesz Wyślij.",
   "7c0f0bd5e505a698": "Otwórz ten wątek",
-  "f66c1ed8d17e4dd5": "Otwiera się w Tcode-Plus, jeśli jesteś połączony z komputerem, na którym działa.",
+  "f66c1ed8d17e4dd5": "Otwiera się w TPlus Code, jeśli jesteś połączony z komputerem, na którym działa.",
   "cbc73ea0c2e9b6cb": "Otwiera jeden z Twoich wątków.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repozytorium ", ["repository"]],
@@ -14706,22 +15156,22 @@
       "plural",
       {
         "few": [
-          "Tcode-Plus usunęło ",
+          "TPlus Code usunęło ",
           ["count"],
           " ukryte znaki. Przeczytaj prompt przed wysłaniem."
         ],
         "many": [
-          "Tcode-Plus usunęło ",
+          "TPlus Code usunęło ",
           ["count"],
           " ukrytych znaków. Przeczytaj prompt przed wysłaniem."
         ],
         "one": [
-          "Tcode-Plus usunęło ",
+          "TPlus Code usunęło ",
           ["count"],
           " ukryty znak. Przeczytaj prompt przed wysłaniem."
         ],
         "other": [
-          "Tcode-Plus usunęło ",
+          "TPlus Code usunęło ",
           ["count"],
           " ukrytych znaków. Przeczytaj prompt przed wysłaniem."
         ]
@@ -14732,7 +15182,7 @@
   "60abb7032bfcfda5": "Otwórz w aplikacji komputerowej",
   "74da45ffb53c3ab1": "Ten prompt zawierał ukryte znaki, może być złośliwy",
   "2053d7c11214c657": "Kontynuuj tutaj",
-  "5765f408ae142259": "Pobierz Tcode-Plus",
+  "5765f408ae142259": "Pobierz TPlus Code",
   "d2e48075c05360e5": "Zapamiętaj mój wybór",
   "f3498c9e655a4498": [
     "Ten link prosi o ",
@@ -14747,7 +15197,7 @@
     " tutaj nie oferuje, więc użyto jego domyślnego modelu."
   ],
   "4b20f4873b1cf837": "Żaden z Twoich komputerów nie może teraz rozpocząć wątku bez projektu.",
-  "fb8af8e37b486a3b": "Ten komputer nie może klonować z linku. Zaktualizuj na nim Tcode-Plus lub sklonuj repozytorium z palety poleceń.",
+  "fb8af8e37b486a3b": "Ten komputer nie może klonować z linku. Zaktualizuj na nim TPlus Code lub sklonuj repozytorium z palety poleceń.",
   "d15324f768b3e25e": "Klonowanie rozpoczęło się, ale projekt się nie pojawił.",
   "59be9c259fa76f57": ["Klonowanie ", ["repository"]],
   "1fe57bd1a1dcff23": "Otwórz ten link ponownie po zakończeniu klonowania.",
@@ -14783,7 +15233,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16621,7 +17081,7 @@
   "a29603c0eaad2794": "Szukaj pull requestów albo label:bug",
   "15ee8bc75c1646fe": "Najpierw wybierz pull request",
   "73b5306b70c02abc": "Wczytywanie pull requestów…",
-  "7b70b87449bbc2ac": "Zaktualizuj swoje serwery Tcode-Plus, aby przeglądać pull requesty.",
+  "7b70b87449bbc2ac": "Zaktualizuj swoje serwery TPlus Code, aby przeglądać pull requesty.",
   "afacf4f25b6a2a2a": [["error"], " Pokazuję ostatnio wczytane pull requesty."],
   "0dbb6316a2cd3f42": "Aktualizowanie pull requestów",
   "46980a32845968e2": "Wczytywanie kolejnych",
@@ -16636,7 +17096,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17239,8 +17706,6 @@
   "3030dbd27556b44d": "Dopasuj do czatu",
   "6e884c1f8bd20472": "Słowo",
   "355a2fee28a2a337": "Paski",
-  "9d870d19f23c6721": "Tylko wbudowane motywy wyświetlają grafikę, więc ten motyw pokazuje plakietkę wersji.",
-  "054c67007b708d88": "Tylko wbudowane motywy wyświetlają grafikę.",
   "ad0aa38ee9fe8b32": "Wybierz, jak identyfikowane są środowiska Dev i Nightly.",
   "ae855c2abea26b43": "Pokazuj grafikę Dev lub Nightly w nagłówku panelu bocznego.",
   "a995ac8a302b6845": "Kolory i motywy",
@@ -17415,7 +17880,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -17463,8 +17933,8 @@
     ["browser"],
     " na potrzeby tego importu."
   ],
-  "77251d338cdf52b3": "Dostęp jest nadal wymagany. Zamknij i otwórz ponownie Tcode-Plus, jeśli właśnie na to zezwoliłeś, a następnie ponów import.",
-  "21e392c4f60f319d": "Jeśli dostęp nie zaktualizuje się po zezwoleniu, zamknij i otwórz ponownie Tcode-Plus, a następnie ponów import.",
+  "77251d338cdf52b3": "Dostęp jest nadal wymagany. Zamknij i otwórz ponownie TPlus Code, jeśli właśnie na to zezwoliłeś, a następnie ponów import.",
+  "21e392c4f60f319d": "Jeśli dostęp nie zaktualizuje się po zezwoleniu, zamknij i otwórz ponownie TPlus Code, a następnie ponów import.",
   "e4955b221bd7c8ed": "Osiągnięto limit profili. Wybierz istniejący profil, do którego chcesz zaimportować.",
   "85ad4f28189b521f": "Z",
   "d61bde17529b8cf1": "Do",
@@ -17564,7 +18034,7 @@
   ],
   "33e46d95a6e43975": "Zamknąłem ją",
   "9623c035979e93f8": [
-    "Pozwól Tcode-Plus odczytać pliki cookie ",
+    "Pozwól TPlus Code odczytać pliki cookie ",
     {
       "i": 1,
       "v": "v"
@@ -17577,7 +18047,7 @@
       "i": 1,
       "v": "v"
     },
-    ", Tcode-Plus potrzebuje pełnego dostępu do dysku. Włącz go w ustawieniach systemowych, a potem wróć, aby dokończyć import. Możesz cofnąć dostęp po zakończeniu importu."
+    ", TPlus Code potrzebuje pełnego dostępu do dysku. Włącz go w ustawieniach systemowych, a potem wróć, aby dokończyć import. Możesz cofnąć dostęp po zakończeniu importu."
   ],
   "defcbc970d66a405": [
     "Importuj z ",
@@ -17628,7 +18098,7 @@
   "23c1cb8450787fa4": "Przygotowywanie zmian…",
   "e5303c69b96c06dc": "Przejrzyj zmiany",
   "c2ab637b0bf64772": "Łączenie z Twoim pulpitem…",
-  "a0b6b4d806b5ec1a": "Uruchom ponownie Tcode-Plus, aby dokończyć podłączanie skrótu.",
+  "a0b6b4d806b5ec1a": "Uruchom ponownie TPlus Code, aby dokończyć podłączanie skrótu.",
   "85474a0da7454f91": "Użyj pliku ustawień skrótów Twojego pulpitu. Niestandardowy parametr --config albo NIRI_CONFIG może zmienić jego położenie.",
   "b62fb1454a000d47": "Użyj pliku ustawień skrótów Twojego pulpitu. W Omarchy użyj własnego pliku powiązań, nie jego domyślnych.",
   "1fea9b88e86bfcea": ["Kopia zapasowa: ", ["path"]],
@@ -17642,10 +18112,10 @@
   "256a718904049152": "Skrót",
   "8e69f303e7e62311": "Naciśnij swój skrót. Esc anuluje.",
   "8ab8ef3dc5c9ccbe": "Tylko te zmiany zostaną zapisane. Zachowamy kopię zapasową.",
-  "95e47bf4ef6fd9ca": "Pozwól Tcode-Plus odczytać ustawienia Twojego pulpitu. Przejrzysz tutaj wszystkie zmiany przed zapisaniem.",
+  "95e47bf4ef6fd9ca": "Pozwól TPlus Code odczytać ustawienia Twojego pulpitu. Przejrzysz tutaj wszystkie zmiany przed zapisaniem.",
   "0f3ce8b38a3b806f": "Rozwiązywanie problemów",
   "b472a7b2482b54bf": "Plik ustawień",
-  "09015c1f17899798": "Tcode-Plus odczytuje też wszystkie pliki dołączone przez ten plik.",
+  "09015c1f17899798": "TPlus Code odczytuje też wszystkie pliki dołączone przez ten plik.",
   "527020f2ae8b43af": [
     "Powiązane z ",
     {
@@ -17659,7 +18129,7 @@
   "efa55bbb1d3aa45e": "Przejrzyj zmiany",
   "3e02b74615e20d82": "Konfiguracja ręczna",
   "5d5c589966c37d41": [
-    "Wyłącz przechwytywanie w Tcode-Plus, aby to zatrzymać. Usuń skrót z ",
+    "Wyłącz przechwytywanie w TPlus Code, aby to zatrzymać. Usuń skrót z ",
     {
       "i": 1,
       "v": "v"
@@ -17675,7 +18145,7 @@
   "647aa17e2ff223b1": "Usuń połączenie",
   "182883a609f139c2": "Kontynuuj z ChatGPT",
   "6b9b6ebc5d641bc1": "Twój plan ChatGPT jest połączony",
-  "8eadb8b01f860f30": "Kwalifikujące się użycie w Tcode-Plus korzysta z Twojego planu ChatGPT. Zarządzaj współdzielnym użyciem i ustawieniami kredytów w ChatGPT.",
+  "8eadb8b01f860f30": "Kwalifikujące się użycie w TPlus Code korzysta z Twojego planu ChatGPT. Zarządzaj współdzielnym użyciem i ustawieniami kredytów w ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -17693,10 +18163,10 @@
   "c194e14b8355cfd1": [
     "Inne t3 w ",
     ["path"],
-    " uruchamia się pierwsze w nowym terminalu. Usuń je, aby korzystać z wersji Tcode-Plus."
+    " uruchamia się pierwsze w nowym terminalu. Usuń je, aby korzystać z wersji TPlus Code."
   ],
   "fa6555b0b7d0ae5c": [
-    "Uruchamiaj CLI Tcode-Plus jako `t3` z dowolnego terminala w WSL (",
+    "Uruchamiaj CLI TPlus Code jako `t3` z dowolnego terminala w WSL (",
     ["distro"],
     ")."
   ],
@@ -17714,7 +18184,7 @@
     ["path"],
     ", ale ten katalog nie jest jeszcze w Twoim PATH. Dodaj jego folder do PATH, aby uruchamiać `t3`."
   ],
-  "003d296d65c98d09": "Uruchamiaj CLI Tcode-Plus jako `t3` z dowolnego terminala.",
+  "003d296d65c98d09": "Uruchamiaj CLI TPlus Code jako `t3` z dowolnego terminala.",
   "497204e7b2dfae2d": [
     "Zainstalowano w ",
     ["path"],
@@ -17831,10 +18301,10 @@
   "73e395d4cb08ad28": "Instalowanie Codex.",
   "2d911c334e9f2a0d": "Sprawdzanie Codex.",
   "cbbe7293960a5d6f": ["Twój zainstalowany Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Zarządzany przez Tcode-Plus · v", ["version"], "."],
+  "8ab39dcbb580141d": ["Zarządzany przez TPlus Code · v", ["version"], "."],
   "ce84e0c74d921247": "Używa zainstalowanego przez Ciebie Codex.",
-  "971ac9e4c3a1fbad": "Zarządzany przez Tcode-Plus.",
-  "76b43259ce12e1d7": "Tcode-Plus pobiera Codex i zarządza nim za Ciebie.",
+  "971ac9e4c3a1fbad": "Zarządzany przez TPlus Code.",
+  "76b43259ce12e1d7": "TPlus Code pobiera Codex i zarządza nim za Ciebie.",
   "66f98835467ce801": "Kończenie logowania...",
   "222f13f4adfb81ed": ["Kontynuuj jako ", ["email"], " na OpenAI."],
   "ba40572040ee5f0f": "Dokończ logowanie w przeglądarce.",
@@ -17855,7 +18325,7 @@
   "06356117a40f80ea": "Połącz konto ponownie",
   "564d9e9e3de4ea8d": "Nie udało się odczytać stanu konfiguracji Codex. Połącz ponownie i spróbuj jeszcze raz.",
   "9a12ec418f919ea5": "Ścieżka pliku binarnego",
-  "1e1898a41b16669f": "Wybrany przez Tcode-Plus.",
+  "1e1898a41b16669f": "Wybrany przez TPlus Code.",
   "5154ad8f04662671": "Ścieżka pliku binarnego Codex",
   "3dade534f028d632": "Nie udało się odczytać ścieżki środowiska uruchomieniowego",
   "9fe8ab688d5a67b8": "Ścieżka CODEX_HOME",
@@ -17877,7 +18347,7 @@
     },
     "."
   ],
-  "631ca7968ee42f73": "Jeśli logowanie nie wraca do Tcode-Plus, wklej adres URL z końcowej strony localhost.",
+  "631ca7968ee42f73": "Jeśli logowanie nie wraca do TPlus Code, wklej adres URL z końcowej strony localhost.",
   "90f46dbf8782cfde": "Połącz",
   "2c2103f711ffceb5": "Wypróbuj logowanie w przeglądarce",
   "f2400365e53495c3": "Inne sposoby połączenia",
@@ -18025,7 +18495,7 @@
   "4b3ae2362abf9fda": "Backend WSL",
   "40054beb65cb31c5": "(domyślnie)",
   "d239ed7c6e542da6": "Tylko WSL",
-  "b9afdfa7a2a0bdc8": "Uruchamia tylko backend WSL. Tcode-Plus uruchamia się ponownie po zmianie.",
+  "b9afdfa7a2a0bdc8": "Uruchamia tylko backend WSL. TPlus Code uruchamia się ponownie po zmianie.",
   "ba3bf51fa2a6ae22": "Uruchamiaj tylko WSL",
   "6a8d63ab52d247dd": "Użyj Tailscale Serve, aby udostępnić ten backend przez adres URL HTTPS MagicDNS.",
   "98d6a6eacdf5ff2b": "Włącz Tailscale HTTPS",
@@ -18052,8 +18522,8 @@
   "a353886ba6693ab7": "Autoryzowani klienci",
   "320abbac2c297ca3": "Włączyć dostęp do sieci?",
   "e3f8e8aa11137a18": "Wyłączyć dostęp do sieci?",
-  "3b8f7de77090e308": "Pozwól swoim innym urządzeniom łączyć się z Tcode-Plus przez sieć. Sparuj urządzenia, aby nadać im dostęp. Tcode-Plus uruchomi się ponownie.",
-  "c54e82dfb776c756": "Urządzenia połączone przez sieć lokalną zostaną rozłączone. Istniejące tunele, takie jak T3 Connect czy Tailscale HTTPS, będą nadal działać. Tcode-Plus uruchomi się ponownie.",
+  "3b8f7de77090e308": "Pozwól swoim innym urządzeniom łączyć się z TPlus Code przez sieć. Sparuj urządzenia, aby nadać im dostęp. TPlus Code uruchomi się ponownie.",
+  "c54e82dfb776c756": "Urządzenia połączone przez sieć lokalną zostaną rozłączone. Istniejące tunele, takie jak T3 Connect czy Tailscale HTTPS, będą nadal działać. TPlus Code uruchomi się ponownie.",
   "cbe80eca0e698d0a": "Uruchom ponownie i włącz",
   "2628614d596fcd69": "Uruchom ponownie i wyłącz",
   "a2d5eb6f5a1d67ea": "Wyłączyć WSL i przełączyć z powrotem na Windows?",
@@ -18062,12 +18532,12 @@
   "25514bc3306419ab": "Uruchom backend WSL",
   "05274816cd0b8669": "Uruchamiać tylko backend WSL?",
   "c3e67c8230a47a12": "Włączyć ponownie backend Windows?",
-  "3cc29418bc44d000": "Tcode-Plus uruchomi się ponownie na backendzie Windows. Wątki i projekty otwarte na WSL pozostają bezpieczne w dystrybucji i będą znów dostępne po ponownym włączeniu WSL.",
-  "fe18ba9e7509e759": "Backend WSL zatrzyma się. Wątki i projekty otwarte na WSL pozostają bezpieczne w dystrybucji, ale będą niedostępne w Tcode-Plus do czasu ponownego włączenia WSL.",
-  "fbf7274fe7a1fbfe": "Tcode-Plus uruchomi ponownie backend WSL na nowej dystrybucji. Sesje działające na obecnej dystrybucji zostaną przerwane.",
+  "3cc29418bc44d000": "TPlus Code uruchomi się ponownie na backendzie Windows. Wątki i projekty otwarte na WSL pozostają bezpieczne w dystrybucji i będą znów dostępne po ponownym włączeniu WSL.",
+  "fe18ba9e7509e759": "Backend WSL zatrzyma się. Wątki i projekty otwarte na WSL pozostają bezpieczne w dystrybucji, ale będą niedostępne w TPlus Code do czasu ponownego włączenia WSL.",
+  "fbf7274fe7a1fbfe": "TPlus Code uruchomi ponownie backend WSL na nowej dystrybucji. Sesje działające na obecnej dystrybucji zostaną przerwane.",
   "bf5ef5a44a36a059": "Uruchomić backend WSL obok Windows, czy zatrzymać backend Windows i używać tylko WSL? Możesz to później zmienić w Ustawieniach.",
-  "0255a98cce960cf6": "Tcode-Plus uruchomi się ponownie i wystartuje tylko backend WSL. Twoje projekty po stronie Windows będą niedostępne, dopóki tego nie wyłączysz.",
-  "1014abcc6eb046f1": "Tcode-Plus uruchomi się ponownie i przywróci backend Windows obok WSL.",
+  "0255a98cce960cf6": "TPlus Code uruchomi się ponownie i wystartuje tylko backend WSL. Twoje projekty po stronie Windows będą niedostępne, dopóki tego nie wyłączysz.",
+  "1014abcc6eb046f1": "TPlus Code uruchomi się ponownie i przywróci backend Windows obok WSL.",
   "033c5775e5fb5b00": "Używaj tylko WSL",
   "c920939b5c6dd8af": "Uruchom oba backendy",
   "81c78109f4ae0e38": "Przełącz na Windows",
@@ -18097,10 +18567,10 @@
   "5efa21c55ba2ac54": "To połączenie może tworzyć linki dostępu, ale nie może wyświetlać autoryzowanych klientów.",
   "40335d08877bc746": "Zastosowywanie…",
   "84fc63fcbcce915e": "Wyłączyć Tailscale HTTPS?",
-  "ffc4349140138783": "Tcode-Plus uruchomi ponownie lokalny backend bez Tailscale Serve.",
+  "ffc4349140138783": "TPlus Code uruchomi ponownie lokalny backend bez Tailscale Serve.",
   "336b538d6e55ed78": "Ponowne uruchamianie…",
   "cd7ad8d91a063d09": "Skonfigurować Tailscale HTTPS?",
-  "fba4061567111460": "Tcode-Plus uruchomi ponownie lokalny backend z włączonym Tailscale Serve i poprosi Tailscale o proxyfikację ruchu HTTPS do tego backendu.",
+  "fba4061567111460": "TPlus Code uruchomi ponownie lokalny backend z włączonym Tailscale Serve i poprosi Tailscale o proxyfikację ruchu HTTPS do tego backendu.",
   "2a0148ea9068a814": "Port HTTPS",
   "7f4f2ba57d3d1c76": "Podaj port z zakresu od 1 do 65535.",
   "82af9c66caf2f40c": "Punkt końcowy HTTPS",
@@ -18132,10 +18602,10 @@
   "60edca873aeab5aa": "Te bazy danych wciąż zajmują przestrzeń zwolnioną przez czyszczenie historii. Uruchom polecenie na każdym komputerze, aby ją odzyskać. To uruchamia ponownie usługę w tle. Najpierw zamknij aplikację na komputerze, jeśli hostuje to środowisko.",
   "63e94f9165c2d8be": [["amount"], " w ", ["environment"]],
   "5e566004b35a229c": ["Odzyskiwanie ", ["amount"], " w ", ["environment"]],
-  "b1212aaa86cd9e37": ["Tcode-Plus tam restartuje i wraca za około ", ["minutes"], " min."],
+  "b1212aaa86cd9e37": ["TPlus Code tam restartuje i wraca za około ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Nie udało się odzyskać przestrzeni w ", ["environment"]],
   "ef19ce3a31623053": [
-    "Uruchamia Tcode-Plus tam ponownie. Będzie offline przez około ",
+    "Uruchamia TPlus Code tam ponownie. Będzie offline przez około ",
     ["minutes"],
     " min."
   ],
@@ -18156,7 +18626,7 @@
     "?"
   ],
   "40864ced7f2450e1": [
-    "Tcode-Plus na ",
+    "TPlus Code na ",
     {
       "i": 1,
       "v": "v"
@@ -18794,9 +19264,9 @@
   "82af8a0e0d14fc69": "Niestandardowy adres URL wyszukiwania",
   "31d7676b713825e4": "Użyj %s tam, gdzie mają trafić szukane hasła.",
   "a34a786b38317a5a": "Podaj adres http lub https zawierający %s. Do tego czasu wyszukiwania używają DuckDuckGo.",
-  "990d57f287b68a18": "Kliknięcie linku pull request otwiera go w Tcode-Plus. Wyłącz, aby otwierać linki pull request jak każdy inny, na Twoim hoście gita.",
-  "7db68e9926f245ec": "Resetuj otwieranie pull requestów w Tcode-Plus do wartości domyślnej",
-  "90aa1603550454ad": "Otwieraj pull requesty w Tcode-Plus",
+  "990d57f287b68a18": "Kliknięcie linku pull request otwiera go w TPlus Code. Wyłącz, aby otwierać linki pull request jak każdy inny, na Twoim hoście gita.",
+  "7db68e9926f245ec": "Resetuj otwieranie pull requestów w TPlus Code do wartości domyślnej",
+  "90aa1603550454ad": "Otwieraj pull requesty w TPlus Code",
   "62017ef7b25bf4cd": "Ustawienia urządzenia niezapisane na wszystkich środowiskach",
   "1fa14cc049b3d8bc": ["Nie udało się zaktualizować ", ["environments"], "."],
   "b54d5742ca89d371": "Aktualizuj",
@@ -19023,7 +19493,7 @@
   "0d1271defa812dae": "Otwórz keybindings.json",
   "ba861fd9cbf4595e": "Połącz środowisko, aby zmieniać skróty klawiszowe.",
   "d2579ef5c9a5da83": "To połączenie może wyświetlać skróty klawiszowe, ale nie może ich zmieniać.",
-  "64b7e0256ef5677d": "Tcode-Plus nie rozpoznaje jeszcze tego warunku. Da się go zapisać, ale może nie pasować, dopóki nie zapewni go środowisko uruchomieniowe.",
+  "64b7e0256ef5677d": "TPlus Code nie rozpoznaje jeszcze tego warunku. Da się go zapisać, ale może nie pasować, dopóki nie zapewni go środowisko uruchomieniowe.",
   "be1f3ea0fa490562": "Gdy oba warunki mogą wystąpić, wygrywa najnowszy pasujący skrót.",
   "bc73d7a0c9ccc021": "Popraw powyższe wyrażenie, aby dalej edytować wizualnie.",
   "7189314b73d9fe61": "Nieprzypisany",
@@ -19032,12 +19502,25 @@
   "d4345c90894a3220": "Otwórz keybindings.json",
   "e56a8d51219efaa0": "Żaden skrót nie pasuje do Twojego wyszukiwania.",
   "30744965b7824336": "Wyłączone",
+  "28cf0e0889818551": "Streaming tok/s",
+  "6e2aadfbd9fa6231": "Show generation speed while streaming.",
+  "bcb1044892b73080": "Machine load rings",
+  "4e731c21ae9a777c": "CPU, memory and load ring indicators.",
+  "38e7fe33d5e34be8": "Multi-account badges",
+  "a2fd7c04363a3d25": "Letter badges tell accounts of the same provider apart.",
+  "1e68950f84cac73f": "Zarządzanie kontami użycia i szczegóły modeli",
+  "18d7f0bd6ac4947f": "Zarządzaj notatkami kont, widocznością dostawców i okien limitów oraz oddzielaj rodzinę modelu od środowiska.",
+  "de772c114635e57d": "Inspektor kontekstu i konektory",
+  "eb1493c8ed0e5ec0": "Rozwijaj podział użycia kontekstu, kompaktuj sesję i zarządzaj konektorami MCP w szczegółach wątku.",
+  "5a35580eb49be0c1": "Stosy zdjęć i narzędzia cytowania w aplikacji mobilnej",
+  "2d0dd9eef1c52097": "Układaj wiadomości z wieloma zdjęciami w stos, cytuj bloki Markdown po przytrzymaniu i dostosuj pasek wpisywania.",
   "67b629d0f2dcabdb": "Kiedy o to poproszę",
   "7649181bd2173f19": "Automatyczne",
   "a0027242afc82925": "Agenci nie wysyłają zespołowi T3 żadnych informacji zwrotnych.",
-  "a5660eb857f3a3e2": "Gdy o to poprosisz, agenci pokazują Ci krótki raport o Tcode-Plus i wysyłają go zespołowi T3, jeśli wyrazisz zgodę.",
-  "f3bab99c3035d8e4": "Agenci zgłaszają też samodzielnie napotkane problemy z Tcode-Plus, na przykład narzędzie T3, które zawiodło.",
+  "a5660eb857f3a3e2": "Gdy o to poprosisz, agenci pokazują Ci krótki raport o TPlus Code i wysyłają go zespołowi T3, jeśli wyrazisz zgodę.",
+  "f3bab99c3035d8e4": "Agenci zgłaszają też samodzielnie napotkane problemy z TPlus Code, na przykład narzędzie T3, które zawiodło.",
   "9d32746c0e493ffb": "Beta",
+  "57297fa7fdd5fa89": "Restart required",
   "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",
   "36cb362e5532a52c": "Wyłącz nieciekawy panel boczny",
   "2538540e3b2f58ed": "Włącz nieciekawy panel boczny",
@@ -19062,7 +19545,7 @@
   "8c876bf61f962449": "Pokazuj przewidywaną następną wiadomość w pustym composerze po turze, u dostawców, którzy to obsługują. W przeglądarce i na komputerze wpisuje ją Tab, na telefonie spacja. Każda to dodatkowe zapisane żądanie w ramach Twojego planu. Otwarte wątki mogą wymagać restartu, by uwzględnić zmianę.",
   "ab8c13ed56c1c28b": "Proponuj następny prompt",
   "bfe8496c33b2169d": "Kompaktowanie w tle",
-  "4674823505f89562": "Agenci łączą się z serwerami HTTP MCP przez Tcode-Plus, który się na nich loguje i trzyma logowanie poza konfiguracją agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączają się po ponownym uruchomieniu agenta.",
+  "4674823505f89562": "Agenci łączą się z serwerami HTTP MCP przez TPlus Code, który się na nich loguje i trzyma logowanie poza konfiguracją agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączają się po ponownym uruchomieniu agenta.",
   "889c35cc22f62748": "Brama MCP",
   "a9a30551ce8c448f": "Hosty urządzeń Simlock",
   "852caba091be79ab": "Na Macu nowe worktree są klonowane z checkoutu przechowywanego w folderze katalogu domowego T3, zamiast zapisywać każdy plik po kolei. Gdy nie jest to możliwe, używany jest zwykły checkout gita. Wyłączenie usuwa ten cache.",
@@ -19095,7 +19578,7 @@
       "i": 2,
       "c": "Urządzenia"
     },
-    ". Wersja alfa, która może się zmienić lub zepsuć. Tcode-Plus nigdy nie instaluje Simlock."
+    ". Wersja alfa, która może się zmienić lub zepsuć. TPlus Code nigdy nie instaluje Simlock."
   ],
   "3836976622328d61": "Co agenci tutaj mogą robić tam",
   "b20c269e7ad96f42": "Agent nigdy nie uzyska tam więcej dostępu niż wynika z jego trybu tutaj. Poniżej pełnego dostępu może zmieniać tylko wątki rozpoczęte przez to powiązanie, a nie własne wątki, projekty ani ustawienia tamtego komputera.",
@@ -19193,7 +19676,7 @@
   "03860d65c4052ab5": "Sprawdzanie, które komputery są już powiązane…",
   "6ae265d3fb660da8": "Nie udało się wczytać powiązanych środowisk",
   "0b6c86f601844b68": "Brak powiązanych środowisk",
-  "d50466100b38d76a": "Powiąż inny komputer z uruchomionym Tcode-Plus, np. VPS, aby agenci tutaj mogli tam uruchamiać wątki i sterować nimi.",
+  "d50466100b38d76a": "Powiąż inny komputer z uruchomionym TPlus Code, np. VPS, aby agenci tutaj mogli tam uruchamiać wątki i sterować nimi.",
   "193ef0f7d070bed2": [["via"], " nie udało się pobrać kodu parowania z ", ["target"]],
   "bd3cdefd7c725f7f": "Zamiast tego podaj jego adres i kod parowania z niego.",
   "0e731b3862330fb5": "Nie udało się powiązać środowiska",
@@ -19225,7 +19708,7 @@
   ],
   "0c2beb684fd0c722": [["label"], " nie odpowiedział"],
   "17acf807aa38a29a": [
-    "Odwołaj \"Tcode-Plus · …\" w Udostępnianiu i dostępie ",
+    "Odwołaj \"TPlus Code · …\" w Udostępnianiu i dostępie ",
     ["label"],
     "'s, aby tam też zakończyć sesję."
   ],
@@ -19245,25 +19728,25 @@
   "0437f14dc850d81d": ["Preferencje obciążenia: ", ["environment"]],
   "a49a651079f9664d": "Nowe wątki we współdzielonych projektach uruchamiają się na komputerze z największą ilością wolnego CPU i pamięci, ważonym zgodnie z preferencjami każdego komputera.",
   "eee9cceb562f819c": "Nie udało się zmienić tego ustawienia.",
-  "d05c902c7595fac6": "Uruchamiaj agentów na tym komputerze. Wyłącz, aby używać Tcode-Plus tylko ze zdalnymi środowiskami.",
+  "d05c902c7595fac6": "Uruchamiaj agentów na tym komputerze. Wyłącz, aby używać TPlus Code tylko ze zdalnymi środowiskami.",
   "6dae9abc78e31699": "Wyłączono. Agenci uruchamiają się tylko w zdalnych środowiskach.",
   "c876a52d35e9bda6": "Środowisko lokalne",
   "98f22d2462790e6b": "Wyłączyć środowisko lokalne?",
   "b0923967c1b81c03": "Włączyć środowisko lokalne?",
-  "7df5338e0ff40aa1": "Tcode-Plus uruchomi się ponownie bez serwera na tym komputerze. Wszyscy agenci i terminale działające tutaj się zatrzymają, a inne urządzenia nie będą już mogły łączyć się z tym komputerem. Twoje projekty, historia i zdalne środowiska pozostają bez zmian.",
-  "e23483a27292247a": "Tcode-Plus uruchomi się ponownie i zacznie znowu prowadzić serwer na tym komputerze.",
+  "7df5338e0ff40aa1": "TPlus Code uruchomi się ponownie bez serwera na tym komputerze. Wszyscy agenci i terminale działające tutaj się zatrzymają, a inne urządzenia nie będą już mogły łączyć się z tym komputerem. Twoje projekty, historia i zdalne środowiska pozostają bez zmian.",
+  "e23483a27292247a": "TPlus Code uruchomi się ponownie i zacznie znowu prowadzić serwer na tym komputerze.",
   "ad4c0dc7cb149010": "Uruchom ponownie i wyłącz",
   "6cf55bab5d92fa90": "Uruchom ponownie i włącz",
   "46d479d1b152442f": ["Zapisano ", ["server"]],
   "d4a54e392cc7b9aa": ["Dodano ", ["server"]],
   "f59c4eab59b5c8dd": "Dodaj serwer MCP",
   "d3262164682ff1f5": ["Edytuj ", ["server"]],
-  "66436082d2f0231b": ["Dodaj ", ["server"], " do Tcode-Plus"],
-  "8c7e8e15a62e2dea": "Jak Tcode-Plus się z nim łączy",
+  "66436082d2f0231b": ["Dodaj ", ["server"], " do TPlus Code"],
+  "8c7e8e15a62e2dea": "Jak TPlus Code się z nim łączy",
   "b9c4c7d3dfe7987e": "Rejestracja klienta",
   "e97d4e7821636f8b": "Zapisano. Wpisz, aby zastąpić.",
   "29dd981bf838aad1": "Tylko jeśli klient go ma",
-  "a09e9567c6f08d66": ["Tcode-Plus nie zachowuje tych ustawień: ", ["settings"], "."],
+  "a09e9567c6f08d66": ["TPlus Code nie zachowuje tych ustawień: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Nazwa nagłówka",
   "1894118c5ac15892": "Nazwa zmiennej",
   "3bcdb4aa83c99ebf": "Wartość",
@@ -19271,7 +19754,7 @@
   "9d81377ebcc1ad8c": ["Wartość ", ["name"]],
   "305dbd9eab931373": "Usuń nagłówek",
   "a8f1086a51ee475d": "Usuń zmienną",
-  "6c0859dc1af3b156": "Każdy agent dostaje go od Tcode-Plus. Własna konfiguracja agenta pozostaje bez zmian.",
+  "6c0859dc1af3b156": "Każdy agent dostaje go od TPlus Code. Własna konfiguracja agenta pozostaje bez zmian.",
   "c6441dec648218e1": "Każdy agent w tym środowisku go dostaje.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Argumenty, jeden na wiersz",
@@ -19291,15 +19774,15 @@
   "8bc4b2121710b2ea": "Rejestracja klienta",
   "5f35cdb6701a255d": "Automatyczna",
   "503855211a14e0ae": "Ręczna",
-  "f119b08bc6441449": "Użyj klienta zarejestrowanego na serwerze, dla serwerów takich jak Google, które nie pozwalają Tcode-Plus zarejestrować własnego.",
-  "86e96d05466345ab": "Tcode-Plus sam rejestruje klienta, gdy serwer loguje przez OAuth i na to pozwala.",
+  "f119b08bc6441449": "Użyj klienta zarejestrowanego na serwerze, dla serwerów takich jak Google, które nie pozwalają TPlus Code zarejestrować własnego.",
+  "86e96d05466345ab": "TPlus Code sam rejestruje klienta, gdy serwer loguje przez OAuth i na to pozwala.",
   "43c1f0f9ff920a00": "ID klienta",
   "c684ff9c409fc8c0": "Sekret klienta",
   "2645be659a9140fb": "Wystawca, jeśli inny niż serwer",
   "7cdd2d273988c65d": "Endpoint tokenów, jeśli nie pod adresem wystawcy",
   "ef9d2fa913e924e7": "Ten serwer MCP już nie istnieje.",
   "27b44316eab62b46": "Dodaj serwer",
-  "47ad995f980033f7": "Tcode-Plus ma już serwer o tej nazwie.",
+  "47ad995f980033f7": "TPlus Code ma już serwer o tej nazwie.",
   "d5ae1220fef464ca": "Użyj małych liter, cyfr, - i _, zaczynając od litery.",
   "b8f689eb90bde889": "Wpisz polecenie, które uruchamia serwer.",
   "5997d8db800cf069": "Wpisz URL serwera.",
@@ -19342,7 +19825,7 @@
       "i": 1,
       "v": "v"
     },
-    " w aplikacji Tcode-Plus.",
+    " w aplikacji TPlus Code.",
     " ",
     {
       "t": "a",
@@ -19350,7 +19833,7 @@
       "c": "Więcej informacji"
     }
   ],
-  "b98758fde5f1896b": "Alerty systemowe, gdy wątek się zakończy, zakończy się niepowodzeniem albo wymaga danych lub zatwierdzenia. Dotyczy tego urządzenia, gdy Tcode-Plus jest otwarty.",
+  "b98758fde5f1896b": "Alerty systemowe, gdy wątek się zakończy, zakończy się niepowodzeniem albo wymaga danych lub zatwierdzenia. Dotyczy tego urządzenia, gdy TPlus Code jest otwarty.",
   "8f3543ce0f2efc8f": "Powiadomienia wymagają obsługiwanej przeglądarki przez HTTPS lub aplikacji pulpitowej. Sam dźwięk nadal jest dostępny.",
   "ef17f1556922239b": "Powiadomienia są niedostępne w tej przeglądarce. Sam dźwięk nadal jest dostępny.",
   "9ee6f063bf6f5ed6": "Zezwól na powiadomienia w ustawieniach przeglądarki lub systemu, a potem wybierz tę opcję ponownie. Sam dźwięk nadal jest dostępny.",
@@ -19808,7 +20291,7 @@
   "49c842ce00271970": "Ścieżka do pliku binarnego Kiro CLI.",
   "8c50f508a32ef536": "Ścieżka do pliku binarnego Muse Code na tym środowisku. Zaloguj się przez muse login na tym hoście.",
   "55c5e772a15a272b": "Ścieżka do pliku binarnego OpenCode.",
-  "a52641d13d0ce376": "Zostaw puste, aby Tcode-Plus uruchamiało serwer w razie potrzeby.",
+  "a52641d13d0ce376": "Zostaw puste, aby TPlus Code uruchamiało serwer w razie potrzeby.",
   "85ed7d87f9d82e97": "Przechowywane osobno na hoście.",
   "05100e67460b0231": "Ścieżka do pliku binarnego agenta kodującego Pi.",
   "0cd1d572e8d4d0de": "Dodatkowe argumenty CLI przekazywane do pi --mode rpc przy starcie sesji.",
@@ -19857,8 +20340,8 @@
   "e466d65f3252de93": ["Nie udało się zaktualizować ", ["provider"]],
   "f3d22b20bb1626fd": "Nie udało się uruchomić polecenia aktualizacji dostawcy.",
   "bf8dc75bfb03ff52": "Nie udało się zaktualizować instancji dostawcy",
-  "16cd2351d95d9dbc": "To ustawienie nie istnieje już w wersji Tcode-Plus działającej w tym środowisku.",
-  "1e152e52e1854268": "To środowisko nie obsługuje tego ustawienia. Zaktualizuj na nim Tcode-Plus.",
+  "16cd2351d95d9dbc": "To ustawienie nie istnieje już w wersji TPlus Code działającej w tym środowisku.",
+  "1e152e52e1854268": "To środowisko nie obsługuje tego ustawienia. Zaktualizuj na nim TPlus Code.",
   "169deb753849aaea": ["Usunąć instancję dostawcy ", ["provider"], "?"],
   "c7cbf68c5346e288": "Nie udało się usunąć instancji dostawcy",
   "e2b388715f77b641": "Dostawca usunięty, ale zarządzane pliki pozostały",
@@ -19935,7 +20418,7 @@
   "e91d7f236678f00d": ["Routing pull requestów ", ["environment"]],
   "ae4761ddc038b102": "Komputery, którym tu ufasz, mogą odczytywać dane pull requestów przez dostęp do kontroli wersji innych komputerów. Włącz oba komputery. Odczyt i działanie może korzystać z szerszych uprawnień niż komputer, do którego należą. Dotyczy tylko tego urządzenia.",
   "add9fe899cdbb545": "Połącz się z tym środowiskiem, aby zmienić jego nazwę.",
-  "b628f596e7e9e45d": "Zaktualizuj Tcode-Plus w tym środowisku, aby zmienić jego nazwę.",
+  "b628f596e7e9e45d": "Zaktualizuj TPlus Code w tym środowisku, aby zmienić jego nazwę.",
   "d9b307729a2ddeaf": "Nazwa komputera",
   "7a5b4572ef7aeae7": "Zmień nazwę środowiska",
   "5316e9d9a5da0eb9": [["value"], "s"],
@@ -19983,6 +20466,12 @@
   "bfbd9339bbb8bc6f": "Dostępne, gdy ta strona działa w aplikacji komputerowej.",
   "7c2af1631c00a70c": "Brak zgłoszonych błędów",
   "84b785a582146047": "Tylko na komputerze",
+  "eb7b60fe481035dc": "Turn on the usage data layer first.",
+  "51694eea5d56a138": "The parent switch is off.",
+  "8b508851716b92f7": "Minimalny odstęp między automatycznymi sprawdzeniami limitu Antigravity w celu uniknięcia blokad.",
+  "0456111a974f31b1": "Interwał odpytywania limitu Antigravity",
+  "0325345a208bc875": "Active",
+  "5c38d867a92d1716": "Inactive",
   "d280ae3fc4102c9a": "Okres historii zasobów",
   "86df38f50d2697fb": ["Średnia CPU ", ["percent"], "%"],
   "ede60430012b40b4": ["Szczyt CPU ", ["percent"], "%"],
@@ -20190,7 +20679,7 @@
   "62af7bbbac72b205": "T3 Connect jest włączone. Dostępność nie została jeszcze sprawdzona.",
   "fecead165d17a845": "T3 Connect jest poza synchronizacją. To środowisko jest powiązane tylko w celu publikowania aktywności agenta, więc inne urządzenia nie mogą się połączyć. Włącz T3 Connect, aby to naprawić.",
   "96c9afd98d0a44c0": "To środowisko zostało usunięte z T3 Connect. Uruchom `t3 connect link` na hoście, aby powiązać je ponownie.",
-  "a34cfac991ecd766": "Uruchom `t3 connect link` na hoście, a następnie uruchom tam ponownie Tcode-Plus.",
+  "a34cfac991ecd766": "Uruchom `t3 connect link` na hoście, a następnie uruchom tam ponownie TPlus Code.",
   "6e2e0ba1e1976ebf": "Zaloguj się, aby wysyłać aktywność do powiadomień mobilnych i Live Activities.",
   "ca17332d83eb1bd3": "Wysyła aktywność do powiadomień mobilnych i Live Activities bez T3 Connect.",
   "d7034d415686736e": "Publikuj aktywność agenta do klientów mobilnych",
@@ -20320,7 +20809,7 @@
   "4f24fa4f183c947d": "Nieprawidłowy interwał",
   "20ff7cde5d7004c3": "Podaj interwał wynoszący co najmniej minutę.",
   "5e234c337a1af33b": "Jednorazowo nie jest tutaj dostępne",
-  "5c0fceefa6b12b2c": "To środowisko uruchamia starszy Tcode-Plus. Zaktualizuj go, aby zaplanować zadanie jednorazowe, lub wybierz inny harmonogram.",
+  "5c0fceefa6b12b2c": "To środowisko uruchamia starszy TPlus Code. Zaktualizuj go, aby zaplanować zadanie jednorazowe, lub wybierz inny harmonogram.",
   "99799e968e7056d2": "Ścieżka checkoutu jest wymagana",
   "cab08d42617e77cc": "Podaj ścieżkę checkoutu, w którym uruchamiać.",
   "e9cb2528597b7ea5": "Nie udało się zapisać zaplanowanego zadania",
@@ -20468,7 +20957,7 @@
   "89f807b5e63060fe": "Przełącz widoczność konta",
   "c65abbd37077ac5b": ["Nieobsługiwany dostawca (", ["kind"], ")"],
   "4894cdf29cd39a41": [
-    "Zaktualizuj Tcode-Plus na ",
+    "Zaktualizuj TPlus Code na ",
     {
       "i": 1,
       "v": "v"
@@ -20632,6 +21121,7 @@
   "8e331bd08e2e005e": "Przełącza kanał wydań aplikacji hostowanej.",
   "36c7621ada1896ee": "Elementy nawigacji",
   "660d62a2c17be79f": "Motyw",
+  "499860ca38e0c4e4": "Privacy",
   "0acdabe0cc54abe7": "Zgodnie z systemem",
   "a0e2f0f6d62630a3": "Miks motywu",
   "7be755d463d8e89c": "Kolory diffów",
@@ -20810,9 +21300,9 @@
   ],
   "f21837892a7c1322": "Zobacz swoje agenty, zaimportuj projekty i skonfiguruj telefon.",
   "4caaafb5bd6e5556": "Informacje prawne",
-  "3f03f3e80b3c8c28": "Jak postępujemy z Twoimi danymi, w tym z pseudonimowymi danymi o użytkowaniu produktu, które zbiera Tcode-Plus.",
+  "3f03f3e80b3c8c28": "Jak postępujemy z Twoimi danymi, w tym z pseudonimowymi danymi o użytkowaniu produktu, które zbiera TPlus Code.",
   "839480a750be0623": ["Jak przetwarzamy Twoje dane. ", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "Uwagi o zależnościach, zasobach i opcjonalnych narzędziach używanych przez Tcode-Plus.",
+  "54519fa37a8ba2b2": "Uwagi o zależnościach, zasobach i opcjonalnych narzędziach używanych przez TPlus Code.",
   "e39a57514be028e9": "Przegląd",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -21176,7 +21666,7 @@
   "7c4ba57761477cff": "Nie udało się zezwolić na przechwytywanie tekstu aplikacji",
   "f39eb68f8fe1edc6": "Nie udało się sprawdzić tego skrótu.",
   "33de3826e1268c6a": "Naciśnij swój skrót. Esc anuluje.",
-  "fe5dae7423558ddf": ["Tcode-Plus używa już tego dla \"", ["command"], "\"."],
+  "fe5dae7423558ddf": ["TPlus Code używa już tego dla \"", ["command"], "\"."],
   "eb34ce091b425e55": "Sprawdzanie skrótu…",
   "8babdbdd84de9c84": "Gotowe do zapisania.",
   "3f6cbae9912730a2": "Wypróbuj skrót, np. Ctrl+Shift+2.",
@@ -21215,7 +21705,7 @@
   "2d192f49e02b8859": "Dostęp",
   "17c269657b2c23a1": "Skrót",
   "1815b62081d354ef": "Zainstaluj rozszerzenie",
-  "61012ca3fada17ac": "Rozszerzenie GNOME Tcode-Plus pozwala przechwytywać inne okna i przenosić je do Twojego szkicu. Wyloguj się raz po instalacji.",
+  "61012ca3fada17ac": "Rozszerzenie GNOME TPlus Code pozwala przechwytywać inne okna i przenosić je do Twojego szkicu. Wyloguj się raz po instalacji.",
   "08a52827eb121ee5": "Rozszerzenie zainstalowane",
   "82803d4b15897dd5": "Zapisz swoją pracę, a następnie wyloguj się i zaloguj ponownie. Twoja konfiguracja poczeka tutaj.",
   "7fa9827113b721e0": "Zaktualizuj rozszerzenie",
@@ -21223,13 +21713,13 @@
   "c0b46f14d6e28750": "Zezwalaj na rozszerzenia GNOME",
   "18d968335ebca0e2": "Otwórz GNOME Extensions i włącz rozszerzenia, a następnie sprawdź ponownie.",
   "9f3f07294dea7d56": "Włącz rozszerzenie",
-  "d68983a388835743": "Włącz Tcode-Plus SnapShots, aby zacząć przechwytywać okna.",
+  "d68983a388835743": "Włącz TPlus Code SnapShots, aby zacząć przechwytywać okna.",
   "a89203266254bb69": "Przechwytywanie jest gotowe",
   "f9e09253d998c3a3": "Następnie wybierz swój skrót.",
   "76a265aaea458a65": "Automatyczne przechwytywanie jest niedostępne",
   "a34017c7bb90d72b": "Użyj opcji Zrób snapshot z palety poleceń, aby wybrać okno.",
   "9368ba432b822921": "Nie udało się skonfigurować rozszerzenia",
-  "b699ae86604091ff": "Sprawdź Tcode-Plus SnapShots w GNOME Extensions, a następnie spróbuj ponownie.",
+  "b699ae86604091ff": "Sprawdź TPlus Code SnapShots w GNOME Extensions, a następnie spróbuj ponownie.",
   "b330a212b79494e3": "Spróbujmy ponownie",
   "b2ade4e31e35e148": "Nie udało się sprawdzić snapshotów. Spróbuj ponownie, aby kontynuować.",
   "40ad1b4baf743921": "Sprawdź dostęp przechwytywania",
@@ -21238,7 +21728,7 @@
   "0cc7fef8947a1735": "Spróbuj przeinstalować pomocnika przechwytywania, a następnie sprawdź ponownie.",
   "09b4a36d585552d2": "Zaktualizuj pomocnika przechwytywania",
   "b360e6afc4560223": "Zezwalaj na snapshoty",
-  "be40edef8eae1849": "Pomocnik przechwytywania Tcode-Plus pozwala przechwytywać inne aplikacje i wracać do Twojego szkicu. Jest dołączony do Tcode-Plus.",
+  "be40edef8eae1849": "Pomocnik przechwytywania TPlus Code pozwala przechwytywać inne aplikacje i wracać do Twojego szkicu. Jest dołączony do TPlus Code.",
   "1c17416799e52ded": "Wybieraj okno za każdym razem",
   "83c414f0c86928ae": "Twój pulpit nie obsługuje automatycznego przechwytywania. Zamiast tego będziesz wybierać okno do przechwycenia.",
   "f23678ed61f02362": "Twój pulpit może poprosić o uprawnienie przy pierwszym przechwyceniu.",
@@ -21269,7 +21759,7 @@
   "065d4e8c98bf7fd1": "Przeinstaluj pomocnika",
   "96f626130ea0ccc5": "Przechwytywanie wymaga uwagi. Wróć, aby sprawdzić dostęp.",
   "435b1ca4e061c17d": "Nie udało się ukończyć tego kroku. Spróbuj ponownie albo zajrzyj do sekcji Zaawansowane po pomoc.",
-  "cb2d986e3d65b30a": "Dołączone do Tcode-Plus. Bez pobierania.",
+  "cb2d986e3d65b30a": "Dołączone do TPlus Code. Bez pobierania.",
   "e67452f247cc5272": "Wyłącz rozszerzenie",
   "199401965e68b97b": "Usuń pomocnika przechwytywania",
   "1da20f6040c60f86": [
@@ -21462,7 +21952,7 @@
   "2cc1ee6977e4b43a": "Zatwierdź aplikację na GitHubie, aby dokończyć logowanie.",
   "7979a498bb621ce5": "Znacznie wyższy limit zapytań API GitHuba niż token osobisty lub login gh.",
   "f3884f4e29e50718": "Zaloguj się przez GitHub",
-  "edf393ff951b533a": "Witamy w Tcode-Plus",
+  "edf393ff951b533a": "Witamy w TPlus Code",
   "f932a5c20cca3fa7": "Zaloguj się poniżej, aby w pełni korzystać z aplikacji",
   "4ce0ed431793c08c": "Zaloguj się przez Google",
   "ac1c9d60f51adb0b": "Zaloguj się przez e-mail",
@@ -22142,7 +22632,7 @@
   "2d5c2ae988aab0e2": "Ten plik motywu jest nieprawidłowy.",
   "e0dba26c06830eb7": "Wybierz pliki",
   "7a0519cb192a9918": "Czytanie…",
-  "d9faaa2e9a656592": "Upuść pliki .json Tcode-Plus lub VS Code",
+  "d9faaa2e9a656592": "Upuść pliki .json TPlus Code lub VS Code",
   "d9b33fc9ec6e71e5": "Dodaj motyw",
   "bd980445dcea2bc1": "albo zaimportuj plik",
   "00980f2deaad3a4c": "JSON motywu",
@@ -22309,18 +22799,18 @@
   ],
   "7acaee18e3a7470e": ["Wymagane logowanie w ", ["provider"]],
   "30a9a76e5bc07697": ["Nie udało się uruchomić w ", ["provider"]],
-  "961326a902d7b9df": ["Usuń ", ["server"], " z Tcode-Plus"],
-  "84f36e855a325b37": "Agenci w Tcode-Plus przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
+  "961326a902d7b9df": ["Usuń ", ["server"], " z TPlus Code"],
+  "84f36e855a325b37": "Agenci w TPlus Code przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
   "ed16b7112186fcee": "Znalezione u Twoich agentów",
   "ac0e43322ffe0fa7": "Pokaż serwery z",
-  "79a8700babd53540": "Już w Tcode-Plus.",
-  "4d1ac47e59ac5c68": "Używa SSE, którego Tcode-Plus nie obsługuje.",
+  "79a8700babd53540": "Już w TPlus Code.",
+  "4d1ac47e59ac5c68": "Używa SSE, którego TPlus Code nie obsługuje.",
   "62f675cebd956a18": "Wyłączony",
-  "e2ee6e4a9f2bcaaa": "Wyłączony w ustawieniach. Tcode-Plus nadal przechowuje logowanie.",
+  "e2ee6e4a9f2bcaaa": "Wyłączony w ustawieniach. TPlus Code nadal przechowuje logowanie.",
   "0462bb0803bc46c8": "Lokalny",
-  "cc1a9b02fe13c9a9": "Działa na tym komputerze. Tcode-Plus nadal przechowuje logowanie.",
+  "cc1a9b02fe13c9a9": "Działa na tym komputerze. TPlus Code nadal przechowuje logowanie.",
   "4fb23f60717d69d3": "Zwykłe HTTP",
-  "507dc2d8e54de112": "Nieszyfrowane HTTP do innego komputera; Tcode-Plus nie wyśle tam logowania. Tcode-Plus nadal przechowuje logowanie.",
+  "507dc2d8e54de112": "Nieszyfrowane HTTP do innego komputera; TPlus Code nie wyśle tam logowania. TPlus Code nadal przechowuje logowanie.",
   "eb18941d08cbd941": "Nieosiągalny",
   "56f2dbd498ad43c7": "Nie udało się z nim połączyć, aby sprawdzić logowanie.",
   "6e26e63dc5feafca": "Używa nagłówków",
@@ -22330,7 +22820,7 @@
   "9eac33b5dfe37339": "Nie wymaga logowania. Każdy agent go dostaje.",
   "c81395b5770debd2": "Nie wymaga logowania. Każdy agent w tym projekcie go dostaje.",
   "df44fd2648fe2216": "Działa na tym komputerze; agenci uruchamiają go sami.",
-  "9707bea3eb79cb1a": "Nieszyfrowane HTTP do innego komputera; Tcode-Plus nie wyśle tam logowania.",
+  "9707bea3eb79cb1a": "Nieszyfrowane HTTP do innego komputera; TPlus Code nie wyśle tam logowania.",
   "87f474254f5564fe": "Wyłączony w ustawieniach.",
   "d7bf7c4fdd617190": "Sprawdzanie serwerów MCP…",
   "0b5843cf39b250c2": "Nie udało się sprawdzić serwerów MCP",
@@ -22347,9 +22837,9 @@
   "09699211838572a5": "Wymagają logowania",
   "4cfc9c05b5b568d7": "Inne serwery",
   "ce3e67b64d87bb9c": "Wylogowywanie…",
-  "1982fcdabf3508e7": "Tcode-Plus wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
-  "e1c877654d08f0ac": "Agenci przestają go dostawać od Tcode-Plus.",
-  "871c4d2ef9412bb1": "Serwery z własnych konfiguracji Twoich agentów. Dodanie kopiuje serwer do Tcode-Plus bez zmieniania ich plików.",
+  "1982fcdabf3508e7": "TPlus Code wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
+  "e1c877654d08f0ac": "Agenci przestają go dostawać od TPlus Code.",
+  "871c4d2ef9412bb1": "Serwery z własnych konfiguracji Twoich agentów. Dodanie kopiuje serwer do TPlus Code bez zmieniania ich plików.",
   "7d15dc75ec276b91": "Odczytywanie konfiguracji agentów…",
   "14f96c8b70800339": "Nie udało się odczytać konfiguracji agentów",
   "afa0931235ed3081": "Nie znaleziono serwerów MCP",
@@ -22402,7 +22892,7 @@
   ],
   "203b0c7de6b8a59b": ["Przełączyć na ", ["label"], "?"],
   "b12bea69716ccd10": "Aktualizacje tej aplikacji są tu wyłączone, więc przeinstaluj ją sam, aby przełączyć.",
-  "b5e89aa812a44aa8": "Jeśli Tcode-Plus nie otworzy się ponownie po restarcie, otwórz go jeszcze raz.",
+  "b5e89aa812a44aa8": "Jeśli TPlus Code nie otworzy się ponownie po restarcie, otwórz go jeszcze raz.",
   "af1ffbe630449b72": ["Przełącz na ", ["label"]],
   "3f2a49a89d19f97d": [
     "Przełącz na ",
@@ -22677,7 +23167,7 @@
   "d0e96f3fe761fab8": "Niestandardowy punkt końcowy API",
   "8666717172688da8": "Sprawdzanie statusu dostawcy",
   "e855a298a345f695": "Oczekiwanie, aż serwer zgłosi szczegóły instalacji i uwierzytelnienia.",
-  "c0e943a50a58a9bf": "Ten dostawca jest zainstalowany, ale wyłączony dla nowych sesji w Tcode-Plus.",
+  "c0e943a50a58a9bf": "Ten dostawca jest zainstalowany, ale wyłączony dla nowych sesji w TPlus Code.",
   "0e32cc7d63961210": "Nie znaleziono",
   "f07b905ec4f8c3cb": "Nie wykryto CLI w PATH.",
   "08edaeb8f59af541": ["Brak uwierzytelnienia · ", ["method"]],
@@ -22753,6 +23243,10 @@
   "0ece23c84a555473": "Środowisko tego checkoutu nie jest już dostępne.",
   "236a3358c0e50ed0": "Ogólne",
   "009cca2f3dd7fb4d": "Czat",
+  "23d80a0a662d3d61": "Plus App theme",
+  "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
+  "c2e1f53b30b96512": "Disable telemetry",
+  "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
   "057b5e3a90013be0": "Diffy i pull requesty",
   "6cc80e231e32f6d3": "Skróty klawiszowe",
   "c1d65ff684515b18": "Zaplanowane zadania",
@@ -23056,7 +23550,7 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna Tcode-Plus",
+  "18600b36873c0a35": "Strona główna TPlus Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23076,7 +23570,7 @@
   "559c03ba240f117f": "Serwer tego komputera nie jest jeszcze połączony",
   "4f9941ad8ed5c541": "Spróbuj ponownie, kiedy się połączy.",
   "9a31dcf7a4717ebd": ["Nie udało się dodać „", ["name"], "”"],
-  "b77bc7ec08065beb": "Tcode-Plus nie mógł odczytać ścieżki folderu.",
+  "b77bc7ec08065beb": "TPlus Code nie mógł odczytać ścieżki folderu.",
   "975137f883225ea8": "Tylko foldery można dodawać jako projekty",
   "b1334089f58d4000": "Upuść pliki na wątek, aby je załączyć.",
   "ba96aa0a018ba351": "Upuść foldery, aby dodać projekty",
@@ -23141,7 +23635,7 @@
   "54088d2b7b56b87b": [
     "Zostało ",
     ["free"],
-    " tam, gdzie Tcode-Plus trzyma dane i worktree. Gdy miejsce się skończy, agenci przestaną działać. Usuń niepotrzebne worktree."
+    " tam, gdzie TPlus Code trzyma dane i worktree. Gdy miejsce się skończy, agenci przestaną działać. Usuń niepotrzebne worktree."
   ],
   "a2ef71d438eccb33": "Niektóre zadania czekają na wolny procesor.",
   "17fa2f20e4ca5c3f": "Niektóre zadania czekają na odczyt lub zapis danych na dysku.",
@@ -23481,7 +23975,7 @@
   "3d9a2f6b9c114039": "Dostawcy",
   "f4baf8deafbb227d": "Pominięte",
   "f938bb483eb3d189": "uruchamia się ponownie jako ostatni",
-  "c7a96a282279387e": "zaktualizuj Tcode-Plus na tym komputerze",
+  "c7a96a282279387e": "zaktualizuj TPlus Code na tym komputerze",
   "4a537961b4c9ed6d": "niepołączony",
   "b65827a0bb2842d9": "wymaga ręcznej aktualizacji",
   "034c3b83bc55849a": ["na kanale ", ["channel"]],
@@ -23789,7 +24283,7 @@
   "a7be9c004ebea0fa": ["Nie wróciła po ", ["minutes"], " minutach"],
   "2d7f09fb99b5c4a9": "Aktualizacja nie została zastosowana",
   "03deefc7f37055c1": [
-    "Tcode-Plus jest nadal na ",
+    "TPlus Code jest nadal na ",
     ["current"],
     ". Zainstaluj ",
     ["version"],
@@ -23821,13 +24315,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", krok ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", krok ", ["number"]],
   "8d802467f2a7f93b": "Pokazać użycie agentów?",
-  "7722abfa18e471c0": "Tcode-Plus odczytuje te dane z każdego agenta w całym systemie. Wybierz, którym agentom na to pozwolić.",
+  "7722abfa18e471c0": "TPlus Code odczytuje te dane z każdego agenta w całym systemie. Wybierz, którym agentom na to pozwolić.",
   "d0eb90f0a42166b7": "Nie zezwalaj",
   "c23c1f8ee3808edb": "Zezwól",
   "bdce0ad68690fdc1": "Odczytuje historię sesji oraz dane logowania, aby przypisać limity do Twojego konta i zapytać Anthropic o Twoje kredyty resetu.",
   "693a46777fff9c2c": "Odczytuje bazę danych użycia oraz klucz Go, aby zapytać OpenCode o Twoje limity Go.",
   "642b2fc0473884a4": "Odczytuje historię konwersacji oraz dane logowania, aby zapytać Google o Twoje limity.",
-  "c28218a21b0c1bc4": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w Tcode-Plus.",
+  "c28218a21b0c1bc4": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w TPlus Code.",
   "dd05e52097323d6a": "Odczytuje historię sesji.",
   "7c9ec5cf59c9dbda": "Przed tempem: zużywanie szybciej niż mija okno",
   "5c8b7faca2aff2b3": "W tempie okna",
@@ -23899,7 +24393,7 @@
     }
   ],
   "8bd6f07136317c8f": "Żaden dostawca w wybranych środowiskach nie raportuje limitów subskrypcji.",
-  "2bebb2c9c65ced7b": "Tcode-Plus nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
+  "2bebb2c9c65ced7b": "TPlus Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
   "d57eef71f53204b9": "Koszt",
   "794c799ae95f95cd": "Bez ceny",
   "f22f04439026c7a9": "Tokeny",
@@ -24774,7 +25268,7 @@
       "i": 2,
       "v": "v"
     },
-    ", Tcode-Plus ",
+    ", TPlus Code ",
     {
       "i": 3,
       "v": "v"
@@ -24813,9 +25307,9 @@
   "b71568956ab7ff02": ["Przypnij ", ["label"]],
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
-  "2c0262f6931c8c4d": ["Tcode-Plus na ", ["host"], " nie otrzymał logowania tego urządzenia"],
+  "2c0262f6931c8c4d": ["TPlus Code na ", ["host"], " nie otrzymał logowania tego urządzenia"],
   "96b19540d3b0d48b": "T3 Connect odrzuciło dowód logowania tego urządzenia",
-  "133b5b6c6db541b9": ["Tcode-Plus na ", ["host"], " odrzucił dowód logowania tego urządzenia"],
+  "133b5b6c6db541b9": ["TPlus Code na ", ["host"], " odrzucił dowód logowania tego urządzenia"],
   "99764ff16fb386f2": ["To urządzenie nie ma uprawnień do dostępu do ", ["host"]],
   "f121312ffb55e385": [
     "Sesja tego urządzenia na ",
@@ -24869,7 +25363,7 @@
     ", który przyznaje potrzebne uprawnienia."
   ],
   "a424fe10a4cfed9d": [
-    "Tcode-Plus na ",
+    "TPlus Code na ",
     ["host"],
     " nie zaakceptował logowania tego urządzenia. Spróbuj ponownie albo wyloguj się z T3 Connect i zaloguj się ponownie."
   ],
@@ -25029,7 +25523,7 @@
   "a7ed9f047a895afc": "Pomijaj bloki kodu podczas czytania",
   "c4bc14284dfb850e": "Podgląd",
   "327315889483ee44": "Odtwórz krótką próbkę z użyciem wybranego dostawcy mowy.",
-  "184c28e16922152d": "To jest Tcode-Plus. Odpowiedź Twojego agenta jest gotowa do przeczytania na głos.",
+  "184c28e16922152d": "To jest TPlus Code. Odpowiedź Twojego agenta jest gotowa do przeczytania na głos.",
   "95be9183d2878d55": "Zatrzymaj podgląd",
   "92d17671e6a4dff8": "Odtwórz podgląd",
   "3b7e02db063aee0c": [
@@ -25061,7 +25555,7 @@
   "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska.",
   "a00650204a67f954": "Bezpośrednio można sparować tylko adres znaleziony przez T3 Connect.",
   "3706b4712aa54731": "Połącz się z tym środowiskiem przed bezpośrednim parowaniem.",
-  "19ec7f443ee94399": "Zaktualizuj Tcode-Plus w tym środowisku, aby sparować bezpośrednio.",
+  "19ec7f443ee94399": "Zaktualizuj TPlus Code w tym środowisku, aby sparować bezpośrednio.",
   "2f27f3ecb9bf8c15": ["Środowisko nie mogło wydać kodu parowania: ", ["cause"]],
   "fdf05ae83a79abfe": "To środowisko nie jest już zapisane.",
   "515cd49a93147b17": "To urządzenie nie mogło podpisać żądania parowania.",
@@ -25194,8 +25688,8 @@
   "36f90da0385c22bf": ["Łączenie z ", ["target"], "…"],
   "a225a064cdcfc41a": ["Urządzenie nie zostało jeszcze zatwierdzone na ", ["target"], "."],
   "9a0dec0467a9d35e": ["Nie udało się połączyć z ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " nie jest online w Tcode-Plus."],
-  "8b02d3cdb4d6ac64": "Uruchom tam Tcode-Plus, a następnie połącz się ponownie, aby połączyć bez kodu parowania.",
+  "308d0f4d21435be5": [["target"], " nie jest online w TPlus Code."],
+  "8b02d3cdb4d6ac64": "Uruchom tam TPlus Code, a następnie połącz się ponownie, aby połączyć bez kodu parowania.",
   "fa895ba7c209a3e5": [
     "Twoja sesja na ",
     {
@@ -25260,7 +25754,7 @@
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "bfd4ecb7c3b3287e": "Otwórz stronę pobierania",
   "f463760dbdf1e4fa": [
-    "Zaktualizuj ręcznie Tcode-Plus do wersji ",
+    "Zaktualizuj ręcznie TPlus Code do wersji ",
     ["version"],
     " na tym komputerze."
   ],
@@ -25436,12 +25930,25 @@
     ]
   ],
   "c9dfe145a351c5d0": "Widżet ekranu głównego",
-  "f50e3d0a2b067ba7": "Widżety ekranu głównego nie są obsługiwane na tej platformie. Następna wersja aplikacji Tcode-Plus na telefon pozwoli dodać ten widżet.",
+  "f50e3d0a2b067ba7": "Widżety ekranu głównego nie są obsługiwane na tej platformie. Następna wersja aplikacji TPlus Code na telefon pozwoli dodać ten widżet.",
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25465,11 +25972,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

@@ -1,4 +1,11 @@
 {
+  "265d7c6d50686efc": "Organizar chats",
+  "bfe26ebd9eb97d4f": "Padrão",
+  "ccbbc3e6068263d0": "Por projeto",
+  "40dfc9017df8e730": "Por máquina",
+  "c82df907479856a9": "Pendências primeiro",
+  "183e20a7427af916": "Atividade recente",
+  "b506ac441d03826c": "Adicionar nota",
   "50b334d6f70f8d11": "Áudio original",
   "e5b62c3f63ffccc9": "Anexe a gravação sem transcrevê-la quando o modelo aceitar áudio.",
   "a412efdadf33bfca": "Este modelo aceita áudio. Você pode ativar o áudio original nas configurações de voz.",
@@ -279,12 +286,12 @@
   "82bcca755b3375da": "O túnel de pré-visualização está desativado lá, então seus servidores locais só abrem no navegador transmitido.",
   "02149a5e94cf92b9": "Este dispositivo não consegue abrir páginas de localhost",
   "01e9eeba94f16e47": [["reason"], " Você ainda pode usar o navegador transmitido para esta aba."],
-  "dfeb121b3d5b58c6": ["Atualize o Tcode-Plus em ", ["environment"]],
+  "dfeb121b3d5b58c6": ["Atualize o TPlus Code em ", ["environment"]],
   "75468727bc97f171": ["Sem conexão com ", ["environment"]],
   "ef0966762e0bc8a2": ["Não é possível acessar ", ["host"]],
   "af5b12bdf2165f3d": [
     ["environment"],
-    " executa uma versão do Tcode-Plus que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
+    " executa uma versão do TPlus Code que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
   ],
   "e0024a2eaf9b5531": [
     "As páginas do localhost de ",
@@ -345,7 +352,7 @@
     ["device"],
     " se conectou pelo ",
     ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no Tcode-Plus desse computador."
+    ". Se não foi você, remova-o em Configurações → Acesso no TPlus Code desse computador."
   ],
   "c8b9648b261cadc6": [
     [
@@ -358,13 +365,13 @@
     ],
     " pelo ",
     ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no Tcode-Plus desse computador."
+    ". Se não foi você, remova-os em Configurações → Acesso no TPlus Code desse computador."
   ],
   "264a434905bff2fe": [
     ["device"],
     " se conectou pelo ",
     ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no Tcode-Plus de cada computador."
+    ". Se não foi você, remova-o em Configurações → Acesso no TPlus Code de cada computador."
   ],
   "6d9f3fb9c7f97392": [
     [
@@ -377,7 +384,7 @@
     ],
     " pelo ",
     ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no Tcode-Plus de cada computador."
+    ". Se não foi você, remova-os em Configurações → Acesso no TPlus Code de cada computador."
   ],
   "1b724aa461039271": "Negar",
   "24cb27df6ff1c9fc": "Aprovar",
@@ -601,6 +608,7 @@
   "51bac5d7ec223674": "Todos os ambientes",
   "e5680bbaf9f83c44": "Projeto",
   "b80b9f86f2172c46": "Todos os projetos",
+  "eaefdf5383f6d448": ["Requer decisão (", ["count"], ")"],
   "265b5694c307f960": "Pesquisando nas mensagens das threads…",
   "0a92a01bc45dbf9e": ["Procurando \"", ["query"], "\" nas mensagens."],
   "4fb8f22ba6bb3b31": "Falha na pesquisa",
@@ -641,7 +649,7 @@
   "54088d2b7b56b87b": [
     "Restam ",
     ["free"],
-    " onde o Tcode-Plus guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
+    " onde o TPlus Code guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
   ],
   "a2ef71d438eccb33": "Algumas tarefas aguardam uma CPU livre.",
   "17fa2f20e4ca5c3f": "Algumas tarefas aguardam a conclusão de leituras ou gravações em disco.",
@@ -900,7 +908,7 @@
   "06f372b474ad4cc7": "Ambiente offline",
   "d499607681259951": "Reconecte para carregar as issues.",
   "9d4dd7d1d3c2c1bf": "Issues indisponíveis",
-  "129754340233135d": "Atualize o servidor do Tcode-Plus do ambiente para navegar pelas issues.",
+  "129754340233135d": "Atualize o servidor do TPlus Code do ambiente para navegar pelas issues.",
   "a20baba0c6f9c47f": "Conectar um ambiente",
   "6302509a41c43566": "Adicione um ambiente em Configurações para navegar pelas issues dele.",
   "ee07a37a7d4fa36f": "Falha ao carregar a próxima página.",
@@ -2284,6 +2292,7 @@
   "c6839141901ad51e": "Navegação",
   "f9881573052f2f43": "Navegação flutuante com um botão de escrever separado.",
   "ca84d713416648b5": "Barra de navegação e barra lateral padrão do Android.",
+  "255734330263acdc": "Fonte do sistema em chinês simplificado",
   "9ef3a733ac26bb62": "Chamadas de ferramentas no chat",
   "f81a46ae2bdf1781": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
   "55aec29d7cfee3b8": "Texto",
@@ -2449,7 +2458,7 @@
   "67b629d0f2dcabdb": "Quando eu pedir",
   "0c642bfe7530bfda": "Quando você pede, vê um breve relatório e o envia se aprovar.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Os agentes também relatam por conta própria os problemas que encontram no Tcode-Plus.",
+  "1c3550ca6f3e631a": "Os agentes também relatam por conta própria os problemas que encontram no TPlus Code.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktree",
   "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
@@ -3672,7 +3681,7 @@
   "08ace06c89b1257e": "Concluir login",
   "702686f194689cec": "Não perguntar novamente",
   "688280f8a1e75025": "Desativar",
-  "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no Tcode-Plus"],
+  "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no TPlus Code"],
   "2f534072153fe558": "Desativado",
   "a10f79215faceff5": [["preview"], ", desativado"],
   "9fe86c1eda93d28b": ["Imagem indisponível. ", ["detail"]],
@@ -3693,7 +3702,7 @@
   "6d49600afc9dede2": "Nenhuma mensagem aguardando nesta fila.",
   "509a461bc24d0107": "Anexos",
   "7ac271fd763812bc": "Mensagem na fila",
-  "202218c66cf95127": "Enviado pelo Tcode-Plus",
+  "202218c66cf95127": "Enviado pelo TPlus Code",
   "79dc8f0e03d92a29": "Editando",
   "a4a5a4c55a65e00d": ["Ações da mensagem da fila ", ["number"]],
   "30acc752519ca54c": "Enviar agora",
@@ -4254,6 +4263,8 @@
   "ae256243ff39801c": "Um workflow reúne agentes, código, agendamentos e perguntas para você em uma única execução que sobrevive a reinicializações. Escreva um no seu computador, em Workflows e depois Definições.",
   "4a5656545d7afcc7": "Todos os tipos",
   "4ac409f8bf70ce6e": "Outras",
+  "f5272327cd192b2e": "Recolher",
+  "6604df0a8f009335": ["Expandir ", ["count"]],
   "3abbdc3094b1008f": "Guia de revisão",
   "05b8028688fb47d5": "Reconecte ou peça a alguém com acesso de escrita para tentar novamente.",
   "3fecff5649026a6e": "Escrever um guia exige conexão e acesso de escrita.",
@@ -4521,10 +4532,10 @@
   "ece7c59acc26a52f": "Resolvendo deltas",
   "72ff7998c0bc5796": "Fazendo checkout dos arquivos",
   "f999afca00c8768e": "Travado",
-  "1c0b60942485e277": [["organization"], " gerencia as atualizações do Tcode-Plus."],
+  "1c0b60942485e277": [["organization"], " gerencia as atualizações do TPlus Code."],
   "3790963245580be2": [
     ["organization"],
-    " gerencia as atualizações do Tcode-Plus. Só é possível instalar versões estáveis."
+    " gerencia as atualizações do TPlus Code. Só é possível instalar versões estáveis."
   ],
   "78f24f0bffc911e5": [["organization"], " limita as threads a Supervisionado."],
   "3d01047596ba4f86": [["organization"], " limita as threads a Aceitar edições automaticamente."],
@@ -4561,7 +4572,7 @@
     ["providers"],
     ". No ",
     ["openCode"],
-    ", as alterações entram em vigor na próxima vez que o Tcode-Plus iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
+    ", as alterações entram em vigor na próxima vez que o TPlus Code iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
   ],
   "5d32a2f2dc3fa825": "Usar padrão",
   "9166fb07e13f1ba7": "Quando você voltar",
@@ -4570,7 +4581,7 @@
   "173fdc5b4643db9d": "Não instalado nesta máquina.",
   "844111bf06abda7b": "Precisa de acesso ao Keychain para ler os cookies.",
   "5200d1e06ba2b6af": "Não há chave de criptografia no seu Keychain. Entre nesse navegador uma vez e tente novamente.",
-  "5ca851d41763ed6e": "Dê ao Tcode-Plus Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
+  "5ca851d41763ed6e": "Dê ao TPlus Code Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
   "0014fd338f658c7e": "Feche o navegador primeiro para que o banco de dados de cookies possa ser lido.",
   "a9c9b92f663fa340": "Não é possível importar deste navegador nesta plataforma.",
   "d8429a8868b599d8": "Não foi possível acessar o keyring do sistema. Verifique se o keyring da área de trabalho está em execução e desbloqueado e tente novamente.",
@@ -4716,11 +4727,11 @@
   "883d489d2c10e9c0": ["Aceito para ", ["machine"]],
   "9438f05ee269d191": "Recusado",
   "d507ee6caf81d7fd": "Fechado",
-  "127f416f5b8ac336": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do Tcode-Plus.",
+  "127f416f5b8ac336": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do TPlus Code.",
   "0720c6a62e83b5b4": [
     "Os agentes locais e suas ferramentas usam cerca de ",
     ["usage"],
-    ". O macOS pode incluir essa memória no total do Tcode-Plus."
+    ". O macOS pode incluir essa memória no total do TPlus Code."
   ],
   "cd1f04ec5213bc69": ["fechou esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "fechou esta issue",
@@ -7231,22 +7242,22 @@
     "."
   ],
   "c74f5d4944999841": [
-    "Este cliente exige um servidor mais recente. Atualize o Tcode-Plus em ",
+    "Este cliente exige um servidor mais recente. Atualize o TPlus Code em ",
     ["host"],
     " para se conectar."
   ],
   "061db4286660c980": "Este dispositivo está offline",
   "7ada273df5553bca": "Este dispositivo ainda está carregando o login do T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está aguardando alguém aprovar este dispositivo"],
-  "48914c27b7c236c1": [["host"], " usa uma versão antiga do Tcode-Plus"],
+  "48914c27b7c236c1": [["host"], " usa uma versão antiga do TPlus Code"],
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
   "7f1fbbeca06af652": [["host"], " não está vinculado à sua conta do T3 Connect"],
   "a74cb03733de05dd": "O T3 Connect retornou um erro",
   "9cb566bb725d2984": ["O túnel de ", ["host"], " ainda está sendo configurado"],
   "57dea97fc7fb406f": ["O T3 Connect não está ativado em ", ["host"]],
   "ec84381209552a7a": ["O túnel de ", ["host"], " está offline"],
-  "ff7dd3aab2eb7853": ["O túnel funciona, mas o Tcode-Plus em ", ["host"], " não respondeu"],
-  "d5e292bd317ce0f5": ["O Tcode-Plus em ", ["host"], " enviou uma resposta inesperada"],
+  "ff7dd3aab2eb7853": ["O túnel funciona, mas o TPlus Code em ", ["host"], " não respondeu"],
+  "d5e292bd317ce0f5": ["O TPlus Code em ", ["host"], " enviou uma resposta inesperada"],
   "1eaee247ae41504e": ["O endereço do túnel de ", ["host"], " não foi resolvido"],
   "e10f24b8aaffb6cc": ["A conexão segura com o túnel de ", ["host"], " falhou"],
   "89afd6fd3f7e1da0": ["O túnel de ", ["host"], " recusou a conexão"],
@@ -7256,16 +7267,16 @@
   "c987a6d0235cc6c4": "Este dispositivo não consegue acessar o T3 Connect",
   "8f820ec6dbabefd2": ["Este dispositivo não consegue acessar o túnel de ", ["host"]],
   "5ec39810fe974f5c": ["O T3 Connect não conseguiu acessar o túnel de ", ["host"]],
-  "51ae508ed80acee6": ["O Tcode-Plus em ", ["host"], " não aceitou este dispositivo"],
-  "0bdc021cb93821d7": ["O Tcode-Plus em ", ["host"], " não respondeu"],
+  "51ae508ed80acee6": ["O TPlus Code em ", ["host"], " não aceitou este dispositivo"],
+  "0bdc021cb93821d7": ["O TPlus Code em ", ["host"], " não respondeu"],
   "bb54c41bcdcd711b": [
     "Em ",
     ["host"],
     ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Conecte este dispositivo à internet. O Tcode-Plus se reconecta sozinho.",
-  "6c121f1343c70355": "Aguarde um momento. O Tcode-Plus tenta novamente sozinho.",
-  "50aa3d832d08ed63": "Se continuar aguardando, recarregue ou reinicie o Tcode-Plus neste dispositivo.",
+  "b3fb340aca1c3cf1": "Conecte este dispositivo à internet. O TPlus Code se reconecta sozinho.",
+  "6c121f1343c70355": "Aguarde um momento. O TPlus Code tenta novamente sozinho.",
+  "50aa3d832d08ed63": "Se continuar aguardando, recarregue ou reinicie o TPlus Code neste dispositivo.",
   "d8acbd125d2486c5": [
     "Em um dispositivo já conectado a ",
     ["host"],
@@ -7285,7 +7296,7 @@
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Atualize o Tcode-Plus em ", ["host"], "."],
+  "2cdb53a074eaf3e2": ["Atualize o TPlus Code em ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Ative data e hora automáticas neste dispositivo e em ",
     ["host"],
@@ -7297,18 +7308,18 @@
     ["host"],
     ", abra Configurações > Compartilhamento e acesso e ative o T3 Connect."
   ],
-  "5aa542d96a0586e4": "Aguarde um minuto. O Tcode-Plus tenta novamente sozinho.",
-  "da20a85d67fc4a71": "Aguarde alguns minutos. O Tcode-Plus tenta novamente sozinho.",
+  "5aa542d96a0586e4": "Aguarde um minuto. O TPlus Code tenta novamente sozinho.",
+  "da20a85d67fc4a71": "Aguarde alguns minutos. O TPlus Code tenta novamente sozinho.",
   "e3f82d69d5f4af68": "Se continuar falhando, copie o diagnóstico e relate o problema.",
-  "22c061bbf746d551": ["Verifique se ", ["host"], " está ativo e com o Tcode-Plus em execução."],
+  "22c061bbf746d551": ["Verifique se ", ["host"], " está ativo e com o TPlus Code em execução."],
   "39eb7a38b5f05efa": [
     "Uma VPN ou um exit node do Tailscale em ",
     ["host"],
     " pode bloquear o túnel (porta 7844). Desative-o ou libere o túnel."
   ],
-  "3819e28f9f4791d8": ["Abra ou reinicie o Tcode-Plus em ", ["host"], "."],
+  "3819e28f9f4791d8": ["Abra ou reinicie o TPlus Code em ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
-  "66be29976146fa46": "Reinicie o Tcode-Plus neste dispositivo.",
+  "66be29976146fa46": "Reinicie o TPlus Code neste dispositivo.",
   "a06bdd94d9a766d7": [
     "Se continuar falhando, remova ",
     ["host"],
@@ -7326,10 +7337,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Verifique se o Tcode-Plus está em execução em ", ["host"], "."],
+  "af6e26f55b8534f4": ["Verifique se o TPlus Code está em execução em ", ["host"], "."],
   "908211dc25baaa25": "Tente novamente. Se continuar falhando, copie o diagnóstico.",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "77cf0dd437e97fc8": ["Tcode-Plus em ", ["host"]],
+  "77cf0dd437e97fc8": ["TPlus Code em ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Tentativas",
@@ -7344,7 +7355,7 @@
   "f5ab5f07f6647836": ["O perfil de conexão ", ["connectionId"], " não está disponível."],
   "1b71a62f4551088c": ["A credencial de conexão ", ["connectionId"], " não está disponível."],
   "14c3786a3f156c23": [
-    "Este endereço agora executa outra instalação do Tcode-Plus (",
+    "Este endereço agora executa outra instalação do TPlus Code (",
     ["actual"],
     ", não ",
     ["expected"],
@@ -7371,7 +7382,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["O Tcode-Plus em ", ["host"], " estava ocupado demais para responder."],
+  "c8b5aa11f271a13f": ["O TPlus Code em ", ["host"], " estava ocupado demais para responder."],
   "8abbb805af80b2a5": "Os detalhes de pareamento são inválidos.",
   "f0d1a3ad1f6a872f": [
     "Esse endereço leva a ",
@@ -7382,11 +7393,11 @@
   "78b74c9039fcde9a": "Só é possível editar ambientes bearer salvos.",
   "3aebd53b885b54da": "A credencial bearer salva não está disponível.",
   "b621c5f18bf15dbe": [
-    "Atualize o Tcode-Plus em ",
+    "Atualize o TPlus Code em ",
     ["host"],
     " manualmente; ele não consegue se atualizar sozinho."
   ],
-  "eb5348123c451d7e": [["host"], " não voltou em uma versão compatível do Tcode-Plus."],
+  "eb5348123c451d7e": [["host"], " não voltou em uma versão compatível do TPlus Code."],
   "967e098b5f1cd486": "Disponível",
   "e5178e2feb17b236": "Conectando...",
   "fc6c336587b4276a": "Aguardando aprovação no host",
@@ -7528,7 +7539,7 @@
   "95690dfe04bff138": ["O relay encontrou um erro interno (", ["reason"], ")."],
   "451052f59781a678": "O relay atingiu o tempo limite antes de concluir a solicitação (HTTP 504). Tente novamente em alguns minutos. Se continuar falhando, copie o ID de rastreamento ao relatar o problema.",
   "cd1b7f7fe4209f60": ["O relay retornou um HTTP ", ["status"], " inesperado."],
-  "9aaa21da01497d8d": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o Tcode-Plus naquele computador e atualize-o para a versão mais recente para reconectar.",
+  "9aaa21da01497d8d": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o TPlus Code naquele computador e atualize-o para a versão mais recente para reconectar.",
   "2047a3b7ca77f365": "Não foi possível carregar a chave de prova DPoP do relay.",
   "9516251633488486": "A troca do token de acesso DPoP do relay atingiu o tempo limite.",
   "1860144bdea16f13": "A listagem de ambientes do relay atingiu o tempo limite.",
@@ -7927,12 +7938,12 @@
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "ff56417bdb195448": ["Ambiente: ", ["environment"]],
   "d4c2ae84e841347e": ["Isto remove ", ["count"], " entradas de projeto agrupadas."],
-  "883dcb0264d65bf1": "Essas threads e as threads arquivadas são excluídas do Tcode-Plus. As sessões do provedor são mantidas.",
-  "f8991a490732b907": "As threads arquivadas são excluídas do Tcode-Plus. As sessões do provedor são mantidas.",
+  "883dcb0264d65bf1": "Essas threads e as threads arquivadas são excluídas do TPlus Code. As sessões do provedor são mantidas.",
+  "f8991a490732b907": "As threads arquivadas são excluídas do TPlus Code. As sessões do provedor são mantidas.",
   "bebcd316dae945d9": "Isto remove apenas as entradas do projeto, não os arquivos no disco.",
   "35dbd4fa0d95b57e": "As outras entradas deste projeto agrupado não são afetadas.",
   "0e54bead1984a4c7": "Esta ação não pode ser desfeita.",
-  "fc2ffe5f298d89fa": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o Tcode-Plus.",
+  "fc2ffe5f298d89fa": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o TPlus Code.",
   "f35ed412353e4761": "O ambiente não respondeu à solicitação do PR.",
   "fbd8f6c6e68baa18": "O ambiente foi removido.",
   "d08ccb18ce9f350f": "A conexão HTTP do ambiente não está pronta.",
@@ -7994,7 +8005,7 @@
     "."
   ],
   "bea831d808c58a30": "Falha ao atualizar o servidor:",
-  "806f44c2bf6a1aa6": "Ferramentas do Tcode-Plus",
+  "806f44c2bf6a1aa6": "Ferramentas do TPlus Code",
   "4794fd5ae2302a97": ["Sempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "Não foi possível sincronizar os dados do ambiente.",
   "1f18ce565b54190e": [
@@ -8176,7 +8187,7 @@
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "Por que estou recebendo esta pergunta?",
   "2f74dfe54d8347e3": "O acesso total ignora as aprovações, mas uma regra de pergunta nas configurações do próprio agente corresponde a esta ação, então ele ainda pergunta. Remova ou restrinja essa regra para parar esses pedidos.",
-  "ec72bcb7a2beb08b": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O Tcode-Plus não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
+  "ec72bcb7a2beb08b": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O TPlus Code não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
   "1c7d050a23500052": [
     [
       "count",
@@ -10266,12 +10277,12 @@
   "1d532ae8b2574e59": [
     "Este prompt tem mais de ",
     ["maxLength"],
-    " caracteres, então o Tcode-Plus não o abriu."
+    " caracteres, então o TPlus Code não o abriu."
   ],
-  "6c259b0d84925fb1": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O Tcode-Plus não o abriu.",
-  "5ce2e1997e265e92": "Este link aponta para um pull request que o Tcode-Plus não consegue ler.",
+  "6c259b0d84925fb1": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O TPlus Code não o abriu.",
+  "5ce2e1997e265e92": "Este link aponta para um pull request que o TPlus Code não consegue ler.",
   "7e2a2a42f64ae9aa": "Este link não tem prompt.",
-  "a1c2c8fb58478ef7": "Este link aponta para um repositório que o Tcode-Plus não consegue ler.",
+  "a1c2c8fb58478ef7": "Este link aponta para um repositório que o TPlus Code não consegue ler.",
   "f6dd82054d2c8b75": [
     "Depois que você parar, ",
     ["environment"],
@@ -10557,7 +10568,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Preview",
   "72204cfcf2944f48": "Controle móvel dos seus ambientes de programação ativos",
-  "4dff75c6cde64b6e": "Tcode-Plus, Threads",
+  "4dff75c6cde64b6e": "TPlus Code, Threads",
   "fef8fba3d31d6e90": ["Tentar enviar ", ["name"], " novamente"],
   "c487d01b5d9e8bf4": ["Enviando ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -10756,6 +10767,21 @@
     }
   ],
   "53f8c86c48b6c357": "Citação do assistente",
+  "8542eed2eb4b7c54": "Lista",
+  "5b60d83506a83755": "Mapa de conexão",
+  "972e8238b29790f7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " rota ativa"],
+        "other": [["count"], " rotas ativas"]
+      }
+    ]
+  ],
+  "456d23e872e30ff4": "Direto e Tailscale",
+  "aacdd5b775e0e1dd": "Nenhuma máquina LAN direta ou Tailscale configurada.",
+  "d547ddaea41938ac": "Nenhuma máquina de relay na nuvem vinculada.",
   "6c2de1d96da46394": "Abrir citação",
   "08423c29da470aa7": "Enviar mensagem",
   "a0fc44bac27fef26": "Pesquisar",
@@ -11245,7 +11271,7 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Ajuda a equipe do Tcode-Plus a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o Tcode-Plus > Diagnóstico.",
+  "bb42e5259b4a0da4": "Ajuda a equipe do TPlus Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o TPlus Code > Diagnóstico.",
   "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
   "380ac33a4ff9f22e": "Carregando ambientes",
   "5db99c0d6e154509": "As conexões deste dispositivo são gerenciadas em Configurações.",
@@ -11411,11 +11437,11 @@
   "e98d7b1583b5057c": [
     "Quando o app se conecta a um computador pelo ",
     ["product"],
-    ", ele envia à equipe do Tcode-Plus quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
+    ", ele envia à equipe do TPlus Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
   ],
   "93eb8ae0bf209025": "Lendo log de falhas…",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
-  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do Tcode-Plus. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
+  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do TPlus Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
   "1dd993097b000338": "Não foi possível exibir o diff",
   "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
   "6303d25312581389": "Tentar o diff novamente",
@@ -11506,6 +11532,7 @@
       ]
     }
   ],
+  "c93e8a47d94e1241": "Filtrar tópicos que precisam de decisão",
   "da26d922c7e1895b": ["Forçar parada de ", ["name"]],
   "c4664e872a13bbbb": "Filtrar threads por ambiente",
   "52df2c66071357de": "Filtrar threads por projeto",
@@ -13273,7 +13300,7 @@
   ],
   "1f8486f9b5a75976": "Não foi possível salvar o acesso ao uso",
   "411d9136c9e0dae3": "Mostrar o uso dos agentes?",
-  "b8621dc367f22530": "O Tcode-Plus lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+  "b8621dc367f22530": "O TPlus Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "16d1331d666983ae": "Você pode mudar isso para cada agente em Configurações → Provedores, na web ou no desktop.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
@@ -13345,8 +13372,20 @@
       }
     ]
   ],
+  "47035451145b1202": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " provedor oculto"],
+        "other": [["count"], " provedores ocultos"]
+      }
+    ]
+  ],
   "d0fa717d49d42313": "Ocultar e-mail da conta",
   "9028c87074e02483": "Mostrar e-mail da conta",
+  "0cfc803d81a5f716": "Ocultar filtrados",
+  "fa5dc8cc1025c9fd": "Mostrar ocultos",
   "ef6f24ec951d5f6b": [
     {
       "i": 1,
@@ -13433,7 +13472,7 @@
   "7b24d6356be51736": "Iniciar ditado",
   "6cd19936ba9f9f89": "Tentar o ditado novamente",
   "136e886dfbe5951a": "O gravador de voz não está pronto. Tente novamente.",
-  "8aa3e3ac3bbc5255": "Atualize o Tcode-Plus para transcrever em um ambiente.",
+  "8aa3e3ac3bbc5255": "Atualize o TPlus Code para transcrever em um ambiente.",
   "60fbd9ca94b40a70": ["Motivo para ", ["title"]],
   "5609160185fd6322": [
     "perguntou",
@@ -13492,6 +13531,91 @@
       "v": "v"
     }
   ],
+  "18ae8eb73fe8d35d": "Copiar",
+  "5ab8f4d36fa864ed": "Uma execução do agente ainda está ativa e será interrompida.",
+  "f90ab3275e5ea0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " arquivo não confirmado"],
+        "other": [["count"], " arquivos não confirmados"]
+      }
+    ]
+  ],
+  "5c6c930efacc6d44": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit não mesclado"],
+        "other": [["count"], " commits não mesclados"]
+      }
+    ]
+  ],
+  "c2ba898134e2c16f": "Um merge, rebase ou cherry-pick do Git está em andamento.",
+  "3a3ee42de829e90b": "O worktree está em um HEAD destacado (detached HEAD).",
+  "a3db121111e1670c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal aberto"],
+        "other": [["count"], " terminais abertos"]
+      }
+    ]
+  ],
+  "c1b3db35f200cc8f": ["O worktree vinculado também será removido: ", ["path"]],
+  "fffc2bdd654bee2b": "O worktree vinculado é compartilhado com outro tópico e será mantido.",
+  "4f769556e7e34142": ["Worktree vinculado: ", ["path"]],
+  "b1ac380f67a02a48": "Detectado antes da limpeza:",
+  "ae251136f897932b": "Excluir tópico e worktree",
+  "e21bc0ba99a6f68f": "Renomear máquina",
+  "b3b87fb870e58948": "Desafixar",
+  "b1fc079e065e4b28": "Fixar no topo",
+  "f636a06002e8be68": "Direto",
+  "a9a564a796feaadc": "Opções da máquina",
+  "2d61faa5cc443117": "Renomear máquina",
+  "6d49999f19231b80": "Redefinir",
+  "d15d4ce9981708e9": "Cancelar",
+  "415be9664d98e332": "Este dispositivo",
+  "4f368c7c0fc07437": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " online"
+  ],
+  "590e62c6dd03af88": "A política de segurança sinalizou este turno",
+  "d797bebe9f338b17": "Continue em outro provedor com o contexto recente ou reverta apenas o turno sinalizado.",
+  "7b2bfc80864fbeca": "Alternando…",
+  "f664f34d34f81065": [
+    "Continuar com ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "984835181a4edca7": "Revertendo…",
+  "1f908a2a65aae47a": "Reverter turno sinalizado",
+  "15f71083e8d18bcf": "Mover provedor para cima",
+  "c71593f2df934ac9": "Mover provedor para baixo",
+  "23b96d90f1c99c6a": "Mover conta para cima",
+  "ba854b1d0ed19654": "Mover conta para baixo",
+  "39823c38c8a99816": "Nota da conta",
+  "fb4516dffeebe159": "Concluído",
+  "4fec09688f739598": "Mostrar cartão do provedor",
+  "926b9873ccb13c7f": "Ordem dos provedores",
   "f86e230035fbc5eb": "Filtrar issues",
   "34bb3200495d37ad": "Filtrar pull requests",
   "51e4c77f8ed218f0": [
@@ -13783,10 +13907,10 @@
   "d026e4c5624bd14c": ["Fixar ", ["title"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
-  "2c0262f6931c8c4d": ["O Tcode-Plus em ", ["host"], " não recebeu o login deste dispositivo"],
+  "2c0262f6931c8c4d": ["O TPlus Code em ", ["host"], " não recebeu o login deste dispositivo"],
   "96b19540d3b0d48b": "O T3 Connect rejeitou a prova de login deste dispositivo",
   "133b5b6c6db541b9": [
-    "O Tcode-Plus em ",
+    "O TPlus Code em ",
     ["host"],
     " rejeitou a prova de login deste dispositivo"
   ],
@@ -13843,7 +13967,7 @@
     " que conceda as permissões necessárias."
   ],
   "a424fe10a4cfed9d": [
-    "O Tcode-Plus em ",
+    "O TPlus Code em ",
     ["host"],
     " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
   ],
@@ -13864,6 +13988,14 @@
   "ee5965c6551e270b": "Ir para o trecho atual",
   "da71f3e542e592d1": "Preparando a leitura",
   "93efe2d31392f93f": "Pausada",
+  "923433741e1c10a2": "Conectado",
+  "9d1a3b096c29ce64": "Não foi possível trocar de modelo e continuar.",
+  "f6630cd404aa8572": "Não foi possível reverter o turno sinalizado.",
+  "d877a39446b6e64a": "A política de segurança sinalizou este turno",
+  "d147071e76a34d0a": "Continue em outro provedor com o contexto recente ou reverta apenas o turno sinalizado.",
+  "a986144303198d89": ["Continuar com ", ["provider"], " · ", ["model"]],
+  "8ec25c36f5836bb2": "Revertendo…",
+  "8453d4877189d424": "Reverter turno sinalizado",
   "1651b2b4470b3502": "Lendo em voz alta",
   "49c5e715b09877f2": ["Velocidade de reprodução: ", ["speed"], "×"],
   "60170ec8d73e9796": "Velocidade de reprodução",
@@ -13921,7 +14053,7 @@
   "06159fe223ae0433": "Pular blocos de código",
   "95be9183d2878d55": "Parar prévia",
   "92d17671e6a4dff8": "Reproduzir prévia",
-  "184c28e16922152d": "Este é o Tcode-Plus. A resposta do seu agente está pronta para ser lida em voz alta.",
+  "184c28e16922152d": "Este é o TPlus Code. A resposta do seu agente está pronta para ser lida em voz alta.",
   "8ed56457c94b3078": "É executado no ambiente selecionado, então as respostas são lidas sem sair dele.",
   "635dac88b4f0e978": ["Cancelar o download de ", ["name"]],
   "f3df412f1662e110": [["percent"], "% baixado"],
@@ -14159,12 +14291,12 @@
   "3191668c53a48a74": "Parar de gravar vídeo",
   "b3e9819921187846": "Não foi possível abrir a câmera.",
   "ee904ce2d9eb12e8": "Não foi possível carregar esta imagem.",
-  "3b4425712658dc07": "Permita que o Tcode-Plus adicione fotos nos Ajustes.",
+  "3b4425712658dc07": "Permita que o TPlus Code adicione fotos nos Ajustes.",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
   "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
   "a00650204a67f954": "Só é possível parear diretamente um endereço encontrado pelo T3 Connect.",
   "3706b4712aa54731": "Conecte-se a este ambiente antes de parear diretamente.",
-  "19ec7f443ee94399": "Atualize o Tcode-Plus neste ambiente para parear diretamente.",
+  "19ec7f443ee94399": "Atualize o TPlus Code neste ambiente para parear diretamente.",
   "2f27f3ecb9bf8c15": ["O ambiente não conseguiu emitir um código de pareamento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este ambiente não está mais salvo.",
   "515cd49a93147b17": "Este dispositivo não conseguiu assinar a solicitação de pareamento.",
@@ -14297,8 +14429,8 @@
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " ainda não aprovou este dispositivo."],
   "9a0dec0467a9d35e": ["Não foi possível conectar a ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " não está online no Tcode-Plus."],
-  "8b02d3cdb4d6ac64": "Inicie o Tcode-Plus lá e reconecte para vincular sem um código de pareamento.",
+  "308d0f4d21435be5": [["target"], " não está online no TPlus Code."],
+  "8b02d3cdb4d6ac64": "Inicie o TPlus Code lá e reconecte para vincular sem um código de pareamento.",
   "652e3e4292197762": "Só quando uma thread precisar de você",
   "c484a6192b725afd": "Aprovações, perguntas e falhas. Turnos concluídos ficam em silêncio.",
   "733b1f24386eec96": "Não foi possível atualizar as notificações",
@@ -14356,6 +14488,9 @@
   "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
   "3b2d9ef9d4799c03": "Abrir conversas",
   "a4b4399b75cd2179": "Mostra sua última mensagem no topo com a resposta abaixo, em vez de pular para o fim.",
+  "8476ff06e156e16d": "Entrada de mensagem",
+  "328c385eb447ee95": "Mostrar botão de entrada por voz",
+  "5ef09b22c1e64b39": "Menu mais",
   "b7a6a8d6c37949f6": ["Mover ", ["name"], " para outra máquina"],
   "d181b3bad4079daa": [
     [
@@ -14425,11 +14560,11 @@
       }
     ]
   ],
-  "5743338afcf5b9ca": "Peça a um agente no Tcode-Plus para criar um widget",
+  "5743338afcf5b9ca": "Peça a um agente no TPlus Code para criar um widget",
   "16c8e9fab922a117": "Este widget foi excluído",
   "78ec8705c8d14b46": "Atualizado {time}",
   "90edb9eecfedfd91": "Widgets da Tela de Início",
-  "ae51556a21bc11d2": "Peça um widget a um agente, como “um widget com meus PRs abertos”. Depois, adicione o widget do Tcode-Plus à sua Tela de Início e selecione-o.",
+  "ae51556a21bc11d2": "Peça um widget a um agente, como “um widget com meus PRs abertos”. Depois, adicione o widget do TPlus Code à sua Tela de Início e selecione-o.",
   "c543325e531ea56f": "A conexão caiu antes de os widgets carregarem.",
   "4d7489f5c0d58939": "O servidor deste ambiente ainda não oferece suporte a widgets da Tela de Início.",
   "1a6d5148c6afc7b2": "Carregando widgets…",
@@ -14508,9 +14643,9 @@
   ],
   "6310de4b0aa9e385": ["Chat iniciado em ", ["project"], "."],
   "af14d98ea14638ce": [["title"], " iniciado."],
-  "96443cf98fb8d972": "O Tcode-Plus não conseguiu fazer isso.",
-  "d1ff4e050cceab22": "Demorou demais, então o Tcode-Plus não fez isso. Tente de novo.",
-  "62fbb03140bb2a52": "O Tcode-Plus não conseguiu ler as branches do projeto. Tente de novo.",
+  "96443cf98fb8d972": "O TPlus Code não conseguiu fazer isso.",
+  "d1ff4e050cceab22": "Demorou demais, então o TPlus Code não fez isso. Tente de novo.",
+  "62fbb03140bb2a52": "O TPlus Code não conseguiu ler as branches do projeto. Tente de novo.",
   "f4b11cba3f95acdb": "Widget da Tela de Início",
   "3de27c47288a73e8": "Carregando widget…",
   "79660b93d914e497": "Este widget foi excluído.",
@@ -14518,13 +14653,13 @@
   "2c8c9a369371dbc7": "Widgets da Tela de Início não são compatíveis com este app.",
   "6759f4c70136add9": "Adicionar à Tela de Início",
   "24efeff49e81ac53": [
-    "Toque e segure um espaço vazio da Tela de Início, toque em Editar e depois em Adicionar Widget. Busque Tcode-Plus e adicione Custom Widget. Depois, toque e segure o widget, toque em Editar Widget e escolha “",
+    "Toque e segure um espaço vazio da Tela de Início, toque em Editar e depois em Adicionar Widget. Busque TPlus Code e adicione Custom Widget. Depois, toque e segure o widget, toque em Editar Widget e escolha “",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "Não foi possível carregar este widget. Verifique se o ambiente dele está conectado.",
   "443675ffe9650859": [
-    "Toque e segure um espaço vazio da tela inicial, toque em Widgets e adicione o Custom Widget do Tcode-Plus. Depois, escolha “",
+    "Toque e segure um espaço vazio da tela inicial, toque em Widgets e adicione o Custom Widget do TPlus Code. Depois, escolha “",
     ["title"],
     "”."
   ],

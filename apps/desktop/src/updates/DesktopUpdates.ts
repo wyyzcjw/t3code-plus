@@ -627,7 +627,7 @@ export const make = Effect.gen(function* () {
     channel: DesktopUpdateChannel,
   ) {
     yield* Effect.annotateCurrentSpan({ channel });
-    // Tcode-Plus versions are prerelease-shaped (0.1.17-plus.N) on the
+    // TPlus Code versions are prerelease-shaped (0.1.17-plus.N) on the
     // stable channel, so prereleases from our own feed must be offerable.
     const allowsPrerelease = true;
     yield* electronUpdater.setChannel(channel);

@@ -3,7 +3,7 @@ import type { Messages } from "./en";
 
 export const pl: Messages = {
   layout: {
-    defaultTitle: "Tcode-Plus",
+    defaultTitle: "TPlus Code",
     defaultDescription: "T3 Code. Open source'owa płaszczyzna sterowania dla agentów kodujących.",
     socialImageAlt:
       "T3 Code: open source'owa płaszczyzna sterowania dla agentów kodujących, z Claude Code, Codex, OpenCode, Grok Build, Muse Code i Antigravity.",

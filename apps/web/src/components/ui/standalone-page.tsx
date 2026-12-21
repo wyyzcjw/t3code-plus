@@ -24,13 +24,10 @@ export function StandalonePageHeader({
     <>
       <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-        <span className="flex items-center gap-2" role="img" aria-label="Tcode-Plus">
-          <T3Wordmark className="h-4 w-auto shrink-0 text-foreground" aria-hidden />
-          <span className="text-lg font-medium tracking-tight">
-            {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-            <span className="text-foreground">Tcode</span>
-            <span className="text-muted-foreground">-Plus</span>
-          </span>
+        <span className="flex items-center gap-2" role="img" aria-label="TPlus Code">
+          <T3Wordmark className="h-3.5 w-auto shrink-0 text-foreground" aria-hidden />
+          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
+          <span className="text-lg font-medium tracking-tight text-muted-foreground">Code</span>
         </span>
         {context ? <span className="text-sm">{context}</span> : null}
       </div>

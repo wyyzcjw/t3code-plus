@@ -1,6 +1,6 @@
 name: Plus CI
 
-# Tcode-Plus gate: full check/test/build that the local VM (6 GiB) cannot
+# TPlus Code gate: full check/test/build that the local VM (6 GiB) cannot
 # finish (lint OOM). Runs on main pushes and pull requests. Tests are split
 # by package group so a failure names the group in the job title.
 on:
@@ -44,6 +44,11 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Verify Plus wiring and branding
+        run: |
+          pnpm run plus:check-locks
+          pnpm run plus:check-branding
 
       - name: Check
         run: |
