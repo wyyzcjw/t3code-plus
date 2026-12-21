@@ -9,7 +9,6 @@ import {
   RotateCcwIcon,
   TriangleAlertIcon,
   WorkflowIcon,
-  ZapIcon,
 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useRef, useState } from "react";
 
@@ -55,6 +54,7 @@ import {
   type EffortSliderStep,
   type SpeedTierId,
 } from "./composer.logic";
+import { PlusFastBoltIcon } from "./PlusUnifiedModelControls";
 
 export interface PlusComposerSwitches {
   readonly enhanced: boolean;
@@ -661,7 +661,7 @@ function speedTierSelectedStyle(tier: SpeedTierId):
   }
   if (tier === "ultrafast") {
     return {
-      color: "var(--plus-speed-ultrafast-fg)",
+      color: "var(--plus-speed-ultrafast-pill-fg)",
       backgroundColor: "var(--plus-speed-ultrafast-bg)",
     };
   }
@@ -724,16 +724,7 @@ function PlusSpeedSegment(props: {
               }
             }}
           >
-            {tier.id === "standard" ? (
-              <ZapIcon aria-hidden="true" strokeWidth={1.6} className="size-3 shrink-0" />
-            ) : tier.id === "fast" ? (
-              <ZapIcon aria-hidden="true" className="size-3 shrink-0 fill-current" />
-            ) : (
-              <span aria-hidden="true" className="inline-flex shrink-0 items-center">
-                <ZapIcon className="-me-1.5 size-3 fill-current opacity-55" />
-                <ZapIcon className="size-3 fill-current" />
-              </span>
-            )}
+            <PlusFastBoltIcon tier={tier.id} size={12} />
             <span>{label}</span>
           </button>
         );

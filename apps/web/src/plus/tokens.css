@@ -48,6 +48,7 @@
     color-mix(in srgb, var(--plus-slider-accent) 13%, var(--background))
   );
   --plus-speed-ultrafast-fg: #7c3aed;
+  --plus-speed-ultrafast-pill-fg: #7c3aed;
   --plus-speed-ultrafast-bg: rgb(124 58 237 / 13%);
 
   /* E4 常驻权限与 E5 底栏用量环/上下文环色板（明暗双套，1:1 对齐 t3code-enhancer） */
@@ -57,7 +58,7 @@
   --plus-ring-inner: #2f855a;
   --plus-ring-warning: #d97706;
   --plus-ring-danger: #dc2626;
-  --plus-speed-dot: var(--cx-accent, var(--app-theme-accent, var(--ring, #3a83f7)));
+  --plus-speed-dot: var(--plus-slider-accent);
 
   /* 圆角三档：小控件 / 卡片 / 浮窗弹窗；胶囊仅工具栏与额度胶囊 */
   --plus-radius-control: 8px;
@@ -100,11 +101,35 @@
     --cx-accent-soft,
     color-mix(in srgb, var(--plus-slider-accent) 20%, transparent)
   );
-  --plus-speed-ultrafast-fg: #c4b5fd;
+  --plus-speed-ultrafast-fg: #a78bfa;
+  --plus-speed-ultrafast-pill-fg: #c4b5fd;
   --plus-speed-ultrafast-bg: rgb(167 139 250 / 22%);
   --plus-perm-full-fg: #f59e0b;
   --plus-perm-full-hover-bg: rgb(245 158 11 / 14%);
-  --plus-speed-dot: var(--cx-accent, var(--primary, #60a5fa));
+  --plus-speed-dot: var(--plus-slider-accent);
+}
+
+/* E4 统一模型触发器与思考深度标题（1:1 对齐 t3code-enhancer .t3e-model-trigger / .t3e-effort-heading） */
+[data-plus-unified-model-trigger="true"][data-size="sm"] {
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+[data-plus-effort-heading="true"] {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* Keep E4 speed segmented radios compact when Plus App theme styles generic popover radios. */
+[data-slot="popover-popup"] [data-plus-speed-tiers="true"] [role="radio"] {
+  min-height: 0 !important;
+  height: 25px;
+  padding: 0 7px !important;
+  gap: 4px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

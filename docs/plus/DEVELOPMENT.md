@@ -43,6 +43,12 @@
 - `useScopedSettings()` 在 SettingsScopeProvider 外抛错：Plus 组件统一
   读 environment 的 `settings.plus` + `isPlusEnabled`
   （`useEnvironmentSettings` / `usePrimarySettings` selector）。
+- Plus 1:1 复刻控件避坑：勿把带彩色/自定义图标的 Plus 触发器包进上游
+  `ComposerControl`（其 `[&_svg:not([class*='text-'])]:text-muted-foreground`
+  与 `[&_svg]:-mx-0.5` 会覆盖 SVG 配色并吃掉图标间距）；需保持精确尺寸/无描边
+  的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
+  弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
+  特异性以覆盖 E1 主题通用单选规则。
 - i18n 只补 en/zh 并手工登记 gt 哈希，未跑全量 `i18n:generate`
   （会刷回上游品牌文案）；其余语言缺键回退英文源串。
   同步上游后须复核译文未被刷回 "T3 Code"。

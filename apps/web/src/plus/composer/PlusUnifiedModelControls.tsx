@@ -15,25 +15,19 @@ import {
   ChevronRightIcon,
   ChevronUpIcon,
   PlusIcon,
-  RotateCcwIcon,
   Settings2Icon,
   WorkflowIcon,
-  ZapIcon,
 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popover";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { Switch } from "../../components/ui/switch";
-import { ComposerControl, type ComposerControlSize } from "../../components/chat/ComposerControl";
+import type { ComposerControlSize } from "../../components/chat/ComposerControl";
 import { useComposerMenuProps } from "../../components/chat/composerEventScope";
 import { resolveModelPickerSelectedModel } from "../../components/chat/ModelPickerContent";
 import { ProviderInstanceIcon } from "../../components/chat/ProviderInstanceIcon";
-import {
-  getDisplayModelName,
-  getTriggerDisplayModelName,
-  type ModelEsque,
-} from "../../components/chat/providerIconUtils";
+import { getDisplayModelName, type ModelEsque } from "../../components/chat/providerIconUtils";
 import { retainedModelWhileProviderLocked } from "../../components/chat/ProviderModelPicker.logic";
 import { useTraitsSelection, type TraitsSelectionInput } from "../../components/chat/TraitsPicker";
 import { cn } from "../../lib/utils";
@@ -81,41 +75,73 @@ function writeSavedProviderOrder(order: ReadonlyArray<string>): void {
   }
 }
 
-function PlusFastBoltIcon(props: { readonly tier: SpeedTierId; readonly size?: number }) {
-  const size = props.size ?? 14;
+const BOLT_PATH =
+  "M11.1 1.9a.72.72 0 0 1 1.32.49l-.7 5.51h3.68a.72.72 0 0 1 .56 1.18l-7.06 9.02a.72.72 0 0 1-1.32-.49l.7-5.51H4.6a.72.72 0 0 1-.56-1.18L11.1 1.9Z";
+
+export function PlusFastBoltIcon(props: { readonly tier: SpeedTierId; readonly size?: number }) {
+  const size = props.size ?? 16;
   if (props.tier === "ultrafast") {
+    const width = Math.round(size * 1.15);
     return (
-      <span
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 23 20"
+        width={width}
+        height={size}
+        fill="currentColor"
+        stroke="none"
         aria-hidden="true"
         data-bolt-tier="ultrafast"
-        className="inline-flex shrink-0 items-center"
+        className="shrink-0"
+        style={{ width: `${width}px`, height: `${size}px` }}
       >
-        <ZapIcon
-          className="-me-1.5 fill-current opacity-55"
-          style={{ width: size, height: size }}
-        />
-        <ZapIcon className="fill-current" style={{ width: size, height: size }} />
-      </span>
+        <path d={BOLT_PATH} transform="translate(6.6 0.2) scale(0.86)" opacity={0.52} />
+        <path d={BOLT_PATH} transform="translate(-1.6 1.8) scale(0.86)" />
+      </svg>
     );
   }
-  if (props.tier === "fast") {
-    return (
-      <ZapIcon
-        aria-hidden="true"
-        data-bolt-tier="fast"
-        className="shrink-0 fill-current"
-        style={{ width: size, height: size }}
-      />
-    );
-  }
+  const isFast = props.tier === "fast";
   return (
-    <ZapIcon
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      width={size}
+      height={size}
+      fill={isFast ? "currentColor" : "none"}
+      stroke={isFast ? "none" : "currentColor"}
+      strokeWidth={isFast ? 0 : 1.5}
+      strokeLinejoin="round"
+      strokeLinecap="round"
       aria-hidden="true"
-      data-bolt-tier="standard"
-      strokeWidth={1.65}
+      data-bolt-tier={props.tier}
       className="shrink-0"
-      style={{ width: size, height: size }}
-    />
+      style={{ width: `${size}px`, height: `${size}px` }}
+    >
+      <path d={BOLT_PATH} />
+    </svg>
+  );
+}
+
+function PlusResetArcIcon(props: { readonly size?: number }) {
+  const size = props.size ?? 18;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.45}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+      style={{ width: `${size}px`, height: `${size}px` }}
+    >
+      <path d="M3.4 10a6.6 6.6 0 1 0 1.5-4.3" />
+      <path d="M4.9 2.5v3.2h3.2" />
+    </svg>
   );
 }
 
@@ -130,7 +156,7 @@ function speedTierSelectedStyle(tier: SpeedTierId):
   }
   if (tier === "ultrafast") {
     return {
-      color: "var(--plus-speed-ultrafast-fg)",
+      color: "var(--plus-speed-ultrafast-pill-fg)",
       backgroundColor: "var(--plus-speed-ultrafast-bg)",
     };
   }
@@ -439,7 +465,7 @@ function PlusUnifiedModelControlsView(
       : activeInstanceModels[0]);
 
   const modelTitle = selectedModelObj
-    ? getTriggerDisplayModelName(selectedModelObj, activeEntry?.driverKind)
+    ? getDisplayModelName(selectedModelObj)
     : props.model === ANTIGRAVITY_DEFAULT_MODEL
       ? gt`Choose model`
       : props.model || activeEntry?.displayName || gt`Choose model`;
@@ -574,19 +600,33 @@ function PlusUnifiedModelControlsView(
 
   const isEffortView = view === "effort" && showEffortView;
 
+  const activeSpeedLabel = activeSpeedTier?.label ?? fallbackSpeedLabels[speedTierId];
+  const triggerAriaLabel = activeEffortLabel
+    ? fastActive && props.showSpeedTiers
+      ? `${modelTitle} · ${activeEffortLabel} · ${activeSpeedLabel}`
+      : `${modelTitle} · ${activeEffortLabel}`
+    : fastActive && props.showSpeedTiers
+      ? `${modelTitle} · ${activeSpeedLabel}`
+      : modelTitle;
+
   return (
     <Popover open={panelOpen} onOpenChange={setPanelOpen}>
       <PopoverTrigger
         render={
-          <ComposerControl
-            size={props.size}
+          <button
+            type="button"
             disabled={props.disabled}
+            onPointerDown={(event) => event.preventDefault()}
             data-plus-unified-model-trigger="true"
+            data-size={props.size}
             data-composer-shortcut={props.triggerShortcuts}
-            aria-label={activeEffortLabel ? `${modelTitle} · ${activeEffortLabel}` : modelTitle}
+            aria-label={triggerAriaLabel}
             className={cn(
-              "max-w-67 gap-1.5 rounded-lg px-2.5 text-sm font-medium",
               props.triggerClassName,
+              "inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border-0 bg-transparent font-medium text-foreground outline-none transition-[background-color,color] duration-140 hover:bg-black/[0.06] hover:text-foreground active:bg-black/[0.095] data-popup-open:bg-black/[0.06] data-popup-open:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-64 dark:hover:bg-white/[0.095] dark:hover:text-foreground dark:active:bg-white/[0.14] dark:data-popup-open:bg-white/[0.095] dark:data-popup-open:text-foreground",
+              props.size === "xs"
+                ? "h-7 min-w-7 max-w-60 gap-1.5 rounded-lg px-2 text-xs leading-4"
+                : "h-8 min-w-8 max-w-67 gap-1.5 rounded-lg px-2.75 text-sm leading-4.5 @max-[426px]/composer-surface:min-w-7",
             )}
           />
         }
@@ -595,10 +635,10 @@ function PlusUnifiedModelControlsView(
           <span
             aria-hidden="true"
             data-speed-tier={speedTierId}
-            className="-me-0.5 inline-flex shrink-0 items-center"
+            className="-me-px inline-flex shrink-0 items-center justify-center"
             style={{ color: speedTierTextColor(speedTierId) }}
           >
-            <PlusFastBoltIcon tier={speedTierId} size={14} />
+            <PlusFastBoltIcon tier={speedTierId} size={props.size === "xs" ? 14 : 16} />
           </span>
         ) : null}
         {activeEntry ? (
@@ -611,14 +651,17 @@ function PlusUnifiedModelControlsView(
             showBadge={activeShowBadge}
             badgeText={activeBadgeText}
             size="compact"
-            className="h-4"
+            className="size-4 shrink-0"
             iconClassName="size-4"
             indicatorBackground={props.instanceIndicatorBackground ?? "var(--contrast-input)"}
           />
         ) : null}
-        <span className="truncate">{modelTitle}</span>
+        <span className="block min-w-0 truncate">{modelTitle}</span>
         {activeEffortLabel ? (
-          <span data-composer-control-label className="shrink-0 font-normal text-muted-foreground">
+          <span
+            data-composer-control-label
+            className="inline-flex shrink-0 items-center font-normal text-muted-foreground @max-[426px]/composer-surface:hidden"
+          >
             {activeEffortLabel}
           </span>
         ) : null}
@@ -652,9 +695,9 @@ function PlusUnifiedModelControlsView(
                         className="inline-flex size-7.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40"
                       />
                     }
-                    label={activeSpeedTier?.label ?? fallbackSpeedLabels[speedTierId]}
+                    label={activeSpeedLabel}
                   >
-                    <PlusFastBoltIcon tier={speedTierId} size={17} />
+                    <PlusFastBoltIcon tier={speedTierId} size={18} />
                   </SharedTooltipTrigger>
                 ) : (
                   <span aria-hidden="true" className="size-7.5 shrink-0" />
@@ -667,6 +710,7 @@ function PlusUnifiedModelControlsView(
                   className="group flex min-w-28 max-w-44 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-3 pt-0.5 pb-1 outline-none transition-colors hover:bg-foreground/[0.06] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span
+                    data-plus-effort-heading="true"
                     className="max-w-full truncate text-base leading-5 font-semibold"
                     style={{ color: "var(--plus-slider-accent)" }}
                   >
@@ -690,7 +734,7 @@ function PlusUnifiedModelControlsView(
                   }
                   label={gt`Reset to default`}
                 >
-                  <RotateCcwIcon aria-hidden="true" className="size-4" />
+                  <PlusResetArcIcon size={18} />
                 </SharedTooltipTrigger>
               </div>
 
@@ -962,7 +1006,11 @@ function PlusUnifiedModelControlsView(
                           {getDisplayModelName(candidate)}
                         </span>
                         {isSelected ? (
-                          <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                          <CheckIcon
+                            aria-hidden="true"
+                            className="size-3.75 shrink-0"
+                            style={{ color: "var(--plus-slider-accent)" }}
+                          />
                         ) : null}
                       </button>
                     );
