@@ -23994,5 +23994,22 @@
   ],
   "9d8ddf85cfcf72ef": "Manual compaction available",
   "685cad667b308110": "Compact session",
-  "8d410de444730858": "How should actions be approved?"
+  "8d410de444730858": "How should actions be approved?",
+  "dbda8cb23b666bdd": "Antigravity MCP reuse & isolated helpers",
+  "54d6323f621b266b": "Reuse global Antigravity MCP config while isolating title and suggestion helpers from external MCP servers.",
+  "02a85a826b955bc1": "Custom provider order",
+  "64afd38ac2f53a52": "Reorder provider instances in Settings and sync that order across model pickers and usage views.",
+  "8ab3fbdc192d7dcc": "Multi-remote repository matching",
+  "bc7f522998f3360c": "Match repositories across custom or renamed Git remotes when handing off or delegating tasks.",
+  "7e635fdab5598dc6": "Hide hosted prompt link actions",
+  "a9a7b61ffb2aa1a9": "Hide Copy prompt link actions that point to the upstream hosted web app.",
+  "0dd561bb2e056595": "Standalone citation rows",
+  "7c07ae5f4128d092": "Place composer citations on their own line with circled numbers and inline comment previews.",
+  "3c15a1a2e48fc2a2": "Tokens by environment",
+  "f1381f5effd2effe": "Cost by environment",
+  "cc5d2f5ce8ee576e": "Environment",
+  "2a8f25632bc020c6": "Usage filters & environment overview",
+  "807345568697a4cd": "Use exclusive-from-All filters, show per-environment share and breakdown, and omit noisy duplicate-source notices.",
+  "15f71083e8d18bcf": "Move provider up",
+  "c71593f2df934ac9": "Move provider down"
 }

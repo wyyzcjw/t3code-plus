@@ -64,7 +64,29 @@ const wiring: Record<string, readonly string[]> = {
     "<PlusThreadDetailsContext",
   ],
   "apps/web/src/components/usage/UsageLimitsPooled.tsx": ["plus.usage.accountManagement"],
-  "apps/web/src/components/usage/UsagePage.tsx": ["plus.usage.accountManagement"],
+  "apps/web/src/components/usage/UsagePage.tsx": [
+    "plus.usage.accountManagement",
+    "plus.usage.overviewEnhancements",
+    "PlusUsageEnvironmentShareBar",
+  ],
+  "apps/web/src/components/chat/AssistantCitationChip.tsx": [
+    "plus.chat.citationRows",
+    "<PlusCitationRow",
+  ],
+  "apps/web/src/components/settings/ProviderSettingsPanel.tsx": [
+    "plus.workspace.providerOrder",
+    "<PlusProviderOrderControls",
+  ],
+  "apps/server/src/provider/Drivers/AntigravityDriver.ts": [
+    "plus.agent.antigravityMcpReuse",
+    "prepareAntigravityHelperProfile",
+  ],
+  "apps/server/src/peer/RemoteDelegation.ts": ["matchProjectsByRepositoryIdentity"],
+  "apps/server/src/peer/handoff/ThreadHandoff.ts": ["matchProjectsByRepositoryIdentity"],
+  "apps/web/src/components/chat/TimelineUserMessageRow.tsx": [
+    "plus.workspace.hideHostedPromptLinks",
+  ],
+  "apps/web/src/components/CommandPalette.tsx": ["plus.workspace.hideHostedPromptLinks"],
   "apps/web/src/hooks/useThreadActions.ts": ["plus.workspace.safeThreadCleanup"],
   "apps/web/src/components/settings/ProviderInstanceCard.tsx": ["<VersionDetails"],
   "apps/mobile/modules/t3-native-controls/ios/T3NativeControlsModule.swift": ["lowPowerModeChange"],
@@ -104,6 +126,12 @@ const wiring: Record<string, readonly string[]> = {
     "plus.agent.recoveryAndSafety",
     "plus.workspace.safeThreadCleanup",
     "plus.agent.hideSenderNote",
+    "plus.chat.citationRows",
+    "plus.usage.overviewEnhancements",
+    "plus.agent.antigravityMcpReuse",
+    "plus.workspace.providerOrder",
+    "plus.workspace.multiRemoteMatch",
+    "plus.workspace.hideHostedPromptLinks",
     'id: "vanilla"',
   ],
 };
