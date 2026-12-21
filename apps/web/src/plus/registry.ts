@@ -184,6 +184,14 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E6",
   },
   {
+    id: "plus.chat.expandTasks",
+    pack: "chat",
+    label: msg("Auto-expand task lists"),
+    description: msg("Show all steps in each task update in the conversation."),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
     id: "plus.chat.stepCards",
     pack: "chat",
     label: msg("Step cards"),

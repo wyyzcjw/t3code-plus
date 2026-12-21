@@ -23554,6 +23554,8 @@
   "9de09403d909867e": "Usage workbench",
   "a0fd3c54e8597334": "Costs, tokens and limits in three tabs, opened from the sidebar.",
   "832ced4e6fe9bff5": "Timeline folding",
+  "f441204cf912dded": "Auto-expand task lists",
+  "34d4e68a65c75bb7": "Show all steps in each task update in the conversation.",
   "df063aa4f174d103": "Step cards",
   "6199ba7baf975c6a": "Inline diff",
   "20cea2efaca577a6": "Red/green syntax-highlighted diffs in the conversation, folded by default.",
