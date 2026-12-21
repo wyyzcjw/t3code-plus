@@ -32,11 +32,11 @@ import {
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
 import {
-  PlusEffortSlider,
   PlusPickerFooter,
   PlusResidentPermissions,
   usePlusComposerSwitches,
 } from "../../plus/composer/PlusComposerControls";
+import { PlusUnifiedModelControls } from "../../plus/composer/PlusUnifiedModelControls";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -177,36 +177,89 @@ export function ComposerControlsBar(props: {
     onPromptEdit,
   });
   const effort = describeComposerEffort(traitsInput, props.effortDisplay, controlSize, m);
-  const restingBlockDefs = showModeBlock
-    ? [
-        {
-          id: "mode",
-          content: plusResidentPermissions ? (
-            <PlusResidentPermissions
-              runtimeMode={compatibleRuntimeMode}
-              defaultRuntimeMode={defaultRuntimeMode}
-              isDraft={routeKind === "draft"}
-              runtimeModeOptions={compatibleRuntimeModeOptions}
-              size={controlSize}
-              hidden={composerControlsHidden || restingHiddenBlockCount > 0}
-              onRuntimeModeChange={handleRuntimeModeChange}
-            />
-          ) : (
-            <ComposerFooterModeControls
-              runtimeMode={compatibleRuntimeMode}
-              runtimeModeOptions={compatibleRuntimeModeOptions}
-              size={controlSize}
-              hidden={composerControlsHidden || restingHiddenBlockCount > 0}
-              accessDisplay={accessDisplay}
-              emphasized={!accessMatchesDefault}
-              onRuntimeModeChange={handleRuntimeModeChange}
-            />
-          ),
-        },
-      ]
-    : [];
+  // When E4 persistent permissions is active on the expanded desktop footer,
+  // ChatComposer mounts PlusResidentPermissions on the left (1:1 with
+  // t3code-enhancer), so this bar omits the mode block to avoid duplication.
+  const residentPermissionsInLeftFooter = plusResidentPermissions && !composerControlsCollapsed;
+  const restingBlockDefs =
+    showModeBlock && !residentPermissionsInLeftFooter
+      ? [
+          {
+            id: "mode",
+            content: plusResidentPermissions ? (
+              <PlusResidentPermissions
+                runtimeMode={compatibleRuntimeMode}
+                defaultRuntimeMode={defaultRuntimeMode}
+                isDraft={routeKind === "draft"}
+                runtimeModeOptions={compatibleRuntimeModeOptions}
+                size={controlSize}
+                hidden={composerControlsHidden || restingHiddenBlockCount > 0}
+                onRuntimeModeChange={handleRuntimeModeChange}
+              />
+            ) : (
+              <ComposerFooterModeControls
+                runtimeMode={compatibleRuntimeMode}
+                runtimeModeOptions={compatibleRuntimeModeOptions}
+                size={controlSize}
+                hidden={composerControlsHidden || restingHiddenBlockCount > 0}
+                accessDisplay={accessDisplay}
+                emphasized={!accessMatchesDefault}
+                onRuntimeModeChange={handleRuntimeModeChange}
+              />
+            ),
+          },
+        ]
+      : [];
+  const usePlusUnifiedModelPicker =
+    plusComposer.enhanced &&
+    (plusComposer.thinkingSlider || plusComposer.speedTiers) &&
+    multipleModelSelections === null;
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
-  const composerModelPicker = (
+  const composerModelPicker = usePlusUnifiedModelPicker ? (
+    <PlusUnifiedModelControls
+      activeInstanceId={
+        providerCatalogPending
+          ? (activeThreadModelSelection?.instanceId ?? selectedInstanceId)
+          : selectedInstanceId
+      }
+      model={
+        providerCatalogPending
+          ? (activeThreadModelSelection?.model ?? selectedModelForPickerWithCustomFallback)
+          : selectedModelForPickerWithCustomFallback
+      }
+      lockedProvider={lockedProvider}
+      instanceEntries={providerInstanceEntries}
+      modelOptionsByInstance={modelOptionsByInstance}
+      traits={traitsInput}
+      size={controlSize}
+      disabled={providerCatalogPending || isSendBusy}
+      open={modelPickerOpen}
+      onOpenChange={onModelPickerOpenChange}
+      onSelectProviderModel={(instanceId, model, options) => {
+        onMultipleModelSelectionsChange(null);
+        onProviderModelSelect(instanceId, model, options);
+      }}
+      getModelDisabledReason={getModelDisabledReason}
+      onOpenProviderSetup={onOpenProviderSetup}
+      onAddProvider={onAddProvider}
+      instanceIndicatorBackground={
+        composerControlsCollapsed
+          ? "color-mix(in srgb, var(--chat-composer-glass-surface) var(--glass-opacity), transparent)"
+          : "var(--contrast-input)"
+      }
+      triggerClassName={cn(
+        "group/model-trigger",
+        MODEL_TRIGGER_STATES,
+        composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
+      )}
+      triggerShortcuts={
+        pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
+      }
+      showThinkingSlider={plusComposer.thinkingSlider}
+      showSpeedTiers={plusComposer.speedTiers}
+      ultracodeSubSwitchEnabled={plusComposer.ultracode}
+    />
+  ) : (
     <ComposerModelPicker
       environmentId={environmentId}
       workspaceCwd={props.workspaceCwd}
@@ -246,18 +299,9 @@ export function ComposerControlsBar(props: {
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }
-      effortColumn={
-        plusComposer.enhanced && plusComposer.thinkingSlider && traitsInput ? (
-          <>
-            <PlusEffortSlider traits={traitsInput} disabled={isSendBusy} />
-            <ComposerEffortColumn traits={traitsInput} />
-          </>
-        ) : (
-          <ComposerEffortColumn traits={traitsInput} />
-        )
-      }
+      effortColumn={<ComposerEffortColumn traits={traitsInput} />}
       footer={
-        plusComposer.enhanced && (plusComposer.speedTiers || plusComposer.ultracode) ? (
+        plusComposer.enhanced && plusComposer.ultracode ? (
           <PlusPickerFooter
             traits={traitsInput}
             runtimeMode={compatibleRuntimeMode}

@@ -392,9 +392,16 @@ import {
   useSubmitAfterPreparingImages,
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { ComposerControlsBar } from "./ComposerControlsBar";
 import { PlusComposerAttachMenu } from "../../plus/composer/PlusComposerAttachMenu";
-import { isPlusEnabled } from "../../plus/registry";
+import { PlusResidentPermissions } from "../../plus/composer/PlusComposerControls";
+import { isPlusEnabled, resolvePlusValue } from "../../plus/registry";
+import {
+  PlusComposerContextRing,
+  PlusComposerQuotaRing,
+  resolveTopbarMode,
+} from "../../plus/usage-rings";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -576,6 +583,8 @@ export interface ChatComposerProps {
   onComposerOverlayHeightChange: (height: number) => void;
   /** The new-thread strip names the permissions, so the controls row hides its chip. */
   permissionsShownInStrip: boolean;
+  /** Latest thread context snapshot for E5 composer bottom-bar indicator. */
+  plusContextWindow?: ContextWindowSnapshot | null | undefined;
 
   promptRef: React.RefObject<string>;
   composerImagesRef: React.RefObject<ComposerImageAttachment[]>;
@@ -4805,6 +4814,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const plusComposerMenu =
     isPlusEnabled(settings.plus, "plus.composer.enhanced") &&
     isPlusEnabled(settings.plus, "plus.composer.plusMenu");
+  const plusResidentPermissions =
+    isPlusEnabled(settings.plus, "plus.composer.enhanced") &&
+    isPlusEnabled(settings.plus, "plus.composer.persistentPermissions");
+  const plusComposerUsageRings =
+    resolveTopbarMode({
+      dataLayer: isPlusEnabled(settings.plus, "plus.usage.dataLayer"),
+      topbar: resolvePlusValue(settings.plus, "plus.usage.topbar"),
+    }) === "rings";
   const composerAttachButton =
     showComposerAttachAction && !speechInput.freezesEditor ? (
       plusComposerMenu ? (
@@ -5335,7 +5352,36 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {plusResidentPermissions || plusComposerUsageRings ? (
+                  <div
+                    data-plus-composer-footer-left="true"
+                    className="me-2 flex shrink-0 items-center gap-1.5 @max-[496px]/composer-surface:me-1 @max-[496px]/composer-surface:gap-1"
+                  >
+                    {composerAttachButton}
+                    {plusResidentPermissions && !showProviderUnavailable ? (
+                      <PlusResidentPermissions
+                        runtimeMode={compatibleRuntimeMode}
+                        defaultRuntimeMode={props.defaultRuntimeMode}
+                        isDraft={typeof composerDraftTarget === "string" || routeKind === "draft"}
+                        runtimeModeOptions={compatibleRuntimeModeOptions}
+                        size="sm"
+                        hidden={composerMenusClosed}
+                        onRuntimeModeChange={handleRuntimeModeChange}
+                      />
+                    ) : null}
+                    {plusComposerUsageRings ? (
+                      <PlusComposerQuotaRing
+                        environmentId={environmentId}
+                        providerInstanceId={selectedInstanceId}
+                        activeModel={selectedModel}
+                        providers={providerStatuses}
+                        cwd={gitCwd}
+                      />
+                    ) : null}
+                  </div>
+                ) : composerAttachButton ? (
+                  <div className="me-2">{composerAttachButton}</div>
+                ) : null}
                 {keys.length > 0 ? (
                   <Button
                     type="button"
@@ -5362,6 +5408,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     data-chat-composer-footer-controls="true"
                     className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
                   >
+                    {plusComposerUsageRings ? (
+                      <PlusComposerContextRing
+                        environmentId={environmentId}
+                        routeKind={typeof composerDraftTarget === "string" ? "draft" : routeKind}
+                        routeThreadRef={routeThreadRef}
+                        contextWindow={props.plusContextWindow ?? null}
+                      />
+                    ) : null}
                     {composerControls}
                   </div>
                   <ComposerFooterPrimaryActions
