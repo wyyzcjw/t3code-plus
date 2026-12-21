@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "../../components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../components/ui/menu";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { composerFloatingLayerProps } from "../../components/chat/composerEventScope";
@@ -107,25 +106,20 @@ export function PlusComposerAttachMenu(props: {
         render={
           <MenuTrigger
             render={
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
                 disabled={props.disabled}
                 onPointerDown={(event) => event.preventDefault()}
                 aria-label={gt`Add context`}
                 data-plus-composer-attach="true"
-                style={{
-                  height: "var(--plus-control-height)",
-                  width: "var(--plus-control-height)",
-                }}
+                className="inline-flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-95 disabled:pointer-events-none disabled:opacity-45 data-popup-open:bg-foreground/[0.095] data-popup-open:text-foreground dark:hover:bg-white/[0.09] dark:data-popup-open:bg-white/[0.14]"
               />
             }
           />
         }
         label={<T>Add context</T>}
       >
-        <PlusIcon className="size-4.5" strokeWidth={1.65} />
+        <PlusIcon className="size-[17px]" strokeWidth={1.65} />
       </SharedTooltipTrigger>
       <MenuPopup align="start" className="w-72" {...composerFloatingLayerProps}>
         {categories.map((category) => {

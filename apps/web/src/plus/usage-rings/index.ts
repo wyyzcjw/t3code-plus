@@ -1,5 +1,11 @@
-// E5 topbar usage rings/capsule. See README.md.
+// E5 topbar & composer usage rings/capsule. See README.md.
 export { PlusUsageTopbar, type PlusUsageTopbarProps } from "./PlusUsageTopbar";
+export {
+  PlusComposerContextRing,
+  PlusComposerQuotaRing,
+  type PlusComposerContextRingProps,
+  type PlusComposerQuotaRingProps,
+} from "./PlusComposerUsage";
 export {
   appendStreamingSample,
   formatPercent,

@@ -8263,7 +8263,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8272,7 +8276,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13418,7 +13426,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15098,7 +15116,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15130,10 +15155,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15824,7 +15863,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -23419,8 +23467,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -23444,11 +23507,21 @@
     " owner in Source control settings."
   ],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
   "9074ac3bf0bf490a": [
     "This login is no longer signed in, so ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " uses the default account."
   ],
   "4e1b110c75783939": "Clear override",
@@ -23684,14 +23757,20 @@
     [
       "count",
       "plural",
-      { "one": ["read ", ["count"], " time"], "other": ["read ", ["count"], " times"] }
+      {
+        "one": ["read ", ["count"], " time"],
+        "other": ["read ", ["count"], " times"]
+      }
     ]
   ],
   "52357214d09dfdfc": [
     [
       "count",
       "plural",
-      { "one": ["edited ", ["count"], " time"], "other": ["edited ", ["count"], " times"] }
+      {
+        "one": ["edited ", ["count"], " time"],
+        "other": ["edited ", ["count"], " times"]
+      }
     ]
   ],
   "8dcb39044d59ddb1": [["path"], ", ", ["counts"]],
@@ -23710,7 +23789,10 @@
     [
       "count",
       "plural",
-      { "one": ["and ", ["count"], " more file"], "other": ["and ", ["count"], " more files"] }
+      {
+        "one": ["and ", ["count"], " more file"],
+        "other": ["and ", ["count"], " more files"]
+      }
     ]
   ],
   "318bf9ff411ecb99": "All changes",
@@ -23798,7 +23880,10 @@
   "a4c07302a43eb1b2": "Nothing recorded yet in this window. Cost, tokens and limits will appear here once usage is collected.",
   "1283631bf8a9fcb2": [
     "Based on the mean of the last ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " complete days (today excluded), shown as a range of mean ± one standard deviation: a trend, not a quote."
   ],
   "82ec5844a645f920": "No data",
@@ -23865,5 +23950,95 @@
   "43b17134a8231d50": "Return to main chat",
   "752ab556d2224936": "Float panel",
   "4da048718933013e": "New tab launcher",
-  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows."
+  "91f138fad4204628": "Drag tabs out into floating windows, Alt+S to swap sides, fullscreen status capsule. Floating windows hide with the tray. May conflict with upstream thread windows.",
+  "c9a7e8043e9029b9": [
+    "These commands install the upstream official ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " CLI from t3.codes (not Tcode-Plus, which is built from source) so this app can connect to that computer."
+  ],
+  "a668f6b2f05bd1c8": "Tcode-Plus",
+  "23d80a0a662d3d61": "Plus App theme",
+  "0325345a208bc875": "Active",
+  "5c38d867a92d1716": "Inactive",
+  "bc27e1fdb31811c8": "Server analytics",
+  "17a14cd4c92a4c3a": "Analytics record, flush and owner reporting are no-ops; no anonymous identity is read or generated, and no local account files are read.",
+  "c42dcdd4e0bbde1b": "Relay tracing",
+  "6d04ea2d21b1a5db": "Server and desktop relay tracing is off; clients learn this via relayTracingAllowed.",
+  "de84144740d98113": "Web trace export",
+  "c0aa8c487c3a6d32": "Browser traces are no longer exported to the server OTLP/Axiom channel.",
+  "fca2cbb8ae146e90": "Desktop blocking",
+  "1bad965b624c6d09": "The main process sets T3CODE_TELEMETRY_ENABLED=false and T3CODE_OTEL_SDK_DISABLED=true, and blocks posthog, ingest.t3.codes, axiom and clerk-telemetry domains.",
+  "ddcb477c280bb38d": "Settings status",
+  "e77206d97c11ded8": "This list is read-only; the switch applies as one group after restart.",
+  "d6b78e759a045250": "Short",
+  "c367639daf6e26ef": "Long",
+  "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
+  "8434ce806f28ce78": [["provider"], " · Live quota"],
+  "e82abe68d3cab419": "Live quota",
+  "8c0b7424aa60817a": "View full usage",
+  "3b5317146e63e24a": "Quota",
+  "102c62100d14c20e": [
+    ["provider"],
+    " · ",
+    ["pool"],
+    " ",
+    ["pct"],
+    "% remaining, hover for quota details"
+  ],
+  "2bc88a689772526f": [["pool"], " ", ["pct"], "% remaining, hover for quota details"],
+  "72049a630e032141": "View all quotas",
+  "43a7ebaa74517ad0": "Not reported by current provider",
+  "7b6cdd7023acb6bb": "Average model output speed for the active turn (excludes TTFT and tool waits)",
+  "329ff58712056a20": "Average model output speed for the latest completed turn (excludes TTFT and tool waits)",
+  "621877d2d00c2e9f": [["count"], " turns"],
+  "5b38c90a04220bc7": [["count"], " steps"],
+  "c870ab97ab84c4c3": "Turns & steps",
+  "5d34ce2f08984a69": "Live output rate",
+  "b27f2c7f9d3bc9d9": "Last turn output rate",
+  "0899e92869f142b6": "Total tokens",
+  "0ee87dc1e3fcc53e": "Avg cache hit",
+  "379b2591198d6f7a": "Context & stats",
+  "a339964b597abf72": "Context used",
+  "da78facf6f32e306": "All changes",
+  "e2fb20ffcf133b45": "Changed files",
+  "5a708c8019a8ea99": "Loading changes…",
+  "d3e4789340b9d01b": "Could not load changes.",
+  "3814675262b9f265": "No matching changed files.",
+  "ed8641f5acb095e1": "No changed files.",
+  "75fe26f0ae06559e": "All files",
+  "82f3015507cadbe6": "Deleted file",
+  "1201361c3689bd9c": "This file no longer has changes.",
+  "0b888d488f6ed1cd": "File deleted. No text content to display.",
+  "40a888104c85723d": "This file has changes, but no text diff to display. Switch to Preview to view it.",
+  "91782672ee80bdd3": "The usage workbench is turned off. Enable “Usage workbench” under Settings → Tcode-Plus to use this page.",
+  "63d2d6e607ccd201": "The usage data layer is turned off, so the workbench has nothing to show and collects nothing. Enable “Usage data layer” under Settings → Tcode-Plus.",
+  "0e01074cc43f8d7d": "Estimated cost",
+  "370c8068120603d2": "Last cache hit",
+  "84173d68900b5a55": "Messages",
+  "d85063b951d1352c": "Auto-compact",
+  "3e2226c17194abb3": [["threshold"], " (", ["left"], " left)"],
+  "8783fd8b539611d5": [["threshold"], " (reached)"],
+  "d909e6fa48a76946": "Last turn",
+  "eae138a96f4d759c": "Turn duration",
+  "c76b30341f69d1a5": "Input / output",
+  "8f1b491761aa1b40": "Token details",
+  "c7544b1b91c150cf": "Used",
+  "86a643ed8bff610a": "Reasoning output",
+  "f07cb2e9ca17a033": "Limit / remaining",
+  "fd083c79c314391b": ["Context ", ["summary"], ", ", ["speed"], ", hover for details"],
+  "2b5f99342409feed": ["Context ", ["summary"], ", hover for details"],
+  "333af58f186d1abe": [["speed"], ", hover for details"],
+  "b4dfaa60acf1a1e4": "Add context",
+  "e3feca3305f8c930": "Attached",
+  "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
+  "4941e2f0833d151b": "Switch",
+  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
+  "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
+  "2bba8490579e4c32": "Choose model",
+  "814aeb3be245e800": "Locked",
+  "8d410de444730858": "How should actions be approved?"
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  applyProviderOrder,
   buildEffortSliderSteps,
   buildPlusContextCategories,
   buildSpeedTiers,
@@ -8,9 +9,12 @@ import {
   effortSliderIndex,
   effortStepAtIndex,
   isHighPermission,
+  moveProviderOrder,
   permissionTone,
   plusContextTriggerText,
   requiresPermissionConfirmation,
+  resolveDefaultEffortIndex,
+  resolveDefaultSpeedTier,
   resolvePermissionNotice,
   resolvePlusComposerLayout,
   shouldShowUltracode,
@@ -65,13 +69,12 @@ describe("plus composer effort slider", () => {
     { id: "ultrathink", label: "Ultrathink" },
   ];
 
-  it("prompt-injected levels stay visible but disabled", () => {
+  it("excludes prompt-injected levels so the highest selectable level sits at the end", () => {
     const steps = buildEffortSliderSteps({ options, promptInjectedValues: ["ultrathink"] });
-    expect(steps.map((step) => step.id)).toEqual(["low", "medium", "high", "ultrathink"]);
-    expect(steps.at(-1)?.disabled).toBe(true);
-    expect(effortStepAtIndex(steps, 3, 1)?.id).toBe("high");
+    expect(steps.map((step) => step.id)).toEqual(["low", "medium", "high"]);
     expect(effortStepAtIndex(steps, 99, 1)?.id).toBe("high");
     expect(effortStepAtIndex(steps, -5, -1)?.id).toBe("low");
+    expect(resolveDefaultEffortIndex(steps)).toBe(1);
   });
 
   it("reversed agent order (off last) is flipped to ascending", () => {
@@ -85,7 +88,7 @@ describe("plus composer effort slider", () => {
     expect(steps.map((step) => step.id)).toEqual(["off", "low", "high"]);
   });
 
-  it("index falls back to the default level, then the first enabled step", () => {
+  it("index falls back to the default level, then medium, then the first enabled step", () => {
     const steps = buildEffortSliderSteps({ options, promptInjectedValues: ["ultrathink"] });
     expect(effortSliderIndex(steps, "high")).toBe(2);
     expect(effortSliderIndex(steps, "missing")).toBe(1);
@@ -94,32 +97,54 @@ describe("plus composer effort slider", () => {
 });
 
 describe("plus composer speed tiers", () => {
-  it("classifies service-tier options", () => {
+  it("classifies service-tier options including localized and hyphenated variants", () => {
     expect(classifySpeedTier({ id: "default", label: "Normal" })).toBe("standard");
     expect(classifySpeedTier({ id: "priority", label: "Priority" })).toBe("fast");
+    expect(classifySpeedTier({ id: "fast", label: "快速" })).toBe("fast");
     expect(classifySpeedTier({ id: "ultrafast", label: "Ultrafast" })).toBe("ultrafast");
+    expect(classifySpeedTier({ id: "ultra-fast", label: "极速" })).toBe("ultrafast");
   });
 
-  it("two-tier models show Ultrafast disabled, default is Standard", () => {
+  it("two-tier models stay two-tier and preserve labels and descriptions", () => {
     const tiers = buildSpeedTiers({
       serviceTierOptions: [
         { id: "default", label: "Normal", isDefault: true },
-        { id: "fast", label: "Fast" },
+        { id: "fast", label: "Fast", description: "2x output speed" },
       ],
     });
-    expect(tiers?.map((tier) => [tier.id, tier.supported, tier.selected])).toEqual([
-      ["standard", true, true],
-      ["fast", true, false],
-      ["ultrafast", false, false],
+    expect(tiers).toEqual([
+      { id: "standard", value: "default", label: "Normal", selected: true },
+      {
+        id: "fast",
+        value: "fast",
+        label: "Fast",
+        description: "2x output speed",
+        selected: false,
+      },
     ]);
   });
 
-  it("boolean fastMode maps to Standard/Fast with Ultrafast disabled", () => {
+  it("three-tier models expose Standard, Fast and Ultrafast", () => {
+    const tiers = buildSpeedTiers({
+      serviceTierOptions: [
+        { id: "default", label: "Standard", isDefault: true },
+        { id: "fast", label: "Fast" },
+        { id: "ultrafast", label: "Ultrafast" },
+      ],
+      serviceTierValue: "ultrafast",
+    });
+    expect(tiers?.map((tier) => [tier.id, tier.selected])).toEqual([
+      ["standard", false],
+      ["fast", false],
+      ["ultrafast", true],
+    ]);
+  });
+
+  it("boolean fastMode maps to two tiers (Standard/Fast) without a fake Ultrafast", () => {
     const tiers = buildSpeedTiers({ fastModeValue: true });
-    expect(tiers?.map((tier) => [tier.id, tier.supported, tier.selected])).toEqual([
-      ["standard", true, false],
-      ["fast", true, true],
-      ["ultrafast", false, false],
+    expect(tiers).toEqual([
+      { id: "standard", value: false, selected: false },
+      { id: "fast", value: true, selected: true },
     ]);
     expect(buildSpeedTiers({})).toBeNull();
   });
@@ -170,5 +195,23 @@ describe("plus composer narrow layout", () => {
     expect(resolvePlusComposerLayout(899)).toBe("compact");
     expect(resolvePlusComposerLayout(640)).toBe("compact");
     expect(resolvePlusComposerLayout(639)).toBe("overflow");
+  });
+});
+
+describe("plus unified picker helpers", () => {
+  it("orders providers by saved ids and moves entries cleanly", () => {
+    const entries = [{ instanceId: "a" }, { instanceId: "b" }, { instanceId: "c" }];
+    expect(applyProviderOrder(entries, ["c", "a"]).map((e) => e.instanceId)).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+    expect(moveProviderOrder(["a", "b", "c"], "c", "a")).toEqual(["c", "a", "b"]);
+    expect(moveProviderOrder(["a", "b"], "a", "a")).toEqual(["a", "b"]);
+  });
+
+  it("resolves default speed tier from explicit default or standard", () => {
+    const tiers = buildSpeedTiers({ fastModeValue: true })!;
+    expect(resolveDefaultSpeedTier(tiers)?.id).toBe("standard");
   });
 });

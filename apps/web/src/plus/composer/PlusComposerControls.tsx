@@ -3,8 +3,15 @@
 import { isReasoningControl } from "@t3tools/client-runtime/model-traits";
 import type { EnvironmentId, RuntimeMode } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { ChevronUpIcon, TriangleAlertIcon, WorkflowIcon, ZapIcon } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import {
+  CheckIcon,
+  ChevronUpIcon,
+  RotateCcwIcon,
+  TriangleAlertIcon,
+  WorkflowIcon,
+  ZapIcon,
+} from "lucide-react";
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useRef, useState } from "react";
 
 import {
   AlertDialog,
@@ -17,9 +24,10 @@ import {
 } from "../../components/ui/alert-dialog";
 import { Button } from "../../components/ui/button";
 import { Menu, MenuPopup, MenuTrigger } from "../../components/ui/menu";
+import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popover";
 import { Switch } from "../../components/ui/switch";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
-import { ComposerControl, ComposerControlIcon } from "../../components/chat/ComposerControl";
+import { ComposerSpeedControl } from "../../components/chat/ComposerModelEffort";
 import {
   ComposerPermissionsSection,
   type RuntimeModeOption,
@@ -32,7 +40,6 @@ import {
 } from "../../components/chat/composerEventScope";
 import { useTraitsSelection, type TraitsSelectionInput } from "../../components/chat/TraitsPicker";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { isPlusEnabled } from "../registry";
 import {
@@ -42,8 +49,10 @@ import {
   effortStepAtIndex,
   permissionTone,
   requiresPermissionConfirmation,
+  resolveDefaultEffortIndex,
   resolvePermissionNotice,
   shouldShowUltracode,
+  type EffortSliderStep,
   type SpeedTierId,
 } from "./composer.logic";
 
@@ -147,10 +156,10 @@ function toneColor(mode: RuntimeMode): string | undefined {
 }
 
 /**
- * Permission level resident in the composer row: always named (icon-only
- * below 900px so the input is never squeezed), warning-coloured at high
- * levels, and explicit when a new draft's high level comes from the
- * user's default rather than a choice in this thread.
+ * Permission level resident in the composer footer left slot (1:1 with
+ * t3code-enhancer's `T3ComposerPermissionsBtn`): 30px rounded pill, amber
+ * warning tone at full-access, 288px popover card with descriptions and
+ * escalation confirmation, and icon-only collapse below 426px composer width.
  */
 export function PlusResidentPermissions(props: {
   readonly runtimeMode: RuntimeMode;
@@ -165,135 +174,392 @@ export function PlusResidentPermissions(props: {
   const composerFloatingLayerPropsWithFocus = useComposerMenuProps();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
-  const compact = useMediaQuery("(max-width: 899px)");
   const { requestChange, confirmDialog } = usePermissionChange(props);
   const option =
     props.runtimeModeOptions.find((candidate) => candidate.mode === props.runtimeMode) ??
     props.runtimeModeOptions[0];
   if (!option) return null;
+  const OptionIcon = option.icon;
+  const isFullAccess = option.mode === "full-access";
   const notice = resolvePermissionNotice({
     mode: props.runtimeMode,
     defaultMode: props.defaultRuntimeMode,
     isDraft: props.isDraft,
   });
-  const color = toneColor(props.runtimeMode);
   const tooltip =
     notice === "high-from-default"
       ? gt`Permissions: ${{ mode: option.label }} (your default for new threads). ${{ description: option.description }}`
       : gt`Permissions: ${{ mode: option.label }}. ${{ description: option.description }}`;
   return (
     <>
-      <Menu
+      <Popover
         open={open && !props.hidden}
         onOpenChange={setOpen}
         onOpenChangeComplete={(isOpen) => focusRequestedPermission(isOpen, chipRef.current)}
       >
         <SharedTooltipTrigger
           render={
-            <MenuTrigger
+            <PopoverTrigger
               render={
-                <ComposerControl
+                <button
                   ref={chipRef}
+                  type="button"
+                  onPointerDown={(event) => event.preventDefault()}
                   data-composer-shortcut="composer.mode"
+                  data-composer-permissions-trigger=""
                   data-plus-resident-permissions="true"
-                  size={props.size}
-                  className="ps-1.5"
-                  style={color ? { color } : undefined}
+                  data-full-access={isFullAccess ? "true" : "false"}
                   aria-label={gt`Permissions: ${{ mode: option.label }}`}
+                  className={cn(
+                    "inline-flex shrink-0 cursor-pointer items-center gap-1.25 rounded-full px-2.5 text-sm leading-4.5 font-normal outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @max-[426px]/composer-surface:gap-1 @max-[426px]/composer-surface:px-1.5",
+                    props.size === "xs" ? "h-7" : "h-[30px]",
+                    isFullAccess
+                      ? "text-(--plus-perm-full-fg) hover:bg-(--plus-perm-full-hover-bg) data-popup-open:bg-(--plus-perm-full-hover-bg)"
+                      : "text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground data-popup-open:bg-foreground/[0.055] data-popup-open:text-foreground dark:hover:bg-white/[0.09] dark:data-popup-open:bg-white/[0.09]",
+                  )}
                 />
               }
             />
           }
           label={tooltip}
         >
-          <ComposerControlIcon icon={option.icon} size={props.size} className="text-current" />
-          <span data-composer-control-label className={compact ? "sr-only" : undefined}>
+          <OptionIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span
+            data-composer-control-label
+            className="truncate leading-none @max-[426px]/composer-surface:hidden"
+          >
             {option.label}
           </span>
-          {notice === "high-from-default" && !compact ? (
-            <TriangleAlertIcon aria-hidden="true" className="size-3" data-composer-control-icon />
+          {notice === "high-from-default" ? (
+            <TriangleAlertIcon
+              aria-hidden="true"
+              className="size-3 shrink-0 @max-[426px]/composer-surface:hidden"
+              data-composer-control-icon
+            />
           ) : null}
         </SharedTooltipTrigger>
-        <MenuPopup align="start" {...composerFloatingLayerPropsWithFocus}>
-          <ComposerPermissionsSection
-            runtimeMode={props.runtimeMode}
-            runtimeModeOptions={props.runtimeModeOptions}
-            onRuntimeModeChange={requestChange}
-          />
-        </MenuPopup>
-      </Menu>
+        <PopoverPopup
+          side="top"
+          align="start"
+          sideOffset={10}
+          padding="none"
+          initialFocus={false}
+          aria-label={gt`Permissions`}
+          {...composerFloatingLayerPropsWithFocus}
+        >
+          <div className="flex w-72 max-w-[calc(100vw-32px)] flex-col gap-0.5 p-2 text-sm leading-4.5">
+            <div className="min-h-6 px-2 py-0.75 text-sm leading-4.5 font-semibold text-foreground">
+              {gt`How should actions be approved?`}
+            </div>
+            {props.runtimeModeOptions.map((candidate) => {
+              const CandidateIcon = candidate.icon;
+              const isSelected = candidate.mode === option.mode;
+              const isDanger = candidate.mode === "full-access";
+              const isDisabled = candidate.disabledReason !== undefined;
+              return (
+                <button
+                  key={candidate.mode}
+                  type="button"
+                  disabled={isDisabled}
+                  aria-pressed={isSelected}
+                  data-danger={isDanger ? "true" : "false"}
+                  data-selected={isSelected ? "true" : "false"}
+                  onClick={() => {
+                    if (isDisabled) return;
+                    if (candidate.mode !== props.runtimeMode) {
+                      requestChange(candidate.mode);
+                    }
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left outline-none transition-colors hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-45 dark:hover:bg-white/[0.08]",
+                    isDanger && "text-(--plus-perm-full-fg)",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "inline-flex size-[18px] shrink-0 items-center justify-center opacity-85",
+                      isDanger ? "text-(--plus-perm-full-fg)" : "text-foreground",
+                    )}
+                  >
+                    <CandidateIcon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-px">
+                    <span
+                      className={cn(
+                        "text-sm leading-4.5 font-medium",
+                        isDanger ? "text-(--plus-perm-full-fg)" : "text-foreground",
+                      )}
+                    >
+                      {candidate.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-xs leading-4",
+                        isDanger ? "text-(--plus-perm-full-fg)/85" : "text-muted-foreground",
+                      )}
+                    >
+                      {candidate.disabledReason ?? candidate.description}
+                    </span>
+                  </span>
+                  {isSelected ? (
+                    <CheckIcon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-[15px] shrink-0",
+                        isDanger ? "text-(--plus-perm-full-fg)" : "text-foreground",
+                      )}
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </PopoverPopup>
+      </Popover>
       {confirmDialog}
     </>
   );
 }
 
-/** Slider over the model's actual reasoning levels, with text labels. */
+/**
+ * Enhancer-style 30px capsule slider over the model's actual reasoning levels
+ * (both select and boolean controls), with built-in tick dots, one-click reset,
+ * and a static blue-violet highlight at the highest level (no continuous repaint).
+ */
 export function PlusEffortSlider(props: {
   readonly traits: TraitsSelectionInput;
   readonly disabled: boolean;
 }) {
   const gt = useGT();
   const traits = useTraitsSelection(props.traits);
-  const descriptor =
+  const trackRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  const selectDescriptor =
     traits.selectDescriptors.find((candidate) => isReasoningControl(candidate)) ?? null;
+  const booleanDescriptor = selectDescriptor
+    ? null
+    : (traits.booleanDescriptors.find((candidate) => isReasoningControl(candidate)) ?? null);
+  const descriptor = selectDescriptor ?? booleanDescriptor;
+
   if (traits.modelIsUnavailable || !descriptor) return null;
-  const steps = buildEffortSliderSteps({
-    options: descriptor.options,
-    promptInjectedValues: descriptor.promptInjectedValues,
-  });
-  if (steps.filter((step) => !step.disabled).length < 2) return null;
-  const currentId = traits.selectValue(descriptor);
+
+  const steps: ReadonlyArray<EffortSliderStep> = selectDescriptor
+    ? buildEffortSliderSteps({
+        options: selectDescriptor.options,
+        promptInjectedValues: selectDescriptor.promptInjectedValues,
+      })
+    : [
+        {
+          id: "off",
+          label: gt({ context: "option state" })`Off`,
+          isDefault: false,
+          disabled: false,
+        },
+        {
+          id: "on",
+          label: gt({ context: "option state" })`On`,
+          isDefault: true,
+          disabled: false,
+        },
+      ];
+
+  if (steps.length === 0) return null;
+
+  const currentId = selectDescriptor
+    ? traits.selectValue(selectDescriptor)
+    : booleanDescriptor?.currentValue === true
+      ? "on"
+      : "off";
   const index = effortSliderIndex(steps, currentId);
-  const current = steps[index];
+  const defaultIndex = resolveDefaultEffortIndex(steps);
+  const current = steps[index] ?? steps[0]!;
   const locked =
-    descriptor.id === traits.primarySelectDescriptor?.id && traits.ultrathinkInBodyText;
+    selectDescriptor !== null &&
+    selectDescriptor.id === traits.primarySelectDescriptor?.id &&
+    traits.ultrathinkInBodyText;
   const disabled = props.disabled || locked;
+  const count = steps.length;
+  const isMax = count > 1 && index === count - 1;
+  const ratio = count <= 1 ? 1 : index / (count - 1);
+  const thumbLeft = count <= 1 ? "calc(100% - 15px)" : `calc(15px + (100% - 30px) * ${ratio})`;
+  const fillWidth = count <= 1 || isMax ? "100%" : `calc(30px + (100% - 30px) * ${ratio})`;
+
+  const commitIndex = (nextIndex: number) => {
+    if (disabled) return;
+    const step = effortStepAtIndex(steps, nextIndex, nextIndex >= index ? 1 : -1);
+    if (!step || step.id === currentId) return;
+    if (selectDescriptor) {
+      traits.changeSelect(selectDescriptor, step.id);
+    } else if (booleanDescriptor) {
+      traits.changeBoolean(booleanDescriptor.id, step.id === "on");
+    }
+  };
+
+  const pickFromClientX = (clientX: number) => {
+    if (disabled || !trackRef.current || count <= 1) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    if (!rect.width) return;
+    const usable = Math.max(1, rect.width - 30);
+    const rel = Math.max(0, Math.min(1, (clientX - rect.left - 15) / usable));
+    commitIndex(Math.round(rel * (count - 1)));
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || event.button !== 0) return;
+    event.preventDefault();
+    draggingRef.current = true;
+    setDragging(true);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    pickFromClientX(event.clientX);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || (!draggingRef.current && !(event.buttons & 1))) return;
+    pickFromClientX(event.clientX);
+  };
+
+  const endDrag = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setDragging(false);
+  };
+
+  const canReset = !disabled && index !== defaultIndex;
+  const firstStep = steps[0]!;
+  const lastStep = steps.at(-1)!;
+
   return (
-    <div
-      className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2"
-      data-plus-effort-slider="true"
-    >
-      <div className="flex items-center justify-between gap-2 pb-1">
-        <span className="font-medium text-muted-foreground text-xs">{descriptor.label}</span>
-        <span className="text-foreground text-xs" aria-hidden="true">
-          {current?.label}
-          {current?.isDefault ? (
-            <span className="text-muted-foreground"> · {gt`Default`}</span>
+    <div className="flex flex-col gap-2.5 px-1 py-1" data-plus-effort-slider="true">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-baseline gap-1.5">
+          <span className="truncate font-semibold text-foreground text-sm">{current.label}</span>
+          {current.isDefault ? (
+            <span className="shrink-0 text-muted-foreground text-xs">
+              {gt({ context: "marks the default option" })`Default`}
+            </span>
           ) : null}
-        </span>
+        </div>
+        <SharedTooltipTrigger
+          render={
+            <button
+              type="button"
+              disabled={!canReset}
+              aria-label={gt`Reset to default`}
+              onClick={() => commitIndex(defaultIndex)}
+              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-35"
+            />
+          }
+          label={gt`Reset to default`}
+        >
+          <RotateCcwIcon aria-hidden="true" className="size-3.5" />
+        </SharedTooltipTrigger>
       </div>
-      <input
-        type="range"
-        min={0}
-        max={steps.length - 1}
-        step={1}
-        value={index}
-        disabled={disabled}
+      <div
+        ref={trackRef}
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         aria-label={descriptor.label}
-        aria-valuetext={current?.label}
-        className="h-7 w-full cursor-pointer accent-(--plus-color-accent) disabled:cursor-not-allowed disabled:opacity-50"
-        onChange={(event) => {
-          const nextIndex = Number(event.currentTarget.value);
-          const step = effortStepAtIndex(steps, nextIndex, nextIndex >= index ? 1 : -1);
-          if (step && step.id !== currentId) traits.changeSelect(descriptor, step.id);
+        aria-valuemin={0}
+        aria-valuemax={Math.max(0, count - 1)}
+        aria-valuenow={index}
+        aria-valuetext={current.label}
+        data-max={isMax ? "true" : undefined}
+        data-effort-row
+        className={cn(
+          "relative h-[30px] w-full select-none touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        )}
+        style={{ backgroundColor: "var(--plus-slider-track-bg)" }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onKeyDown={(event) => {
+          if (disabled || count <= 1) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+            event.preventDefault();
+            event.stopPropagation();
+            commitIndex(Math.max(0, index - 1));
+          } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+            event.preventDefault();
+            event.stopPropagation();
+            commitIndex(Math.min(count - 1, index + 1));
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            event.stopPropagation();
+            commitIndex(0);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            event.stopPropagation();
+            commitIndex(count - 1);
+          }
         }}
-      />
-      <div className="flex justify-between gap-1" aria-hidden="true">
-        {steps.map((step) => (
-          <span
-            key={step.id}
-            className={cn(
-              "min-w-0 flex-1 truncate text-center text-3xs leading-3",
-              step.id === current?.id ? "text-foreground" : "text-muted-foreground/70",
-              step.disabled && "line-through opacity-60",
-            )}
-          >
-            {step.label}
-          </span>
-        ))}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full"
+          style={{
+            width: fillWidth,
+            backgroundImage: isMax ? "var(--plus-slider-max-fill)" : "var(--plus-slider-fill)",
+            boxShadow: isMax ? "var(--plus-slider-max-shadow)" : undefined,
+            transition: dragging
+              ? "none"
+              : "width var(--plus-motion-duration) var(--plus-motion-easing)",
+          }}
+        />
+        {count > 1
+          ? steps.map((step, stepIndex) => (
+              <span
+                key={step.id}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 z-[2] size-1 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  left: `calc(15px + (100% - 30px) * ${stepIndex / (count - 1)})`,
+                  backgroundColor:
+                    stepIndex <= index
+                      ? "var(--plus-slider-tick-filled-bg)"
+                      : "var(--plus-slider-tick-bg)",
+                }}
+              />
+            ))
+          : null}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 z-[3] size-7 rounded-full"
+          style={{
+            left: thumbLeft,
+            backgroundColor: "var(--plus-slider-thumb-bg)",
+            boxShadow: "var(--plus-slider-thumb-shadow)",
+            transform: dragging ? "translate(-50%, -50%) scale(1.04)" : "translate(-50%, -50%)",
+            transition: dragging
+              ? "transform 110ms ease"
+              : "left var(--plus-motion-duration) var(--plus-motion-easing), transform 110ms ease",
+          }}
+        />
       </div>
+      {count > 1 ? (
+        <div
+          className="flex items-center justify-between gap-2 px-0.5 text-2xs text-muted-foreground"
+          aria-hidden="true"
+        >
+          <span className={cn("truncate", index === 0 && "font-medium text-foreground")}>
+            {firstStep.label}
+          </span>
+          <span className={cn("truncate", index === count - 1 && "font-medium text-foreground")}>
+            {lastStep.label}
+          </span>
+        </div>
+      ) : null}
+      {current.description ? (
+        <p className="text-muted-foreground text-xs leading-4">{current.description}</p>
+      ) : null}
       {locked ? (
-        <p className="pt-1 text-muted-foreground/80 text-xs">
+        <p className="text-muted-foreground/80 text-xs leading-4">
           <T>Your prompt contains "ultrathink" in the text. Remove it to change this option.</T>
         </p>
       ) : null}
@@ -302,13 +568,13 @@ export function PlusEffortSlider(props: {
 }
 
 const SEGMENT_CLASS =
-  "flex h-7 flex-1 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 data-[checked=true]:bg-input/72 data-[checked=true]:text-foreground";
+  "flex h-6.5 flex-1 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-muted-foreground text-xs font-medium whitespace-nowrap outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 data-[checked=true]:bg-background data-[checked=true]:text-foreground data-[checked=true]:shadow-xs dark:data-[checked=true]:bg-white/14";
 
 /**
- * Model-picker footer: speed tiers as one segmented control, Ultracode as
- * a separate workflow switch below it (not a fourth tier) with its quota
- * cost stated, permissions on the right with the same confirmation rule
- * as the resident chip.
+ * Model-picker footer: speed tiers as one segmented control (respecting the
+ * speedTiers switch), Ultracode as a separate workflow switch below it with
+ * its quota cost stated, permissions on the right with the same confirmation
+ * rule as the resident chip.
  */
 export function PlusPickerFooter(props: {
   readonly traits: TraitsSelectionInput | null;
@@ -331,7 +597,13 @@ export function PlusPickerFooter(props: {
   return (
     <div className="border-t border-border/70 bg-muted/40 px-3 py-2" data-plus-picker-footer="true">
       <div className="flex flex-wrap items-center gap-2">
-        {props.traits ? <PlusSpeedSegment traits={props.traits} disabled={props.disabled} /> : null}
+        {props.traits ? (
+          props.showSpeedTiers ? (
+            <PlusSpeedSegment traits={props.traits} disabled={props.disabled} />
+          ) : (
+            <ComposerSpeedControl traits={props.traits} />
+          )
+        ) : null}
         {currentPermission && PermissionIcon ? (
           <Menu
             open={permissionsOpen}
@@ -378,6 +650,24 @@ export function PlusPickerFooter(props: {
   );
 }
 
+function speedTierSelectedStyle(tier: SpeedTierId):
+  | {
+      readonly color: string;
+      readonly backgroundColor: string;
+    }
+  | undefined {
+  if (tier === "fast") {
+    return { color: "var(--plus-speed-fast-fg)", backgroundColor: "var(--plus-speed-fast-bg)" };
+  }
+  if (tier === "ultrafast") {
+    return {
+      color: "var(--plus-speed-ultrafast-fg)",
+      backgroundColor: "var(--plus-speed-ultrafast-bg)",
+    };
+  }
+  return undefined;
+}
+
 function PlusSpeedSegment(props: {
   readonly traits: TraitsSelectionInput;
   readonly disabled: boolean;
@@ -400,7 +690,7 @@ function PlusSpeedSegment(props: {
         ...(fastToggle ? { fastModeValue: fastToggle.currentValue === true } : {}),
       });
   if (!tiers) return null;
-  const labels: Readonly<Record<SpeedTierId, string>> = {
+  const fallbackLabels: Readonly<Record<SpeedTierId, string>> = {
     standard: gt({ context: "response speed" })`Standard`,
     fast: gt({ context: "response speed" })`Fast`,
     ultrafast: gt({ context: "response speed" })`Ultrafast`,
@@ -409,42 +699,50 @@ function PlusSpeedSegment(props: {
     <div
       role="radiogroup"
       aria-label={speedSelect?.label ?? fastToggle?.label ?? gt`Speed`}
-      className="flex min-w-56 flex-1 rounded-lg bg-input/40 p-0.5"
+      className="flex items-center gap-0.5 rounded-lg bg-input/45 p-0.5"
       data-plus-speed-tiers="true"
     >
-      {tiers.map((tier) => (
-        <button
-          key={tier.id}
-          type="button"
-          role="radio"
-          aria-checked={tier.selected}
-          data-checked={tier.selected}
-          disabled={props.disabled || !tier.supported}
-          aria-label={
-            tier.supported
-              ? labels[tier.id]
-              : gt`${{ tier: labels[tier.id] }} (not supported by this model)`
-          }
-          className={SEGMENT_CLASS}
-          onClick={() => {
-            if (speedSelect && typeof tier.value === "string") {
-              traits.changeSelect(speedSelect, tier.value);
-            } else if (fastToggle && typeof tier.value === "boolean") {
-              traits.changeBoolean(fastToggle.id, tier.value);
-            }
-          }}
-        >
-          {tier.id === "fast" ? (
-            <ZapIcon aria-hidden="true" className="size-3 fill-current" />
-          ) : tier.id === "ultrafast" ? (
-            <>
-              <ZapIcon aria-hidden="true" className="-me-2 size-3 fill-current" />
-              <ZapIcon aria-hidden="true" className="size-3 fill-current" />
-            </>
-          ) : null}
-          {labels[tier.id]}
-        </button>
-      ))}
+      {tiers.map((tier) => {
+        const label = tier.label ?? fallbackLabels[tier.id];
+        const selectedStyle = tier.selected ? speedTierSelectedStyle(tier.id) : undefined;
+        const button = (
+          <button
+            key={String(tier.value)}
+            type="button"
+            role="radio"
+            aria-checked={tier.selected}
+            data-checked={tier.selected}
+            data-speed-tier={tier.id}
+            disabled={props.disabled}
+            style={selectedStyle}
+            className={SEGMENT_CLASS}
+            onClick={() => {
+              if (speedSelect && typeof tier.value === "string") {
+                traits.changeSelect(speedSelect, tier.value);
+              } else if (fastToggle && typeof tier.value === "boolean") {
+                traits.changeBoolean(fastToggle.id, tier.value);
+              }
+            }}
+          >
+            {tier.id === "standard" ? (
+              <ZapIcon aria-hidden="true" strokeWidth={1.6} className="size-3 shrink-0" />
+            ) : tier.id === "fast" ? (
+              <ZapIcon aria-hidden="true" className="size-3 shrink-0 fill-current" />
+            ) : (
+              <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+                <ZapIcon className="-me-1.5 size-3 fill-current opacity-55" />
+                <ZapIcon className="size-3 fill-current" />
+              </span>
+            )}
+            <span>{label}</span>
+          </button>
+        );
+        return tier.description ? (
+          <SharedTooltipTrigger key={String(tier.value)} render={button} label={tier.description} />
+        ) : (
+          button
+        );
+      })}
     </div>
   );
 }

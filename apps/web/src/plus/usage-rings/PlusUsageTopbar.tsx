@@ -633,5 +633,14 @@ export function PlusUsageTopbar(props: PlusUsageTopbarProps) {
   }));
   const mode = resolveTopbarMode(switches);
   if (mode === "off") return null;
+  // In E5 rings mode, quota + context + tok/s live in the composer footer (1:1
+  // with t3code-enhancer); the topbar only hosts opt-in machine-load rings.
+  if (mode === "rings") {
+    return switches.loadRings ? (
+      <div className="flex shrink-0 items-center gap-2" data-plus-usage-topbar="rings">
+        <MachineLoadRings environmentId={props.environmentId} />
+      </div>
+    ) : null;
+  }
   return <PlusUsageTopbarInner {...props} mode={mode} loadRings={switches.loadRings} />;
 }

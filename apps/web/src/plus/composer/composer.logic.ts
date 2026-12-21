@@ -55,34 +55,47 @@ export function resolvePermissionNotice(input: {
 export interface EffortSliderStep {
   readonly id: string;
   readonly label: string;
+  readonly description?: string | undefined;
   readonly isDefault: boolean;
-  /** Prompt-injected levels (e.g. Ultrathink) cannot be picked from the slider. */
+  /** Prompt-injected levels cannot be picked from the slider. */
   readonly disabled: boolean;
 }
 
 const OFF_LEVELS = new Set(["off", "none"]);
 
 /**
- * Slider steps in ascending order. Some agents list levels high-to-low with
- * an off level last; that order is reversed so the slider always grows to
- * the right. Prompt-injected values stay visible but disabled rather than
- * pretending the slider can select them.
+ * Slider steps in ascending order over selectable choices (prompt-injected
+ * levels such as Ultrathink are excluded so the highest real level lands at
+ * the right edge of the capsule track and triggers max-effort styling).
+ * Reversed agent lists (off last) are flipped so the slider grows to the right.
  */
 export function buildEffortSliderSteps(input: {
   readonly options: ReadonlyArray<ProviderOptionChoice>;
   readonly promptInjectedValues?: ReadonlyArray<string> | undefined;
 }): ReadonlyArray<EffortSliderStep> {
   const injected = new Set(input.promptInjectedValues ?? []);
+  const selectable = input.options.filter((option) => !injected.has(option.id));
   const ordered =
-    input.options.length > 1 && OFF_LEVELS.has(input.options.at(-1)!.id)
-      ? input.options.toReversed()
-      : input.options;
+    selectable.length > 1 && OFF_LEVELS.has(selectable.at(-1)!.id)
+      ? selectable.toReversed()
+      : selectable;
   return ordered.map((option) => ({
     id: option.id,
     label: option.label,
+    ...(option.description ? { description: option.description } : {}),
     isDefault: option.isDefault === true,
-    disabled: injected.has(option.id),
+    disabled: false,
   }));
+}
+
+/** Index of the default effort step, falling back to "medium" or the first enabled step. */
+export function resolveDefaultEffortIndex(steps: ReadonlyArray<EffortSliderStep>): number {
+  const explicit = steps.findIndex((step) => step.isDefault && !step.disabled);
+  if (explicit >= 0) return explicit;
+  const medium = steps.findIndex((step) => step.id === "medium" && !step.disabled);
+  if (medium >= 0) return medium;
+  const firstEnabled = steps.findIndex((step) => !step.disabled);
+  return firstEnabled >= 0 ? firstEnabled : 0;
 }
 
 /** Index of the current level, or the default level, or the first enabled step. */
@@ -92,10 +105,7 @@ export function effortSliderIndex(
 ): number {
   const current = steps.findIndex((step) => step.id === currentId);
   if (current >= 0) return current;
-  const fallback = steps.findIndex((step) => step.isDefault && !step.disabled);
-  if (fallback >= 0) return fallback;
-  const firstEnabled = steps.findIndex((step) => !step.disabled);
-  return firstEnabled >= 0 ? firstEnabled : 0;
+  return resolveDefaultEffortIndex(steps);
 }
 
 /**
@@ -122,59 +132,71 @@ export type SpeedTierId = "standard" | "fast" | "ultrafast";
 
 export interface SpeedTier {
   readonly id: SpeedTierId;
-  /** The model option value that selects this tier; null when unsupported. */
-  readonly value: string | boolean | null;
-  readonly supported: boolean;
+  /** Model option id or boolean value selected when this tier is picked. */
+  readonly value: string | boolean;
+  /** Provider-supplied label when present; undefined falls back to localized tier name. */
+  readonly label?: string | undefined;
+  readonly description?: string | undefined;
   readonly selected: boolean;
 }
 
 export const SPEED_TIER_ORDER: ReadonlyArray<SpeedTierId> = ["standard", "fast", "ultrafast"];
 
-/** Classify a service-tier option the way enhancer's `t3ClassifySpeedTier` does. */
+/**
+ * Classify a service-tier option into standard/fast/ultrafast.
+ * Checks ultrafast before fast so "fast" never shadows "ultrafast".
+ */
 export function classifySpeedTier(option: ProviderOptionChoice): SpeedTierId {
-  if (option.id === "ultrafast" || option.label === "Ultrafast") return "ultrafast";
-  if (option.id === "fast" || option.id === "priority" || option.label === "Fast") return "fast";
+  const id = option.id.trim().toLowerCase();
+  const label = option.label.trim().toLowerCase();
+  if (
+    id === "ultrafast" ||
+    /\bultra[-_\s]?fast\b/i.test(id) ||
+    /\bultra[-_\s]?fast\b/i.test(label) ||
+    /极速/.test(option.label)
+  ) {
+    return "ultrafast";
+  }
+  if (
+    id === "fast" ||
+    id === "priority" ||
+    /\bfast\b/i.test(id) ||
+    /\bfast\b/i.test(label) ||
+    /快速/.test(option.label)
+  ) {
+    return "fast";
+  }
   return "standard";
 }
 
 /**
- * Standard / Fast / Ultrafast over whatever the model actually offers:
- * a `serviceTier` select, or Claude's boolean `fastMode` (Standard/Fast,
- * Ultrafast shown disabled). No speed capability at all returns null so
- * the control hides instead of faking tiers.
+ * Only the speed tiers the model actually offers: 2-tier models stay 2-tier
+ * (Standard / Fast) and 3-tier models show Standard / Fast / Ultrafast,
+ * preserving provider labels and tooltips.
  */
 export function buildSpeedTiers(input: {
   readonly serviceTierOptions?: ReadonlyArray<ProviderOptionChoice> | undefined;
   readonly serviceTierValue?: string | undefined;
   readonly fastModeValue?: boolean | undefined;
 }): ReadonlyArray<SpeedTier> | null {
-  if (input.serviceTierOptions && input.serviceTierOptions.length > 0) {
-    const byTier = new Map<SpeedTierId, ProviderOptionChoice>();
-    for (const option of input.serviceTierOptions) {
-      const tier = classifySpeedTier(option);
-      if (!byTier.has(tier)) byTier.set(tier, option);
-    }
+  if (input.serviceTierOptions && input.serviceTierOptions.length > 1) {
     const current =
       input.serviceTierOptions.find((option) => option.id === input.serviceTierValue) ??
       input.serviceTierOptions.find((option) => option.isDefault) ??
-      null;
-    const selectedTier = current ? classifySpeedTier(current) : "standard";
-    return SPEED_TIER_ORDER.map((id) => {
-      const option = byTier.get(id);
-      return {
-        id,
-        value: option?.id ?? null,
-        supported: option !== undefined,
-        selected: id === selectedTier,
-      };
-    });
+      input.serviceTierOptions[0]!;
+    return input.serviceTierOptions.map((option) => ({
+      id: classifySpeedTier(option),
+      value: option.id,
+      label: option.label,
+      ...(option.description ? { description: option.description } : {}),
+      selected: option.id === current.id,
+    }));
   }
   if (input.fastModeValue !== undefined) {
     const fast = input.fastModeValue === true;
     return [
-      { id: "standard", value: false, supported: true, selected: !fast },
-      { id: "fast", value: true, supported: true, selected: fast },
-      { id: "ultrafast", value: null, supported: false, selected: false },
+      { id: "standard", value: false, selected: !fast },
+      { id: "fast", value: true, selected: fast },
     ];
   }
   return null;
@@ -257,4 +279,48 @@ export function resolvePlusComposerLayout(width: number): PlusComposerLayout {
   if (width >= 900) return "full";
   if (width >= 640) return "compact";
   return "overflow";
+}
+
+/** Order provider entries by saved user order, appending unseen entries at the end. */
+export function applyProviderOrder<T extends { readonly instanceId: string }>(
+  entries: ReadonlyArray<T>,
+  order: ReadonlyArray<string>,
+): ReadonlyArray<T> {
+  if (order.length === 0) return entries;
+  const rank = new Map(order.map((id, index) => [id, index] as const));
+  return entries
+    .map((entry, index) => ({ entry, rank: rank.get(entry.instanceId) ?? rank.size + index }))
+    .toSorted((left, right) => left.rank - right.rank)
+    .map((item) => item.entry);
+}
+
+/** Move a provider id to another slot in the saved harness grid order. */
+export function moveProviderOrder(
+  order: ReadonlyArray<string>,
+  fromId: string,
+  toId: string,
+): ReadonlyArray<string> {
+  const from = order.indexOf(fromId);
+  const to = order.indexOf(toId);
+  if (from < 0 || to < 0 || from === to) return order;
+  const next = [...order];
+  next.splice(from, 1);
+  next.splice(to, 0, fromId);
+  return next;
+}
+
+/** Default speed tier value (explicit default, else standard tier, else first tier). */
+export function resolveDefaultSpeedTier(
+  tiers: ReadonlyArray<SpeedTier>,
+  serviceTierOptions?: ReadonlyArray<ProviderOptionChoice> | undefined,
+): SpeedTier | null {
+  if (tiers.length === 0) return null;
+  if (serviceTierOptions) {
+    const explicit = serviceTierOptions.find((option) => option.isDefault);
+    if (explicit) {
+      const matched = tiers.find((tier) => tier.value === explicit.id);
+      if (matched) return matched;
+    }
+  }
+  return tiers.find((tier) => tier.id === "standard") ?? tiers[0] ?? null;
 }
