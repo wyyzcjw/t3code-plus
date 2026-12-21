@@ -67,7 +67,10 @@ import { isLauncherExecutable } from "../localBinaryProbe.ts";
 import { brokenRuntimeError } from "../providerCompatibility.ts";
 import * as AntigravityUsage from "./AntigravityUsage.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import { prepareAntigravityHelperProfile } from "../../plus/antigravity/mcpProfile.ts";
+import {
+  hasAntigravityGlobalHooks,
+  prepareAntigravityHelperProfile,
+} from "../../plus/antigravity/mcpProfile.ts";
 import {
   antigravityAuthConfigIssue,
   antigravityAuthLabel,
@@ -1199,7 +1202,12 @@ export const AntigravityDriver: ProviderDriver<
           Effect.catch(() => Effect.logWarning("Could not save Antigravity permission modes.")),
         ),
       ...(rememberedMetadata ? { rememberedMetadata } : {}),
-      supportsTextGeneration: isAntigravityTextGenerationAvailable(profileDirectory).pipe(
+      supportsTextGeneration: isPlusAntigravityMcpReuseEnabled.pipe(
+        Effect.flatMap((isolatedHelper) =>
+          isolatedHelper
+            ? hasAntigravityGlobalHooks(profileDirectory).pipe(Effect.map((hasHooks) => !hasHooks))
+            : isAntigravityTextGenerationAvailable(profileDirectory),
+        ),
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
         Effect.orElseSucceed(() => false),
