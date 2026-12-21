@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Tcode-Plus are documented here. Tcode-Plus is an
-unofficial fork based on the T3 Code source code and is not affiliated with
-or endorsed by T3 Tools, Inc. Versions are named
+All notable changes to TPlus Code (formerly Tcode-Plus) are documented here.
+TPlus Code is an unofficial fork based on the T3 Code source code and is not
+affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
 ## v0.1.17-plus.6 — 2026-12-21

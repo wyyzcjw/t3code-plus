@@ -1,4 +1,4 @@
-# Tcode-Plus · 架构与开关
+# TPlus Code · 架构与开关
 
 日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
 
@@ -29,34 +29,61 @@
 
 - 命名：`plus.<pack>.<feature>`，语义一律正向（开 = 启用增强；E2 开 = 去遥测生效）。
 - 关闭 = 零行为差异：不渲染、不发请求、不写数据，界面与上游原版一致（无残留占位/布局抖动）。
-- 设置页一级分区「Tcode-Plus」，按 pack 分组卡片；预设五档：
+- 设置页一级分区「TPlus Code」，按 pack 分组卡片；预设五档：
   Full（下表默认）/ Lite（E1+E3+E10+E6）/ Privacy（E2+E3）/ Theme（仅 E1）/
   Vanilla（全关 = 上游原版，一键回退位）。手动改任一开关后预设标记「已自定义」。
 - 联动用行内提示表达，不弹窗、不静默改其他开关；需重启项单独提示。
 
 ### 开关注册表（默认值经 @pixel 评审 D1–D8 定版）
 
-| Pack      | 开关                                       | 默认       | 说明                                                                                        |
-| --------- | ------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------- |
-| theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                          |
-| privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                          |
-| workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                        |
-| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：圆形+菜单/左下常驻权限/合一模型滑块/速度档默认开；Ultracode 默认关（额度成本提示）  |
-| usage     | `plus.usage.dataLayer`（E5+S3 共用）       | 开         | 关则 E5/S3 全隐藏且不采集                                                                   |
-| usage     | `plus.usage.topbar`                        | 双环       | 单选：底栏双环+上下文/tok/s（E5，顶栏去重）/ 顶栏胶囊（S3）/ 关闭；负载三环关、多账号角标开 |
-| usage     | `plus.usage.workbench`（S3）               | 开         | 入口默认侧栏；三分页（费用/令牌/限额），不做清理页                                          |
-| chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                                    |
-| chat      | `plus.chat.stepCards`（S5）                | 开         | 命令人话描述开、默认折叠；与 E6 同开时嵌进折叠组                                            |
-| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 默认折叠；侧栏联动跟随 E8                                                                   |
-| workspace | `plus.workspace.filesExplorer`（E8）       | 开         | 单击默认临时预览、双击保留固定                                                              |
-| workspace | `plus.workspace.launcher`（E9 启动台）     | 开         | 新标签搜索 + 单键启动                                                                       |
-| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；托盘隐藏时浮窗跟随隐藏                                         |
-| workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                                  |
-| workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 与侧栏搜索拆开，可只留其一                                                                  |
+| Pack      | 开关                                       | 默认       | 说明                                                                                                                                     |
+| --------- | ------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| composer  | `plus.composer.cjkInput`（T1）             | 开         | 独立于 E4，两种移动客户端和 Web 共用 packages/shared/src/plus 的提及识别                                                                 |
+| chat      | `plus.chat.smartTables`（T2）              | 开         | 按消息所在环境读取，关闭时跳过列宽分析及导出重排                                                                                         |
+| workspace | `plus.workspace.draftSync`（T3）           | 关（Beta） | 当前环境的操作权限及主机开关双重约束。按会话写入独立的 plus/drafts 目录，保留空版本防止旧写入复活。                                      |
+| workspace | `plus.workspace.environmentChips`（T4）    | 开         | 读取主环境开关，机器顺序保存在设备，临时筛选不改原生偏好。                                                                               |
+| chat      | `plus.chat.unifiedCitations`（T5）         | 开         | 当前会话提供引用目标，复用上游草稿、附件、审阅和终端上下文。                                                                             |
+| chat      | `plus.chat.sideChatGrouping`（T9）         | 开         | 根据当前环境的关系图和本机访问记录分组，不改写会话状态。                                                                                 |
+| workspace | `plus.agent.stallWatchdog`（T7）           | 关（Beta） | 交互提示等候 15 秒，静默等候 3 分钟。重试仅准备草稿，须手动发送。                                                                        |
+| workspace | `plus.mobile.enhancedQuestions`（T8）      | 开         | 两端共用答案解析，保留选项数量和附件校验。                                                                                               |
+| workspace | `plus.mobile.lowPowerMode`（T10）          | 开         | React Native 监听系统电量模式，旧原生包缺少接口时保持原样。                                                                              |
+| workspace | `plus.mobile.threadGrouping`（T11）        | 开         | 按项目或机器分组，按活动、创建或待处理状态排序。选择保留在内存中。                                                                       |
+| workspace | `plus.workspace.cliVersions`（T12）        | 开         | 复用当前环境的 Provider 状态与刷新权限。版本和路径取决于上报数据和显式配置。                                                             |
+| workspace | `plus.workspace.machineLoad`（T14）        | 开         | 复用资源查询，主机内存最多保存近五分钟的 24 个采样点，无独立轮询。                                                                       |
+| workspace | `plus.workspace.rememberSettings`（T13）   | 开         | 通用设置入口读取主环境开关，仅在本机保存栏目路径，不保存机器、项目、搜索或锚点                                                           |
+| chat      | `plus.chat.contextInspector`（T15）        | 开         | 跟随会话详情 `Context window` 可见性，展示原生分段上下文、压缩按钮与当前环境/项目的 MCP 连接器控制。                                     |
+| usage     | `plus.usage.accountManagement`（T16）      | 开         | 账号备注、Provider/账号顺序与隐藏额度窗口存于 `settings.plus`；用量表拆分模型家族、路由前缀与调用宿主。                                  |
+| workspace | `plus.mobile.unifiedEnvironments`（T17）   | 开         | 移动端合并机器列表与连接拓扑视图，机器别名与顺序同步作用于会话筛选与 `@` 提及；`CFBundleLocalizations` 常驻。                            |
+| chat      | `plus.mobile.chatEnhancements`（T18）      | 开         | 移动端多图堆叠画廊、代码块/表格/引用块/公式长按首项引用及双行引用卡、输入栏听写与附件分项精简。                                          |
+| workspace | `plus.agent.recoveryAndSafety`（T19）      | 开         | 识别 `cyberPolicy` 误拦并提供带子代理结论的跨模型继续或仅回退对话轮次；附 `plus.agent.antigravityProbeIntervalMinutes`（默认 60 分钟）。 |
+| workspace | `plus.workspace.safeThreadCleanup`（T20）  | 开         | 仅在主动删除 Worktree 会话前做未提交改动、未合并提交、终端与运行任务预检，无后台强杀；子开关 `plus.agent.hideSenderNote` 默认关。        |
+| theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                       |
+| privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                                                                       |
+| workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                                                                     |
+| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：圆形+菜单/左下常驻权限/合一模型滑块/速度档默认开；Ultracode 默认关（额度成本提示）                                               |
+| usage     | `plus.usage.dataLayer`（E5）               | 开         | 关则 E5 用量展示全隐藏且不采集                                                                                                           |
+| usage     | `plus.usage.topbar`（E5）                  | 双环       | 底栏双环+上下文/tok/s（E5，顶栏去重）/ 关闭；负载三环关、多账号角标开（旧存 `capsule` 自动回退 `rings`）                                 |
+| chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                                                                                 |
+| chat      | `plus.chat.expandTasks`（Plus）            | 开         | 对话中的任务列表更新自动展开                                                                                                             |
+| chat      | `plus.chat.inlineDiff`（E7）               | 开         | 默认折叠；侧栏联动跟随 E8                                                                                                                |
+| workspace | `plus.workspace.filesExplorer`（E8）       | 开         | 单击默认临时预览、双击保留固定                                                                                                           |
+| workspace | `plus.workspace.launcher`（E9 启动台）     | 开         | 新标签搜索 + 单键启动                                                                                                                    |
+| workspace | `plus.workspace.floatingPanels`（E9 浮窗） | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；托盘隐藏时浮窗跟随隐藏                                                                                      |
+| workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                                                                               |
+| workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 只控制侧栏底部入口，与侧栏搜索、新建页布局独立                                                                                           |
+| workspace | `plus.workspace.newChatLayout`（E10）      | 开         | 仅空白草稿使用吸底布局，沿用项目、机器和 Git 控件，发送后回到常规会话布局                                                                |
+
+### E4 附加面板边界
+
+`ChatComposer` 判断父子开关和当前附件能力，向 `PlusComposerAttachMenu` 传入当前环境、
+工作目录、草稿目标和编辑器操作。面板展开后才挂载搜索和上下文订阅，关闭即卸载。
+工作区查询沿用当前环境的文件访问权限，历史对话限定当前及已联机环境，排除当前会话和归档会话。
+附加状态从当前草稿读取，复用上游上传、文本插入和上下文记录，避免维护第二份附件清单。
+关闭增强时移除 Plus 触发器和目录选择器，保留上游附件路径。
 
 ## 视觉令牌契约（M3 前置交付，先于任何特性）
 
-三套视觉语言（上游原生 / enhancer ChatGPT 风 / stardust 风）禁止叠加，S3/S5 去星尘化。
+两套视觉语言（上游原生 / enhancer ChatGPT 风）禁止叠加，不引入任何 stardust / 星尘视觉风格。
 
 - 颜色：只用上游主题 CSS 变量 + 语义色（成功/警告/危险/信息）明暗双套；
   禁止新 UI 硬编码色值（图表色板除外，须明暗双套）。

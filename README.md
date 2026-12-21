@@ -1,15 +1,15 @@
-# Tcode-Plus
+# TPlus Code
 
-> **Unofficial fork.** Tcode-Plus is an unofficial fork based on the T3 Code
+> **Unofficial fork.** TPlus Code is an unofficial fork based on the T3 Code
 > source code. It is **not affiliated with, endorsed by, or maintained by
 > T3 Tools, Inc.** "T3 Code", "T3 Connect", and "T3 Tools" are trademarks of
 > T3 Tools, Inc.; this project uses its own name, branding, and icons.
 >
-> **非官方分支。** Tcode-Plus 是基于 T3 Code 源码的非官方 fork，与
+> **非官方分支。** TPlus Code 是基于 T3 Code 源码的非官方 fork，与
 > T3 Tools, Inc. 无关联、未获其背书或维护。T3 Code / T3 Connect /
 > T3 Tools 为 T3 Tools, Inc. 的商标；本项目使用自有名称、品牌与图标。
 
-Tcode-Plus is a control plane for coding agents (Claude Code, Codex, OpenCode,
+TPlus Code is a control plane for coding agents (Claude Code, Codex, OpenCode,
 and other ACP agents) with a set of switchable enhancements on top of the
 upstream baseline (v0.1.17). Every enhancement has an independent `plus.*`
 switch; turning all of them off (the Vanilla preset) returns to upstream
@@ -23,16 +23,14 @@ behavior.
 | E2  | Telemetry off (privacy group)                     | `plus.privacy.noTelemetry`                                      |
 | E3  | Tray: close-to-tray, task notifications           | `plus.workspace.tray`                                           |
 | E4  | Composer: context menu, permissions, effort/speed | `plus.composer.enhanced`                                        |
-| E5  | Top-bar usage rings / capsule, tok/s              | `plus.usage.topbar`                                             |
+| E5  | Composer usage rings & streaming tok/s            | `plus.usage.topbar`                                             |
 | E6  | Timeline folding + turn change card               | `plus.chat.timelineFold`                                        |
 | E7  | Inline diff in the timeline                       | `plus.chat.inlineDiff`                                          |
 | E8  | Files explorer sidebar (3 views)                  | `plus.workspace.filesExplorer`                                  |
 | E9  | Launcher + floating panels (Beta, off by default) | `plus.workspace.launcher` / `plus.workspace.floatingPanels`     |
 | E10 | Sidebar search + new-chat pinned bottom           | `plus.workspace.sidebarSearch` / `plus.workspace.newChatBottom` |
-| S3  | Usage workbench (cost / tokens / limits)          | `plus.usage.workbench`                                          |
-| S5  | Task step cards                                   | `plus.chat.stepCards`                                           |
 
-Switches live in Settings → Tcode-Plus, grouped by pack, with
+Switches live in Settings → TPlus Code, grouped by pack, with
 Full / Lite / Privacy / Theme / Vanilla presets. See
 [docs/plus/README.md](docs/plus/README.md) for the full registry,
 [docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) for the extension
@@ -40,7 +38,7 @@ contract, and [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync.
 
 ## For agents / 接手指南
 
-接手本仓先读：[AGENTS.md](AGENTS.md) 的 Tcode-Plus 增补区（定位、商标
+接手本仓先读：[AGENTS.md](AGENTS.md) 的 TPlus Code 增补区（定位、商标
 红线、开关纪律、发布与同步），再按需读
 [docs/plus/PRODUCT.md](docs/plus/PRODUCT.md)（特性与开关）、
 [docs/plus/DESIGN.md](docs/plus/DESIGN.md)（视觉令牌与组件纪律）、
@@ -69,5 +67,4 @@ does not grant rights to T3 Tools, Inc.'s trademarks or branding; see
 Attribution (plain-text, factual): this project is derived from the
 source code at https://github.com/pingdotgg/t3code (MIT, T3 Tools Inc.),
 with features adapted from https://github.com/Barometer-2002/t3code-enhancer
-(MIT, Barometer-2002) and https://github.com/zds-xiaoxin/stardust
-(MIT, 开源小新 and Stardust contributors).
+(MIT, Barometer-2002).

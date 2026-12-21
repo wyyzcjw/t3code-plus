@@ -1,4 +1,4 @@
-# Tcode-Plus · 开发规范
+# TPlus Code · 开发规范
 
 日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
@@ -13,6 +13,13 @@
   `libsecret-1-dev`（系统包，VM 重启即失，复现命令见 M2 报告）。
 - 本机内存有限时全量 `pnpm check` 可能 OOM：定向 check + CI 全量为准，
   不反复重试 OOM 的全量命令。
+
+## 本地 macOS ARM64 测试包
+
+在 Mac 上运行 `pnpm build:local:mac`，也可将这条命令保存为手动触发的项目脚本。
+命令使用当前工作区（含未提交改动）和 `.env.example` 的公开云配置，以最近的
+Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，Finder 会打开
+`~/Downloads` 并选中 DMG。此命令不会创建标签或发布版本。
 
 ## 分支与 PR 纪律
 
@@ -61,12 +68,20 @@
   的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
   弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
   特异性以覆盖 E1 主题通用单选规则。
+- E4 的 `+` 使用 `Popover` 和 `useComposerMenuProps`。触发器不要无条件取消
+  `pointerdown`，否则依赖 `mousedown` 的菜单可能收不到鼠标事件。回归测试要实际点击、
+  选择并核对草稿与焦点。普通附加在草稿更新后恢复编辑器焦点，连续附加保留搜索焦点。
+- 工作区搜索防抖期间会保留上一批结果，查询、目录和环境匹配后才允许选择。
+  目录选择器与文件选择器一起挂在可收折底栏之外，防止系统选择器打开后失焦收折导致文件丢失。
+- E10 联调时，位于 Git 仓库内的开发数据目录会让服务端禁用「无项目」工作区。
+  验证选择与清除项目时，使用仓库外的临时隔离数据目录，保留服务端原有检查。
+  侧栏快捷键从当前键位配置读取，使用普通文本继承界面字体，避免 `kbd` 的等宽字体。
 - 发送按钮默认样式约定：`apps/web/src/components/chat/ComposerPrimaryActions.tsx`
   不渲染 `StageBackdropButtonArt`，也不要用 `!bg-transparent` 穿透 E1 主题的
   `button[type="submit"]` 纯色底；后续迭代与同步上游须保持默认实心发送按钮，
   环境识别 artwork 只保留在侧栏顶部 `SidebarStageBackdrop`。
 - i18n 只补 en/zh 并增量合并新增键，禁止直接提交全量 `gt generate` 产物
-  （`gt generate` 会把 `en.json` 中已品牌化的 `Tcode-Plus` 刷回 `T3 Code` 并重排全部 11 份语言文件）；
+  （`gt generate` 会把 `en.json` 中已品牌化的 `TPlus Code` 刷回 `T3 Code` 并重排全部 11 份语言文件）；
   其余语言缺键回退英文源串。同步上游后须复核译文未被刷回 "T3 Code"。
 - 流式速率（E5 `PlusComposerContextRing`）必须在自身组件内用
   `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))` 隔离订阅并做节流，
@@ -86,12 +101,15 @@
 
 ## 测试与 CI 门禁
 
+翻译生成后运行 `vp run plus:check-branding`，核对已有品牌译文。变更受保护接线时同时核对
+`scripts/plus-guard.ts` 的检查项，按 [SYNC.md](SYNC.md) 做行为回退验证。
+
 - 定向验证：`vp run check <paths>`、`vp test run <files>`、
   相关包 build；全量 check/test/build 归 CI（plus-ci 11 job：
   check、三端 build、web unit/browser、server 分片等）。
 - Plus 单测基线 144 项；新特性补逻辑单测，UI 特性尽量浏览器测试。
 - 合入 main 前：定向 check/test/build 全绿 + 开关冒烟
-  （Vanilla 一致、Full 逐项开关无残留、E6+S5 / E5·S3 / E7·E6→E8 组合抽查）。
+  （Vanilla 一致、Full 逐项开关无残留、E7·E6→E8 组合抽查）。
 
 ## 发布流程
 
@@ -113,3 +131,18 @@
 - marketing 整站含未审查上游文案，禁止部署。
 - 移动端原生身份已整改（bundle id/scheme），EAS 指向已移除，
   自构建需自有 Expo/Apple 账号。
+
+### T3 草稿联调
+
+使用隔离主机和两个不同来源的浏览器窗口，避免共用本地存储导致误判。验证双向输入、清空、断线重连和版本冲突。持续订阅成功时仍可能标记为等待下一条消息，不能据此丢弃快照。主机按会话保存明文，拥有该环境会话操作权限的客户端可访问。关闭后停止同步，已有数据保留。
+
+### 第三批联调
+
+T10 修改了 iOS 原生模块，需重建 React Native 客户端。切换低电量模式时检查前台通知、后台返回和最后一个监听器退出。Nitro 无此 Expo 模块。T14 使用隔离环境的实际资源查询验证，空闲不追加采样，切勿为截图启用常驻采集。
+
+### 第四批联调
+
+- `SettingsRow` 默认带 `sm:px-4`，设置页缩进子行（如 `parentId` 子开关及 T19 探测间隔行）必须显式传 `ps-8 sm:ps-8`，否则桌面端（`≥640px`）会被媒体查询覆盖而丢失缩进。
+- T15 的 `PlusThreadDetailsConnectors` 与 `PlusThreadDetailsContext` 统一受 `visible.context` 控制（`setThreadDetailsItem` 在取消勾选默认隐藏项时会将键删回 `undefined` 而非写 `false`，切勿只判断 `!== false`）。直接向隔离 SQLite 写入测试 `tokenUsage` 后须清空测试浏览器的 `t3code:connection-runtime` IndexedDB 缓存并刷新。
+- T17 更新了 `apps/mobile/app.config.ts` 与 `apps/mobile-nitro/ios/ReactNitro/Info.plist` 的 `CFBundleLocalizations`（含 `zh-Hans`），需重新生成/构建 iOS 原生包生效。
+- T18 移动端块级长按引用严禁通过替换或 patch `apps/mobile/deps/react-native-enriched-markdown-*.tgz` 实现（`.pnpmfile.cjs` 禁止 patch 本地 tarball 且降级会破坏朗读高亮）；应复用现有 `1.2.0-t3.21` 原生支持的 `enableBlockContextMenu={false}` + `PlusQuotableMarkdownBlocks` / `HighlightedCodeBlock` 包装，并保持引用提取文本与 `collectMobileAssistantTextSelectors` 的 AST/公式归一化一致。

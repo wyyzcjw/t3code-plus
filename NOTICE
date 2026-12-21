@@ -1,7 +1,7 @@
-Tcode-Plus
-=========
+TPlus Code
+==========
 
-Tcode-Plus is an unofficial fork based on the T3 Code source code. It is not
+TPlus Code is an unofficial fork based on the T3 Code source code. It is not
 affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 
 Copyright notices for the MIT-licensed source code incorporated into this
@@ -14,9 +14,14 @@ project:
     (t3code-enhancer theme file and feature logic adapted for E1-E10,
      https://github.com/Barometer-2002/t3code-enhancer)
 
-  Copyright (c) 2026 开源小新 (OpenSource Xiaoxin) and Stardust contributors
-    (stardust feature logic adapted for S3 and S5,
-     https://github.com/zds-xiaoxin/stardust)
+The CJK composer, smart Markdown tables, environment filters, selection
+citations, side chat grouping, command prompt detection, mobile questions,
+low power handling, thread organization, CLI versions, machine load,
+context and connector inspection, usage account and model presentation,
+unified mobile environments, stacked photo decks, block citations, policy
+recovery and safe worktree cleanup preflight include code adapted from
+imetn/t4code (https://github.com/imetn/t4code, commit 529e8134), distributed
+under the MIT License with the T3 Tools Inc. notice above.
 
 Each of the above is licensed under the MIT License; see LICENSE for the
 full license text. Third-party dependency licenses are generated at build
@@ -24,6 +29,6 @@ time into third-party-licenses.json and must be retained with any build.
 
 Trademarks: "T3 Code", "T3 Connect", "T3 Tools", the T3 wordmark, logos,
 and application icons are trademarks of T3 Tools, Inc. The MIT license
-applies only to source code and grants no rights to those marks. Tcode-Plus
+applies only to source code and grants no rights to those marks. TPlus Code
 uses its own name, branding, and icons; references to the upstream project
 in this repository are plain-text factual attribution only.

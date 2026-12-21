@@ -158,9 +158,9 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ---
 
-## Tcode-Plus 增补区（Plus additions, 2026-12-21, v0.1.17-plus.5）
+## TPlus Code 增补区（Plus additions, 2026-12-21, v0.1.17-plus.5）
 
-> 本节为 Tcode-Plus fork 的增补规范，与上文上游内容冲突时以本节为准；
+> 本节为 TPlus Code fork 的增补规范，与上文上游内容冲突时以本节为准；
 > 上游原文不改写，同步上游时保留本节。详细规范见 `docs/plus/`：
 > [PRODUCT.md](docs/plus/PRODUCT.md)（产品）·
 > [DESIGN.md](docs/plus/DESIGN.md)（设计）·
@@ -170,23 +170,27 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ### 项目定位
 
-Tcode-Plus 是基于 T3 Code 源码的非官方 fork（unofficial fork based on
+TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork based on
 the T3 Code source code, not affiliated with or endorsed by T3 Tools,
 Inc.），基线锁上游 stable（当前 v0.1.17，不跟 nightly），吸收
-t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开关化。
-仓库 wyyzcjw/tcode-plus（公开）；Vanilla 预设必须等同上游原版。
+t3code-enhancer（E1–E10）、Plus 自有增强及 imetn/t4code 首批确认项（T1 中文输入、T2 智能表格、
+T13 设置栏目记忆、T6 同步保护）、第二批（T3 纯文本草稿同步、T4 机器筛选、
+T5 选区引用、T9 旁聊分组）、第三批（T7 停滞提醒、T8 移动问答、T10 iOS 低电量、T11 移动会话组织、T12 CLI 版本、T14 主机负载）以及第四批（T15 右栏上下文与连接器、T16 用量账号管理与模型拆分、T17 移动统一机器与中文字体、T18 移动多图堆叠与长按块引用、T19 策略误拦恢复与安全轮询、T20 安全删除预检与待决策筛选）。
+T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户终端。T20 仅在用户主动删除会话时执行安全预检与弹窗确认，禁止后台自动强杀会话（附带子项 `plus.agent.hideSenderNote` 默认关闭）。T3 为默认关闭的 Beta，复用当前主机，禁止静默同步附件或跨环境转发。用户功能全部开关化，T6 仅用于开发与 CI；
+明确不再复刻或纳入 stardust（S 组）及 A 组其他衍生仓库。
+仓库 wyyzcjw/tplus-code（公开）；Vanilla 预设必须等同上游原版。
 
 ### 品牌合规红线（商标）
 
 - 上游 MIT 只覆盖源码，不含商标：T3 Code / T3 Connect / T3 Tools 名称、
   字标、Logo、应用图标均为 T3 Tools, Inc. 商标（见 `TRADEMARK.md`）。
-- 发布/分发必须自有品牌（Tcode-Plus 名称/字标/T+ 图标）+ 显著非官方
+- 发布/分发必须自有品牌（TPlus Code 名称/字标/T+ 图标）+ 显著非官方
   声明；引用上游仅限纯文本事实署名；不得以 "T3 Code" 为项目名或域名，
-  不得暗示官方版。`LICENSE` 与 `NOTICE`（三方 MIT 版权行）不得删除。
+  不得暗示官方版。`LICENSE` 与 `NOTICE`（MIT 版权行）不得删除。
 - 同步上游后逐项复核用户可见面品牌；i18n 译文勿被 generate 刷回
   "T3 Code"；`apps/marketing` 未审查，禁止部署为官网。
 - E1 主题显示名 Plus App（id `chatgpt-app` 仅兼容保留）；
-  移动端 bundle id `com.wyyzcjw.tcodeplus`、scheme `tcodeplus`。
+  移动端 bundle id `com.wyyzcjw.tpluscode`、scheme `tpluscode`。
 
 ### 开关纪律与还原标准
 
@@ -198,17 +202,25 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
 - Plus 组件读开关走 environment `settings.plus` + `isPlusEnabled`，
   不用 `useScopedSettings()`（Provider 外抛错）。
 - **外部引入特性 1:1 还原（以 E4 + E5 为标杆）**：
-  后续新版本推进中，凡引入或升级外部项目（`t3code-enhancer` / `stardust` 等）
-  的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐容器形态、落位顺序、
-  控件质感、语义配色与交互闭环**（不得降级成简陋替代或与上游控件重复堆叠）；
-  同时遵守独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套 + 禁持续重绘动画
-  - 流式统计隔离订阅（不拖累 `quietThreadAtom`）。已落盘标杆：
+  后续新版本推进中，凡引入或升级外部项目（`t3code-enhancer` 等；已完全去除
+  `stardust` S 组复刻）的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐
+  容器形态、落位顺序、控件质感、语义配色与交互闭环**（不得降级成简陋替代或与
+  上游控件重复堆叠）；同时遵守独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套
+  - 禁持续重绘动画 + 流式统计隔离订阅（不拖累 `quietThreadAtom`）。已落盘标杆：
     E4（`PlusUnifiedModelControls` 合一模型/滑块面板 + 左下 `PlusResidentPermissions`
     胶囊/288px 审批卡 + 30px 圆形 `+`）与 E5（左下 5h/7d 同心双环
     `PlusComposerQuotaRing` + 右下上下文占比/隔离订阅 `tok/s`
-    `PlusComposerContextRing` + 顶栏去重）。其余特性（E6/E7/E8/E9/E10/S3/S5）
+    `PlusComposerContextRing` + 顶栏去重）。其余特性（E6/E7/E8/E9/E10 侧栏搜索）
     在后续版本按同标杆逐项对标核验；交付必附原项目效果核对及本机实时运行态
     明/暗双模截图（含局部特写与窄窗收折）。
+- **E4 附加面板（已确认）**：圆形 `+` 与展开后的 `PlusComposerAttachMenu` 一起验收。
+  以用户实机截图和 enhancer 的 `T3ComposerPlusMenu` 为准，保留面板内搜索、分组结果、
+  直接附加和连续选择。禁止退回固定分类菜单或仅插入 `@`、`#`、`$` 让用户二次搜索。
+  视觉与交互详见 [DESIGN.md](docs/plus/DESIGN.md) 和 [PRODUCT.md](docs/plus/PRODUCT.md)。
+- **E10 新建会话与侧栏入口（已确认）**：新建页布局（`plus.workspace.newChatLayout`）
+  与侧栏底部入口（`plus.workspace.newChatBottom`）独立开关。新建页在剩余空间居中显示
+  云朵和标题，输入框吸底，机器和项目选择紧贴输入框上沿。侧栏入口保留原有高亮底色、
+  边框和阴影，只有快捷键在悬停或键盘聚焦时淡入，禁止恢复常显键帽。详见 `docs/plus/DESIGN.md`。
 - **发送按钮保持默认样式（已落盘，后续版本与同步上游沿用）**：
   `apps/web/src/components/chat/ComposerPrimaryActions.tsx` 发送按钮始终使用
   默认实心圆样式（`bg-message-action` / `text-message-action-foreground`，
