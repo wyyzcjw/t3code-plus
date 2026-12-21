@@ -40,6 +40,7 @@ it("starting without a project moves focus to the newly mounted No project trigg
   using _environment = installFakeEnvironment([], {
     extraProjects: [{ id: scratchProjectId, title: "scratch" }],
     scratchWorkspaceRoot: "/workspace/scratch",
+    settings: { plus: { "plus.workspace.newChatLayout": false } },
   });
   using _scratchRpc = answerRpc(WS_METHODS.projectsEnsureScratch, () =>
     Effect.succeed({ projectId: scratchProjectId }),

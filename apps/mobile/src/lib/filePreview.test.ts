@@ -117,6 +117,18 @@ vi.mock("react-native", () => ({
       props.children,
     ),
 }));
+vi.mock("react-native-gesture-handler", () => ({
+  Gesture: {
+    Pan: () => ({
+      activeOffsetX: () => ({
+        onUpdate: () => ({
+          onEnd: () => ({}),
+        }),
+      }),
+    }),
+  },
+  GestureDetector: ({ children }: { children?: ReactNode }) => children,
+}));
 vi.mock("../components/PierreEntryIcon", () => ({ PierreEntryIcon: () => null }));
 vi.mock("../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
@@ -191,7 +203,10 @@ vi.mock("../state/projects", () => ({
 vi.mock("../state/server", async () => {
   const { Atom } = await import("effect/reactivity");
   const noConfig = Atom.make(null);
-  return { serverEnvironment: { configValueAtom: () => noConfig } };
+  return {
+    environmentServerConfigsAtom: Atom.make(new Map()),
+    serverEnvironment: { configValueAtom: () => noConfig },
+  };
 });
 vi.mock("../state/session", () => ({
   readEnvironmentScope: () => true,
@@ -261,6 +276,15 @@ vi.mock("react-native-reanimated", () => {
   const transition = { delay: () => transition, duration: () => transition };
   return {
     default: { View: ({ children }: { children?: ReactNode }) => children },
+    Easing: { bezier: () => (value: number) => value },
+    Extrapolation: { CLAMP: "clamp" },
+    cancelAnimation: () => {},
+    interpolate: (value: number) => value,
+    runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
+    useAnimatedStyle: (fn: () => unknown) => fn(),
+    useSharedValue: <T>(initial: T) => ({ value: initial }),
+    withSpring: <T>(value: T) => value,
+    withTiming: <T>(value: T) => value,
     FadeIn: transition,
     FadeInDown: transition,
     FadeInUp: transition,
@@ -273,7 +297,13 @@ vi.mock("expo-haptics", () => ({ selectionAsync: async () => {} }));
 vi.mock("expo-image", () => ({ Image: () => null }));
 vi.mock("expo/fetch", () => ({}));
 vi.mock("react-native-svg", () => ({}));
-vi.mock("uniwind", () => ({}));
+vi.mock("expo-glass-effect", () => ({
+  GlassView: ({ children }: { children?: ReactNode }) => createElement("div", null, children),
+  isGlassEffectAPIAvailable: () => false,
+}));
+vi.mock("uniwind", () => ({
+  withUniwind: <T>(Component: T) => Component,
+}));
 vi.mock("../components/ui/Dialog", () => ({}));
 vi.mock("../components/ui/Sheet", () => ({
   Sheet: ({ children }: { children?: ReactNode }) => children,

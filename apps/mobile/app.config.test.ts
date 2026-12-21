@@ -26,8 +26,8 @@ it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", asyn
 });
 
 it.each([
-  [undefined, "com.wyyzcjw.tcodeplus"],
-  ["production", "com.wyyzcjw.tcodeplus"],
+  [undefined, "com.wyyzcjw.tpluscode"],
+  ["production", "com.wyyzcjw.tpluscode"],
 ])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
   const config = await loadConfig(value);
   expect(config.ios?.bundleIdentifier).toBe(identifier);
@@ -41,4 +41,6 @@ it.each([
   );
   expect(config.android?.intentFilters ?? []).toEqual([]);
   expect(assetLinks.map((link) => link.target.package_name)).not.toContain(identifier);
+  expect(config.ios?.infoPlist?.CFBundleLocalizations).toContain("zh-Hans");
+  expect(JSON.stringify(config.ios?.infoPlist)).not.toContain("T3 Code");
 });

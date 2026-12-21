@@ -378,6 +378,50 @@ it.each(["new", "existing"] as const)(
   },
 );
 
+it("the attachment search keeps focus for consecutive picks and returns to the composer on Enter", async () => {
+  const thread = threadWithHistory("attach-search", 1);
+  using _environment = installFakeEnvironment([thread]);
+  using _paths = answerRpc(WS_METHODS.projectsSearchEntries, ({ query }: { query: string }) =>
+    Effect.succeed({
+      entries: ["AGENTS.md", "README.md"]
+        .filter((path) => path.includes(query))
+        .map((path) => ({ kind: "file", path })),
+      truncated: false,
+    }),
+  );
+  await page.viewport(1200, 840);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+  await userEvent.click(page.getByRole("button", { name: "Attach files, threads, or context" }));
+  const search = page.getByRole("combobox", { name: /Search files, tabs/ });
+  await expect.element(search).toHaveFocus();
+  await userEvent.fill(search, "AGENTS");
+  await expect.element(page.getByRole("option", { name: /AGENTS.md/ })).toBeVisible();
+  await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+  await expect.element(page.getByRole("option", { name: /Attached/ })).toBeVisible();
+  await expect.element(search).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(search).toHaveValue("");
+  await userEvent.fill(search, "README");
+  await expect.element(page.getByRole("option", { name: /README.md/ })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(search).not.toBeInTheDocument();
+  const editor = page.getByTestId("composer-editor");
+  await expect.element(editor).toHaveFocus();
+  expect(editor.element().textContent).toContain("AGENTS.md");
+  expect(editor.element().textContent).toContain("README.md");
+});
+
 it("a file picked after the phone composer collapses still attaches", async () => {
   const thread = threadWithHistory("thread-40993", 1);
   using _environment = installFakeEnvironment([thread]);
@@ -398,16 +442,22 @@ it("a file picked after the phone composer collapses still attaches", async () =
   const editor = page.getByTestId("composer-editor");
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
   await userEvent.click(editor);
-  // E4 replaces the paperclip with the Plus "Add context" menu by default.
-  await expect.element(page.getByRole("button", { name: "Add context" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Attach files, threads, or context" }));
   const input = document.querySelector<HTMLInputElement>(
     'form[data-chat-composer-form] input[type="file"]',
   );
   expect(input).not.toBeNull();
 
+  using picker = vi.spyOn(input!, "click").mockImplementation(() => {});
+  await userEvent.click(page.getByRole("option", { name: /Local files & images/ }));
+  expect(picker).toHaveBeenCalledOnce();
+
   // Opening the native picker blurs the editor, which collapses the phone composer.
+  await userEvent.click(editor);
   (editor.element() as HTMLElement).blur();
-  await expect.element(page.getByRole("button", { name: "Add context" })).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Attach files, threads, or context" }))
+    .not.toBeInTheDocument();
   const files = new DataTransfer();
   files.items.add(new File([PNG], "picked.png", { type: "image/png" }));
   input!.files = files.files;

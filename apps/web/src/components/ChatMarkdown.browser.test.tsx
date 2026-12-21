@@ -888,6 +888,22 @@ describe("ChatMarkdown media previews", () => {
   });
 });
 
+it("sizes CJK table columns through the Markdown cell renderers and opens a wide copy", async () => {
+  setup();
+  await using screen = await renderText(
+    "| 名称 | 场景 | 状态 |\n| --- | --- | --- |\n| 输入 | 中文后直接输入全角符号 | 完成 |",
+  );
+  const columns = screen.container.querySelectorAll<HTMLTableColElement>("colgroup col");
+  expect(columns).toHaveLength(3);
+  expect(parseFloat(columns[1]!.style.width)).toBeGreaterThan(parseFloat(columns[0]!.style.width));
+  await screen.getByRole("button", { name: "Expand table" }).click();
+  await vi.waitFor(() =>
+    expect(document.querySelector("table[data-expanded-table]")?.textContent).toContain(
+      "中文后直接输入全角符号",
+    ),
+  );
+});
+
 describe("ChatMarkdown model mentions", () => {
   it("renders a model mention in a table cell as a chip, as in a paragraph", async () => {
     setup();

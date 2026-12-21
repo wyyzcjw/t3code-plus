@@ -14,6 +14,7 @@ import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
 import * as TestClock from "effect/testing/TestClock";
 
+import { createLoadHistory } from "../plus/machine-load/history.ts";
 import * as Config from "../config.ts";
 import * as HostResources from "./HostResources.ts";
 import * as NativeTelemetryClient from "./NativeTelemetryClient.ts";
@@ -185,6 +186,16 @@ describe("HostResources.layer", () => {
       // One CPU of quota, 150 ms of it used during the 200 ms sample.
       assert.strictEqual(snapshot.cpuCount, 1);
       assert.strictEqual(snapshot.cpuUtilization, 0.75);
+      const record = createLoadHistory("linux");
+      const sample = { ...snapshot, sampledAt: 0 };
+      record(sample, true);
+      expect(record({ ...sample, sampledAt: 100, cpuUtilization: 0.5 }, true).cpuHistory).toEqual([
+        50,
+      ]);
+      expect(record({ ...sample, sampledAt: 12500 }, true).cpuHistory).toEqual([50, 75]);
+      expect(record({ ...sample, sampledAt: 312500 }, true).cpuHistory).toEqual([75]);
+      expect(record(sample, false)).toBe(sample);
+      expect(record({ ...sample, sampledAt: 325000 }, true).cpuHistory).toEqual([75]);
     }).pipe(
       Effect.provide(
         linuxHost({

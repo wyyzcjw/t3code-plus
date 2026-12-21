@@ -155,7 +155,7 @@ vi.mock("@effect/atom-react", async () => {
   const { appAtomRegistry } = await import("./atom-registry");
   return { useAtomValue: <A>(atom: Atom.Atom<A>) => appAtomRegistry.get(atom) };
 });
-vi.mock("./entities", () => ({ useEnvironmentServerConfig: () => null }));
+vi.mock("./entities", () => ({ useEnvironmentServerConfig: () => state.serverConfig }));
 vi.mock("./orchestration", () => ({ orchestrationEnvironment: {} }));
 vi.mock("./query", () => ({ useEnvironmentQuery: () => ({ data: undefined }) }));
 vi.mock("./session", () => ({
@@ -628,6 +628,9 @@ describe("mobile task permissions", () => {
     "moves %s answer's image to the thread draft when an option replaces it, and sends the option alone",
     async (_kind, typed) => {
       state.grantedEnvironments.add("secondary");
+      state.serverConfig = {
+        settings: { ...DEFAULT_SERVER_SETTINGS, plus: { "plus.mobile.enhancedQuestions": false } },
+      } as unknown as ServerConfig;
       const requestId = RuntimeRequestId.make("input");
       state.pendingRequests = {
         approvals: [],
@@ -696,6 +699,9 @@ describe("mobile task permissions", () => {
     "does not take an option over an image-only answer while %s",
     async (_reason, alert, preparing) => {
       state.grantedEnvironments.add("secondary");
+      state.serverConfig = {
+        settings: { ...DEFAULT_SERVER_SETTINGS, plus: { "plus.mobile.enhancedQuestions": false } },
+      } as unknown as ServerConfig;
       const requestId = RuntimeRequestId.make(`refused-${preparing}`);
       state.pendingRequests = {
         approvals: [],

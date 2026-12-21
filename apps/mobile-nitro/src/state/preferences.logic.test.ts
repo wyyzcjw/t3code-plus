@@ -143,6 +143,10 @@ describe("decodePreferences", () => {
       resizeImageAttachments: false,
       openThreadsAtLastUserMessage: true,
       usageLimitsShowUsed: true,
+      showVoiceInputButton: false,
+      showCameraAction: true,
+      showPhotoLibraryAction: true,
+      showFilesAction: false,
     } as const;
     expect(decodePreferences(encodePreferences(preferences))).toEqual(preferences);
   });

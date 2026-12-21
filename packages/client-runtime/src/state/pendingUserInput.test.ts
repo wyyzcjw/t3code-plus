@@ -1,3 +1,9 @@
+import {
+  buildMobileUserInputAnswers,
+  countAnsweredMobileQuestions,
+  toggleMobileUserInputOptionSelection,
+  setMobileUserInputCustomAnswer,
+} from "../plus/questions.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -158,5 +164,29 @@ describe("buildPendingUserInputAnswers", () => {
         scope,
       }),
     ).toBeNull();
+  });
+});
+
+describe("mobile supplementary answers", () => {
+  it("preserves the selected value and note in either edit order", () => {
+    const q = singleSelectQuestion;
+    const select = (draft = {}) => toggleMobileUserInputOptionSelection(q, draft, "Node.js");
+    const note = (draft = {}) => setMobileUserInputCustomAnswer(q, draft, " keep types ");
+    for (const answer of [select(note()), note(select())]) {
+      expect(buildMobileUserInputAnswers([q], { [q.id]: answer })).toEqual({
+        [q.id]: "Node.js\n\nkeep types",
+      });
+    }
+  });
+  it("preserves an empty optional selection and rejects incomplete answers", () => {
+    const q = { ...singleSelectQuestion, required: false, multiSelect: true, minSelections: 2 };
+    expect(countAnsweredMobileQuestions([q], {})).toBe(0);
+    expect(buildMobileUserInputAnswers([q], {})).toEqual({ [q.id]: [] });
+    for (const draft of [
+      { attachmentsBlocked: true },
+      { selectedOptionValues: ["Node.js"], customAnswer: "details" },
+    ]) {
+      expect(buildMobileUserInputAnswers([q], { [q.id]: draft })).toBeNull();
+    }
   });
 });
