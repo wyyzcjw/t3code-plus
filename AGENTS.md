@@ -155,3 +155,63 @@ Read the matching doc before changing code in that area; code review enforces th
 - No continuously repainting animations; they peg the GPU on high-refresh displays.
 - Security matters, but do not over-index on dev-mode or maintainer-only features. Read [SECURITY.md](SECURITY.md) before auditing or triaging reports.
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.
+
+---
+
+## Tcode-Plus 增补区（Plus additions, 2026-12-21, v0.1.17-plus.3）
+
+> 本节为 Tcode-Plus fork 的增补规范，与上文上游内容冲突时以本节为准；
+> 上游原文不改写，同步上游时保留本节。详细规范见 `docs/plus/`：
+> [PRODUCT.md](docs/plus/PRODUCT.md)（产品）·
+> [DESIGN.md](docs/plus/DESIGN.md)（设计）·
+> [DEVELOPMENT.md](docs/plus/DEVELOPMENT.md)（开发）·
+> [ARCHITECTURE.md](docs/plus/ARCHITECTURE.md)（架构与开关）·
+> [SYNC.md](docs/plus/SYNC.md)（分支与同步）。
+
+### 项目定位
+
+Tcode-Plus 是基于 T3 Code 源码的非官方 fork（unofficial fork based on
+the T3 Code source code, not affiliated with or endorsed by T3 Tools,
+Inc.），基线锁上游 stable（当前 v0.1.17，不跟 nightly），吸收
+t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开关化。
+仓库 wyyzcjw/tcode-plus（公开）；Vanilla 预设必须等同上游原版。
+
+### 品牌合规红线（商标）
+
+- 上游 MIT 只覆盖源码，不含商标：T3 Code / T3 Connect / T3 Tools 名称、
+  字标、Logo、应用图标均为 T3 Tools, Inc. 商标（见 `TRADEMARK.md`）。
+- 发布/分发必须自有品牌（Tcode-Plus 名称/字标/T+ 图标）+ 显著非官方
+  声明；引用上游仅限纯文本事实署名；不得以 "T3 Code" 为项目名或域名，
+  不得暗示官方版。`LICENSE` 与 `NOTICE`（三方 MIT 版权行）不得删除。
+- 同步上游后逐项复核用户可见面品牌；i18n 译文勿被 generate 刷回
+  "T3 Code"；`apps/marketing` 未审查，禁止部署为官网。
+- E1 主题显示名 Plus App（id `chatgpt-app` 仅兼容保留）；
+  移动端 bundle id `com.wyyzcjw.tcodeplus`、scheme `tcodeplus`。
+
+### 开关纪律
+
+- 新特性必须注册 `plus.*` 开关（`apps/web/src/plus/registry.ts` 唯一
+  事实源），代码放 `apps/<app>/src/plus/<feature>/` 独立模块，
+  上游文件只留最小接线；接线与模块 commit 分离，可整体 revert。
+- 关 = 零行为差异（不渲染/不请求/不写数据/无残留）；新数据独立存储，
+  不改上游 schema；PR 标注上游冲突面与回退验证。
+- Plus 组件读开关走 environment `settings.plus` + `isPlusEnabled`，
+  不用 `useScopedSettings()`（Provider 外抛错）。
+
+### 构建与发布
+
+- Node 26.14 / pnpm 12.26；门禁 `plus-ci.yml`（上游 `ci.yml` 仅手动
+  触发，同步时保留触发块）。定向 check/test 先行，全量归 CI。
+- 发布：CHANGELOG 条目 → tag `v<stable>-plus.<n>` → `plus-release.yml`
+  产 macOS arm64 dmg/zip/`latest-mac.yml` + iOS 未签名 IPA +
+  `SHA256SUMS`；构建注入官方公开配置（`.env.example`）连官方云。
+- 全部未签名：Gatekeeper 右键打开、IPA 自签侧载、应用内更新装不上
+  需手动下 dmg；notes 必须写明。commit 身份统一
+  `wyyzcjw <wyyzcjw@users.noreply.github.com>`。
+
+### 同步上游
+
+只跟 stable：新版发布后建 `upstream-vX.Y.Z` 锚点与
+`sync/upstream-vX.Y.Z` 分支合入，冲突逐个记录，`plus/` 模块优先保留、
+上游核心重新贴接线；商标/NOTICE/CI 触发块复核，开关冒烟全过才合
+`main`。完整 checklist 见 `docs/plus/SYNC.md`。

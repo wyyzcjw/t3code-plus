@@ -38,6 +38,16 @@ Full / Lite / Privacy / Theme / Vanilla presets. See
 [docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) for the extension
 contract, and [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync.
 
+## For agents / 接手指南
+
+接手本仓先读：[AGENTS.md](AGENTS.md) 的 Tcode-Plus 增补区（定位、商标
+红线、开关纪律、发布与同步），再按需读
+[docs/plus/PRODUCT.md](docs/plus/PRODUCT.md)（特性与开关）、
+[docs/plus/DESIGN.md](docs/plus/DESIGN.md)（视觉令牌与组件纪律）、
+[docs/plus/DEVELOPMENT.md](docs/plus/DEVELOPMENT.md)（环境、PR、CI、
+已知坑）、[docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) 与
+[docs/plus/SYNC.md](docs/plus/SYNC.md)。
+
 ## Build from source
 
 Requires Node 26 and pnpm 12.

@@ -1,11 +1,11 @@
 # Tcode-Plus · 特性注册表
 
-日期：2026-12-20｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly）
+日期：2026-12-20（状态更新 2026-12-21，v0.1.17-plus.3）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly）
 范围经用户确认：**E 组全部（E1–E10）+ S3 + S5**；A 组其他衍生仓库不纳入。
 
 ## 定位
 
-- 私有自用，不对外分发；目标是可构建、可运行、可持续跟进上游 stable 更新。
+- 仓库已公开（wyyzcjw/tcode-plus），自有品牌 + 非官方声明分发；E1–E10 + S3 + S5 已全部移植合入并发布，开关与默认值以 PRODUCT.md / registry.ts 为准（下表状态列为 M1 时点记录）。
 - 上游无第三方 UI 插件 API，特性一律走「独立模块 + 最小接线 + `plus.*` 开关」，
   详见 [ARCHITECTURE.md](ARCHITECTURE.md)；同步流程见 [SYNC.md](SYNC.md)。
 - enhancer 是 ASAR 补丁注入工具而非 fork：移植其特性逻辑并改写为源码模块，不搬注入机制。
@@ -20,23 +20,23 @@
 
 | 编号 | 特性                                        | 涉及模块                          | 规模 | 冲突风险                 | 状态                      |
 | ---- | ------------------------------------------- | --------------------------------- | ---- | ------------------------ | ------------------------- |
-| E1   | ChatGPT App 双模主题                        | 官方主题文件                      | S    | 低（CSS 已贴 100K 上限） | 待移植                    |
-| E2   | 全链路去遥测                                | server/telemetry、desktop、设置页 | M    | 中                       | 待移植                    |
-| E3   | 系统托盘后台                                | apps/desktop                      | M    | 低–中                    | 待移植                    |
-| E4   | Composer 增强（+菜单/权限/思考滑块/速度档） | web Composer、composerDraftStore  | L    | 高                       | 待移植                    |
-| E5   | 用量额度双环/tok-s/负载三环                 | web + server/usage                | L    | 高                       | 待移植                    |
-| E6   | 时间线折叠去重+整轮改动卡                   | web 时间线、session-logic         | M–L  | 高                       | 待移植                    |
-| E7   | 行内 Diff                                   | web diff 组件                     | M    | 中–高                    | 待移植                    |
-| E8   | 文件侧栏三段视图                            | web 右侧面板、rightPanelStore     | M–L  | 中–高                    | 待移植                    |
-| E9   | 工作区启动台与多浮窗                        | web 标签/面板系统                 | L    | 高                       | 待移植（浮窗默认关 Beta） |
-| E10  | 侧栏常驻搜索+新建吸底布局                   | web Sidebar/新建页                | M    | 中–高                    | 待移植                    |
+| E1   | ChatGPT App 双模主题                        | 官方主题文件                      | S    | 低（CSS 已贴 100K 上限） | 已移植                    |
+| E2   | 全链路去遥测                                | server/telemetry、desktop、设置页 | M    | 中                       | 已移植                    |
+| E3   | 系统托盘后台                                | apps/desktop                      | M    | 低–中                    | 已移植                    |
+| E4   | Composer 增强（+菜单/权限/思考滑块/速度档） | web Composer、composerDraftStore  | L    | 高                       | 已移植                    |
+| E5   | 用量额度双环/tok-s/负载三环                 | web + server/usage                | L    | 高                       | 已移植                    |
+| E6   | 时间线折叠去重+整轮改动卡                   | web 时间线、session-logic         | M–L  | 高                       | 已移植                    |
+| E7   | 行内 Diff                                   | web diff 组件                     | M    | 中–高                    | 已移植                    |
+| E8   | 文件侧栏三段视图                            | web 右侧面板、rightPanelStore     | M–L  | 中–高                    | 已移植                    |
+| E9   | 工作区启动台与多浮窗                        | web 标签/面板系统                 | L    | 高                       | 已移植（浮窗默认关 Beta） |
+| E10  | 侧栏常驻搜索+新建吸底布局                   | web Sidebar/新建页                | M    | 中–高                    | 已移植                    |
 
 ### S 组 · zds-xiaoxin/stardust（v1.2.9，单点摘取）
 
 | 编号 | 特性                                    | 涉及模块                | 规模 | 冲突风险 | 状态                         |
 | ---- | --------------------------------------- | ----------------------- | ---- | -------- | ---------------------------- |
-| S3   | 用量/费用/限额工作台+额度胶囊+7天时间轴 | web 新页面+server/usage | L    | 中–高    | 待移植（三分页，不做清理页） |
-| S5   | 任务步骤卡（命令人话描述）              | web 时间线渲染          | M    | 高       | 待移植                       |
+| S3   | 用量/费用/限额工作台+额度胶囊+7天时间轴 | web 新页面+server/usage | L    | 中–高    | 已移植（三分页，不做清理页） |
+| S5   | 任务步骤卡（命令人话描述）              | web 时间线渲染          | M    | 高       | 已移植                       |
 
 ## 冲突处理（已定版）
 
