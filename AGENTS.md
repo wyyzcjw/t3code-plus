@@ -188,7 +188,7 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
 - E1 主题显示名 Plus App（id `chatgpt-app` 仅兼容保留）；
   移动端 bundle id `com.wyyzcjw.tcodeplus`、scheme `tcodeplus`。
 
-### 开关纪律
+### 开关纪律与还原标准
 
 - 新特性必须注册 `plus.*` 开关（`apps/web/src/plus/registry.ts` 唯一
   事实源），代码放 `apps/<app>/src/plus/<feature>/` 独立模块，
@@ -197,6 +197,12 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
   不改上游 schema；PR 标注上游冲突面与回退验证。
 - Plus 组件读开关走 environment `settings.plus` + `isPlusEnabled`，
   不用 `useScopedSettings()`（Provider 外抛错）。
+- **外部引入特性 1:1 还原（以 E4 `PlusUnifiedModelControls` 为标杆）**：
+  后续新版本推进中，凡引入或升级外部项目（`t3code-enhancer` / `stardust` 等）
+  的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐容器形态、控件质感、
+  语义配色与交互闭环**（不得降级成简陋替代或与上游控件重复堆叠）；同时遵守
+  独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套 + 禁持续重绘动画。
+  交付必附原项目效果核对及本机实时运行态明/暗双模截图（含局部特写）。
 
 ### 构建与发布
 
