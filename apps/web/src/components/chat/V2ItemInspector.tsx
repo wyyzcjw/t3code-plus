@@ -466,7 +466,14 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
           {showInlineDiff ? (
             <InlineDiffCard
               item={item}
-              workspaceRoot={props.workspaceRoot}
+              detailTarget={{
+                environmentId: props.environmentId,
+                threadId: props.projectedItem.sourceThreadId,
+                itemId: props.projectedItem.sourceItemId,
+                revision: turnItemDetailRevision(item),
+              }}
+              detailSource={props.source?.detail}
+              workspaceRoot={props.workspaceRoot ?? props.cwd}
               pending={outputState.pending}
               filesExplorerEnabled={inlineDiffSettings.filesExplorerEnabled}
               onRevealInFilesExplorer={

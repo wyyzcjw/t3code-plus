@@ -77,7 +77,7 @@ export function SidebarThreadHeader({
           onKeyDown={onSearchKeyDown}
           onClear={isSearching ? onClearSearch : undefined}
           inputRef={searchInputRef}
-          placeholder={gt`Search threads`}
+          placeholder={gt({ context: "search field placeholder" })`Search`}
           ariaLabel={gt`Search threads`}
           clearLabel={gt`Clear thread search`}
           resultsVisible={resultsVisible}

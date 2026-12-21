@@ -387,7 +387,7 @@ import { ChatHeader } from "./chat/ChatHeader";
 import { PlusUsageTopbar } from "../plus/usage-rings";
 import { PlusNewChatHero } from "../plus/new-chat/PlusNewChat";
 import { isPlusEnabled } from "../plus/registry";
-import { PlusFullscreenCapsule } from "../plus/floating-panels";
+import { PlusFullscreenCapsule, useFloatingAvailability } from "../plus/floating-panels";
 import { floatingScopeState, usePlusFloatingStore } from "../plus/floating-panels/floatingStore";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
@@ -1421,8 +1421,11 @@ export default function ChatView(props: ChatViewProps) {
   // Plus E9: launcher/floating switches; floats never run in embedded or
   // thread pop-out windows, where upstream thread windows own the surface.
   const plusLauncherEnabled = isPlusEnabled(settings.plus, "plus.workspace.launcher");
-  const plusFloatingEnabled =
-    isPlusEnabled(settings.plus, "plus.workspace.floatingPanels") && !embedded && !poppedOut;
+  const plusFloatingEnabled = useFloatingAvailability(
+    activeThreadKey ?? "default",
+    isPlusEnabled(settings.plus, "plus.workspace.floatingPanels") && !embedded && !poppedOut,
+    shouldUsePlanSidebarSheet,
+  );
   const plusFloatedIds = usePlusFloatingStore(
     (state) => floatingScopeState(state.scopes, activeThreadKey ?? "default").floated,
   );

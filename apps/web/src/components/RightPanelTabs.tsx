@@ -50,6 +50,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Ellipsis,
   FileDiff,
   Files,
   Globe2,
@@ -134,6 +135,7 @@ import { textDirection } from "~/textDirection";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import {
   filterLauncherActions,
+  launcherCardClass,
   launcherEnterTarget,
   PlusFloatingDeck,
   PlusLauncherSearch,
@@ -418,6 +420,7 @@ function RightPanelEmptyState(props: {
   const messages = useMessages();
   const [highlight, setHighlight] = useState(-1);
   const [launcherQuery, setLauncherQuery] = useState("");
+  const [showUnavailable, setShowUnavailable] = useState(false);
 
   const actions = [
     {
@@ -521,12 +524,35 @@ function RightPanelEmptyState(props: {
       props.launcherEnabled ? launcherQuery : "",
     ).map((entry) => entry.index),
   );
-  const visibleActions = actions.filter((_, index) => launcherMatches.has(index));
-  const availableActions = visibleActions.filter((action) => action.available);
+  const matchingActions = actions.filter((_, index) => launcherMatches.has(index));
+  const orderedActions = props.launcherEnabled
+    ? matchingActions.toSorted(
+        (a, b) => "BTFDMSPLA".indexOf(a.shortcut) - "BTFDMSPLA".indexOf(b.shortcut),
+      )
+    : matchingActions;
+  const availableActions = orderedActions.filter((action) => action.available);
+  const visibleActions =
+    props.launcherEnabled && !showUnavailable && !launcherQuery.trim()
+      ? availableActions
+      : orderedActions;
   const launch = (run: () => void) => () => {
     props.onLaunched?.();
     run();
   };
+  const profileItems =
+    props.browserAvailable && props.browserProfiles.length > 1
+      ? props.browserProfiles.map((profile) => (
+          <MenuItem
+            key={profile.id}
+            onClick={launch(() => props.onAddBrowserInProfile(profile.id))}
+          >
+            <span className="min-w-0 truncate" dir={textDirection(profile.name)}>
+              {profile.name}
+            </span>
+          </MenuItem>
+        ))
+      : null;
+  const hasUnavailable = orderedActions.length > availableActions.length;
   const submitLauncherSearch = () => {
     const target = launcherEnterTarget(
       actions.map((action, index) => ({
@@ -570,6 +596,15 @@ function RightPanelEmptyState(props: {
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (
+      props.launcherEnabled &&
+      event.key === "Escape" &&
+      event.currentTarget.contains(event.target as Node)
+    ) {
+      event.preventDefault();
+      props.onLaunched?.();
+      return;
+    }
     if (availableActions.length === 0) return;
     if (event.key === "ArrowDown" || event.key === "ArrowRight") {
       event.preventDefault();
@@ -619,12 +654,14 @@ function RightPanelEmptyState(props: {
       className={cn(
         "scrollbar-gutter-both flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 outline-none",
         "pb-(--workspace-topbar-height)",
+        props.launcherEnabled && "@container min-w-0 items-start px-7 pt-6 pb-7",
       )}
     >
-      <div className="w-full max-w-xs py-6">
-        <h3 className="mb-3 text-center font-medium text-foreground text-sm">
-          <T>Open a surface</T>
-        </h3>
+      <div
+        className={
+          props.launcherEnabled ? "my-auto w-full min-w-0 max-w-[580px]" : "w-full max-w-xs py-6"
+        }
+      >
         {props.launcherEnabled ? (
           <PlusLauncherSearch
             value={launcherQuery}
@@ -632,7 +669,45 @@ function RightPanelEmptyState(props: {
             onSubmit={submitLauncherSearch}
           />
         ) : null}
-        <div className="flex flex-col gap-0.5">
+        <h3
+          className={
+            props.launcherEnabled
+              ? "mb-3 flex items-center justify-between px-0.5 text-(length:--plus-label-size) leading-5 text-muted-foreground"
+              : "mb-3 text-center font-medium text-foreground text-sm"
+          }
+        >
+          {props.launcherEnabled ? <T>Open</T> : <T>Open a surface</T>}
+          {props.launcherEnabled && (hasUnavailable || profileItems) ? (
+            <Menu>
+              <MenuTrigger
+                render={<Button size="icon-sm" variant="ghost-muted" aria-label={gt`More`} />}
+              >
+                <Ellipsis className="size-4" />
+              </MenuTrigger>
+              <MenuPopup align="end" side="bottom" sideOffset={6}>
+                {hasUnavailable ? (
+                  <MenuItem onClick={() => setShowUnavailable(!showUnavailable)}>
+                    {showUnavailable ? gt`Show less` : gt`Show all`}
+                  </MenuItem>
+                ) : null}
+                {profileItems}
+              </MenuPopup>
+            </Menu>
+          ) : null}
+        </h3>
+        {props.launcherEnabled && visibleActions.length === 0 ? (
+          <p
+            role="status"
+            className="py-6 text-center text-sm text-muted-foreground"
+          >{gt`No results found.`}</p>
+        ) : null}
+        <div
+          className={
+            props.launcherEnabled
+              ? "grid grid-cols-2 gap-2 @min-[351px]:grid-cols-3 @min-[521px]:grid-cols-4"
+              : "flex flex-col gap-0.5"
+          }
+        >
           {visibleActions.map((action) =>
             action.available ? (
               <div
@@ -651,16 +726,27 @@ function RightPanelEmptyState(props: {
                   onFocus={"onPreload" in action ? action.onPreload : undefined}
                   onClick={launch(action.onClick)}
                   className={cn(
-                    "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
-                    isHighlighted(action) &&
+                    props.launcherEnabled
+                      ? cn(
+                          launcherCardClass,
+                          "cursor-pointer hover:border-border hover:bg-(--plus-selected) motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0",
+                          isHighlighted(action) &&
+                            "border-border bg-(--plus-selected) [&>kbd]:opacity-100",
+                        )
+                      : "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
+                    !props.launcherEnabled &&
+                      isHighlighted(action) &&
                       "bg-accent/60 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
                 >
                   {actionIcon(action, "size-4")}
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate",
-                      action.label === "Browser" && props.browserProfiles.length > 1 && "pr-7",
+                      props.launcherEnabled ? "w-full truncate" : "min-w-0 flex-1 truncate",
+                      !props.launcherEnabled &&
+                        action.label === "Browser" &&
+                        props.browserProfiles.length > 1 &&
+                        "pr-7",
                     )}
                   >
                     {messages(action.label)}
@@ -673,7 +759,11 @@ function RightPanelEmptyState(props: {
                       render={
                         <Button
                           aria-label={gt`Open browser in a profile`}
-                          className="absolute top-1/2 right-8 -translate-y-1/2"
+                          className={
+                            props.launcherEnabled
+                              ? "absolute top-2.5 end-7"
+                              : "absolute top-1/2 right-8 -translate-y-1/2"
+                          }
                           size="icon-xs"
                           variant="ghost-muted"
                         />
@@ -682,16 +772,7 @@ function RightPanelEmptyState(props: {
                       <ChevronDown className="size-3.5" />
                     </MenuTrigger>
                     <MenuPopup align="end" side="bottom" sideOffset={6} className="max-w-56">
-                      {props.browserProfiles.map((profile) => (
-                        <MenuItem
-                          key={profile.id}
-                          onClick={launch(() => props.onAddBrowserInProfile(profile.id))}
-                        >
-                          <span className="min-w-0 truncate" dir={textDirection(profile.name)}>
-                            {profile.name}
-                          </span>
-                        </MenuItem>
-                      ))}
+                      {profileItems}
                     </MenuPopup>
                   </Menu>
                 ) : null}
@@ -705,10 +786,20 @@ function RightPanelEmptyState(props: {
                     role="button"
                     tabIndex={0}
                     aria-disabled="true"
-                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
+                    className={
+                      props.launcherEnabled
+                        ? cn(launcherCardClass, "cursor-not-allowed opacity-45")
+                        : "flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
+                    }
                   >
                     {actionIcon(action, "size-4")}
-                    <span className="min-w-0 flex-1 truncate">{messages(action.label)}</span>
+                    <span
+                      className={
+                        props.launcherEnabled ? "w-full truncate" : "min-w-0 flex-1 truncate"
+                      }
+                    >
+                      {messages(action.label)}
+                    </span>
                     <Kbd>{action.shortcut}</Kbd>
                   </div>
                 }
@@ -1368,6 +1459,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const [addSurfaceMenuOpen, setAddSurfaceMenuOpen] = useState(false);
   // Plus E9: launcher overlay state and floating-panel scope for this panel.
   const [showLauncher, setShowLauncher] = useState(false);
+  if (showLauncher && !props.plusLauncherEnabled) setShowLauncher(false);
   const floatingScope = props.selectionScope ?? "default";
   const floatedIds = usePlusFloatingStore(
     (state) => floatingScopeState(state.scopes, floatingScope).floated,
@@ -2144,9 +2236,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       {floatingEnabled && props.renderFloatingSurface ? (
         <PlusFloatingDeck
           scope={floatingScope}
-          enabled={floatingEnabled}
           surfaces={props.surfaces.map((surface) => ({
             id: surface.id,
+            preview: surface.kind === "preview",
             title: surfaceTitle(surface, props.previewSessions, props.terminalLabelsById, messages),
           }))}
           renderSurface={(surfaceId) => {
