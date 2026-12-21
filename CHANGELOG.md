@@ -5,6 +5,13 @@ unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.6 — 2026-12-21
+
+Polish E4 unified model trigger and effort popover to match `t3code-enhancer` 1:1:
+
+- **Speed bolt color, shape, and icon spacing**: Replaced the `ComposerControl` wrapper on `PlusUnifiedModelControls` with a dedicated trigger button (32px height, 10px radius, 11px horizontal padding, `text-foreground` contrast, neutral hover/open fill) and custom sharp bolt/reset SVGs (`PlusFastBoltIcon`, `PlusResetArcIcon`), fixing muted gray bolt color, collapsed bolt-to-provider spacing, and `svg.lucide` stroke/size overrides under the Plus App theme.
+- **Full model name & compact speed radios**: Restored full model names (`getDisplayModelName`) on the trigger, accent-colored active checkmarks in the model list, and 25px compact speed segmented radios that override the Plus App theme's generic popover radio sizing.
+
 ## v0.1.17-plus.5 — 2026-12-21
 
 1:1 composer & usage alignment with `t3code-enhancer`, plus Tcode-Plus brand polish:
