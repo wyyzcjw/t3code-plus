@@ -72,6 +72,7 @@ import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { FetchedToolOutput, TurnItemDetailStatus, V2ItemInspector } from "./V2ItemInspector";
 // Tcode-Plus S5 step cards (adapted from stardust): switch-gated wiring,
 // off renders the upstream row below with zero residue.
+import { useTaskExpansion } from "../../plus/task-list/useTaskExpansion";
 import { isPlusEnabled } from "../../plus/registry";
 import { StepCard, type StepCardStatus } from "../../plus/step-cards/StepCard";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
@@ -435,9 +436,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       ? notificationChildThreadId(workEntry.projectedItem.item.source)
       : undefined;
   const groupView = use(WorkGroupViewCtx);
-  const expandedEntries =
-    groupView?.state.expandedEntries ?? ctx.workGroupViewState.expandedEntries;
-  const [expanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
+  const view = groupView?.state ?? ctx.workGroupViewState;
+  const { expandedEntries } = view;
+  const [manuallyExpanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
   // Plus switches live on the thread's environment settings; the settings-page
   // scoped hook cannot run in the timeline (no SettingsScopeProvider here).
   const plusSettings = useEnvironmentSettings(
@@ -445,6 +446,12 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     (settings) => settings.plus,
   );
   const stepCardsEnabled = isPlusEnabled(plusSettings, "plus.chat.stepCards");
+  const task = useTaskExpansion(
+    view.collapsedTasks,
+    workEntry.id,
+    workEntry.itemType === "todo_list" && isPlusEnabled(plusSettings, "plus.chat.expandTasks"),
+  );
+  const expanded = task?.expanded ?? manuallyExpanded;
   const syncLayout = useSyncLayout();
   const labelRef = useRef<HTMLSpanElement>(null);
   const [labelCutOff, setLabelCutOff] = useState(false);
@@ -452,10 +459,13 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     const next = !expanded;
     if (groupView) groupView.onToggleEntry();
     else if (groupAnchorKey !== undefined) ctx.onToggleWorkEntry(groupAnchorKey);
-    if (next) expandedEntries.add(workEntry.id);
-    else expandedEntries.delete(workEntry.id);
+    if (task) task.setExpanded(next);
+    else {
+      if (next) expandedEntries.add(workEntry.id);
+      else expandedEntries.delete(workEntry.id);
+      setExpanded(next);
+    }
     if (!next && workEntry.projectedItem?.item.type === "file_change") setLabelCutOff(false);
-    setExpanded(next);
     syncLayout();
   };
   const isReasoning = workEntry.itemType === "reasoning";
