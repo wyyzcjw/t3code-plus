@@ -5,6 +5,16 @@ unofficial fork based on the T3 Code source code and is not affiliated with
 or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.3 — 2026-12-21
+
+Crash fix: opening a draft could hit React error #301 (too many
+re-renders). `usePanelPresence` adjusted retained panel state during render
+by object identity, so a caller passing a fresh inline object could loop
+forever; it now captures the committed open value in a layout effect. The
+machine-load rings also no longer adjust state during render. The app now
+reports its real version (`0.1.17-plus.3`) instead of the previous manifest
+version.
+
 ## v0.1.17-plus.2 — 2026-12-21
 
 Same code as v0.1.17-plus.1, now with prebuilt desktop clients attached to

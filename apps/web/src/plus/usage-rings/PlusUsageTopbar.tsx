@@ -429,9 +429,7 @@ function MachineLoadRings(props: { readonly environmentId: EnvironmentId }) {
     (presentations) => presentations.get(props.environmentId)?.connection.phase === "connected",
   );
   const sample = result._tag === "Success" ? result.value : null;
-  const [staleSample, setStaleSample] = useState<typeof sample>(null);
-  if (!connected && sample !== null && sample !== staleSample) setStaleSample(sample);
-  if (!connected || sample === null || sample === staleSample) return null;
+  if (!connected || sample === null) return null;
 
   const usedMemory = sample.totalMemoryBytes - sample.availableMemoryBytes;
   const storage = summarizeHostStorage(sample);
@@ -541,6 +539,7 @@ function PlusUsageTopbarInner(
   const updatedAt = props.streaming?.updatedAt ?? null;
   // Accumulate cumulative output-token reports into the samples the data
   // layer derives tok/s from; adjusted during render when a report lands.
+  // The key is built from report values, so a stable report terminates.
   const sampleKey = `${isStreaming}|${outputTokens}|${updatedAt}`;
   const [sampleState, setSampleState] = useState<{
     readonly key: string;

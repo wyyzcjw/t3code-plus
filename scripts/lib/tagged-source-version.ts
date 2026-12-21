@@ -22,7 +22,9 @@ export function resolveTaggedSourceVersion(repoRoot: string, manifestVersion: st
     git("diff", "--quiet", "HEAD", "--", ...releasePackageFiles);
     const stableTags = git("tag", "--points-at", "HEAD")
       .split("\n")
-      .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
+      // Plus releases tag v<stable>-plus.<n> on the built commit; without
+      // this the bundle reports the previous manifest version.
+      .filter((tag) => /^v\d+\.\d+\.\d+(?:-plus\.\d+)?$/.test(tag));
     if (stableTags.length === 1) return stableTags[0]!.slice(1);
   } catch {
     // No Git, a source archive, or edited manifests: the manifest is the version.

@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { type PanelAnimationDurationMs } from "@t3tools/contracts/settings";
 
 import { useMediaQuery } from "./hooks/useMediaQuery";
@@ -42,6 +50,8 @@ export function usePanelAnimationSettings(): {
   return { active: durationMs > 0 && !prefersReducedMotion && !suppressed, durationMs };
 }
 
+const subscribeToRetainedPanel = () => () => {};
+
 export function usePanelPresence<T>(
   open: boolean,
   value: T | null,
@@ -50,12 +60,21 @@ export function usePanelPresence<T>(
   durationMs: PanelAnimationDurationMs,
 ): { present: boolean; value: T | null } {
   const [present, setPresent] = useState(open);
-  const [retained, setRetained] = useState<{ scopeKey: string | null; value: T | null } | null>(
-    open ? { scopeKey, value } : null,
+  const lastOpenPanel = useRef<{ scopeKey: string | null; value: T | null } | null>(null);
+
+  // Capture the committed open value before paint; never adjust state during
+  // render by identity, or a caller passing a fresh inline object each render
+  // loops forever (React error #301).
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Capture the panel content committed to the DOM before paint so a CSS exit can keep showing that content.
+  useLayoutEffect(() => {
+    if (open) lastOpenPanel.current = { scopeKey, value };
+  }, [open, scopeKey, value]);
+
+  const retained = useSyncExternalStore(
+    subscribeToRetainedPanel,
+    () => (open ? null : lastOpenPanel.current),
+    () => null,
   );
-  if (open && (retained?.scopeKey !== scopeKey || retained.value !== value)) {
-    setRetained({ scopeKey, value });
-  }
 
   if (open && !present) setPresent(true);
   if (!open && !animated && present) setPresent(false);
