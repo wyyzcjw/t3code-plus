@@ -1,20 +1,22 @@
 import { useGT } from "gt-react";
-import { ArrowLeftRight, Pin, Search, X } from "lucide-react";
+import { ArrowLeftRight, GripVertical, PanelRightClose, Search, X } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
 
+import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { cn } from "~/lib/utils";
 
 import {
   clampFloatFrame,
   defaultFloatFrame,
-  floatingPanelsAllowed,
+  FLOAT_NARROW_BREAKPOINT,
   moveFloatFrame,
   pointerOverRect,
   resizeFloatFrame,
@@ -23,13 +25,23 @@ import {
 } from "./floatingLogic";
 import { floatingScopeState, usePlusFloatingStore } from "./floatingStore";
 
-/**
- * Shared Plus search-input styling: E9 launcher and E10 sidebar search use
- * the same class; only the placeholder distinguishes launch/jump scope from
- * conversation search.
- */
-export const PLUS_SEARCH_INPUT_CLASS =
-  "h-9 w-full rounded-(--plus-radius-control) border border-border bg-card ps-9 pe-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+// The sheet replaces the inline deck on resize, so its parent owns docking.
+export function useFloatingAvailability(scope: string, enabled: boolean, sheet: boolean) {
+  const wide = useMediaQuery({ min: FLOAT_NARROW_BREAKPOINT });
+  const available = enabled && wide && !sheet;
+  const previous = useRef({ scope, enabled });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- return floating sessions to the external panel store when the inline host disappears
+  useEffect(() => {
+    const wasEnabled = previous.current.scope === scope && previous.current.enabled;
+    previous.current = { scope, enabled };
+    if (!available && (enabled || wasEnabled)) usePlusFloatingStore.getState().dockAll(scope);
+  }, [scope, enabled, available]);
+  return available;
+}
+
+export const launcherCardClass =
+  "group relative flex h-[88px] min-w-0 w-full flex-col items-start justify-between rounded-(--plus-radius-panel) border border-transparent bg-(--plus-bubble) py-5 ps-[min(22px,5cqi)] pe-3.5 text-start text-(length:--plus-label-size) leading-4.75 text-(--plus-ink-2) transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&>span]:max-w-full [&>kbd]:absolute [&>kbd]:end-3.5 [&>kbd]:top-5 [&>kbd]:opacity-0 hover:[&>kbd]:opacity-100 focus-visible:[&>kbd]:opacity-100";
 
 export function PlusLauncherSearch(props: {
   readonly value: string;
@@ -38,10 +50,10 @@ export function PlusLauncherSearch(props: {
 }) {
   const gt = useGT();
   return (
-    <div className="relative mb-3">
+    <div className="relative mb-8">
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 start-[22px] size-4 -translate-y-1/2 text-muted-foreground"
         strokeWidth={1.5}
       />
       <input
@@ -49,19 +61,23 @@ export function PlusLauncherSearch(props: {
         value={props.value}
         onChange={(event) => props.onChange(event.currentTarget.value)}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+            event.stopPropagation();
+            return;
+          }
+          if (event.key === "Escape" && !props.value) return;
+          event.stopPropagation();
           if (event.key === "Enter") {
             event.preventDefault();
             props.onSubmit();
           } else if (event.key === "Escape") {
             event.preventDefault();
             props.onChange("");
-            event.currentTarget.blur();
           }
-          event.stopPropagation();
         }}
-        placeholder={gt`Launch or jump to: surface, URL, or search`}
+        placeholder={gt`Search or enter URL`}
         aria-label={gt`Launch or jump to: surface, URL, or search`}
-        className={PLUS_SEARCH_INPUT_CLASS}
+        className="h-[50px] w-full rounded-3xl border border-border bg-(--plus-surface) ps-12 pe-5 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
       />
     </div>
   );
@@ -92,6 +108,7 @@ function FloatingPanel(props: {
   readonly frame: FloatFrame;
   readonly zIndex: number;
   readonly focused: boolean;
+  readonly preview: boolean;
   readonly children: ReactNode;
 }) {
   const gt = useGT();
@@ -168,8 +185,8 @@ function FloatingPanel(props: {
       data-plus-floating-panel={props.surfaceId}
       onPointerDownCapture={() => raiseSurface(props.scope, props.surfaceId)}
       className={cn(
-        "fixed flex flex-col overflow-hidden rounded-(--plus-radius-panel) border bg-background shadow-lg",
-        props.focused ? "border-primary" : "border-border opacity-95",
+        "fixed flex flex-col overflow-hidden rounded-(--plus-radius-float) border bg-background shadow-lg",
+        props.focused ? "border-border shadow-xl" : "border-border opacity-95",
       )}
       style={{
         left: frame.x,
@@ -185,9 +202,17 @@ function FloatingPanel(props: {
         aria-label={gt`Move floating panel: ${{ title: props.title }}`}
         onKeyDown={onTitleKeyDown}
         onPointerDown={(event) => startPointer(event, "move")}
-        className="flex h-9 shrink-0 cursor-grab items-center gap-2 border-b border-border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
+        className="flex h-[34px] shrink-0 touch-none cursor-grab items-center gap-1.5 border-b border-border ps-3 pe-1.5 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
       >
-        <span className="min-w-0 flex-1 truncate text-sm text-foreground">{props.title}</span>
+        {props.preview ? (
+          <GripVertical
+            aria-hidden
+            className="pointer-events-none size-3.5 shrink-0 text-muted-foreground/55"
+          />
+        ) : null}
+        <span className="min-w-0 flex-1 truncate text-(length:--plus-label-size) font-medium text-foreground">
+          {props.title}
+        </span>
         <button
           type="button"
           aria-label={gt`Return to main panel`}
@@ -195,7 +220,7 @@ function FloatingPanel(props: {
           onClick={() => dockSurface(props.scope, props.surfaceId)}
           className="flex size-6 items-center justify-center rounded-(--plus-radius-control) text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          <Pin className="size-3.5" strokeWidth={1.5} />
+          <PanelRightClose className="size-3.5" strokeWidth={1.5} />
         </button>
         <button
           type="button"
@@ -221,6 +246,7 @@ function FloatingPanel(props: {
 }
 
 export interface FloatingDeckSurface {
+  readonly preview?: boolean;
   readonly id: string;
   readonly title: string;
 }
@@ -232,49 +258,35 @@ export interface FloatingDeckSurface {
  */
 export function PlusFloatingDeck(props: {
   readonly scope: string;
-  readonly enabled: boolean;
   readonly surfaces: ReadonlyArray<FloatingDeckSurface>;
   readonly renderSurface: (surfaceId: string) => ReactNode;
 }) {
   const scopeState = usePlusFloatingStore((state) => floatingScopeState(state.scopes, props.scope));
   const hostHidden = usePlusFloatingStore((state) => state.hostHidden);
-  const dockAll = usePlusFloatingStore((state) => state.dockAll);
   const pruneScope = usePlusFloatingStore((state) => state.pruneScope);
   const toggleSwapped = usePlusFloatingStore((state) => state.toggleSwapped);
-  const [narrow, setNarrow] = useState(
-    () => typeof window !== "undefined" && !floatingPanelsAllowed(window.innerWidth),
-  );
   const liveIds = props.surfaces.map((surface) => surface.id).join("\n");
-  const enabled = props.enabled && !narrow;
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- recycles floats when the switch turns off or the window narrows, and prunes dead surfaces
-  useEffect(() => {
-    if (!enabled) dockAll(props.scope);
-  }, [enabled, dockAll, props.scope]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- prunes floats whose surface was closed upstream
   useEffect(() => {
     pruneScope(props.scope, liveIds === "" ? [] : liveIds.split("\n"));
   }, [liveIds, pruneScope, props.scope]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tracks the narrow-window breakpoint and Alt+S swap shortcut
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for the Alt+S swap shortcut
   useEffect(() => {
-    const onResize = () => setNarrow(!floatingPanelsAllowed(window.innerWidth));
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!props.enabled || event.ctrlKey || event.metaKey || !event.altKey) return;
+      if (event.ctrlKey || event.metaKey || !event.altKey) return;
       if (event.code !== "KeyS" && event.key.toLowerCase() !== "s") return;
       event.preventDefault();
       toggleSwapped();
     };
-    window.addEventListener("resize", onResize);
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [props.enabled, toggleSwapped]);
+  }, [toggleSwapped]);
 
-  if (!enabled || hostHidden) return null;
+  if (hostHidden) return null;
   const byId = new Map(props.surfaces.map((surface) => [surface.id, surface] as const));
   const floated = scopeState.floated.filter((id) => byId.has(id));
   if (floated.length === 0) return null;
@@ -294,6 +306,7 @@ export function PlusFloatingDeck(props: {
           )}
           zIndex={60 + Math.max(0, scopeState.zOrder.indexOf(surfaceId))}
           focused={surfaceId === focusedId}
+          preview={byId.get(surfaceId)?.preview === true}
         >
           {props.renderSurface(surfaceId)}
         </FloatingPanel>
@@ -345,19 +358,19 @@ export function PlusFullscreenCapsule(props: {
       type="button"
       onClick={props.onRestore}
       aria-label={gt`Return to main chat`}
-      className="fixed bottom-4 left-4 z-50 flex max-w-72 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm text-foreground shadow-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200"
+      className="absolute bottom-4 left-4 z-50 flex h-[38px] w-[232px] max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-border bg-background px-3.5 text-(length:--plus-label-size) font-medium text-foreground shadow-md hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200"
     >
       <span
         aria-hidden
         className={cn(
           "size-2 shrink-0 rounded-full",
-          props.status === "running" && "bg-primary motion-safe:animate-pulse",
+          props.status === "running" && "bg-(--plus-accent)",
           props.status === "waiting" && "bg-destructive",
           props.status === "done" && "bg-muted-foreground",
         )}
       />
-      <span className="min-w-0 truncate">{props.title}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{statusLabel}</span>
+      <span className="min-w-0 flex-1 truncate text-start">{props.title}</span>
+      <span className="shrink-0 text-2xs font-normal text-muted-foreground">{statusLabel}</span>
     </button>
   );
 }

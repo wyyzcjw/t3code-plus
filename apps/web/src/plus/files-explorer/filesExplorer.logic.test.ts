@@ -224,5 +224,7 @@ describe("isWorkspaceRepoRoot", () => {
     expect(isWorkspaceRepoRoot("/repo", "/repo/")).toBe(true);
     expect(isWorkspaceRepoRoot("/repo", undefined)).toBe(true);
     expect(isWorkspaceRepoRoot("/repo/sub", "/repo")).toBe(false);
+    expect(isWorkspaceRepoRoot("/tmp/demo", "/private/tmp/demo")).toBe(true);
+    expect(isWorkspaceRepoRoot("/var/demo/sub", "/private/var/demo")).toBe(false);
   });
 });

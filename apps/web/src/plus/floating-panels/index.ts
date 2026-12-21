@@ -13,7 +13,8 @@ export {
   usePlusFloatingStore,
 } from "./floatingStore";
 export {
-  PLUS_SEARCH_INPUT_CLASS,
+  launcherCardClass,
+  useFloatingAvailability,
   PlusFloatingDeck,
   PlusFullscreenCapsule,
   PlusLauncherSearch,

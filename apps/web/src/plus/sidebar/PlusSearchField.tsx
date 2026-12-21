@@ -1,6 +1,3 @@
-// Shared Plus search field: E10 sidebar and E9 launcher reuse this so both
-// search boxes share one visual language; only placeholder scope wording
-// differs. Colors from Plus tokens; layout here, never in E1 theme CSS.
 import { SearchIcon, XIcon } from "lucide-react";
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 
@@ -16,7 +13,6 @@ export interface PlusSearchFieldProps {
   readonly onKeyDown?: ((event: ReactKeyboardEvent<HTMLInputElement>) => void) | undefined;
   readonly onClear?: (() => void) | undefined;
   readonly inputRef?: RefObject<HTMLInputElement | null> | undefined;
-  /** Scope wording, e.g. sidebar "Search threads" vs launcher actions. */
   readonly placeholder: string;
   readonly ariaLabel: string;
   readonly clearLabel: string;
@@ -47,11 +43,8 @@ export function PlusSearchField({
     <div
       data-plus-search-field=""
       className={cn(
-        "flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-sm",
-        "rounded-(--plus-radius-control) border border-(--plus-color-border)",
-        "bg-(--plus-color-surface) text-(--plus-color-text)",
-        "transition-[border-color,box-shadow] duration-(--plus-motion-duration) ease-(--plus-motion-easing)",
-        "focus-within:border-(--plus-color-accent) focus-within:ring-1 focus-within:ring-inset focus-within:ring-(--plus-color-accent)",
+        "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg bg-transparent ps-2.5 pe-2 text-(length:--plus-label-size) leading-5 text-(--plus-ink-2)",
+        "transition-colors hover:bg-(--plus-hover) hover:text-foreground focus-within:bg-(--plus-hover) focus-within:text-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-border",
         className,
       )}
     >
@@ -76,7 +69,7 @@ export function PlusSearchField({
               "aria-activedescendant": activeResultId,
             }
           : {})}
-        className="min-w-0 flex-1"
+        className="min-w-0 flex-1 [&_input::-webkit-search-cancel-button]:hidden"
       />
       {onClear && value.length > 0 ? (
         <Button

@@ -83,9 +83,8 @@ export function openChangedFile(
 ): void {
   const normalized = normalizeRelPath(path);
   if (!normalized) return;
-  const store = useRightPanelStore.getState();
-  store.openFile(threadRef, normalized, undefined, "preview");
-  const pane = store.byThreadKey[comparisonThreadKey(threadRef)];
+  useRightPanelStore.getState().openFile(threadRef, normalized, undefined, "preview");
+  const pane = useRightPanelStore.getState().byThreadKey[comparisonThreadKey(threadRef)];
   const surface = pane?.surfaces.find((entry) => entry.id === pane.activeSurfaceId);
   if (!pane || surface?.kind !== "file" || normalizeRelPath(surface.relativePath) !== normalized)
     return;

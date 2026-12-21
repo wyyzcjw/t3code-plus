@@ -2,9 +2,10 @@
 // upstream localStorage store, keyboard selection stays in Sidebar. Same
 // listbox ids/roles as upstream, plus heading, per-item removal, empty state.
 import { useGT } from "gt-react";
-import { ArrowUpLeftIcon, HistoryIcon, XIcon } from "lucide-react";
+import { ArrowUpLeftIcon, HistoryIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { Button } from "../../components/ui/button";
+import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { SidebarMenuButton } from "../../components/ui/sidebar";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
@@ -42,16 +43,22 @@ export function PlusRecentSearches({
           {gt`Recent searches`}
         </span>
         {visible.length > 0 ? (
-          <Button
-            type="button"
-            size="xs-multiline"
-            variant="ghost-muted"
-            className="shrink-0"
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={onClearAll}
+          <SharedTooltipTrigger
+            label={gt`Clear search history`}
+            render={
+              <Button
+                type="button"
+                size="icon-micro"
+                variant="ghost-muted"
+                className="shrink-0"
+                aria-label={gt`Clear search history`}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={onClearAll}
+              />
+            }
           >
-            <span className="text-xs font-normal opacity-75">{gt`Clear search history`}</span>
-          </Button>
+            <Trash2Icon aria-hidden className="size-3.5" />
+          </SharedTooltipTrigger>
         ) : null}
       </div>
       {visible.length === 0 ? (

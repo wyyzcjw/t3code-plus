@@ -4,10 +4,13 @@
  */
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
 import type { EnvironmentId, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import { isHostPath, workspaceRelativeFilePath } from "@t3tools/shared/path";
+import { useTurnItemDetail, type TurnItemDetailSource } from "../../state/queries";
 import { T, useGT } from "gt-react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronDownIcon, PanelRightOpenIcon } from "lucide-react";
 import { memo, type ReactNode, Suspense, use, useState } from "react";
 
+import { MessageCopyButton } from "../../components/chat/MessageCopyButton";
 import { RenderErrorBoundary } from "../../components/RenderErrorBoundary";
 import { Button } from "../../components/ui/button";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
@@ -49,6 +52,8 @@ export function useInlineDiffSettings(environmentId: EnvironmentId): {
 
 export interface InlineDiffCardProps {
   readonly item: FileChangeItem;
+  readonly detailTarget: NonNullable<Parameters<typeof useTurnItemDetail>[0]>;
+  readonly detailSource?: TurnItemDetailSource | undefined;
   readonly workspaceRoot?: string | undefined;
   /** Detail fetch still in flight; the recorded diff may not be here yet. */
   readonly pending?: boolean | undefined;
@@ -94,14 +99,15 @@ function DiffRowView(props: { readonly row: InlineDiffRow; readonly children: Re
   }
   return (
     <div
-      className="grid grid-cols-[3.25rem_3.25rem_1.25rem_minmax(0,1fr)]"
+      className={cn(
+        "grid min-w-max grid-cols-[36px_14px_1fr] border-l-(length:--plus-diff-stripe) border-transparent",
+        row.kind === "add" && "border-l-(--plus-diff-add)",
+        row.kind === "del" && "border-l-(--plus-error)",
+      )}
       style={{ backgroundColor: rowBackground(row.kind) }}
     >
       <span aria-hidden="true" className="pr-2 text-right text-muted-foreground/70 select-none">
-        {row.oldLine ?? ""}
-      </span>
-      <span aria-hidden="true" className="pr-2 text-right text-muted-foreground/70 select-none">
-        {row.newLine ?? ""}
+        {row.newLine ?? row.oldLine ?? ""}
       </span>
       <span
         aria-hidden="true"
@@ -114,7 +120,7 @@ function DiffRowView(props: { readonly row: InlineDiffRow; readonly children: Re
       >
         {row.sign}
       </span>
-      <span className="pr-2 whitespace-pre-wrap break-words">
+      <span className="pr-3 whitespace-pre">
         <span className="sr-only">
           {row.kind === "add" ? "+ " : row.kind === "del" ? "- " : ""}
         </span>
@@ -179,7 +185,7 @@ function DiffBody(props: {
     language !== "text" && props.rows.every((row) => row.text.length <= MAX_HIGHLIGHT_LINE_LENGTH);
   const plain = <PlainRows rows={props.rows} />;
   return (
-    <div className="max-h-96 overflow-auto py-1 font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed text-foreground select-text">
+    <div className="max-h-[min(19rem,40dvh)] overflow-auto font-mono text-(length:--font-size-code,12px) leading-4.75 text-foreground select-text">
       {highlightable ? (
         <RenderErrorBoundary fallback={plain}>
           <Suspense fallback={plain}>
@@ -198,7 +204,12 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
   const formatCount = new Intl.NumberFormat(useFormattingLocale()).format;
   const [expanded, setExpanded] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INLINE_DIFF_INITIAL_ROWS);
-  const { item } = props;
+  const wire = props.item;
+  const needsDetail =
+    expanded && !wire.diffStr && wire.oldStr === undefined && wire.newStr === undefined;
+  const detail = useTurnItemDetail(needsDetail ? props.detailTarget : null, props.detailSource);
+  const item = detail.data?.item?.type === "file_change" ? detail.data.item : wire;
+  const pending = props.pending || (needsDetail && detail.isPending);
 
   // Parse only after the user expands: a collapsed card costs the timeline
   // nothing beyond the header, however large the recorded patch is.
@@ -207,18 +218,20 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
         const diff = toolCallDiff(item, props.workspaceRoot);
         return {
           ...parseUnifiedDiffRows(diff.patch),
+          patch: diff.patch,
           content: diff.content,
           truncated: diff.truncated,
         };
       })()
     : null;
 
-  const displayPath = item.changes?.length === 1 ? item.changes[0]!.path : item.fileName;
-  const additions = item.additions ?? parsed?.additions;
-  const deletions = item.deletions ?? parsed?.deletions;
+  const rawPath = item.changes?.length === 1 ? item.changes[0]!.path : item.fileName;
+  const displayPath = workspaceRelativeFilePath(rawPath, props.workspaceRoot) ?? rawPath;
+  const additions = item.additions ?? (parsed?.rows.length ? parsed.additions : undefined);
+  const deletions = item.deletions ?? (parsed?.rows.length ? parsed.deletions : undefined);
   const openAction = resolveInlineDiffOpenAction({
     filesExplorerEnabled: props.filesExplorerEnabled,
-    hasFilesReveal: props.onRevealInFilesExplorer !== undefined,
+    hasFilesReveal: !isHostPath(displayPath) && props.onRevealInFilesExplorer !== undefined,
     hasUpstreamOpen: props.onOpenToolDiff !== undefined,
   });
   const openPath = () => {
@@ -228,14 +241,18 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
 
   const totalRows = parsed?.rowCount ?? 0;
   const visibleRows = parsed ? parsed.rows.slice(0, visibleCount) : [];
+  const hideFileHeader =
+    parsed?.filePaths.length === 1 &&
+    visibleRows[0]?.filePath === displayPath &&
+    visibleRows.length > 1;
   const hiddenRows = (parsed?.rows.length ?? 0) - visibleRows.length;
 
   return (
     <div
-      className="overflow-hidden rounded-(--plus-radius-control) border border-border/60 bg-card/40"
+      className="mt-1 mb-1.5 min-w-0 overflow-hidden rounded-(--plus-radius-diff) border border-border bg-(--plus-surface)"
       data-plus-inline-diff=""
     >
-      <div className="flex min-w-0 items-center gap-1.5 px-1.5 py-1">
+      <div className="flex min-w-0 items-center gap-2 bg-(--plus-card) py-1.75 pe-2.5 ps-3">
         <button
           type="button"
           aria-expanded={expanded}
@@ -243,19 +260,17 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
           className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           onClick={() => setExpanded((value) => !value)}
         >
-          <ChevronRightIcon
-            className={cn("size-3.5 transition-transform", expanded && "rotate-90")}
+          <ChevronDownIcon
+            className={cn("size-3.5 transition-transform", !expanded && "-rotate-90")}
             aria-hidden="true"
           />
         </button>
         {openAction === "none" ? (
-          <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
-            {displayPath}
-          </span>
+          <span className="min-w-0 truncate font-mono text-xs text-foreground">{displayPath}</span>
         ) : (
           <button
             type="button"
-            className="min-w-0 flex-1 truncate rounded-md text-left font-mono text-xs text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="min-w-0 truncate rounded-md text-left font-mono text-xs text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             onClick={openPath}
           >
             {displayPath}
@@ -279,23 +294,36 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
             </span>
           </span>
         ) : null}
+        <span className="flex-1" />
+        {parsed?.patch ? (
+          <MessageCopyButton text={parsed.patch} label={gt`Copy`} variant="ghost" size="icon-xs" />
+        ) : null}
         {props.onOpenToolDiff && openAction !== "upstream-diff" ? (
-          <Button size="xs" variant="outline" className="shrink-0" onClick={props.onOpenToolDiff}>
-            <T>Open diff</T>
+          <Button
+            aria-label={gt`Open diff`}
+            size="icon-xs"
+            variant="ghost-muted"
+            className="shrink-0"
+            onClick={props.onOpenToolDiff}
+          >
+            <PanelRightOpenIcon aria-hidden className="size-3.5" />
           </Button>
         ) : null}
       </div>
 
       {expanded && parsed ? (
         <div className="border-t border-border/60">
-          {props.pending && parsed.rows.length === 0 ? (
+          {pending && parsed.rows.length === 0 ? (
             <div className="px-2 py-1.5 text-xs text-muted-foreground italic">
               <T>Loading output…</T>
             </div>
           ) : parsed.rows.length > 0 ? (
-            <DiffBody rows={visibleRows} fallbackPath={displayPath} />
+            <DiffBody
+              rows={hideFileHeader ? visibleRows.slice(1) : visibleRows}
+              fallbackPath={displayPath}
+            />
           ) : parsed.content.length > 0 ? (
-            <div className="max-h-96 space-y-2 overflow-auto px-2 py-1.5">
+            <div className="max-h-[min(19rem,40dvh)] space-y-2 overflow-auto px-2 py-1.5">
               {parsed.content.map((entry) => (
                 <div key={entry.label}>
                   <div className="pb-0.5 text-2xs font-medium text-muted-foreground">
@@ -324,7 +352,7 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
             </div>
           ) : null}
           {hiddenRows > 0 ? (
-            <div className="flex items-center gap-2 border-t border-border/60 px-2 py-1">
+            <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-2 py-1">
               <span className="text-2xs text-muted-foreground tabular-nums">
                 {formatCount(visibleRows.length)} / {formatCount(totalRows)}{" "}
                 {gt`Large diff truncated here; open the diff panel for the full change.`}

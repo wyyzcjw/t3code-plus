@@ -78,10 +78,10 @@ function ChangedFileRow(props: {
         />
         <span
           className={cn(
-            "t3e-fe-file-name min-w-0 flex-1 truncate text-sm leading-5",
+            "t3e-fe-file-name min-w-0 flex-1 truncate text-(length:--plus-label-size) leading-5",
             file.kind === "new" && "is-add text-diff-addition-foreground",
             file.kind === "deleted" && "is-del text-diff-deletion-foreground",
-            file.kind === "modified" && "is-mod",
+            file.kind === "modified" && "is-mod text-(--plus-accent)",
             isPreview && "italic",
           )}
         >
@@ -110,7 +110,7 @@ function ChangedFileRow(props: {
         type="button"
         aria-label={badgeLabel}
         className={cn(
-          "t3e-fe-badge flex size-5 shrink-0 items-center justify-center rounded text-2xs leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "t3e-fe-badge flex size-[18px] shrink-0 items-center justify-center rounded text-2xs leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           file.kind === "new" && "is-add text-diff-addition-foreground",
           file.kind === "deleted" && "is-del text-diff-deletion-foreground",
           file.kind !== "new" && file.kind !== "deleted" && "is-mod text-warning",
@@ -118,7 +118,13 @@ function ChangedFileRow(props: {
         onClick={() => openChangedFile(props.threadRef, file.path, { revealFirstChange: true })}
       >
         <span aria-hidden="true">
-          {file.kind === "new" ? "+" : file.kind === "deleted" ? "−" : "●"}
+          {file.kind === "new" ? (
+            "+"
+          ) : file.kind === "deleted" ? (
+            "−"
+          ) : (
+            <span className="block size-1 rounded-full bg-current" />
+          )}
         </span>
       </button>
     </div>
@@ -143,7 +149,7 @@ function ChangedTreeNodes(props: {
             type="button"
             aria-expanded={isOpen}
             aria-label={node.path}
-            className="t3e-fe-dir-row flex h-7 w-full min-w-0 shrink-0 items-center gap-1.5 rounded-(--plus-radius-control) pr-1 text-left text-sm leading-5 text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="t3e-fe-dir-row flex h-7 w-full min-w-0 shrink-0 items-center gap-1.5 rounded-(--plus-radius-control) pr-1 text-left text-(length:--plus-label-size) leading-5 text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             style={{ paddingLeft: `${10 + props.depth * 14}px` }}
             onClick={() => props.onToggleDir(node.path)}
           >
@@ -153,7 +159,7 @@ function ChangedTreeNodes(props: {
             />
             <span className="t3e-fe-trunc min-w-0 flex-1 truncate">{node.name}</span>
             <span
-              className="t3e-fe-dot size-1.5 shrink-0 rounded-full bg-primary"
+              className="t3e-fe-dot size-[5px] shrink-0 rounded-full bg-(--plus-accent)"
               aria-hidden="true"
             />
           </button>
@@ -272,7 +278,7 @@ export function ChangedFilesSections(props: {
         <button
           type="button"
           aria-label={gt`Open all changes`}
-          className="t3e-fe-all-changes-btn flex h-7 w-full min-w-0 items-center gap-2 rounded-(--plus-radius-control) px-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="t3e-fe-all-changes-btn flex h-7 w-full min-w-0 items-center gap-1.5 rounded-(--plus-radius-control) px-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           onClick={openAllChanges}
         >
           <ListChecksIcon
@@ -282,7 +288,7 @@ export function ChangedFilesSections(props: {
           <span className="t3e-fe-trunc min-w-0 flex-1 truncate">
             <T>All changes</T>
           </span>
-          <span className="t3e-fe-count shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span className="t3e-fe-count shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
             {changedFiles.length}
           </span>
         </button>
@@ -302,7 +308,7 @@ export function ChangedFilesSections(props: {
             </span>
             {changedFiles.length > 0 ? (
               <span
-                className="t3e-fe-dot size-1.5 shrink-0 rounded-full bg-primary"
+                className="t3e-fe-dot size-[5px] shrink-0 rounded-full bg-(--plus-accent)"
                 aria-hidden="true"
               />
             ) : null}

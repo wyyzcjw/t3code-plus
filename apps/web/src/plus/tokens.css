@@ -4,6 +4,21 @@
  * （图表色板除外，须明暗双套）。E1 主题开关关闭时自动降级为上游配色。
  */
 :root {
+  --plus-label-size: 13px;
+  --plus-radius-diff: 10px;
+  --plus-radius-float: 14px;
+  --plus-diff-stripe: 3px;
+  --plus-selected: var(--cx-selected, var(--accent));
+  --plus-accent: var(--cx-accent, var(--ring));
+  --plus-bubble: var(--cx-bubble, var(--muted));
+  --plus-ink-2: var(--cx-ink-2, var(--muted-foreground));
+  --plus-surface: var(--cx-surface, var(--card));
+  --plus-diff-add: var(--cx-diff-add, var(--diff-addition));
+  --plus-error: var(--cx-error, var(--diff-deletion));
+  --plus-card: var(--cx-card, var(--muted));
+  --plus-hover: var(--cx-hover, var(--accent));
+  --plus-line-soft: var(--cx-line-soft, var(--border));
+
   --plus-sidebar-shortcut: var(--cx-ink-3, var(--muted-foreground));
 
   --plus-draft-tray: var(--cx-bubble, var(--muted));
@@ -221,4 +236,11 @@
   display: inline-block;
   max-width: 100%;
   vertical-align: baseline;
+}
+
+/* E1 resets inline padding, but the fixed workspace controls still own the right edge. */
+:root[data-theme-id="chatgpt-app"]
+  [data-preview-panel-mode="inline"]
+  [data-right-panel-tabbar].pr-28:not(.drag-region) {
+  padding-right: calc(var(--spacing) * 28) !important;
 }

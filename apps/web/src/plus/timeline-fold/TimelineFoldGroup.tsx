@@ -2,13 +2,20 @@
 // consecutive same-file reads/writes collapse to one summary row and
 // expanding reveals the original entries. Theme tokens only, no hard-coded
 // colors.
+import { fileBasename } from "@t3tools/shared/path";
 import { useGT, plural, part } from "gt-react";
-import { ChevronDownIcon, ChevronRightIcon, FileDiffIcon, FileSearchIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+  EyeIcon,
+  SquarePenIcon,
+} from "lucide-react";
 import { memo, useState, type ReactNode } from "react";
 
 import { DiffStatLabel } from "../../components/chat/DiffStatLabel";
 import { SimpleWorkEntryRow } from "../../components/chat/TimelineWorkEntryRow";
-import type { WorkLogEntry } from "../../session-logic";
+import { workEntryDisplayIndicatesToolFailure, type WorkLogEntry } from "../../session-logic";
 import { aggregateEditStats, formatReadRanges, type TimelineFoldItem } from "./foldLogic";
 
 export type FileFoldGroup = Extract<TimelineFoldItem<WorkLogEntry>, { type: "file-group" }>;
@@ -35,7 +42,13 @@ export const TimelineFoldGroup = memo(function TimelineFoldGroup({
       ? aggregateEditStats(group.entries.filter((_, index) => group.kinds[index] === "edit"))
       : null;
   const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon;
-  const Icon = group.editCount > 0 ? FileDiffIcon : FileSearchIcon;
+  const failed = group.entries.some(workEntryDisplayIndicatesToolFailure);
+  const Icon = failed ? CircleAlertIcon : group.editCount > 0 ? SquarePenIcon : EyeIcon;
+  const root = workspaceRoot ? fileBasename(workspaceRoot) : "";
+  const displayPath =
+    root && group.displayPath.startsWith(root + "/")
+      ? group.displayPath.slice(root.length + 1)
+      : group.displayPath;
   const counts = [
     group.readCount > 0
       ? gt`${plural({ count: group.readCount }, { one: part`read ${{ count: group.readCount }} time`, other: part`read ${{ count: group.readCount }} times` })}`
@@ -52,15 +65,17 @@ export const TimelineFoldGroup = memo(function TimelineFoldGroup({
       <button
         type="button"
         aria-expanded={expanded}
-        aria-label={gt`${{ path: group.displayPath }}, ${{ counts }}`}
+        aria-label={gt`${{ path: displayPath }}, ${{ counts }}`}
         onClick={() => setExpanded((value) => !value)}
         className="flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left text-sm leading-relaxed text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       >
         <span className="flex size-4 shrink-0 items-center justify-center text-icon-muted">
-          <Icon aria-hidden className="block size-4 shrink-0 stroke-2" />
+          <Icon aria-hidden className={failed ? "size-4 text-destructive" : "size-4"} />
         </span>
         <span className="min-w-0 truncate">
-          <span className="text-secondary-label">{group.displayPath}</span>
+          <span className={failed ? "font-medium text-destructive" : "text-foreground/80"}>
+            {displayPath}
+          </span>
           <span className="tabular-nums"> · {counts}</span>
           {readRanges ? <span className="tabular-nums"> · {readRanges}</span> : null}
         </span>
@@ -69,13 +84,16 @@ export const TimelineFoldGroup = memo(function TimelineFoldGroup({
             additions={editStats.additions}
             deletions={editStats.deletions}
             layout="inline"
-            className="ms-auto shrink-0 text-xs"
+            className="shrink-0 text-xs"
           />
         ) : null}
-        <Chevron aria-hidden className="size-3.5 shrink-0" />
+        <Chevron aria-hidden className="ms-auto size-3 shrink-0 text-icon-muted/70" />
       </button>
       {expanded ? (
-        <div className="ms-2 border-s border-border ps-3">
+        <div
+          data-tool-group-scroll
+          className="ms-2 flex min-w-0 flex-col gap-1 border-s border-border ps-3"
+        >
           {group.entries.map((entry) =>
             renderEntry ? (
               <div key={entry.id}>{renderEntry(entry)}</div>

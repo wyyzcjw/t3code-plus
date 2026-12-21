@@ -240,5 +240,10 @@ export function resolveComparison(input: {
 export function isWorkspaceRepoRoot(cwd: string, rootPath: string | undefined): boolean {
   if (!rootPath) return true;
   const trim = (value: string) => value.replace(/\\/g, "/").replace(/\/+$/, "");
-  return trim(cwd) === trim(rootPath);
+  // macOS Git resolves /tmp and /var through /private, while the project keeps its original path.
+  const workspace = trim(cwd);
+  const root = trim(rootPath);
+  return (
+    workspace === root || (/^\/(?:tmp|var)\//.test(workspace) && root === `/private${workspace}`)
+  );
 }

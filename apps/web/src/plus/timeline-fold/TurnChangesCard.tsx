@@ -3,7 +3,7 @@
 // diff; file clicks delegate to the upstream turn-diff open (E8 can take
 // over the same callback).
 import { useGT, plural, part } from "gt-react";
-import { ChevronDownIcon, ChevronRightIcon, FileDiffIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { memo, useState } from "react";
 
 import { DiffStatLabel } from "../../components/chat/DiffStatLabel";
@@ -27,16 +27,15 @@ export const TurnChangesCard = memo(function TurnChangesCard({
   return (
     <div
       data-plus-turn-changes={summary.runId}
-      className="mt-2 overflow-hidden rounded-xl border border-border bg-card text-sm"
-      style={{ borderRadius: "var(--plus-radius-card, 12px)" }}
+      className="mt-2 overflow-hidden rounded-lg border border-(--plus-line-soft) text-sm"
     >
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
-        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       >
-        <FileDiffIcon aria-hidden className="size-4 shrink-0 stroke-2 text-icon-muted" />
+        <Chevron aria-hidden className="size-[1em] shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate tabular-nums">
           {gt`${plural({ count: totals.fileCount }, { one: part`${{ count: totals.fileCount }} file changed this turn`, other: part`${{ count: totals.fileCount }} files changed this turn` })}`}
         </span>
@@ -46,10 +45,9 @@ export const TurnChangesCard = memo(function TurnChangesCard({
           layout="inline"
           className="shrink-0 text-xs"
         />
-        <Chevron aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       </button>
       {expanded ? (
-        <ul className="border-t border-border">
+        <ul className="max-h-64 overflow-auto border-t border-(--plus-line-soft) p-1">
           {summary.files.map((file) => {
             const row = (
               <>
@@ -69,18 +67,18 @@ export const TurnChangesCard = memo(function TurnChangesCard({
                     type="button"
                     onClick={() => onOpenFile(file.path)}
                     aria-label={gt`Open diff for ${{ path: file.path }}`}
-                    className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+                    className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
                   >
                     {row}
                   </button>
                 ) : (
-                  <div className="flex items-center gap-2 px-3 py-1.5">{row}</div>
+                  <div className="flex items-center gap-2 px-2 py-1.5">{row}</div>
                 )}
               </li>
             );
           })}
           {totals.truncated ? (
-            <li className="px-3 py-1.5 text-xs text-muted-foreground tabular-nums">
+            <li className="px-2 py-1.5 text-xs text-muted-foreground tabular-nums">
               {gt`${plural({ count: totals.fileCount - summary.files.length }, { one: part`and ${{ count: totals.fileCount - summary.files.length }} more file`, other: part`and ${{ count: totals.fileCount - summary.files.length }} more files` })}`}
             </li>
           ) : null}
