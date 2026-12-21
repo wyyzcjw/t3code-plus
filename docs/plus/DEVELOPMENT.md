@@ -49,6 +49,10 @@
   的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
   弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
   特异性以覆盖 E1 主题通用单选规则。
+- 发送按钮默认样式约定：`apps/web/src/components/chat/ComposerPrimaryActions.tsx`
+  不渲染 `StageBackdropButtonArt`，也不要用 `!bg-transparent` 穿透 E1 主题的
+  `button[type="submit"]` 纯色底；后续迭代与同步上游须保持默认实心发送按钮，
+  环境识别 artwork 只保留在侧栏顶部 `SidebarStageBackdrop`。
 - i18n 只补 en/zh 并增量合并新增键，禁止直接提交全量 `gt generate` 产物
   （`gt generate` 会把 `en.json` 中已品牌化的 `Tcode-Plus` 刷回 `T3 Code` 并重排全部 11 份语言文件）；
   其余语言缺键回退英文源串。同步上游后须复核译文未被刷回 "T3 Code"。

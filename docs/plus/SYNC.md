@@ -56,7 +56,10 @@
 上游新 stable 发布后（版本监控会先报），按顺序执行：
 
 1. 建 `upstream-vX.Y.Z` 锚点与 `sync/upstream-vX.Y.Z` 分支，合入新基线。
-2. 冲突逐个记录；`plus/` 独立模块优先保留，上游核心文件重新贴最小接线。
+2. 冲突逐个记录；`plus/` 独立模块优先保留，上游核心文件重新贴最小接线
+   （并复核 `apps/web/src/components/chat/ComposerPrimaryActions.tsx` 保持默认
+   发送按钮，不带回上游 `StageBackdropButtonArt` 星空/蓝图底图，仅保留侧栏顶部
+   `SidebarStageBackdrop`）。
 3. 商标复核：上游新版是否引入新的名称/字标/图标/文案进入用户可见面，
    逐项替换为 Tcode-Plus 品牌；i18n 译文勿被 `i18n:generate` 刷回 "T3 Code"。
 4. `NOTICE` 更新：上游/衍生项目版权行有无变化，新增第三方资产许可。

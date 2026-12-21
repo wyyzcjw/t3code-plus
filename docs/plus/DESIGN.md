@@ -68,6 +68,12 @@
     并继续保持独立 `plus/` 模块、最小上游接线与开关关闭零残留回退。
 - 三套视觉语言（上游原生 / enhancer ChatGPT 风 / stardust 风）禁止叠加；
   S3/S5 去星尘化：保留信息架构，视觉按令牌重做。
+- **发送按钮保持默认样式（长期约定）**：Composer 发送按钮
+  （`apps/web/src/components/chat/ComposerPrimaryActions.tsx`）始终使用默认实心圆
+  样式（`bg-message-action` / `text-message-action-foreground`；E1 下走
+  `--cx-send-bg` / `--cx-send-fg`），不叠加 `StageBackdropButtonArt`（不显示
+  Nightly 星空 / Dev 蓝图底图，不复刻星尘发送按钮，禁止用 `!bg-transparent`
+  穿透主题）；环境识别 artwork 仅保留在侧栏顶部 `SidebarStageBackdrop`。
 - 窄窗断点：全局 900px（浮窗禁用并隐藏开关行、顶栏次要元素隐藏）；
   Composer 容器查询三级收折（`<640px` 隐藏底栏 `tok/s`、`<496px` 隐藏上下文文字、
   `<426px` 权限与额度环仅留图标且隐藏上下文触发器），输入区与模型名永不被挤压。

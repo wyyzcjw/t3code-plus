@@ -209,6 +209,12 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
     `PlusComposerContextRing` + 顶栏去重）。其余特性（E6/E7/E8/E9/E10/S3/S5）
     在后续版本按同标杆逐项对标核验；交付必附原项目效果核对及本机实时运行态
     明/暗双模截图（含局部特写与窄窗收折）。
+- **发送按钮保持默认样式（已落盘，后续版本与同步上游沿用）**：
+  `apps/web/src/components/chat/ComposerPrimaryActions.tsx` 发送按钮始终使用
+  默认实心圆样式（`bg-message-action` / `text-message-action-foreground`，
+  E1 主题下走 `--cx-send-bg` / `--cx-send-fg`），移除 `StageBackdropButtonArt`
+  （不渲染 Nightly 星空 / Dev 蓝图底图、不复刻星尘发送按钮、禁用 `!bg-transparent`
+  穿透主题）；仅保留侧栏顶部 `SidebarStageBackdrop`。
 
 ### 构建与发布
 
