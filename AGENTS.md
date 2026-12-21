@@ -216,6 +216,19 @@ t3code-enhancer（E1–E10）与 stardust（S3/S5）已确认特性，全部开�
   （不渲染 Nightly 星空 / Dev 蓝图底图、不复刻星尘发送按钮、禁用 `!bg-transparent`
   穿透主题）；仅保留侧栏顶部 `SidebarStageBackdrop`。
 
+### 规范沉淀纪律
+
+- **确认即落盘长期规范**：后续所有改动，一经用户确认（验收或拍板采用），
+  必须立即主动将相关长期约定写入项目规范文档，无需用户再次提醒：
+  - 跨会话/强约束规则 → `AGENTS.md`（本增补区）；
+  - 产品范围、特性开关与联动 → `docs/plus/PRODUCT.md`；
+  - 视觉、布局与组件约定 → `docs/plus/DESIGN.md`；
+  - 架构边界与开关注册 → `docs/plus/ARCHITECTURE.md`；
+  - 开发流程与避坑要点 → `docs/plus/DEVELOPMENT.md`；
+  - 上游同步防回归复核项 → `docs/plus/SYNC.md`。
+- 未经用户确认的临时试探不提前固化；仅限局部 bug 修复且无长期约定时可免写，
+  其余改动确认后按对应文档精准同步，防止后续迭代或同步上游时回退。
+
 ### 构建与发布
 
 - Node 26.14 / pnpm 12.26；门禁 `plus-ci.yml`（上游 `ci.yml` 仅手动

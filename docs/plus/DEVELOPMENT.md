@@ -38,6 +38,18 @@
 - 开关存 server settings.json 的 `plus` 对象（contracts 中为
   `Record<string, unknown>`，缺键用注册表默认，未知键保留）。
 
+## 规范沉淀纪律
+
+- 后续所有改动，一经用户确认（验收或拍板采用），立即主动将相关长期约定
+  同步写入对应规范文档，无需用户再次提醒：
+  - `AGENTS.md`（Plus 增补区）：跨会话/强约束规范；
+  - `docs/plus/PRODUCT.md`：特性清单、开关默认值、预设与联动；
+  - `docs/plus/DESIGN.md`：视觉、交互、布局与组件约定；
+  - `docs/plus/ARCHITECTURE.md`：扩展点、开关注册与回退机制；
+  - `docs/plus/DEVELOPMENT.md`：开发纪律、已知坑与发布流程；
+  - `docs/plus/SYNC.md`：上游 stable 同步时需保留或复核的防回归项。
+- 未经用户确认的探索性改动不提前写入；纯局部 bug 修复且无长期约定时可免写。
+
 ## 已知坑
 
 - `useScopedSettings()` 在 SettingsScopeProvider 外抛错：Plus 组件统一
