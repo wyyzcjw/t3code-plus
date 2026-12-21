@@ -805,6 +805,22 @@
     "./turnFoldReplies": {
       "types": "./src/turnFoldReplies.ts",
       "import": "./src/turnFoldReplies.ts"
+    },
+    "./plus/citationRows": {
+      "types": "./src/plus/citationRows.ts",
+      "import": "./src/plus/citationRows.ts"
+    },
+    "./plus/usageFilter": {
+      "types": "./src/plus/usageFilter.ts",
+      "import": "./src/plus/usageFilter.ts"
+    },
+    "./plus/providerOrder": {
+      "types": "./src/plus/providerOrder.ts",
+      "import": "./src/plus/providerOrder.ts"
+    },
+    "./plus/repositoryIdentityMatch": {
+      "types": "./src/plus/repositoryIdentityMatch.ts",
+      "import": "./src/plus/repositoryIdentityMatch.ts"
     }
   },
   "scripts": {

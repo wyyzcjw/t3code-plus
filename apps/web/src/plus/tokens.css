@@ -216,3 +216,9 @@
   background: color-mix(in srgb, var(--cx-scroll-ink, var(--muted-foreground)) 28%, transparent)
     content-box;
 }
+
+[data-composer-citation-chip]:has([data-plus-citation-row="true"]) {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}

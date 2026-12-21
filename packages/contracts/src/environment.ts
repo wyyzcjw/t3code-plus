@@ -316,6 +316,8 @@ export const RepositoryIdentity = Schema.Struct({
   owner: Schema.optionalKey(TrimmedNonEmptyString),
   name: Schema.optionalKey(TrimmedNonEmptyString),
   origin: Schema.optionalKey(RepositoryOrigin),
+  /** Additional non-local fetch remote canonical keys for cross-environment matching (T25). */
+  remoteKeys: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
 });
 export type RepositoryIdentity = typeof RepositoryIdentity.Type;
 

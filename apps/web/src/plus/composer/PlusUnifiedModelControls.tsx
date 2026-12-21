@@ -1,7 +1,12 @@
 // E4 unified model/effort/speed popover aligned 1:1 with t3code-enhancer's
 // `T3UnifiedModelControls` (288px dual-view card, 30px capsule slider,
 // colored Fast/Ultrafast bolts, 2x2 harness grid, one-click reset).
+import { useAtomValue } from "@effect/atom-react";
 import { isReasoningControl } from "@t3tools/client-runtime/model-traits";
+import {
+  isPlusProviderOrderEnabled,
+  readProviderInstanceOrder,
+} from "@t3tools/shared/plus/providerOrder";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
   type ProviderDriverKind,
@@ -36,6 +41,7 @@ import {
   shouldShowInstanceBadge,
   type ProviderInstanceEntry,
 } from "../../providerInstances";
+import { primaryServerSettingsAtom } from "../../state/server";
 import {
   applyProviderOrder,
   buildEffortSliderSteps,
@@ -552,7 +558,12 @@ function PlusUnifiedModelControlsView(
     ultrafast: gt({ context: "response speed" })`Ultrafast`,
   };
 
-  const sortedEntries = applyProviderOrder(props.instanceEntries, providerOrder);
+  const syncedProviderOrder = useAtomValue(primaryServerSettingsAtom, (settings) =>
+    isPlusProviderOrderEnabled(settings?.plus) ? readProviderInstanceOrder(settings?.plus) : [],
+  );
+  const effectiveProviderOrder =
+    syncedProviderOrder.length > 0 ? syncedProviderOrder : providerOrder;
+  const sortedEntries = applyProviderOrder(props.instanceEntries, effectiveProviderOrder);
   const enabledEntries = sortedEntries.filter(
     (entry) => entry.instanceId === props.activeInstanceId || entry.isAvailable,
   );

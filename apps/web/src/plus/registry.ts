@@ -186,6 +186,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T16",
   },
   {
+    id: "plus.usage.overviewEnhancements",
+    pack: "usage",
+    label: msg("Usage filters & environment overview"),
+    description: msg(
+      "Use exclusive-from-All filters, show per-environment share and breakdown, and omit noisy duplicate-source notices.",
+    ),
+    defaultValue: true,
+    feature: "T22",
+  },
+  {
     id: "plus.chat.contextInspector",
     pack: "chat",
     label: msg("Context inspector & connectors"),
@@ -220,6 +230,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     description: msg("Quote selections in this chat or send them to a side chat."),
     defaultValue: true,
     feature: "T5",
+  },
+  {
+    id: "plus.chat.citationRows",
+    pack: "chat",
+    label: msg("Standalone citation rows"),
+    description: msg(
+      "Place composer citations on their own line with circled numbers and inline comment previews.",
+    ),
+    defaultValue: true,
+    feature: "T21",
   },
   {
     id: "plus.chat.sideChatGrouping",
@@ -330,6 +350,45 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
       "Recover from safety-flagged turns across models and configure Antigravity quota polling intervals.",
     ),
     feature: "T19",
+    defaultValue: true,
+  },
+  {
+    id: "plus.agent.antigravityMcpReuse",
+    pack: "workspace",
+    label: msg("Antigravity MCP reuse & isolated helpers"),
+    description: msg(
+      "Reuse global Antigravity MCP config while isolating title and suggestion helpers from external MCP servers.",
+    ),
+    feature: "T23",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.providerOrder",
+    pack: "workspace",
+    label: msg("Custom provider order"),
+    description: msg(
+      "Reorder provider instances in Settings and sync that order across model pickers and usage views.",
+    ),
+    feature: "T24",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.multiRemoteMatch",
+    pack: "workspace",
+    label: msg("Multi-remote repository matching"),
+    description: msg(
+      "Match repositories across custom or renamed Git remotes when handing off or delegating tasks.",
+    ),
+    feature: "T25",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.hideHostedPromptLinks",
+    pack: "workspace",
+    label: msg("Hide hosted prompt link actions"),
+    description: msg("Hide Copy prompt link actions that point to the upstream hosted web app."),
+    parentId: "plus.workspace.multiRemoteMatch",
+    feature: "T25",
     defaultValue: true,
   },
   {
@@ -554,7 +613,7 @@ export function matchingPreset(record: PlusSettingsRecord | null | undefined): P
 
 export function mergePlusValues(
   record: PlusSettingsRecord | null | undefined,
-  values: Readonly<Record<string, PlusSwitchValue | number>>,
+  values: Readonly<Record<string, PlusSwitchValue | number | ReadonlyArray<string>>>,
 ): Record<string, unknown> {
   return { ...record, ...values };
 }
