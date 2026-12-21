@@ -3,8 +3,7 @@
 ## 来源
 
 `chatgpt-app.json` 原样复制自 **Barometer-2002/t3code-enhancer v0.2.7**
-的 `themes/chatgpt-app.json`（用户 2026-12-20 已确认同意复制/改写
-enhancer 与 stardust 代码进本私有仓，自用）。`compactThemeCss` 改写自
+的 `themes/chatgpt-app.json`（改写自 enhancer 源码）。`compactThemeCss` 改写自
 enhancer `lib/theme-manager.cjs` 的同名函数。
 
 同步 enhancer 新版主题时：整体替换 `chatgpt-app.json`，跑

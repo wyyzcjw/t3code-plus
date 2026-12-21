@@ -1,9 +1,18 @@
 /*
- * Tcode-Plus 视觉令牌契约（M3 前置交付）。
+ * TPlus Code 视觉令牌契约（M3 前置交付）。
  * 颜色只引用上游主题 CSS 变量，禁止 Plus 新 UI 硬编码色值
  * （图表色板除外，须明暗双套）。E1 主题开关关闭时自动降级为上游配色。
  */
 :root {
+  --plus-sidebar-shortcut: var(--cx-ink-3, var(--muted-foreground));
+
+  --plus-draft-tray: var(--cx-bubble, var(--muted));
+  --plus-draft-chip: var(--cx-chip, var(--secondary));
+  --plus-draft-icon: var(--cx-ink-4, var(--muted-foreground));
+  --plus-draft-muted: var(--cx-ink-3, var(--muted-foreground));
+  --plus-draft-heading-size: 28px;
+  --plus-draft-label-size: 13px;
+
   --plus-color-bg: var(--background);
   --plus-color-surface: var(--card);
   --plus-color-border: var(--border);
@@ -174,4 +183,36 @@
   background-size:
     89px 30px,
     79px 30px;
+}
+
+[data-slot="popover-popup"]:has([data-plus-attach-panel]),
+[data-slot="popover-popup"]:has([data-plus-attach-panel])::before,
+[data-slot="popover-viewport"]:has([data-plus-attach-panel]) {
+  border-radius: 14px !important;
+}
+
+[data-plus-attach-panel],
+[data-plus-composer-attach] {
+  --plus-attach-badge: var(
+    --cx-accent-soft,
+    color-mix(in srgb, var(--plus-slider-accent) 14%, transparent)
+  );
+  --plus-attach-font: 13px;
+  --plus-attach-duration: 140ms;
+}
+
+[data-plus-attach-panel] [role="listbox"] {
+  scrollbar-gutter: stable;
+}
+
+[data-plus-attach-panel] [role="listbox"]::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-plus-attach-panel] [role="listbox"]::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cx-scroll-ink, var(--muted-foreground)) 28%, transparent)
+    content-box;
 }

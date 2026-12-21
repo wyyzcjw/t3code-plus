@@ -4,18 +4,18 @@ import type { EnvironmentId, HostPressureLevel } from "@t3tools/contracts";
 
 import type { PlusQuotaWindow, PlusStreamingSample, PlusUsageAccount } from "../usage/types";
 
-export type PlusTopbarMode = "rings" | "capsule" | "off";
+export type PlusTopbarMode = "rings" | "off";
 
 /**
- * The `plus.usage.topbar` single-select decision. The data layer switch wins
- * over the mode: off (either one) renders nothing in the topbar.
+ * The `plus.usage.topbar` decision. The data layer switch wins over the mode:
+ * off (either one) renders nothing; any legacy/unknown value falls back to rings.
  */
 export function resolveTopbarMode(input: {
   readonly dataLayer: boolean;
   readonly topbar: unknown;
 }): PlusTopbarMode {
   if (!input.dataLayer) return "off";
-  return input.topbar === "capsule" || input.topbar === "off" ? input.topbar : "rings";
+  return input.topbar === "off" ? "off" : "rings";
 }
 
 export function clampPercent(percent: number | null | undefined): number | null {
@@ -191,7 +191,7 @@ export function appendStreamingSample(
   return next.slice(-STREAMING_MAX_SAMPLES);
 }
 
-/** The two quota windows the rings/capsule key on, in display order. */
+/** The two quota windows the rings key on, in display order. */
 export function quotaSlots(account: PlusUsageAccount | null): ReadonlyArray<{
   readonly slot: "fiveHour" | "sevenDay";
   readonly label: "5h" | "7d";

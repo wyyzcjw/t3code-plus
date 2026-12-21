@@ -22,7 +22,7 @@ export interface PlusSwitch {
   readonly dependsOn?: string;
   /** Sub-switch, indented and disabled while the parent is off. */
   readonly parentId?: string;
-  /** Feature id (E1-E10 / S3 / S5). */
+  /** Feature id (E1-E10 / Plus). */
   readonly feature: string;
 }
 
@@ -59,6 +59,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     defaultValue: true,
     requiresRestart: true,
     feature: "E2",
+  },
+  {
+    id: "plus.composer.cjkInput",
+    pack: "composer",
+    label: msg("CJK input"),
+    description: msg(
+      "Recognize @ after Chinese, Japanese and Korean text and support full-width Markdown shortcuts.",
+    ),
+    defaultValue: true,
+    feature: "T1",
   },
   {
     id: "plus.composer.enhanced",
@@ -119,23 +129,24 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     id: "plus.usage.dataLayer",
     pack: "usage",
     label: msg("Usage data layer"),
-    description: msg("Shared by E5 and S3. Off hides all usage display and stops collection."),
+    description: msg(
+      "Shared by E5 usage displays. Off hides all usage display and stops collection.",
+    ),
     defaultValue: true,
-    feature: "E5+S3",
+    feature: "E5",
   },
   {
     id: "plus.usage.topbar",
     pack: "usage",
-    label: msg("Topbar usage"),
-    description: msg("Rings and capsule show the same data; pick one."),
+    label: msg("Usage rings"),
+    description: msg("Bottom-bar quota and context rings, or off."),
     defaultValue: "rings",
     options: [
       { value: "rings", label: msg("Rings") },
-      { value: "capsule", label: msg("Capsule") },
       { value: "off", label: msg("Off") },
     ],
     dependsOn: "plus.usage.dataLayer",
-    feature: "E5/S3",
+    feature: "E5",
   },
   {
     id: "plus.usage.tokPerSecond",
@@ -165,13 +176,58 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E5",
   },
   {
-    id: "plus.usage.workbench",
+    id: "plus.usage.accountManagement",
     pack: "usage",
-    label: msg("Usage workbench"),
-    description: msg("Costs, tokens and limits in three tabs, opened from the sidebar."),
+    label: msg("Usage account & model details"),
+    description: msg(
+      "Manage account remarks, provider and window visibility, and split model family from harness.",
+    ),
     defaultValue: true,
-    dependsOn: "plus.usage.dataLayer",
-    feature: "S3",
+    feature: "T16",
+  },
+  {
+    id: "plus.chat.contextInspector",
+    pack: "chat",
+    label: msg("Context inspector & connectors"),
+    description: msg(
+      "Expand context usage breakdown, compact the session, and manage MCP connectors in thread details.",
+    ),
+    defaultValue: true,
+    feature: "T15",
+  },
+  {
+    id: "plus.mobile.chatEnhancements",
+    pack: "chat",
+    label: msg("Mobile chat media & quote tools"),
+    description: msg(
+      "Stack multi-photo messages, quote Markdown blocks on long-press, and customize composer controls.",
+    ),
+    defaultValue: true,
+    feature: "T18",
+  },
+  {
+    id: "plus.chat.smartTables",
+    pack: "chat",
+    label: msg("Smart tables"),
+    description: msg("Fit columns to content, expand wide tables and reflow PNG exports."),
+    defaultValue: true,
+    feature: "T2",
+  },
+  {
+    id: "plus.chat.unifiedCitations",
+    pack: "chat",
+    label: msg("Selection citations"),
+    description: msg("Quote selections in this chat or send them to a side chat."),
+    defaultValue: true,
+    feature: "T5",
+  },
+  {
+    id: "plus.chat.sideChatGrouping",
+    pack: "chat",
+    label: msg("Group side chats"),
+    description: msg("Show active and unread side chats in Lineage and collapse read history."),
+    defaultValue: true,
+    feature: "T9",
   },
   {
     id: "plus.chat.timelineFold",
@@ -192,22 +248,127 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "Plus",
   },
   {
-    id: "plus.chat.stepCards",
-    pack: "chat",
-    label: msg("Step cards"),
-    description: msg(
-      "Terminal commands folded into plain-language step cards; nested inside timeline folds when both are on.",
-    ),
-    defaultValue: true,
-    feature: "S5",
-  },
-  {
     id: "plus.chat.inlineDiff",
     pack: "chat",
     label: msg("Inline diff"),
     description: msg("Red/green syntax-highlighted diffs in the conversation, folded by default."),
     defaultValue: true,
     feature: "E7",
+  },
+  {
+    id: "plus.workspace.rememberSettings",
+    pack: "workspace",
+    label: msg("Remember settings section"),
+    description: msg("Reopen the last settings section on this device."),
+    defaultValue: true,
+    feature: "T13",
+  },
+  {
+    id: "plus.agent.stallWatchdog",
+    pack: "workspace",
+    label: msg("Command stall alerts"),
+    description: msg(
+      "Warn when an agent command might be waiting for input. Never stop it automatically.",
+    ),
+    feature: "T7",
+    defaultValue: false,
+    beta: true,
+  },
+  {
+    id: "plus.mobile.enhancedQuestions",
+    pack: "workspace",
+    label: msg("Mobile question cards"),
+    description: msg("Keep selected options and additional notes together on mobile."),
+    feature: "T8",
+    defaultValue: true,
+  },
+  {
+    id: "plus.mobile.lowPowerMode",
+    pack: "workspace",
+    label: msg("iOS Low Power Mode"),
+    description: msg("Reduce glass effects and motion when the device saves power."),
+    feature: "T10",
+    defaultValue: true,
+  },
+  {
+    id: "plus.mobile.threadGrouping",
+    pack: "workspace",
+    label: msg("Mobile thread organization"),
+    description: msg("Group and sort chats on mobile."),
+    feature: "T11",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.cliVersions",
+    pack: "workspace",
+    label: msg("Agent CLI versions"),
+    description: msg("Show installed and latest versions for agents on this machine."),
+    feature: "T12",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.machineLoad",
+    pack: "workspace",
+    label: msg("Machine load history"),
+    description: msg("Expand machine load to compare CPU, memory and disk usage."),
+    feature: "T14",
+    defaultValue: true,
+  },
+  {
+    id: "plus.mobile.unifiedEnvironments",
+    pack: "workspace",
+    label: msg("Unified mobile environments"),
+    description: msg("Combine mobile machines into one orderable list with a connection map view."),
+    feature: "T17",
+    defaultValue: true,
+  },
+  {
+    id: "plus.agent.recoveryAndSafety",
+    pack: "workspace",
+    label: msg("Policy recovery & safe quota polling"),
+    description: msg(
+      "Recover from safety-flagged turns across models and configure Antigravity quota polling intervals.",
+    ),
+    feature: "T19",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.safeThreadCleanup",
+    pack: "workspace",
+    label: msg("Safe worktree cleanup & decision filter"),
+    description: msg(
+      "Inspect uncommitted changes and active sessions before deleting worktree threads, and filter mobile chats needing decisions.",
+    ),
+    feature: "T20",
+    defaultValue: true,
+  },
+  {
+    id: "plus.agent.hideSenderNote",
+    pack: "workspace",
+    label: msg("Omit sender context note"),
+    description: msg("Skip prepending [User sent this message from ...] metadata to prompts."),
+    parentId: "plus.workspace.safeThreadCleanup",
+    feature: "T20",
+    defaultValue: false,
+  },
+  {
+    id: "plus.workspace.draftSync",
+    pack: "workspace",
+    label: msg("Sync text drafts"),
+    description: msg(
+      "Share unsent text in the same thread across devices connected to this machine. Attachments stay local.",
+    ),
+    defaultValue: false,
+    beta: true,
+    feature: "T3",
+  },
+  {
+    id: "plus.workspace.environmentChips",
+    pack: "workspace",
+    label: msg("Environment shortcuts"),
+    description: msg("Filter by machine, Shift-click to select several and drag to reorder."),
+    defaultValue: true,
+    feature: "T4",
   },
   {
     id: "plus.workspace.tray",
@@ -278,6 +439,14 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E10",
   },
   {
+    id: "plus.workspace.newChatLayout",
+    pack: "workspace",
+    label: msg("New thread layout"),
+    description: msg("Keep the composer at the bottom with machine and project controls above it."),
+    defaultValue: true,
+    feature: "E10",
+  },
+  {
     id: "plus.workspace.newChatBottom",
     pack: "workspace",
     label: msg("New chat at bottom"),
@@ -341,6 +510,7 @@ export const PLUS_PRESETS: ReadonlyArray<{
       "plus.workspace.tray.notifyOnComplete",
       "plus.workspace.sidebarSearch",
       "plus.workspace.newChatBottom",
+      "plus.workspace.newChatLayout",
       "plus.chat.timelineFold",
     ],
   },
@@ -384,7 +554,7 @@ export function matchingPreset(record: PlusSettingsRecord | null | undefined): P
 
 export function mergePlusValues(
   record: PlusSettingsRecord | null | undefined,
-  values: Readonly<Record<string, PlusSwitchValue>>,
+  values: Readonly<Record<string, PlusSwitchValue | number>>,
 ): Record<string, unknown> {
   return { ...record, ...values };
 }

@@ -50,7 +50,7 @@ export function PlusNewChatBottom({
             onClick={onNewThread}
             aria-label={label}
             className={cn(
-              "flex h-9 w-full min-w-0 items-center gap-2 px-2.5 text-sm font-medium",
+              "group/new-chat flex h-9 w-full min-w-0 items-center gap-2 px-2.5 text-sm font-medium",
               "rounded-(--plus-radius-control) border border-(--plus-color-border)",
               "bg-(--plus-color-surface) text-(--plus-color-text) shadow-(--plus-shadow-1)",
               "transition-[background-color,border-color] duration-(--plus-motion-duration) ease-(--plus-motion-easing)",
@@ -64,9 +64,12 @@ export function PlusNewChatBottom({
         <SquarePenIcon aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
         {shortcutLabel ? (
-          <kbd className="shrink-0 text-xs font-normal text-(--plus-color-text-muted) tabular-nums">
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-xs font-normal text-(--plus-sidebar-shortcut) opacity-0 transition-opacity duration-140 ease-in-out group-hover/new-chat:opacity-78 group-focus-visible/new-chat:opacity-78 motion-reduce:transition-none"
+          >
             {shortcutLabel}
-          </kbd>
+          </span>
         ) : null}
       </SharedTooltipTrigger>
     </div>

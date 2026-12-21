@@ -1,12 +1,11 @@
-// Plus usage data layer (E5 + S3 shared): normalized shapes over the
-// upstream usage summary (cost/tokens) and provider usage limits (quota
-// windows). Consumers (topbar rings/capsule, workbench) render these only;
-// all aggregation lives in aggregate.ts so it stays unit-testable.
+// Plus usage data layer (E5): normalized shapes over the upstream usage
+// summary (cost/tokens) and provider usage limits (quota windows). Consumers
+// render these only; all aggregation lives in aggregate.ts so it stays unit-testable.
 import type { EnvironmentId, UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { MergedUsage, ModelTotals, ProviderTotals } from "@t3tools/shared/usageMerge";
 
-/** Quota window slot the topbar/workbench key on, normalized across providers. */
+/** Quota window slot the rings key on, normalized across providers. */
 export type PlusQuotaSlot = "fiveHour" | "sevenDay" | "monthly" | "other";
 
 export interface PlusQuotaWindow {
@@ -47,7 +46,7 @@ export interface PlusUsageAccount {
   }>;
   readonly badge: PlusAccountBadge | null;
   readonly windows: readonly PlusQuotaWindow[];
-  /** Worst unscoped window per slot (highest usedPercent), for rings/capsule. */
+  /** Worst unscoped window per slot (highest usedPercent), for rings. */
   readonly fiveHour: PlusQuotaWindow | null;
   readonly sevenDay: PlusQuotaWindow | null;
   readonly checkedAt: string;
@@ -179,7 +178,7 @@ export interface PlusUsage {
   readonly streaming: PlusStreamingUsage;
   readonly freshness: PlusUsageFreshness;
   readonly errors: readonly string[];
-  /** Escape hatch for workbench detail views; null while disabled/pending. */
+  /** Escape hatch for detailed usage views; null while disabled/pending. */
   readonly merged: MergedUsage | null;
   /** No-op while the data layer is disabled. */
   readonly refresh: () => Promise<void>;

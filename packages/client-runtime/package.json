@@ -408,6 +408,10 @@
       "types": "./src/state/peerPairingCode.ts",
       "default": "./src/state/peerPairingCode.ts"
     },
+    "./plus/threadLayout": "./src/plus/threadLayout.ts",
+    "./plus/questions": "./src/plus/questions.ts",
+    "./plus/draftSync": "./src/plus/draftSync.ts",
+    "./plus/safeCleanup": "./src/plus/safeCleanup.ts",
     "./state/preview": {
       "types": "./src/state/preview.ts",
       "default": "./src/state/preview.ts"

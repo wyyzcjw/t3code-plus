@@ -13,10 +13,8 @@ components instead of DOM injection.
     popover) in the composer footer right slot before the model picker. The
     header `PlusUsageTopbar` deduplicates itself and only renders opt-in
     `MachineLoadRings` when `plus.usage.loadRings` is on.
-  - `capsule` (S3): renders the 5h/7d percentage capsule in `ChatHeader` via
-    `PlusUsageTopbar` and mounts nothing in the composer footer.
   - `off`: renders nothing in either location.
-- `plus.usage.dataLayer` off hides all E5/S3 surfaces and issues no request or
+- `plus.usage.dataLayer` off hides all E5 surfaces and issues no request or
   live subscription.
 - `plus.usage.tokPerSecond` (default on): live streaming speed via an isolated
   `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))`

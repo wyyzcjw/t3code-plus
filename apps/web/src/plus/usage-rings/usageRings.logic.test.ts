@@ -52,9 +52,9 @@ function account(partial: Partial<PlusUsageAccount>): PlusUsageAccount {
 }
 
 describe("topbar mode decision", () => {
-  it("defaults to rings, capsule and off are explicit", () => {
+  it("defaults to rings, off is explicit, legacy values fall back to rings", () => {
     expect(resolveTopbarMode({ dataLayer: true, topbar: "rings" })).toBe("rings");
-    expect(resolveTopbarMode({ dataLayer: true, topbar: "capsule" })).toBe("capsule");
+    expect(resolveTopbarMode({ dataLayer: true, topbar: "capsule" })).toBe("rings");
     expect(resolveTopbarMode({ dataLayer: true, topbar: "off" })).toBe("off");
     expect(resolveTopbarMode({ dataLayer: true, topbar: undefined })).toBe("rings");
     expect(resolveTopbarMode({ dataLayer: true, topbar: "both" })).toBe("rings");
@@ -62,7 +62,7 @@ describe("topbar mode decision", () => {
 
   it("data layer off hides the topbar whatever the mode", () => {
     expect(resolveTopbarMode({ dataLayer: false, topbar: "rings" })).toBe("off");
-    expect(resolveTopbarMode({ dataLayer: false, topbar: "capsule" })).toBe("off");
+    expect(resolveTopbarMode({ dataLayer: false, topbar: "off" })).toBe("off");
   });
 });
 

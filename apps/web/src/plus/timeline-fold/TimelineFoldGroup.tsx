@@ -13,12 +13,6 @@ import { aggregateEditStats, formatReadRanges, type TimelineFoldItem } from "./f
 
 export type FileFoldGroup = Extract<TimelineFoldItem<WorkLogEntry>, { type: "file-group" }>;
 
-/**
- * S5 nesting contract: when step cards (plus.chat.stepCards) are on, the S5
- * module passes `renderEntry` so each entry inside a fold group renders as a
- * step card; with only E6 on, entries render as the upstream work rows.
- * S5 alone never touches this component, so its flat rendering is unaffected.
- */
 export interface TimelineFoldRenderEntry {
   (entry: WorkLogEntry): ReactNode;
 }

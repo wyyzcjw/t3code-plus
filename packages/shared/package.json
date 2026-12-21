@@ -366,6 +366,10 @@
       "types": "./src/threadPullRequests.ts",
       "import": "./src/threadPullRequests.ts"
     },
+    "./plus/cjkComposerTrigger": "./src/plus/cjkComposerTrigger.ts",
+    "./plus/cjkMarkdownEdit": "./src/plus/cjkMarkdownEdit.ts",
+    "./plus/usageModelPresentation": "./src/plus/usageModelPresentation.ts",
+    "./plus/cyberPolicyRecovery": "./src/plus/cyberPolicyRecovery.ts",
     "./composerTrigger": {
       "types": "./src/composerTrigger.ts",
       "import": "./src/composerTrigger.ts"

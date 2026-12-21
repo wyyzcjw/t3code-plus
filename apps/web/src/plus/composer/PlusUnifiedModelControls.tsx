@@ -51,14 +51,17 @@ import {
   type SpeedTierId,
 } from "./composer.logic";
 
-const PROVIDER_ORDER_STORAGE_KEY = "tcode-plus:composer-provider-order";
+const PROVIDER_ORDER_STORAGE_KEY = "tplus-code:composer-provider-order";
+const LEGACY_PROVIDER_ORDER_STORAGE_KEY = "tcode-plus:composer-provider-order";
 const HARNESS_COLLAPSED_LIMIT = 4;
 
 type TraitsSelection = ReturnType<typeof useTraitsSelection>;
 
 function readSavedProviderOrder(): ReadonlyArray<string> {
   try {
-    const raw = window.localStorage.getItem(PROVIDER_ORDER_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(PROVIDER_ORDER_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_PROVIDER_ORDER_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
@@ -345,6 +348,7 @@ function PlusUnifiedModelControlsView(
 ) {
   const gt = useGT();
   const composerMenuProps = useComposerMenuProps();
+  const popupRef = useRef<HTMLDivElement>(null);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const panelOpen = props.open !== undefined ? props.open : uncontrolledOpen;
 
@@ -667,11 +671,12 @@ function PlusUnifiedModelControlsView(
         ) : null}
       </PopoverTrigger>
       <PopoverPopup
+        ref={popupRef}
         side="top"
         align="end"
         sideOffset={10}
         padding="none"
-        initialFocus={false}
+        initialFocus={popupRef}
         data-plus-unified-card={isEffortView ? "effort" : "models"}
         {...composerMenuProps}
       >
@@ -974,7 +979,11 @@ function PlusUnifiedModelControlsView(
                 />
               ) : null}
 
-              <div className="flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain">
+              <div
+                role="listbox"
+                aria-label={gt`Choose model`}
+                className="flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+              >
                 {filteredModels.length > 0 ? (
                   filteredModels.map((candidate) => {
                     const isSelected =
@@ -986,8 +995,9 @@ function PlusUnifiedModelControlsView(
                       <button
                         key={`${effectiveViewedId}:${candidate.slug}`}
                         type="button"
+                        role="option"
                         disabled={props.disabled || Boolean(disabledReason)}
-                        aria-pressed={isSelected}
+                        aria-selected={isSelected}
                         onClick={() => {
                           if (props.disabled || disabledReason) return;
                           setViewedInstanceId(effectiveViewedId);

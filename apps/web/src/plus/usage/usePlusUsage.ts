@@ -1,4 +1,4 @@
-// Plus usage data layer hook (E5 + S3): useUsage cost/tokens plus
+// Plus usage data layer hook (E5): useUsage cost/tokens plus
 // collectLimitAccounts quota windows, one normalized shape. Switches read
 // primary settings.plus (outside SettingsScopeProvider here). Data layer
 // off issues no usage request and returns the empty "disabled" shape.

@@ -1,5 +1,5 @@
-// Plus usage data layer: the one entry point E5 (topbar) and S3 (workbench)
-// consume. See README.md for the API shape.
+// Plus usage data layer: the one entry point E5 usage surfaces consume.
+// See README.md for the API shape.
 export { usePlusUsage } from "./usePlusUsage";
 export {
   buildPlusUsageWindow,

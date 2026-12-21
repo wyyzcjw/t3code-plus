@@ -1,6 +1,6 @@
 // Pure aggregation for the Plus usage data layer. No React, no fetching:
 // every function takes upstream shapes (usage summary merge, limit accounts)
-// plus an explicit `now`, so E5/S3 rendering and these tests share one path.
+// plus an explicit `now`, so E5 rendering and these tests share one path.
 import { UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { LimitAccount } from "@t3tools/shared/usageLimits";

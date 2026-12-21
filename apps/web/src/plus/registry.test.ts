@@ -16,14 +16,19 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.workspace.floatingPanels")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.composer.ultracode")).toBe(false);
     expect(resolvePlusValue(undefined, "plus.usage.topbar")).toBe("rings");
+    expect(isPlusEnabled(undefined, "plus.chat.contextInspector")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.usage.accountManagement")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.mobile.unifiedEnvironments")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.mobile.chatEnhancements")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.agent.recoveryAndSafety")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.workspace.safeThreadCleanup")).toBe(true);
   });
 
   it("stored values win, invalid values fall back to defaults", () => {
     expect(isPlusEnabled({ "plus.theme.chatgpt": false }, "plus.theme.chatgpt")).toBe(false);
     expect(isPlusEnabled({ "plus.theme.chatgpt": "yes" }, "plus.theme.chatgpt")).toBe(true);
-    expect(resolvePlusValue({ "plus.usage.topbar": "capsule" }, "plus.usage.topbar")).toBe(
-      "capsule",
-    );
+    expect(resolvePlusValue({ "plus.usage.topbar": "off" }, "plus.usage.topbar")).toBe("off");
+    expect(resolvePlusValue({ "plus.usage.topbar": "capsule" }, "plus.usage.topbar")).toBe("rings");
     expect(resolvePlusValue({ "plus.usage.topbar": "both" }, "plus.usage.topbar")).toBe("rings");
   });
 

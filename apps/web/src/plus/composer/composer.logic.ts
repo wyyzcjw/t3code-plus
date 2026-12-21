@@ -215,56 +215,16 @@ export function shouldShowUltracode(input: {
   return input.supported && (input.subSwitchEnabled || input.currentlyOn);
 }
 
-export type PlusContextCategoryId =
-  | "files"
-  | "folder"
-  | "preview"
-  | "workspace"
-  | "pull-request"
-  | "environment"
-  | "skill";
-
-export interface PlusContextCategory {
-  readonly id: PlusContextCategoryId;
-  readonly enabled: boolean;
-  /** Why the category cannot run here; present only when disabled. */
-  readonly disabledReason?: "no-folder-picker" | "preview-panel" | "no-linked-environment";
-}
-
-// Seven categories over upstream entries; preview has no composer-side
-// attach API, so it is listed disabled rather than faked.
-export function buildPlusContextCategories(input: {
-  readonly canPickFolder: boolean;
-  readonly linkedEnvironmentCount: number;
-}): ReadonlyArray<PlusContextCategory> {
-  return [
-    { id: "files", enabled: true },
-    input.canPickFolder
-      ? { id: "folder", enabled: true }
-      : { id: "folder", enabled: false, disabledReason: "no-folder-picker" },
-    { id: "preview", enabled: false, disabledReason: "preview-panel" },
-    { id: "workspace", enabled: true },
-    { id: "pull-request", enabled: true },
-    input.linkedEnvironmentCount > 0
-      ? { id: "environment", enabled: true }
-      : { id: "environment", enabled: false, disabledReason: "no-linked-environment" },
-    { id: "skill", enabled: true },
-  ];
-}
-
-/** Trigger text inserted at the prompt end to open the upstream search menu. */
-export function plusContextTriggerText(id: PlusContextCategoryId): string | null {
-  switch (id) {
-    case "workspace":
-    case "environment":
-      return "@";
-    case "pull-request":
-      return "#";
-    case "skill":
-      return "$";
-    default:
-      return null;
+export function hasComposerToken(prompt: string, token: string): boolean {
+  for (let i = prompt.indexOf(token); i >= 0 && token; i = prompt.indexOf(token, i + 1)) {
+    const end = i + token.length;
+    if (
+      (i === 0 || /[\s([{,"']/.test(prompt.charAt(i - 1))) &&
+      (end === prompt.length || /[\s)\]},;:"']/.test(prompt.charAt(end)))
+    )
+      return true;
   }
+  return false;
 }
 
 export type PlusComposerLayout = "full" | "compact" | "overflow";

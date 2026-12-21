@@ -1,0 +1,131 @@
+html .chat-markdown table[data-smart-layout="true"] {
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.55;
+}
+
+.chat-markdown table[data-smart-layout="true"]:not(:has([data-markdown-math])) {
+  table-layout: fixed;
+}
+
+html .chat-markdown table[data-smart-layout="true"] :is(th, td) {
+  padding: 0.5rem 0.75rem;
+}
+
+html .chat-markdown table[data-smart-layout="true"] :is(th, td):first-child {
+  padding-inline-start: 0.75rem;
+}
+
+html .chat-markdown table[data-smart-layout="true"] :is(th, td):last-child {
+  padding-inline-end: 0.75rem;
+}
+
+html .chat-markdown table[data-smart-layout="true"] thead th {
+  background: color-mix(in srgb, var(--contrast-foreground) 4%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 70%, transparent);
+}
+
+.chat-markdown table[data-smart-layout="true"] thead th:first-child {
+  border-start-start-radius: 0.375rem;
+}
+
+.chat-markdown table[data-smart-layout="true"] thead th:last-child {
+  border-start-end-radius: 0.375rem;
+}
+
+html .chat-markdown table[data-smart-layout="true"] tbody td {
+  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 55%, transparent);
+}
+
+html .chat-markdown table[data-smart-layout="true"] tbody tr:hover td {
+  background: color-mix(in srgb, var(--contrast-foreground) 2.5%, transparent);
+}
+
+.chat-markdown table[data-smart-layout="true"] :is(th, td) {
+  max-width: none;
+}
+
+/* Prevent long snake_case or path tokens in cells from shoving adjacent CJK prose. */
+.chat-markdown table[data-smart-layout="true"] :is(th, td) :not(pre) > code {
+  overflow-wrap: anywhere;
+  font-size: 0.82em;
+  padding: 0.08em 0.3em;
+}
+
+/* Pin the first column on wide horizontally scrolling tables so row labels stay visible. */
+.chat-markdown.user-message-markdown table[data-smart-layout="true"] {
+  --table-sticky-bg: var(--message-surface);
+}
+
+.chat-markdown table[data-sticky-first-col="true"] :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--table-sticky-bg, var(--background));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--contrast-border) 50%, transparent);
+}
+
+.chat-markdown table[data-sticky-first-col="true"] thead th:first-child {
+  z-index: 2;
+  background: color-mix(
+    in srgb,
+    var(--contrast-foreground) 4%,
+    var(--table-sticky-bg, var(--background))
+  );
+}
+
+.chat-markdown table[data-sticky-first-col="true"] tbody tr:hover td:first-child {
+  background: color-mix(
+    in srgb,
+    var(--contrast-foreground) 2.5%,
+    var(--table-sticky-bg, var(--background))
+  );
+}
+
+/* Expanded dialog keeps the header visible during vertical scroll. */
+.chat-markdown table[data-expanded-table="true"] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--contrast-foreground) 4%, var(--popover));
+}
+
+/* Standalone PNG export: disable sticky overlays and give cells clean publication spacing. */
+.chat-markdown
+  [data-table-export="true"]
+  table[data-sticky-first-col="true"]
+  :is(th, td):first-child {
+  position: static;
+  box-shadow: none;
+  background: transparent;
+}
+
+html .chat-markdown [data-table-export="true"] table :is(th, td),
+html
+  .chat-markdown
+  [data-table-export="true"]
+  table[data-smart-layout="true"]
+  :is(th, td):is(:first-child, :last-child) {
+  padding: 0.6rem 0.85rem;
+}
+
+html .chat-markdown [data-table-export="true"] table thead th,
+html
+  .chat-markdown
+  [data-table-export="true"]
+  table[data-sticky-first-col="true"]
+  thead
+  th:first-child {
+  background: color-mix(in srgb, var(--contrast-foreground) 5%, transparent);
+}
+
+html .chat-markdown [data-table-export="true"] table tbody tr:nth-child(even) td,
+html
+  .chat-markdown
+  [data-table-export="true"]
+  table[data-sticky-first-col="true"]
+  tbody
+  tr:nth-child(even)
+  td:first-child {
+  background: color-mix(in srgb, var(--contrast-foreground) 2%, transparent);
+}

@@ -1,9 +1,14 @@
+import {
+  detectPlusTrigger,
+  withCjkTriggerLeadingSpace,
+} from "@t3tools/shared/plus/cjkComposerTrigger";
+import { normalizeCjkMarkdownEdit } from "@t3tools/shared/plus/cjkMarkdownEdit";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
   applyProviderOrder,
   buildEffortSliderSteps,
-  buildPlusContextCategories,
+  hasComposerToken,
   buildSpeedTiers,
   classifySpeedTier,
   effortSliderIndex,
@@ -11,7 +16,6 @@ import {
   isHighPermission,
   moveProviderOrder,
   permissionTone,
-  plusContextTriggerText,
   requiresPermissionConfirmation,
   resolveDefaultEffortIndex,
   resolveDefaultSpeedTier,
@@ -163,28 +167,10 @@ describe("plus composer speed tiers", () => {
 });
 
 describe("plus composer context menu", () => {
-  it("lists seven categories and marks missing upstream entries disabled", () => {
-    const categories = buildPlusContextCategories({
-      canPickFolder: false,
-      linkedEnvironmentCount: 0,
-    });
-    expect(categories).toHaveLength(7);
-    expect(categories.find((category) => category.id === "preview")).toMatchObject({
-      enabled: false,
-      disabledReason: "preview-panel",
-    });
-    expect(categories.find((category) => category.id === "folder")?.enabled).toBe(false);
-    expect(categories.find((category) => category.id === "environment")?.enabled).toBe(false);
-    const ready = buildPlusContextCategories({ canPickFolder: true, linkedEnvironmentCount: 2 });
-    expect(ready.filter((category) => category.enabled)).toHaveLength(6);
-  });
-
-  it("search categories insert the upstream trigger text", () => {
-    expect(plusContextTriggerText("workspace")).toBe("@");
-    expect(plusContextTriggerText("environment")).toBe("@");
-    expect(plusContextTriggerText("pull-request")).toBe("#");
-    expect(plusContextTriggerText("skill")).toBe("$");
-    expect(plusContextTriggerText("files")).toBeNull();
+  it("distinguishes attached tokens from partial names and email addresses", () => {
+    expect(hasComposerToken("(@src/file.ts), $review", "@src/file.ts")).toBe(true);
+    expect(hasComposerToken("$review-all", "$review")).toBe(false);
+    expect(hasComposerToken("user@example.com", "@example.com")).toBe(false);
   });
 });
 
@@ -213,5 +199,30 @@ describe("plus unified picker helpers", () => {
   it("resolves default speed tier from explicit default or standard", () => {
     const tiers = buildSpeedTiers({ fastModeValue: true })!;
     expect(resolveDefaultSpeedTier(tiers)?.id).toBe("standard");
+  });
+});
+
+describe("Plus CJK mentions", () => {
+  it("normalizes typed full-width Markdown but preserves paste and code", () => {
+    expect(normalizeCjkMarkdownEdit("＃", "＃　")).toBe("# ");
+    expect(normalizeCjkMarkdownEdit("", "＃ 标题")).toBe("＃ 标题");
+    expect(normalizeCjkMarkdownEdit("｀｀｀ts", "｀｀｀ts\n")).toBe("```ts\n");
+    expect(normalizeCjkMarkdownEdit("```\n＃", "```\n＃ ")).toBe("```\n＃ ");
+  });
+  it("replaces only the last mention and separates the file chip from the preceding character", () => {
+    const text = "请看@src和＠docs";
+    const trigger = detectPlusTrigger(text, text.length);
+    expect(trigger).toEqual({
+      kind: "path",
+      query: "docs",
+      rangeStart: text.indexOf("＠"),
+      rangeEnd: text.length,
+    });
+    expect(withCjkTriggerLeadingSpace(text, text.indexOf("＠"), "[file](docs) ")).toBe(
+      " [file](docs) ",
+    );
+    for (const value of ["name@example.com", "查看@src/main.ts:12-14", "查看＠src/main.ts:12"]) {
+      expect(detectPlusTrigger(value, value.length)).toBeNull();
+    }
   });
 });

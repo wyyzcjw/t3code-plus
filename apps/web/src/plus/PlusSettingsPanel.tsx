@@ -1,5 +1,11 @@
-import { useGT, useMessages } from "gt-react";
-import { useSyncExternalStore } from "react";
+import {
+  ANTIGRAVITY_PROBE_INTERVAL_KEY,
+  ANTIGRAVITY_PROBE_INTERVAL_OPTIONS,
+  resolveAntigravityProbeIntervalMinutes,
+  type AntigravityProbeIntervalMinutes,
+} from "@t3tools/shared/plus/cyberPolicyRecovery";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { Fragment, useSyncExternalStore } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
@@ -27,7 +33,7 @@ import {
 } from "./registry";
 
 /**
- * Tcode-Plus settings section, rendered from the switch registry.
+ * TPlus Code settings section, rendered from the switch registry.
  * Off means upstream behavior; the Vanilla preset is the one-click rollback.
  */
 const NARROW_QUERY = "(max-width: 899px)";
@@ -55,7 +61,7 @@ export function PlusSettingsPanel() {
   const record = settings.plus;
   const currentPreset = matchingPreset(record);
 
-  const writeValues = (values: Readonly<Record<string, boolean | string>>) => {
+  const writeValues = (values: Readonly<Record<string, boolean | string | number>>) => {
     updateSettings({ plus: mergePlusValues(record, values) });
   };
 
@@ -63,8 +69,8 @@ export function PlusSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection
         id="plus-presets"
-        title={gt`Tcode-Plus`}
-        description={gt`Private enhancements (E1-E10 + S3 + S5). Each feature has its own switch; off means upstream behavior.`}
+        title={gt`TPlus Code`}
+        description={gt`Turn off any enhancement to restore the original behavior.`}
       >
         <SettingsRow
           title={gt`Preset`}
@@ -98,7 +104,12 @@ export function PlusSettingsPanel() {
               entry.pack === pack.id &&
               !(narrowWindow && entry.id === "plus.workspace.floatingPanels"),
           ).map((entry) => (
-            <PlusSwitchRow key={entry.id} entry={entry} record={record} onWrite={writeValues} />
+            <Fragment key={entry.id}>
+              <PlusSwitchRow entry={entry} record={record} onWrite={writeValues} />
+              {entry.id === "plus.agent.recoveryAndSafety" ? (
+                <AntigravityProbeIntervalRow record={record} onWrite={writeValues} />
+              ) : null}
+            </Fragment>
           ))}
           {pack.id === "privacy" ? <PrivacyLayerRows record={record} /> : null}
         </SettingsSection>
@@ -109,7 +120,16 @@ export function PlusSettingsPanel() {
           title={gt`Restore Plus defaults`}
           description={gt`Back to the Full preset defaults. Restart-required items (telemetry) apply after restart.`}
           control={
-            <Button size="sm" variant="outline" onClick={() => writeValues(presetValues("full"))}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                writeValues({
+                  ...presetValues("full"),
+                  [ANTIGRAVITY_PROBE_INTERVAL_KEY]: 60,
+                })
+              }
+            >
               {gt`Restore defaults`}
             </Button>
           }
@@ -151,7 +171,7 @@ function PlusSwitchRow({
   return (
     <SettingsRow
       serverScoped
-      className={entry.parentId ? "ps-8" : undefined}
+      className={entry.parentId ? "ps-8 sm:ps-8" : undefined}
       title={
         <span className="inline-flex flex-wrap items-center gap-2">
           <span>{m(entry.label)}</span>
@@ -195,6 +215,69 @@ function PlusSwitchRow({
   );
 }
 
+const PROBE_INTERVAL_LABELS: Readonly<Record<AntigravityProbeIntervalMinutes, string | Msg>> = {
+  15: msg("15m"),
+  30: msg("30m"),
+  60: msg("1h"),
+  120: msg("2h"),
+  240: msg("4h"),
+  360: msg("6h"),
+  720: msg("12h"),
+  1440: msg("24h"),
+};
+
+function AntigravityProbeIntervalRow({
+  record,
+  onWrite,
+}: {
+  readonly record: Readonly<Record<string, unknown>> | undefined;
+  readonly onWrite: (values: Readonly<Record<string, boolean | string | number>>) => void;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const parentOff = !isPlusEnabled(record, "plus.agent.recoveryAndSafety");
+  const selected = resolveAntigravityProbeIntervalMinutes(record);
+  const description = parentOff
+    ? `${gt`Minimum interval between automatic Antigravity quota checks to reduce rate-limit risk.`} ${gt`The parent switch is off.`}`
+    : gt`Minimum interval between automatic Antigravity quota checks to reduce rate-limit risk.`;
+
+  return (
+    <SettingsRow
+      serverScoped
+      className="ps-8 sm:ps-8"
+      title={
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <span>{gt`Antigravity quota polling interval`}</span>
+          <span className="rounded-full border border-border px-1.5 py-px text-2xs leading-4 text-muted-foreground">
+            T19
+          </span>
+        </span>
+      }
+      description={description}
+      control={
+        <div
+          className="flex flex-wrap justify-end gap-1"
+          role="group"
+          aria-label={gt`Antigravity quota polling interval`}
+        >
+          {ANTIGRAVITY_PROBE_INTERVAL_OPTIONS.map((minutes) => (
+            <Button
+              key={minutes}
+              size="xs"
+              variant={selected === minutes ? "default" : "outline"}
+              aria-pressed={selected === minutes}
+              disabled={parentOff}
+              onClick={() => onWrite({ [ANTIGRAVITY_PROBE_INTERVAL_KEY]: minutes })}
+            >
+              {m(PROBE_INTERVAL_LABELS[minutes])}
+            </Button>
+          ))}
+        </div>
+      }
+    />
+  );
+}
+
 function PrivacyLayerRows({
   record,
 }: {
@@ -209,7 +292,7 @@ function PrivacyLayerRows({
         <SettingsRow
           key={layer.id}
           serverScoped
-          className="ps-8"
+          className="ps-8 sm:ps-8"
           title={m(layer.label)}
           description={m(layer.description)}
           control={

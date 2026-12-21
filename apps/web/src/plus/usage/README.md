@@ -1,4 +1,4 @@
-# Plus usage data layer (E5 + S3)
+# Plus usage data layer (E5)
 
 One web-side aggregation layer over existing upstream data. No new server
 collection: cost/tokens come from `useUsage` (usage summary merge), quota
@@ -36,7 +36,7 @@ const usage = usePlusUsage({
   samples, or `unavailable`; `disabled` when `plus.usage.tokPerSecond` off.
 - `freshness`: `readAt`, `limitsCheckedAt`, `ageMs`, `isStale` (default
   10 min), `isPending`, `isPartial`, `isRefreshing`.
-- `merged`: upstream `MergedUsage` escape hatch for workbench detail.
+- `merged`: upstream `MergedUsage` escape hatch for detailed usage views.
 - `refresh()`: re-read summaries; no-op while disabled.
 
 Pure helpers (`aggregate.ts`) are exported for reuse and unit-tested in
