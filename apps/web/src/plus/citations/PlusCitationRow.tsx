@@ -76,12 +76,12 @@ export function PlusCitationRow({
       data-assistant-citation-chip="true"
       data-plus-citation-row="true"
       data-markdown-copy={serializeAssistantCitation(citation)}
-      className="inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 gap-y-0.5 py-0.5 align-baseline text-sm leading-snug"
+      className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 py-0.5 align-baseline text-sm leading-snug"
     >
-      <span className="inline-flex min-w-0 max-w-full items-baseline gap-1 text-primary/90">
+      <span className="inline-flex min-w-0 max-w-full items-baseline gap-1 text-info-foreground">
         <span
           aria-hidden="true"
-          className="shrink-0 font-mono text-xs font-semibold text-primary select-none"
+          className="shrink-0 font-mono text-xs font-semibold text-info-foreground select-none"
         >
           {formatCircledOrdinal(ordinal)}
         </span>

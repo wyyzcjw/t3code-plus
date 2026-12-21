@@ -846,6 +846,7 @@ export function EnvironmentProviderSettings({
     : -1;
   const moveSelectedProvider = (direction: "up" | "down") => {
     if (!selectedRow || !providerOrderEnabled || readOnly) return;
+    setSelectedInstanceId(selectedRow.instanceId);
     const nextOrder = moveProviderInstanceOrder(
       orderedRows.map((row) => row.instanceId),
       storedProviderOrder,
