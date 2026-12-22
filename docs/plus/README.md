@@ -1,6 +1,6 @@
 # TPlus Code · 特性注册表
 
-日期：2026-12-22（开发目标 `v0.1.17-plus.8`，未发布）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
+日期：2026-12-23（当前发布 `v0.1.17-plus.8`）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
 范围经用户确认：**E 组（E1–E10）+ T 组（T1–T32，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 > **自动化接手导航**：项目级 Agent 技能位于 [.agents/skills/](../../.agents/skills/)：

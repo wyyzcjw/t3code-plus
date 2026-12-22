@@ -5,7 +5,7 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
-## Unreleased
+## v0.1.17-plus.8 — 2026-12-23
 
 - **Model picker on web and desktop (E4)**. The T4 Code picker replaces the previous two-view panel. Search models, switch providers, open favorites and adjust reasoning without leaving the panel. The picker remembers the last tab separately for each environment. Turn off **T4 model picker and reasoning slider** in **Settings → TPlus Code** to restore the original picker. Existing switch preferences carry over.
 
