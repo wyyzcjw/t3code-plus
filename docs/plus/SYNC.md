@@ -74,8 +74,10 @@
    （并复核 `apps/web/src/components/chat/ComposerPrimaryActions.tsx` 保持默认
    发送按钮，不带回上游 `StageBackdropButtonArt` 星空/蓝图底图，仅保留侧栏顶部
    `SidebarStageBackdrop`）。
-3. 商标复核：上游新版是否引入新的名称/字标/图标/文案进入用户可见面，
-   逐项替换为 TPlus Code 品牌；i18n 译文勿被 `i18n:generate` 刷回 "T3 Code"。
+3. 商标与运行隔离复核：上游新版是否引入新的名称/字标/图标/文案进入用户可见面，
+   逐项替换为 TPlus Code 品牌；i18n 译文勿被 `i18n:generate` 刷回 "T3 Code"；
+   核对 `apps/desktop/src/app/DesktopStatePaths.ts` 保持默认 `.tplus`、
+   `apps/desktop/src/app/DesktopUserData.ts` 保持 `tplus-code-v2` / `tplus-code-dev`（已纳入 `plus:check-locks` 守卫）。
 4. `NOTICE` 更新：上游/衍生项目版权行有无变化，新增第三方资产许可。
 5. `ci.yml` 触发块保留手动触发；`plus-ci.yml` 全绿（check/test/三端 build）。
 6. 开关冒烟：Vanilla 与上游一致、Full 各特性逐项开关无残留；

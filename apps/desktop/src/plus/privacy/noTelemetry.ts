@@ -32,7 +32,7 @@ export function parseNoTelemetryJson(raw: string): boolean {
 
 /**
  * 与 DesktopEnvironment.serverSettingsPath 同推导，但不依赖 layer：
- * baseDir = T3CODE_HOME 或 ~/.t3；stateDir 在 dev 且未显式 T3CODE_HOME 时
+ * baseDir = T3CODE_HOME 或 ~/.tplus；stateDir 在 dev 且未显式 T3CODE_HOME 时
  * 为 dev/，否则 userdata/（见 DesktopStatePaths）。
  */
 export function resolveServerSettingsPath(env: NodeJS.ProcessEnv, homeDirectory: string): string {

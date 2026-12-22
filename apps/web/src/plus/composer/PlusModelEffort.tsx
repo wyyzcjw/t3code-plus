@@ -89,14 +89,7 @@ function resolvePowerVisuals(input: {
   const safeCount = Math.max(input.count, 1);
   const ratio =
     safeCount <= 1 ? 1 : Math.max(0, Math.min(1, input.selectedIndex / (safeCount - 1)));
-  const percent =
-    safeCount <= 1
-      ? 100
-      : input.selectedIndex <= 0
-        ? LOW_LEVEL_IDS.has(normalizedId) && (normalizedId === "none" || normalizedId === "off")
-          ? 12
-          : 24
-        : Math.round(24 + ratio * 76);
+  const percent = ratio * 100;
 
   if (
     PRISM_LEVEL_IDS.has(normalizedId) ||
@@ -207,6 +200,9 @@ type SliderChoice = {
   readonly description?: string | undefined;
 };
 
+// Thumb center sits 12px inside the fill's end (3px padding + 9px radius); stop dots share this inset.
+const THUMB_CENTER_INSET_PX = 12;
+
 function ReasoningPowerSlider(props: {
   ariaLabel: string;
   choices: ReadonlyArray<SliderChoice>;
@@ -227,13 +223,15 @@ function ReasoningPowerSlider(props: {
     selectedIndex,
     count: props.choices.length,
   });
-  const labelFitsInside = visuals.percent >= 28;
+  const labelFitsInside = visuals.percent >= 25;
 
   const pickAtClientX = (clientX: number) => {
     if (props.disabled || props.choices.length === 0) return;
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const inset = THUMB_CENTER_INSET_PX;
+    const usable = Math.max(1, rect.width - inset * 2);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - inset) / usable));
     const nextIndex =
       props.choices.length <= 1 ? 0 : Math.round(ratio * (props.choices.length - 1));
     const target = props.choices[nextIndex];
@@ -276,7 +274,7 @@ function ReasoningPowerSlider(props: {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-1 flex items-center justify-between px-3.5"
+        className="pointer-events-none absolute inset-0 z-1 flex items-center justify-between px-2.5"
       >
         {props.choices.map((choice) => (
           <span key={choice.id} className="size-1 rounded-full bg-foreground/20" />
@@ -286,7 +284,9 @@ function ReasoningPowerSlider(props: {
       <div
         className={cn(styles["model-picker-power-fill"], "pointer-events-none")}
         data-power-tier={visuals.tier}
-        style={{ width: `${visuals.percent}%` }}
+        style={{
+          width: `calc(${THUMB_CENTER_INSET_PX * 2}px + (100% - ${THUMB_CENTER_INSET_PX * 2}px) * ${visuals.percent / 100})`,
+        }}
       >
         <PowerSliderStarfield density={visuals.density} />
         {labelFitsInside && activeChoice ? (

@@ -17,11 +17,11 @@ it("defaults on unless explicitly disabled", () => {
 it("derives the server settings path like DesktopEnvironment", () => {
   assert.strictEqual(
     resolveServerSettingsPath({}, "/home/user"),
-    "/home/user/.t3/userdata/settings.json",
+    "/home/user/.tplus/userdata/settings.json",
   );
   assert.strictEqual(
     resolveServerSettingsPath({ VITE_DEV_SERVER_URL: "http://localhost:5173" }, "/home/user"),
-    "/home/user/.t3/dev/settings.json",
+    "/home/user/.tplus/dev/settings.json",
   );
   assert.strictEqual(
     resolveServerSettingsPath(

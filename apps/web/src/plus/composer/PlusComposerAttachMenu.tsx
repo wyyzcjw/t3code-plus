@@ -497,7 +497,7 @@ function AttachList({
   return (
     <div
       data-plus-attach-panel=""
-      className="flex max-h-[min(440px,62dvh,var(--available-height))] w-[min(460px,calc(100vw-32px))] flex-col text-foreground"
+      className="flex max-h-[min(440px,62dvh)] w-[min(460px,calc(100vw-32px))] flex-col text-foreground"
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Escape") {

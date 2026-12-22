@@ -92,7 +92,7 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 - `apps/web/src/localApi.ts` 必须保持模块加载期零运行时依赖（禁止顶层静态导入会拉起 `state/server.ts` / `connection/catalog.ts` 的 Plus 模块），否则局部 mock `@t3tools/client-runtime/state/runtime` 的浏览器测试（如 `useRightPanelSurfaceClose.browser.test.tsx`）会在 import 阶段因 `createAtomCommandScheduler is not a function` 失败；需要读取 Plus 开关时在异步函数内使用 `await import(...)` 懒加载。
 - 跨端共享代码（`packages/shared/`、`packages/client-runtime/`、`apps/mobile*`）禁止使用 Hermes 不支持的 ES2023 数组 API（如 `.toSorted()`，受 `t3code/no-hermes-unsupported-apis` 约束），改用 `[...arr].sort(...)`。
 - 本仓静态检查必须走 `vp run check <paths>`（不可用裸 `vp check` 或 `vp lint`，它们不加载 `effecttsgo` 插件）；单测统一从 `"vite-plus/test"` 导入，禁止从 `"vitest"` 导入。
-- 本机实机联调 `vp run dev` 时必须显式覆盖 `T3CODE_HOME="$PWD/.t3/<isolated-dir>"`，因为父终端环境可能已继承宿主真实运行的 `T3CODE_HOME`；严禁读写 `~/.t3/userdata`。
+- 本机实机联调 `vp run dev` 时必须显式覆盖 `T3CODE_HOME="$PWD/.t3/<isolated-dir>"`，因为父终端环境可能已继承宿主真实运行的 `T3CODE_HOME`；严禁读写 `~/.t3/userdata`。桌面端未显式设置 `T3CODE_HOME` 时默认使用 `~/.tplus`（`~/.tplus/userdata`）与 Electron `userData` `tplus-code-v2` / `tplus-code-dev`，以与上游 `T3 Code` / `T4 Code` 彻底隔离并避免高版本迁移号冲突。
 - 流式速率（E5 `PlusComposerContextRing`）必须在自身组件内用
   `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))` 隔离订阅并做节流，
   严禁把 `ChatView` 主视图从 `quietThreadAtom` 改成 `threadAtom`（否则流式期间触发整页高频重渲染）。

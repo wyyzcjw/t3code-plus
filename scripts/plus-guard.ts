@@ -160,6 +160,8 @@ const wiring: Record<string, readonly string[]> = {
     "plus.workspace.safeThreadCleanup",
     "plus.workspace.workingThreadsTop",
   ],
+  "apps/desktop/src/app/DesktopStatePaths.ts": ['".tplus"'],
+  "apps/desktop/src/app/DesktopUserData.ts": ['"tplus-code-v2"', '"tplus-code-dev"'],
   "apps/mobile/src/features/home/HomeScreen.tsx": ["plus.workspace.workingThreadsTop"],
   "apps/mobile/src/plus/thread-list/useOrganization.ts": ["plus.mobile.threadGrouping"],
   "apps/web/src/plus/registry.ts": [

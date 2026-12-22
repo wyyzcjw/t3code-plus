@@ -191,7 +191,10 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
 - 同步上游后逐项复核用户可见面品牌；i18n 译文勿被 generate 刷回
   "T3 Code"；`apps/marketing` 未审查，禁止部署为官网。
 - E1 主题显示名 Plus App（id `chatgpt-app` 仅兼容保留）；
-  移动端 bundle id `com.wyyzcjw.tpluscode`、scheme `tpluscode`。
+  移动端 bundle id `com.wyyzcjw.tpluscode`、scheme `tpluscode`；
+  桌面端未设 `T3CODE_HOME` 时默认数据根目录为 `~/.tplus`（`DesktopStatePaths.ts`），
+  Electron `userData` 为 `tplus-code-v2` / `tplus-code-dev`（`DesktopUserData.ts`），
+  与上游 `T3 Code` / `T4 Code` 的 `~/.t3` 与单实例锁隔离。
 
 ### 开关纪律与还原标准
 
