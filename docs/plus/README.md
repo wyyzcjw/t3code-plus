@@ -1,7 +1,7 @@
 # TPlus Code · 特性注册表
 
-日期：2026-12-20（状态更新 2026-12-21，v0.1.17-plus.5）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly）
-范围经用户确认：**E 组（E1–E10）+ T 组首批（T1/T2/T6/T13）、第二批（T3/T4/T5/T9）、第三批（T7/T8/T10/T11/T12/T14）及第四批（T15/T16/T17/T18/T19/T20）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
+日期：2026-12-22（状态更新 v0.1.17-plus.7+）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
+范围经用户确认：**E 组（E1–E10）+ T 组六批（T1–T28，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 ## 定位
 
@@ -25,11 +25,11 @@
 | E3   | 系统托盘后台                                        | apps/desktop                      | M    | 低–中                    | 已移植                                               |
 | E4   | Composer 增强（+菜单/左下权限/合一模型滑块/速度档） | web Composer、composerDraftStore  | L    | 高                       | 已实现，见[附加面板验收标准](PRODUCT.md#e4-附加面板) |
 | E5   | 底栏额度双环/上下文与流式 tok-s/负载三环            | web + server/usage                | L    | 高                       | 已 1:1 还原（v0.1.17-plus.5 标杆）                   |
-| E6   | 时间线折叠去重+整轮改动卡                           | web 时间线、session-logic         | M–L  | 高                       | 已移植（待后续 1:1 复核）                            |
-| E7   | 行内 Diff                                           | web diff 组件                     | M    | 中–高                    | 已移植（待后续 1:1 复核）                            |
-| E8   | 文件侧栏三段视图                                    | web 右侧面板、rightPanelStore     | M–L  | 中–高                    | 已移植（待后续 1:1 复核）                            |
-| E9   | 工作区启动台与多浮窗                                | web 标签/面板系统                 | L    | 高                       | 已移植（浮窗默认关 Beta，待复核）                    |
-| E10  | 侧栏常驻搜索+新建吸底布局                           | web Sidebar/新建页                | M    | 中–高                    | 已移植（待后续 1:1 复核）                            |
+| E6   | 时间线折叠去重+整轮改动卡                           | web 时间线、session-logic         | M–L  | 高                       | 已确认（2026-12-22 实机复核）                        |
+| E7   | 行内 Diff                                           | web diff 组件                     | M    | 中–高                    | 已确认（2026-12-22 实机复核）                        |
+| E8   | 文件侧栏三段视图                                    | web 右侧面板、rightPanelStore     | M–L  | 中–高                    | 已确认（2026-12-22 实机复核）                        |
+| E9   | 工作区启动台与多浮窗                                | web 标签/面板系统                 | L    | 高                       | 已确认（浮窗默认关 Beta，2026-12-22 复核）           |
+| E10  | 侧栏常驻搜索+新建吸底布局                           | web Sidebar/新建页                | M    | 中–高                    | 已确认（2026-12-22 实机复核）                        |
 
 ### S 组 · zds-xiaoxin/stardust（已从长期规划移除）
 

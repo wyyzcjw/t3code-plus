@@ -1,6 +1,6 @@
 # TPlus Code · 分支策略与上游同步
 
-日期：2026-12-20｜基线：pingdotgg/t3code `v0.1.17`（stable）
+日期：2026-12-22｜基线：pingdotgg/t3code `v0.1.17`（stable，机器可读基线见 [baselines.json](baselines.json)）
 
 ## 分支策略
 
@@ -15,13 +15,14 @@
 - 只跟 stable，不跟 nightly：上游 nightly 一天多发、单发百余 changes，同步成本不可控。
 - 每特性一分支一 PR；PR 内禁止顺手改无关上游文件。
 
-## T6 同步保护
+## T6 同步保护与双仓巡检
 
-合并前执行 `vp run plus:sync-preflight origin/upstream-v0.1.17 v0.1.18`，按实际版本替换两个本地可解析的 stable 引用。
-命令列出上游改动与 fork 改动或受保护接线重叠的路径，不执行合并。
-合并后运行 `vp run plus:check-locks` 与 `vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性校验），两项也由 Plus CI 执行；macOS 本机额外运行 `vp run icons:check`。
-标准同步与双增强仓库（`t3code-enhancer` / `t4code`）巡检流程已沉淀为项目 Skill：[.agents/skills/sync-upstream/SKILL.md](../../.agents/skills/sync-upstream/SKILL.md)。
-这些检查只验证关键接线标记、字标与图标一致性，仍需按下方流程检查 Full、Vanilla 和单开关回退。
+- **基线单一事实源**：[baselines.json](baselines.json) 集中记录上游 stable tag、E 组（`t3code-enhancer`）版本/SHA、T 组（`t4code`）SHA，以及已拒绝模式与延后项。
+- **双仓独立巡检**：随时可运行 `vp run plus:audit-sources`（无需等上游发新版），只读拉取 `t3code`、`t3code-enhancer` 与 `t4code` 自基线以来的增量并过滤已忽略提交；GitHub Actions 定时巡检工作流 [.github/workflows/plus-upstream-watch.yml](../../.github/workflows/plus-upstream-watch.yml) 每日只读巡检并在有变化时更新追踪 Issue（绝不自动合入代码）。
+- **上游同步预检**：合并前执行 `vp run plus:sync-preflight origin/upstream-v0.1.17 v0.1.18`，按实际版本替换两个本地可解析的 stable 引用。命令自动将重叠路径分为 **红区（核心接线）/ 黄区（品牌、图标、CI、i18n）/ 绿区（无重叠）** 三桶输出，不执行合并。
+- **守卫与译文校验**：合并后运行 `vp run plus:check-locks`、`vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性、`.github/workflows/ci.yml` 手动触发保护、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` / `CFBundleLocalizations` 校验与 `baselines.json` 合法性）及 `vp run plus:i18n-sync -- --check`；macOS 本机额外运行 `vp run icons:check`。
+- 标准同步与双增强仓库（`t3code-enhancer` / `t4code`）巡检流程已沉淀为项目 Skill：[.agents/skills/sync-upstream/SKILL.md](../../.agents/skills/sync-upstream/SKILL.md)。
+- 这些检查只验证关键接线标记、配置与品牌一致性，仍需按下方流程检查 Full、Vanilla 和单开关回退。
 
 ## 上游同步流程
 
@@ -117,3 +118,17 @@
 - T18 复核多图堆叠滑动与网格展开、代码块/表格/引用块/公式长按首项「引用」与 `collectMobileAssistantTextSelectors` 选择器匹配、输入栏听写与附件分项精简（不替换上游 `react-native-enriched-markdown` tarball）。
 - T19 复核 `cyberPolicy` 恢复横幅（携带子代理摘要跨模型继续、仅回退对话轮次不改工作区文件）及 Antigravity 探测间隔档位（15m–24h）。
 - T20 复核 `plus.thread.inspectCleanup` 仅在用户主动删除 Worktree 会话时触发预检确认、移动端「待决策」筛选胶囊及 `plus.agent.hideSenderNote` 默认关闭不污染常规提示词。
+
+### T 组第五批复核（T21–T25）
+
+- T21 复核助手引用在输入框中独占新行、展示圆圈序号 `①②③` 与行内评论正文，取消引用时完整还原换行与空格，切回 Vanilla 退回原生内联 Chip。
+- T22 复核用量页互斥多选筛选、2+ 环境时展示按环境占比条与 `Environment` 分栏，以及三端隐藏冗长的 `duplicateSources` 提示。
+- T23 复核 Antigravity 复用 `~/.gemini/config/mcp_config.json`（空占位自动替换），同时标题/建议辅助进程使用空 MCP 隔离 profile 且不阻断 `textGeneration` 支持检测。
+- T24 复核设置 → Providers 中的实例排序同步至 Web/E4 与双移动端模型选择器，关闭开关后恢复上游顺序。
+- T25 复核多 Remote 仓库（自定义 remote 名）在 handoff / delegation 中正确匹配，且 `plus.workspace.hideHostedPromptLinks` 隐藏指向 `app.t3.codes` 的提示词链接按钮。
+
+### T 组第六批复核（T26–T28）
+
+- T26 复核助手图片右上角编号角标与右键/长按「引用图片」接入 T21 独立行及行内评论弹窗，点击回跳定位对应图片且不误报“引用文本已变更”，Web/Mobile/Nitro 统一展示图片引用卡且不破坏上游 `AssistantCitation` 契约。
+- T27 复核双移动端（`apps/mobile`、`apps/mobile-nitro`）在 2+ 环境时展示按环境占比条与 `按环境` 分栏；桌面端统一走毛玻璃 DOM 右键菜单、侧栏会话右键带齐 11 项图标，并支持无需开启 Labs 直接弹出独立窗口。
+- T28 复核设置 → Providers 下的跨提供方「收藏模型」拖拽/上下排序与一键重置，同步至 Web 上游选择器、E4 面板与双移动端模型选择器，切回 Vanilla 后卡片隐藏且恢复上游排序。

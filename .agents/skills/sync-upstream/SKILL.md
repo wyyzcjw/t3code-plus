@@ -21,45 +21,37 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
 
 ## Phase 0 · 前置探测与冲突面分桶（只读）
 
-1. 确认当前工作区干净，读取记录中的当前基线：
-   - 上游基线 tag：见 `docs/plus/SYNC.md` 顶部（如 `v0.1.17` / 锚点 `upstream-v0.1.17`）
-   - E 组基线：见 `docs/plus/README.md`（`Barometer-2002/t3code-enhancer` 当前版本与适配上游版本）
-   - T 组基线：见 `docs/plus/PRODUCT.md`（`imetn/t4code` 当前记录的 commit SHA）
+1. 确认当前工作区干净，读取统一基线文件 [docs/plus/baselines.json](../../../docs/plus/baselines.json)（单一事实源，记录上游 stable tag、E 组版本/SHA、T 组 SHA 及 `rejectedPatterns`/`deferredItems`）。
 2. 拉取上游最新 tags（只读）：
    ```bash
    git fetch upstream --tags
    ```
    确认目标 stable tag `vX.Y.Z` 存在，并列出 `upstream-<old>..vX.Y.Z` 的 commit 数量与上游 release notes 摘要。
-3. 运行 T6 预检：
+3. 运行 T6 预检（自动按红区/黄区/绿区三桶分类输出）：
    ```bash
    vp run plus:sync-preflight origin/upstream-<old> <new-tag>
    ```
-4. 将重叠路径自动分三桶，便于后续高效处理：
    - **绿区（无重叠）**：直接采用上游。
-   - **黄区（机械重放区）**：`assets/codeplus/**`、`apps/web/public/**`、`apps/mobile-nitro/ios/ReactNitro/{AppIcon.icon,Assets.xcassets/T3Wordmark.imageset}`、`T3Wordmark.tsx`、`scripts/lib/brand-assets.ts`、`apps/*/src/i18n/translations/*.json`、`.github/workflows/ci.yml`、`NOTICE`。
+   - **黄区（机械重放区）**：`assets/codeplus/**`、`apps/web/public/**`、`apps/mobile-nitro/ios/ReactNitro/{AppIcon.icon,Assets.xcassets/T3Wordmark.imageset,Info.plist}`、`apps/mobile/app.config.ts`、`T3Wordmark.tsx`、`scripts/lib/brand-assets.ts`、`apps/*/src/i18n/translations/*.json`、`.github/workflows/ci.yml`、`NOTICE`。
    - **红区（核心接线区）**：`scripts/plus-guard.ts` 中 `wiring` 登记的上游核心文件（如 `ChatComposer.tsx`、`ChatView.tsx`、`Sidebar.tsx`、`SidebarChrome.tsx`、`ws.ts` 等）。
 
 ---
 
 ## Phase 1 · 双增强仓库巡检与人工点头门禁（必做）
 
-在开始改代码或合入增强前，使用只读命令（优先 `gh api`，不可用时用只读 git/web 查询；不要在当前仓库内克隆子目录）分别检查两个增强仓库自上次基线以来的变化：
+在开始改代码或合入增强前，直接运行自动化只读巡检脚本（无需手拼 `gh api`；也可脱离上游版本升级单独运行）：
 
-1. **检查 `Barometer-2002/t3code-enhancer`**
-   - 查询最新 Release/Tag 与默认分支最新提交（对比 `docs/plus/README.md` 中记录的版本，例如 `v0.2.7`）：
-     ```bash
-     gh release list -R Barometer-2002/t3code-enhancer --limit 5
-     gh api repos/Barometer-2002/t3code-enhancer/commits?per_page=15 --jq '.[] | "\(.sha[0:8]) \(.commit.author.date[0:10]) \(.commit.message | split("\n")[0])"'
-     ```
-   - 核查：是否已适配目标上游 stable（`vX.Y.Z`）？是否有 E1–E10 的新修复，或新增 E11+ 特性？
-2. **检查 `imetn/t4code`**
-   - 对比 `docs/plus/PRODUCT.md` 记录的基线 SHA（如 `529e8134`）到最新 `HEAD` 的提交：
-     ```bash
-     gh api repos/imetn/t4code/compare/<last-sha>...HEAD --jq '.commits[] | "\(.sha[0:8]) \(.commit.author.date[0:10]) \(.commit.message | split("\n")[0])"'
-     ```
-   - 核查：是否有 T 组既有项（T1–T14）的 bugfix，或全新特性？过滤掉已明确不学项（46 模块膨胀、无开关硬定制、品牌邻近命名、私有 Relay 默认）。
+```bash
+vp run plus:audit-sources
+```
 
-3. **向用户输出《上游同步与增强巡检表》并暂停等待点头**
+该脚本自动读取 `docs/plus/baselines.json` 并查询：
+
+1. `pingdotgg/t3code` 最新正式 stable tag（过滤 nightly/alpha/beta）；
+2. `Barometer-2002/t3code-enhancer` 自基线 Release/SHA 以来的新 Release 与提交（核查 E1–E10 兼容修复或 E11+ 新特性）；
+3. `imetn/t4code` 自基线 SHA（如 `5e035a42`）以来的新提交（核查 T1–T28 的 bugfix 或新特性，自动剔除 `ignoredCommits` 并对照 `rejectedPatterns` / `deferredItems` 过滤）。
+
+4. **向用户输出《上游同步与增强巡检表》并暂停等待点头**
    汇报内容必须精炼且可拍板：
    - 上游 `<old> → <new-tag>` 变更规模、红区重叠文件列表与主要架构变动；
    - `t3code-enhancer` 与 `t4code` 的新增提交摘要表格：
@@ -115,6 +107,7 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
    pnpm install --frozen-lockfile
    vp run plus:check-locks
    vp run plus:check-branding
+   vp run plus:i18n-sync -- --check
    ```
    - 在 macOS 本机额外验证 Apple Icon Composer 导出一致性：
      ```bash
@@ -126,9 +119,8 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
      ```
    - 如有桌面或客户端构建需求，按需验证 `pnpm build:desktop`。
 2. **更新同步与基线文档**：
-   - `docs/plus/SYNC.md`：更新上游基线 tag 与日期。
-   - `docs/plus/README.md`：更新 E 组基线版本（如有同步）与特性状态。
-   - `docs/plus/PRODUCT.md`：更新 T 组基线 SHA（如有同步）及新增开关表项。
+   - `docs/plus/baselines.json`：更新上游 `stableTag`/`anchorBranch` 及 E/T 组基线 SHA、忽略/延后清单（单一事实源）。
+   - `docs/plus/SYNC.md`、`docs/plus/README.md`、`docs/plus/PRODUCT.md`：同步基线日期与新增特性开关表项。
 3. **向用户汇报**：
    - 列出本次合并的上游版本、解决的冲突文件清单、已带入/已暂缓的增强项、全部门禁执行结果，以及仍需用户实机抽查的冒烟项（Vanilla vs Full 切换、E4 `+` 面板、E5 双环、E10 侧栏与新建页）。
    - 未经用户明确指令，不自动合入 `main`、不推送远端、不发 Release。

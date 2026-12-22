@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "releaseVersion": "v0.1.17-plus.7",
+  "upstream": {
+    "repo": "pingdotgg/t3code",
+    "stableTag": "v0.1.17",
+    "anchorBranch": "upstream-v0.1.17"
+  },
+  "sources": {
+    "enhancer": {
+      "repo": "Barometer-2002/t3code-enhancer",
+      "group": "E",
+      "features": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"],
+      "releaseTag": "v0.2.7",
+      "commitSha": "9a931a14f1e49a5d08927ad7566a8d9e663323c9",
+      "targetUpstream": "v0.1.17",
+      "ignoredCommits": []
+    },
+    "t4code": {
+      "repo": "imetn/t4code",
+      "group": "T",
+      "features": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28"
+      ],
+      "commitSha": "5e035a4256a2a6a5c5a879423f627a0fca5ef146",
+      "ignoredCommits": []
+    }
+  },
+  "excludedRepos": ["zds-xiaoxin/stardust"],
+  "rejectedPatterns": [
+    {
+      "id": "no-switch-hard-fork",
+      "reason": "Every user-facing Plus feature must be gated by a plus.* switch with zero Vanilla residue."
+    },
+    {
+      "id": "private-relay-default",
+      "reason": "Keep official T3 Connect public config; do not default to self-hosted private Relay."
+    },
+    {
+      "id": "trademark-adjacent-naming",
+      "reason": "Must use TPlus Code branding and never impersonate or drift back to T3 Code."
+    },
+    {
+      "id": "unbounded-module-bloat",
+      "reason": "Do not import large standalone products (board, todo, or proactive bot suites) without explicit scope approval."
+    }
+  ],
+  "deferredItems": [
+    {
+      "id": "ios-usage-widgets",
+      "source": "t4code",
+      "title": "iOS Home Screen usage widgets (Nowdex Widgets)",
+      "unblockCondition": "Requires paid Apple Developer Team signing with App Groups entitlement."
+    },
+    {
+      "id": "proactive-ci-handoff-kernel",
+      "source": "t4code",
+      "title": "Cross-thread proactive dispatch and zero-token CI watch kernel",
+      "unblockCondition": "Dedicated orchestration track with prompt evals and isolated SQLite state machine."
+    }
+  ]
+}
