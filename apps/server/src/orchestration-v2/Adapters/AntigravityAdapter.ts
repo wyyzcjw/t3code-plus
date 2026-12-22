@@ -110,6 +110,7 @@ export interface AntigravityAdapterOptions {
     Scope.Scope
   >;
   readonly withProcess: AntigravityAuth["withProcess"];
+  readonly samplePromptSuggestion?: AcpAdapterFlavor["samplePromptSuggestion"];
   readonly defaultModel: Effect.Effect<string | undefined>;
   readonly supportsNativeGoals?: Effect.Effect<boolean>;
   readonly onSessionStarted?: (
@@ -374,6 +375,9 @@ export function makeAntigravityAcpAdapterFlavor(
 
   return {
     driver: ANTIGRAVITY_PROVIDER,
+    ...(options.samplePromptSuggestion && {
+      samplePromptSuggestion: options.samplePromptSuggestion,
+    }),
     runtimeHarness: "Antigravity",
     capabilities: AntigravityProviderCapabilities,
     supportsNativeGoals: options.supportsNativeGoals ?? Effect.succeed(false),

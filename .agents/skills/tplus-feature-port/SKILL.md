@@ -13,6 +13,8 @@ description: Audit, design, implement, verify, and persist a new Plus enhancemen
 
 ## Step 1 · 合规边界与 1:1 源码调研
 
+先确认归属。外部移植沿用 E/T 编号，跨来源的 E4 只计一次。自有增强使用 `feature: "Plus"` 和独立开关 ID，跳过外仓调研，不分配 T 编号。T6 是开发与 CI 保护，无用户开关。
+
 1. **先查 [docs/plus/baselines.json](../../../docs/plus/baselines.json)**：
    - 确认来源不在 `excludedRepos`（严禁引入 `zds-xiaoxin/stardust` S 组及 A 组其他衍生仓库）。
    - 核对 `rejectedPatterns`（禁止无开关硬改、禁止默认切私有 Relay、禁止品牌邻近命名、禁止未经批准引入大型独立子系统如完整看板/待办/主动机器人套件）与 `deferredItems`。
@@ -25,7 +27,7 @@ description: Audit, design, implement, verify, and persist a new Plus enhancemen
 ## Step 2 · 开关设计与模块隔离
 
 1. **在 [apps/web/src/plus/registry.ts](../../../apps/web/src/plus/registry.ts) 注册 `plus.*` 开关**：
-   - 命名：`plus.<pack>.<feature>`，语义正向（开 = 启用增强，关 = 100% 退回上游原版零残留）。
+   - 命名：`plus.<namespace>.<feature>`（设置分组另看 `pack`，如 `plus.agent.antigravityPromptSuggestions` 属于 `composer`），语义正向（开 = 启用增强，关 = 100% 退回上游原版零残留）。
    - `defaultValue`：常规成熟特性设为 `true`（进入 `Full` 预设）；有外部副作用或实验性特性设为 `false` 并标 `beta: true`（如 T3、T7、E9 浮窗）。`Vanilla` 预设必须全部关闭。
    - 如为子开关，配置 `parentId`（注意设置页缩进子行需 `ps-8 sm:ps-8`）。
 2. **独立模块 + 最小上游接线**：
@@ -69,13 +71,14 @@ description: Audit, design, implement, verify, and persist a new Plus enhancemen
      ```
 2. **接线锁表**：在 [scripts/plus-guard.ts](../../../scripts/plus-guard.ts) 的 `wiring` 中登记新开关 ID 及关键上游接线锚点，防止后续同步上游时静默丢失。
 3. **规范文档同步落盘**（确认即落盘，不留债）：
-   - [docs/plus/README.md](../../../docs/plus/README.md)：在 E/T 组特性注册表补齐新编号、开关、模块与风险行。
+   - [docs/plus/README.md](../../../docs/plus/README.md)：在对应来源或 Plus 自有表补齐功能、模块与风险。按来源去重统计功能，按 `PLUS_SWITCHES` 中的独立 ID 统计配置，含子开关和单选项。
    - [docs/plus/PRODUCT.md](../../../docs/plus/PRODUCT.md)：更新顶部特性范围与开关表。
-   - [docs/plus/ARCHITECTURE.md](../../../docs/plus/ARCHITECTURE.md)：补充开关实现边界与存储说明。
+   - [docs/plus/ARCHITECTURE.md](../../../docs/plus/ARCHITECTURE.md)：每个开关单列一行，核对完整 ID、pack、默认值、依赖和存储边界。
    - [docs/plus/DESIGN.md](../../../docs/plus/DESIGN.md)：补充交互、布局与回退视觉约定。
    - [docs/plus/DEVELOPMENT.md](../../../docs/plus/DEVELOPMENT.md)：记录新增已知坑与联调要点。
    - [docs/plus/SYNC.md](../../../docs/plus/SYNC.md)：添加上游同步防回归复核项。
-   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：将新特性编号加入 `sources.<group>.features`（必要时更新 `commitSha`）。
+   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：仅外部移植更新 `sources.enhancer.features` 或 `sources.t4code.features`，自研不推进来源基线。
+   - [README.md](../../../README.md) 与 [CHANGELOG.md](../../../CHANGELOG.md)：同步用户可见功能和 Unreleased 条目，按需更新 `docs/user/`。
    - [AGENTS.md](../../../AGENTS.md)：更新 Plus 增补区特性摘要与强约束规则。
 
 ---
@@ -101,7 +104,8 @@ description: Audit, design, implement, verify, and persist a new Plus enhancemen
      mkdir -p "$PWD/.t3/<feature>-verify" && env T3CODE_HOME="$PWD/.t3/<feature>-verify" vp run dev
      ```
    - 用免费 `Replay (dev)`（`window.t3dev.replay("showcase")` 或 `"bench-stream"`）驱动真实交互；通过 `preview_open` / `preview_snapshot` / `preview_evaluate` 实际目视检查亮/暗模式效果、窄窗适配，并在 `/settings/plus` 关闭开关或切到 `Vanilla` 验证零残留回退。
-   - 验收完毕用 `t3_preview_close` 关闭预览标签并用任务管理器停止自启的 dev server（禁止 `pkill -f`）。
+   - 客户端验证按 [test-t3-app](../test-t3-app/SKILL.md) 和 [test-t3-mobile](../test-t3-mobile/SKILL.md) 执行。保留用户正在使用的实例，只通过启动时保留的会话停止自己启动的进程。
+   - Full 使用注册默认值。对默认关闭的功能先手动开启，再验证关闭和 Vanilla。涉及模型预测时分别验证触发、结果过滤、取消和清理。真实模型测试标明提供方与实际覆盖范围，不能用 Replay 或其他提供方评测代替。
 
 ---
 
@@ -109,11 +113,11 @@ description: Audit, design, implement, verify, and persist a new Plus enhancemen
 
 经用户确认需要提交时，使用统一身份 `wyyzcjw <wyyzcjw@users.noreply.github.com>` 按**模块 / 接线 / 测试与文档**三组拆分提交，确保后续可整体干净 `revert`：
 
-1. **Commit 1（模块）**：`feat(plus): add T<N> <short-name> switch and helper module`
+1. **Commit 1（模块）**：`feat(plus): add <feature> <short-name> switch and helper module`
    - 仅含 `registry.ts` 与 `plus/<feature>/`（或 `packages/*/src/plus/`）独立模块。
-2. **Commit 2（接线）**：`feat(plus): wire T<N> <short-name> into web, mobile, and mobile-nitro`
+2. **Commit 2（接线）**：`feat(plus): wire <feature> <short-name> into <affected surfaces>`
    - 仅含上游文件的最小接线改动。
-3. **Commit 3（测试与文档）**：`test(plus): add T<N> tests, i18n translations, guards, and specs`
+3. **Commit 3（测试与文档）**：`test(plus): add <feature> tests, i18n translations, guards, and specs`
    - 含单元测试、11 份增量译文、`scripts/plus-guard.ts`、`AGENTS.md` 与 `docs/plus/*`（如准备发版可一并更新 `CHANGELOG.md`）。
 
 未经用户明确指示，**不自动 `git push` 或打 tag 发版**。

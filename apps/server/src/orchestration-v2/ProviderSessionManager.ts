@@ -556,8 +556,30 @@ export const layerWithOptions = (
       const eventSink = yield* EventSink.EventSinkV2;
       const commandOutput = yield* CommandOutputHub.CommandOutputHub;
       const promptSuggestionStore = yield* SubscriptionRef.make<
-        ReadonlyMap<ThreadId, NonNullable<OrchestrationV2PromptSuggestion>>
+        ReadonlyMap<
+          ThreadId,
+          { driver: ProviderDriverKind; suggestion: NonNullable<OrchestrationV2PromptSuggestion> }
+        >
       >(new Map());
+      if (Option.isSome(serverSettings)) {
+        yield* serverSettings.value.streamChanges.pipe(
+          Stream.map(
+            (settings) =>
+              settings.promptSuggestionsEnabled &&
+              settings.plus["plus.agent.antigravityPromptSuggestions"] === true,
+          ),
+          Stream.changes,
+          Stream.filter((enabled) => !enabled),
+          Stream.runForEach(() =>
+            SubscriptionRef.update(
+              promptSuggestionStore,
+              (current) =>
+                new Map([...current].filter(([, entry]) => entry.driver !== "antigravity")),
+            ),
+          ),
+          Effect.forkScoped,
+        );
+      }
       const idAllocator = yield* IdAllocator.IdAllocatorV2;
       const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
@@ -3415,8 +3437,8 @@ export const layerWithOptions = (
                 next.delete(nativeEvent.threadId);
                 if (nativeEvent.text === "") return next;
                 next.set(nativeEvent.threadId, {
-                  runId: nativeEvent.runId,
-                  text: nativeEvent.text,
+                  driver: nativeEvent.driver,
+                  suggestion: { runId: nativeEvent.runId, text: nativeEvent.text },
                 });
                 for (const threadId of next.keys()) {
                   if (next.size <= MAX_PROMPT_SUGGESTIONS) break;
@@ -4267,7 +4289,7 @@ export const layerWithOptions = (
         // Stored suggestions can outlive a deleted thread, so check the thread before serving one.
         subscribePromptSuggestion: (threadId) =>
           SubscriptionRef.changes(promptSuggestionStore).pipe(
-            Stream.map((suggestions) => suggestions.get(threadId) ?? null),
+            Stream.map((suggestions) => suggestions.get(threadId)?.suggestion ?? null),
             Stream.changes,
             Stream.mapEffect((suggestion) =>
               suggestion === null

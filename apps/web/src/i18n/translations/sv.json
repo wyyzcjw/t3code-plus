@@ -24179,5 +24179,7 @@
   "1d32c07064d34e6a": "Hastighet",
   "9e4187e9b469a91e": "T4-modellväljare och reglage för resonemang",
   "c2a64e19923847ba": "Standard, Snabb och Ultrasnabb i modellväljaren.",
-  "14416558ced4125f": "Välj modell och justera resonemangsnivån i samma panel."
+  "14416558ced4125f": "Välj modell och justera resonemangsnivån i samma panel.",
+  "b7036ef44db03cc5": "Meddelandeförslag i Antigravity",
+  "73b3710e2f54c504": "Kräver att förslag på nästa meddelande är aktiverade. Efter varje svar skickas det senaste meddelandeparet till en separat Antigravity-session. Det förbrukar extra kvot."
 }

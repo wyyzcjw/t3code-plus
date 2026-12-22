@@ -24,6 +24,7 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.workspace.safeThreadCleanup")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.chat.citationRows")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.usage.overviewEnhancements")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.agent.antigravityPromptSuggestions")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.agent.antigravityMcpReuse")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.providerOrder")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.multiRemoteMatch")).toBe(true);

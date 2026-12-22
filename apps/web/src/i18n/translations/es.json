@@ -24342,5 +24342,7 @@
   "1d32c07064d34e6a": "Velocidad",
   "9e4187e9b469a91e": "Selector de modelos de T4 y control de razonamiento",
   "c2a64e19923847ba": "Estándar, Rápido y Ultrarrápido en el selector de modelos.",
-  "14416558ced4125f": "Elige un modelo y ajusta el razonamiento en el mismo panel."
+  "14416558ced4125f": "Elige un modelo y ajusta el razonamiento en el mismo panel.",
+  "b7036ef44db03cc5": "Sugerencias de mensajes de Antigravity",
+  "73b3710e2f54c504": "Requiere activar «Sugerir el siguiente mensaje». Tras cada respuesta, el último intercambio se envía a una sesión independiente de Antigravity. Esto consume cuota adicional."
 }

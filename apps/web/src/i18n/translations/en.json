@@ -24032,5 +24032,7 @@
   "1d32c07064d34e6a": "Speed",
   "9e4187e9b469a91e": "T4 model picker and reasoning slider",
   "c2a64e19923847ba": "Standard, Fast and Ultrafast in the model picker.",
-  "14416558ced4125f": "Choose a model and adjust reasoning in one panel."
+  "14416558ced4125f": "Choose a model and adjust reasoning in one panel.",
+  "b7036ef44db03cc5": "Antigravity prompt suggestions",
+  "73b3710e2f54c504": "Requires Suggest next prompt. Sends the latest exchange to a separate Antigravity session after each reply. This uses extra quota."
 }

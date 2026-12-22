@@ -92,6 +92,10 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import type { AntigravityAdapterRuntimeInput } from "../../orchestration-v2/Adapters/AntigravityAdapter.ts";
 import { ProviderDriverError } from "../Errors.ts";
+import {
+  antigravitySuggestionPrompt,
+  filterAntigravitySuggestion,
+} from "../../plus/antigravity/promptSuggestion.ts";
 import { resolveAntigravityProbeIntervalMs } from "@t3tools/shared/plus/cyberPolicyRecovery";
 import {
   AntigravityProbeIncompatibility,
@@ -1237,6 +1241,53 @@ export const AntigravityDriver: ProviderDriver<
         (snapshot) => snapshot.slashCommands?.some((command) => command.name === "goal") === true,
       ),
     );
+    const loadTextGeneration = Effect.promise(
+      () => import("../../textGeneration/AntigravityTextGeneration.ts"),
+    ).pipe(
+      Effect.flatMap(({ makeAntigravityTextGeneration }) =>
+        makeAntigravityTextGeneration({
+          profileDirectory,
+          resolveHelperProfileDirectory: isPlusAntigravityMcpReuseEnabled.pipe(
+            Effect.flatMap((enabled) =>
+              enabled
+                ? prepareAntigravityHelperProfile({
+                    sourceProfileDirectory: profileDirectory,
+                    platform: hostPlatform,
+                  }).pipe(
+                    Effect.provideService(FileSystem.FileSystem, fileSystem),
+                    Effect.provideService(Path.Path, path),
+                    Effect.map((dir): string | undefined => dir),
+                    Effect.orElseSucceed((): string | undefined => undefined),
+                  )
+                : Effect.undefined,
+            ),
+          ),
+          defaultModel,
+          withProcess: authFlow.withProcess,
+          makeRuntime: (cwd, overrideProfileDirectory) =>
+            makeRuntime({
+              cwd,
+              mcpServers: [],
+              ...(overrideProfileDirectory === undefined ? {} : { overrideProfileDirectory }),
+            }),
+        }),
+      ),
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+    const textGeneration = yield* makeLazyProviderTextGeneration({
+      driver: DRIVER,
+      load: loadTextGeneration,
+    });
+    const suggestionsEnabled = Option.match(serverSettingsOption, {
+      onNone: () => Effect.succeed(false),
+      onSome: (service) =>
+        service.getSettings.pipe(
+          Effect.map((current) => current.plus["plus.agent.antigravityPromptSuggestions"] === true),
+          Effect.orElseSucceed(() => false),
+        ),
+    });
+
     const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
       driver: DRIVER,
@@ -1269,6 +1320,16 @@ export const AntigravityDriver: ProviderDriver<
           withProcess: authFlow.withProcess,
           defaultModel,
           supportsNativeGoals,
+          samplePromptSuggestion: Effect.fn("AntigravityDriver.samplePromptSuggestion")(
+            function* (turn, reply) {
+              if (!(yield* suggestionsEnabled)) return null;
+              const prompt = antigravitySuggestionPrompt(turn, reply);
+              if (prompt === null) return null;
+              const helper = yield* loadTextGeneration;
+              const text = yield* helper.generatePromptSuggestion(prompt, turn.modelSelection);
+              return (yield* suggestionsEnabled) ? filterAntigravitySuggestion(text) : null;
+            },
+          ),
           profileDirectory,
           onSessionStarted: (started, cwd, session) =>
             provider
@@ -1292,40 +1353,6 @@ export const AntigravityDriver: ProviderDriver<
         });
       }),
     });
-    const textGeneration = yield* makeLazyProviderTextGeneration({
-      driver: DRIVER,
-      load: Effect.promise(() => import("../../textGeneration/AntigravityTextGeneration.ts")).pipe(
-        Effect.flatMap(({ makeAntigravityTextGeneration }) =>
-          makeAntigravityTextGeneration({
-            profileDirectory,
-            resolveHelperProfileDirectory: isPlusAntigravityMcpReuseEnabled.pipe(
-              Effect.flatMap((enabled) =>
-                enabled
-                  ? prepareAntigravityHelperProfile({
-                      sourceProfileDirectory: profileDirectory,
-                      platform: hostPlatform,
-                    }).pipe(
-                      Effect.provideService(FileSystem.FileSystem, fileSystem),
-                      Effect.provideService(Path.Path, path),
-                      Effect.map((dir): string | undefined => dir),
-                      Effect.orElseSucceed((): string | undefined => undefined),
-                    )
-                  : Effect.undefined,
-              ),
-            ),
-            defaultModel,
-            withProcess: authFlow.withProcess,
-            makeRuntime: (cwd, overrideProfileDirectory) =>
-              makeRuntime({
-                cwd,
-                mcpServers: [],
-                ...(overrideProfileDirectory === undefined ? {} : { overrideProfileDirectory }),
-              }),
-          }),
-        ),
-      ),
-    });
-
     const refreshModels = Effect.fn("AntigravityDriver.refreshModels")(
       function* () {
         const processScope = yield* Scope.make();

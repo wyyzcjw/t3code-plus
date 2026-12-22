@@ -391,6 +391,17 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     defaultValue: true,
   },
   {
+    id: "plus.agent.antigravityPromptSuggestions",
+    pack: "composer",
+    label: msg("Antigravity prompt suggestions"),
+    description: msg(
+      "Requires Suggest next prompt. Sends the latest exchange to a separate Antigravity session after each reply. This uses extra quota.",
+    ),
+    feature: "Plus",
+    beta: true,
+    defaultValue: false,
+  },
+  {
     id: "plus.agent.antigravityMcpReuse",
     pack: "workspace",
     label: msg("Antigravity MCP reuse & isolated helpers"),

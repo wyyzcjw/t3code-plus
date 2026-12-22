@@ -1,6 +1,6 @@
 # TPlus Code · 开发规范
 
-日期：2026-12-22｜版本：v0.1.17-plus.8｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-22｜开发目标：v0.1.17-plus.8（未发布）｜基线：pingdotgg/t3code `v0.1.17`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
 [ARCHITECTURE.md](ARCHITECTURE.md)，产品/设计见
 [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)。
@@ -25,7 +25,7 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 
 - `main` 已验收主干；`upstream-vX.Y.Z` 纯基线锚点；
   `sync/upstream-vX.Y.Z` 同步分支；`feat/<source>-<feature>` 单特性分支。
-- 每特性一分支一 Draft PR，未经用户明确批准不自动合并/部署；
+- 按特性隔离分支，仅在用户明确要求时创建 PR。合并和部署需另有授权。
   里程碑门禁经用户确认才放行下一阶段。
 - 接线 commit 与模块 commit 分离，保证特性可整体 revert；
   PR 描述标注：特性编号与来源、上游冲突面清单、开关与回退验证、
@@ -117,7 +117,7 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 - 定向验证：`vp run check <paths>`、`vp test run <files>`、
   相关包 build；全量 check/test/build 归 CI（plus-ci 11 job：
   check、三端 build、web unit/browser、server 分片等）。
-- Plus 单测基线 144 项；新特性补逻辑单测，UI 特性尽量浏览器测试。
+- 按 [测试规范](../internals/15_testing.md) 选择回归用例，按实际命令报告通过、跳过及失败数。用户可见改动还需在对应真实客户端走查。
 - 合入 main 前：定向 check/test/build 全绿 + 开关冒烟
   （Vanilla 一致、Full 逐项开关无残留、E7·E6→E8 组合抽查）。
 
@@ -137,10 +137,10 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 ## 发布流程
 
 1. 确认 `main` 上 `Plus CI` 全部 11 个 job 绿灯。
-2. 更新 `CHANGELOG.md` 新条目（`v<上游stable>-plus.<n>`）与 `docs/plus/baselines.json` 中的 `releaseVersion`。
+2. 将 `CHANGELOG.md` 的 Unreleased 内容归入唯一的目标版本标题，更新 `docs/plus/baselines.json` 的 `releaseVersion` 和 `updatedAt`。发布准备提交推送后，核对最终 SHA 的 11 个 job 全绿。
 3. 经用户明确同意后打 annotated tag 并推送，触发 `.github/workflows/plus-release.yml`：
    - **原子构建阶段**：并行跑 `clients`（macOS arm64 `.dmg`/`.zip`/`latest-mac.yml`）与 `ios`（未签名 `.ipa`）并各自暂存为 Actions Artifact，全部产物齐备后才进入 `publish` 生成 `SHA256SUMS` 并一次性创建发布 GitHub Release（绝不发布空壳或残缺版本）。
-   - **自动清理阶段**：`publish` 校验新 Release 资产齐全后，`prune-old-releases` 自动删除所有更旧的 `v*-plus.*` GitHub Releases 与对应远程 Git tags，仅保留最新 1 版。
+   - **自动清理阶段**：`publish` 的最后一步检查当前版本已公开、包含 dmg、ipa 和 SHA256SUMS，且没有更新的 Plus 版本，才清理更旧的非草稿 Plus Release 和对应远程标签。验收时另查 zip、latest-mac.yml 和清理日志。
 4. 构建注入官方公开配置（workflow 内 `cp .env.example .env`）；更新源指向本仓，客户端 `allowPrerelease=true`。
 5. 已知限制写进 notes：未签名（Gatekeeper/Squirrel/侧载）、云登录与 iOS 推送未实机验证、Windows/Linux 不构建。
 
@@ -173,3 +173,7 @@ T10 修改了 iOS 原生模块，需重建 React Native 客户端。切换低电
 - T21/T26 助手文本与图片引用复用上游 `AssistantCitation` 契约，Web/Mobile/Nitro 共用同一套结构；回跳定位图片时通过图片索引/引用标识匹配，不得触发纯文本摘录的「引用文本已变更」误报。
 - T27 在 `apps/web/src/localApi.ts` 中必须懒加载 `frostedContextMenu.ts`，避免破坏 `useRightPanelSurfaceClose.browser.test.tsx` 等单测的模块隔离。
 - T29 在 Web 侧栏顶部启用 `Working` 分区时，必须同步维护三处不变量：`Sidebar.logic.ts` 的 `sectionAtSidebarSlot` 与 `adjustInsertionSlotForTopWorkingShelf`、`Sidebar.drag.ts` 的 `hasTopWorkingShelf`/`isBottomShelfHeader`、以及 `Sidebar.tsx` 的 `Snoozed`/`Settled` `mt-auto` 与 `resolveFirstBottomShelfSelector`；在 Mobile 端 `insertThreadListShelfSpacer` 必须跳过顶部 `list-working-shelf`。
+
+### Plus 自有增强 · Antigravity 下一条提示词建议
+
+- Antigravity 预测和标题共用临时工作区。T23 的辅助配置通过链接共享 ACP 目录，清理时须从源配置目录核验会话归属，否则新版 CLI 的数据库路径会被防链接检查拒绝。

@@ -113,8 +113,14 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile-nitro/src/features/modelPicker/ModelPicker.tsx": [
     "plus.workspace.favoriteModelOrder",
   ],
+  "packages/provider-acp/src/server/adapter.ts": ["flavor.samplePromptSuggestion"],
+  "apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts": [
+    "options.samplePromptSuggestion",
+  ],
+  "apps/server/src/textGeneration/AntigravityTextGeneration.ts": ["generatePromptSuggestion"],
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": [
     "plus.agent.antigravityMcpReuse",
+    "plus.agent.antigravityPromptSuggestions",
     "prepareAntigravityHelperProfile",
   ],
   "apps/server/src/peer/RemoteDelegation.ts": ["matchProjectsByRepositoryIdentity"],
@@ -185,6 +191,7 @@ const wiring: Record<string, readonly string[]> = {
     "plus.chat.imageCitations",
     "plus.usage.overviewEnhancements",
     "plus.agent.antigravityMcpReuse",
+    "plus.agent.antigravityPromptSuggestions",
     "plus.workspace.providerOrder",
     "plus.workspace.favoriteModelOrder",
     "plus.workspace.frostedContextMenu",

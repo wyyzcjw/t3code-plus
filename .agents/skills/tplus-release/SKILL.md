@@ -10,7 +10,7 @@ description: Run pre-push verification gates, push verified commits to main, mon
 关联工作流与规范：
 
 - CI 门禁：[.github/workflows/plus-ci.yml](../../../.github/workflows/plus-ci.yml)（11 个并行 job）
-- 原子发版：[.github/workflows/plus-release.yml](../../../.github/workflows/plus-release.yml)（`clients` + `ios` 并行构建 → `publish` 原子发布 + `SHA256SUMS` → `prune-old-releases` 仅保留最新 1 版）
+- 原子发版：[.github/workflows/plus-release.yml](../../../.github/workflows/plus-release.yml)（`clients` + `ios` 并行构建 → `publish` 原子发布 + `SHA256SUMS` → 同一 job 最后一步清理旧版）
 - 版本记录：[CHANGELOG.md](../../../CHANGELOG.md)、[docs/plus/baselines.json](../../../docs/plus/baselines.json)、[docs/plus/DEVELOPMENT.md](../../../docs/plus/DEVELOPMENT.md)
 
 ## 绝对红线
@@ -54,7 +54,7 @@ description: Run pre-push verification gates, push verified commits to main, mon
 推送 `main` 后查看 `plus-ci.yml` 状态（避免盲目死循环轮询；在用户要求排查或准备发版前核验）：
 
 ```bash
-gh run list --workflow=plus-ci.yml --limit 3 --json databaseId,status,conclusion,headSha,displayTitle
+gh run list --workflow=plus-ci.yml --branch main --commit "$(git rev-parse HEAD)" --limit 3 --json databaseId,status,conclusion,headSha,displayTitle
 gh run view <run-id> --json status,conclusion,jobs --jq '.jobs[] | "\(.status)\t\(.conclusion)\t\(.name)"'
 ```
 
@@ -70,15 +70,16 @@ gh run view <run-id> --json status,conclusion,jobs --jq '.jobs[] | "\(.status)\t
 
 ## Phase 3 · 准备发版与触发原子 Release（需用户明确指令）
 
-1. **确认版本号**：遵循 `v<upstream-stable>-plus.<n>`（检查 `git tag --sort=-creatordate | head -5`）。
+1. **确认版本号**：遵循 `v<upstream-stable>-plus.<n>`（核对 `git ls-remote --tags --refs origin 'refs/tags/v*-plus.*'`、Release 清单及 `releaseVersion`，本地标签可能保留已清理的旧版）。
 2. **核对 [CHANGELOG.md](../../../CHANGELOG.md) 与 [docs/plus/baselines.json](../../../docs/plus/baselines.json)**：
-   - `CHANGELOG.md` 顶部已添加 `## v<stable>-plus.<n> — YYYY-MM-DD` 条目，覆盖自上一 tag 以来的全部用户可见特性、修复与未签名分布说明。
+   - 将 `CHANGELOG.md` 中的 Unreleased 内容合并到唯一的版本条目，避免发布脚本漏取。确认顶部已添加 `## v<stable>-plus.<n> — YYYY-MM-DD` 条目，覆盖自上一 tag 以来的全部用户可见特性、修复与未签名分发说明。
    - `docs/plus/baselines.json` 的 `releaseVersion` 更新为 `v<stable>-plus.<n>`，`updatedAt` 更新为当天日期。
-   - 若本步有改动，提交并推送 `main`，确认 `Plus CI` 绿灯。
+   - 同步项目文档的开发目标与发布状态。若本步有改动，重新执行 Phase 1 和 Phase 2，确认待打标签的提交与远端 main 及通过 CI 的 SHA 一致。
 3. **打 annotated tag 并推送**（仅在用户明确指令后执行）：
    ```bash
-   git -c user.name="wyyzcjw" -c user.email="wyyzcjw@users.noreply.github.com" tag -a v<stable>-plus.<n> -m "Release v<stable>-plus.<n>"
-   git push origin v<stable>-plus.<n>
+   TAG=$(node -p "require('./docs/plus/baselines.json').releaseVersion")
+   git -c user.name="wyyzcjw" -c user.email="wyyzcjw@users.noreply.github.com" tag -a "$TAG" -m "Release $TAG" &&
+     git push origin "refs/tags/$TAG"
    ```
 
 ---
@@ -87,19 +88,21 @@ gh run view <run-id> --json status,conclusion,jobs --jq '.jobs[] | "\(.status)\t
 
 `v*-plus.*` tag 推送后自动触发 `.github/workflows/plus-release.yml`：
 
-1. **检查 workflow 三阶段状态**：
+1. **检查 workflow 的三个 job**：
    ```bash
-   gh run list --workflow=plus-release.yml --limit 2 --json databaseId,status,conclusion,displayTitle
+   TAG=$(node -p "require('./docs/plus/baselines.json').releaseVersion")
+   gh run list --workflow=plus-release.yml --commit "$(git rev-list -n 1 "$TAG")" --limit 5 --json databaseId,headBranch,status,conclusion,displayTitle
    gh run view <run-id> --json jobs --jq '.jobs[] | "\(.status)\t\(.conclusion)\t\(.name)"'
    ```
-   - `Build macOS arm64 desktop client`（产出 `.dmg`、更新 `.zip`、`latest-mac.yml` 并暂存 Artifact）
-   - `Build unsigned iOS IPA`（产出未签名 `.ipa` 并暂存 Artifact）
-   - `Publish GitHub Release`（下载全部 Artifact → 生成 `SHA256SUMS` → 一次性创建并发布 Release → 校验必需文件齐全）
-   - `Prune older Plus releases and tags`（核验新 Release 已发布且资产齐全后，自动删除所有更旧的 `v*-plus.*` Releases 及对应远程 Git tags，仅保留最新 1 版）
+   - `Client (macOS arm64)`（产出 `.dmg`、更新 `.zip`、`latest-mac.yml` 并暂存 Artifact）
+   - `Client (iOS IPA unsigned)`（产出未签名 `.ipa` 并暂存 Artifact）
+   - `Publish release with all assets`（下载全部 Artifact → 生成 `SHA256SUMS` → 一次性创建并发布 Release → 校验必需文件齐全）
+   - 查看 `publish` 最后一步 `Delete previous v*-plus.* releases and tags` 的日志。草稿、缺少 dmg/ipa/SHA256SUMS 或存在更新版本时会跳过清理并成功退出。清理只处理列表中的较旧非草稿 Plus Release 及对应标签。
 2. **最终验收核对**：
    ```bash
-   gh release list --limit 5
-   gh release view v<stable>-plus.<n> --json tagName,isDraft,isPrerelease,assets --jq '{tagName, isDraft, isPrerelease, assets: [.assets[] | {name, size}]}'
+   gh release list --limit 100
+   git ls-remote --tags --refs origin 'refs/tags/v*-plus.*'
+   gh release view "$TAG" --json tagName,isDraft,isPrerelease,assets --jq '{tagName, isDraft, isPrerelease, assets: [.assets[] | {name, size}]}'
    ```
    确认：
    - 仅保留最新的 `v<stable>-plus.<n>` 1 个 Release；

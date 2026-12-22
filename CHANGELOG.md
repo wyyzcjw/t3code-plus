@@ -9,9 +9,7 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 - **Model picker on web and desktop (E4)**. The T4 Code picker replaces the previous two-view panel. Search models, switch providers, open favorites and adjust reasoning without leaving the panel. The picker remembers the last tab separately for each environment. Turn off **T4 model picker and reasoning slider** in **Settings → TPlus Code** to restore the original picker. Existing switch preferences carry over.
 
-## v0.1.17-plus.8 — 2026-12-22
-
-Builds on the upstream `v0.1.17` base with Batch 6 (`T26`–`T28`), top-extracted working threads (`T29`), dual-source sync guards, and atomic release automation. Every user-facing feature remains switch-gated with zero Vanilla residue.
+- **Antigravity prompt suggestions (Beta)**. Enable [both suggestion settings](docs/user/composer.md#suggested-next-prompt) to predict a follow-up in a separate session. Predictions prefer Hydrogen Low and skip simple acknowledgments. Each prediction uses extra quota.
 
 ### Chat and sidebar
 

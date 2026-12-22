@@ -24446,5 +24446,7 @@
   "1d32c07064d34e6a": "Vitesse",
   "9e4187e9b469a91e": "Sélecteur de modèle T4 et curseur de raisonnement",
   "c2a64e19923847ba": "Standard, Rapide et Ultrarapide dans le sélecteur de modèle.",
-  "14416558ced4125f": "Choisissez un modèle et réglez le raisonnement dans le même panneau."
+  "14416558ced4125f": "Choisissez un modèle et réglez le raisonnement dans le même panneau.",
+  "b7036ef44db03cc5": "Suggestions de messages Antigravity",
+  "73b3710e2f54c504": "Activez aussi « Suggérer le prochain message ». Après chaque réponse, le dernier échange est envoyé à une session Antigravity distincte. Cela consomme du quota supplémentaire."
 }

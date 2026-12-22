@@ -13,16 +13,18 @@
 
 - remote `upstream` = pingdotgg/t3code，只读跟踪（push 已禁用）；`origin` = wyyzcjw/tplus-code（公开）。
 - 只跟 stable，不跟 nightly：上游 nightly 一天多发、单发百余 changes，同步成本不可控。
-- 每特性一分支一 PR；PR 内禁止顺手改无关上游文件。
+- 按特性隔离改动，仅在用户明确要求时创建 PR。
 
 ## T6 同步保护与双仓巡检
 
 - **基线单一事实源**：[baselines.json](baselines.json) 集中记录上游 stable tag、E 组（`t3code-enhancer`）版本/SHA、T 组（`t4code`）SHA，以及已拒绝模式与延后项。
 - **双仓独立巡检**：随时可运行 `vp run plus:audit-sources`（无需等上游发新版），只读拉取 `t3code`、`t3code-enhancer` 与 `t4code` 自基线以来的增量并过滤已忽略提交；GitHub Actions 定时巡检工作流 [.github/workflows/plus-upstream-watch.yml](../../.github/workflows/plus-upstream-watch.yml) 每日只读巡检并在有变化时更新追踪 Issue（绝不自动合入代码）。
 - **上游同步预检**：合并前执行 `vp run plus:sync-preflight origin/upstream-v0.1.17 v0.1.18`，按实际版本替换两个本地可解析的 stable 引用。命令自动将重叠路径分为 **红区（核心接线）/ 黄区（品牌、图标、CI、i18n）/ 绿区（无重叠）** 三桶输出，不执行合并。
-- **守卫与译文校验**：合并后运行 `vp run plus:check-locks`、`vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性、`.github/workflows/ci.yml` 手动触发保护、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` / `CFBundleLocalizations` 校验与 `baselines.json` 合法性）及 `vp run plus:i18n-sync -- --check`；macOS 本机额外运行 `vp run icons:check`。
+- **守卫与译文校验**：合并后运行 `vp run plus:check-locks`、`vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性、`.github/workflows/ci.yml` 手动触发保护、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` / `CFBundleLocalizations` 校验与 `baselines.json` 合法性）及 `node scripts/plus-i18n-sync.ts --check`；macOS 本机额外运行 `vp run icons:check`。
 - 标准同步与双增强仓库（`t3code-enhancer` / `t4code`）巡检流程已沉淀为项目 Skill：[.agents/skills/sync-upstream/SKILL.md](../../.agents/skills/sync-upstream/SKILL.md)。
 - 这些检查只验证关键接线标记、配置与品牌一致性，仍需按下方流程检查 Full、Vanilla 和单开关回退。
+
+巡检脚本只自动排除 `ignoredCommits`。逐条对照 `rejectedPatterns` 和 `deferredItems` 判断是否带入。仅巡检时保持 SHA 不变，避免跳过尚未处理的提交。E4 在两个来源均登记，按同一功能维护。自研增强不进入外部来源清单。
 
 ## 上游同步流程
 
@@ -94,15 +96,18 @@
      选择项目、清除项目、发送首条消息，确保输入框上沿的选择条与常规工具条不重复。
    - 明暗主题及窄窗检查侧栏入口，保留原有按钮高亮，快捷键默认隐藏，悬停或键盘聚焦时显示，
      移开并失焦后隐藏。验证点击、Shift 点击和自定义快捷键仍生效。
-7. 更新本文基线、`docs/plus/README.md` 特性状态、`CHANGELOG.md` 新条目，
-   打 tag `vX.Y.Z-plus.1` 并发 Release（正文含非官方声明与已知限制）。
+7. 同步完成后更新基线、特性状态与 `CHANGELOG.md` 的 Unreleased 条目。仅在用户明确要求发版后按 [tplus-release](../../.agents/skills/tplus-release/SKILL.md) 核验 CI、打标签及发布。
 
 ## 构建环境
 
 - Node `26.14.0`、pnpm `12.26.0`（与上游 `engines` / `packageManager` 一致）。
-- 常用命令：`pnpm install --frozen-lockfile`、`pnpm check`、`pnpm build`、
-  `pnpm build:desktop`、`pnpm test`。
-- 构建基线实测结果记录在 M2 报告，同步时以同口径复测对比。
+- 按 [开发规范](DEVELOPMENT.md#测试与-ci-门禁) 做定向验证，推送前执行 `vp run check:changed`，全量检查交给 CI。
+
+## 分项回归检查
+
+### T 组第一批复核
+
+- T1 检查中文后直接提及和全角 Markdown 输入，T2 检查宽表预览与 PNG 导出，T13 检查设置栏目记忆和关闭回退。T6 按上文同步保护流程验证。
 
 ### T 组第二批复核
 
@@ -136,5 +141,12 @@
 - T26 复核助手图片右上角编号角标与右键/长按「引用图片」接入 T21 独立行及行内评论弹窗，点击回跳定位对应图片且不误报“引用文本已变更”，Web/Mobile/Nitro 统一展示图片引用卡且不破坏上游 `AssistantCitation` 契约。
 - T27 复核双移动端（`apps/mobile`、`apps/mobile-nitro`）在 2+ 环境时展示按环境占比条与 `按环境` 分栏；桌面端统一走毛玻璃 DOM 右键菜单、侧栏会话右键带齐 11 项图标，并支持无需开启 Labs 直接弹出独立窗口。
 - T28 复核设置 → Providers 下的跨提供方「收藏模型」拖拽/上下排序与一键重置，同步至 Web 上游选择器、E4 面板与双移动端模型选择器，切回 Vanilla 后卡片隐藏且恢复上游排序。
+
+### 工作中会话与移动端专项（T29–T32）
+
 - T29 复核 Web/桌面与双移动端在平铺与项目分组模式下，运行中会话提取到顶部默认展开的 `Working` 分区、底部 `Snoozed`/`Settled` 保持底对齐、拖拽 Active 会话不误入顶部 Working 区；切回 Vanilla 恢复上游底部折叠行为且不污染原生存储键。
 - T30–T32 复核 iOS `T3NativePhotoSheet.swift`、`T3NativeControlsModule.swift` 的 `presentPhotoSheet` 与 `app.config.ts` 中带 TPlus Code 品牌的 `NSPhotoLibraryUsageDescription` 未丢失；复核 `ThreadSettingsSheet` 的静态星点思考深度滑块（无 `Animated.loop`）与双移动端 `@ mention menu` 分类设置，切回 Vanilla 后全部退回原生行为。
+
+### Plus 自有增强 · Antigravity 下一条提示词建议
+
+- Antigravity 预测复核 Hydrogen Low 优先和 Flash 回退，确保「谢谢。」被过滤且「好的，补上测试」保留。复核总开关和 Plus 开关，任一关闭均不发起预测。新一轮取消旧请求，超时或工具请求静默丢弃，切到 Vanilla 清除已有预测。

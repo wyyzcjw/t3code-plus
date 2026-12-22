@@ -24412,5 +24412,7 @@
   "1d32c07064d34e6a": "Geschwindigkeit",
   "9e4187e9b469a91e": "T4-Modellauswahl und Regler für die Denktiefe",
   "c2a64e19923847ba": "Standard, Schnell und Ultraschnell in der Modellauswahl.",
-  "14416558ced4125f": "Modell auswählen und Denktiefe im selben Bereich anpassen."
+  "14416558ced4125f": "Modell auswählen und Denktiefe im selben Bereich anpassen.",
+  "b7036ef44db03cc5": "Prompt-Vorschläge für Antigravity",
+  "73b3710e2f54c504": "Erfordert „Nächsten Prompt vorschlagen“. Nach jeder Antwort wird der letzte Austausch an eine separate Antigravity-Sitzung gesendet. Das verbraucht zusätzliches Kontingent."
 }

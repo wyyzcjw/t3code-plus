@@ -20,7 +20,7 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
 3. **人工点头硬门禁**：发现上游新版或双增强源有新提交/新特性后，必须停下汇报清单并等待用户明确拍板，禁止擅自带入新增强。
 4. **商标与品牌零漂移**：`T+ Code` 字标、`assets/codeplus/` 图标、Nitro iOS `AppIcon.icon` / `T3Wordmark.imageset`、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` 与全部译文不得被上游刷回 `T3 Code` 或 `T3` 字形；`LICENSE` 与 `NOTICE` 不得删除；`apps/marketing` 禁止部署。
 5. **模块与安全红线**：
-   - 严禁 `pkill -f` / 按模式杀进程，严禁读写 `~/.t3/userdata` 或宿主实时 `T3CODE_HOME`。
+   - 严禁 `pkill -f` / 按模式杀进程，禁止写入或对着 `~/.t3/userdata`、宿主实时 `T3CODE_HOME` 启动服务。需要数据时只读复制到隔离目录。
    - 严禁未经用户明确指令执行 `git push`、合入 `main`、创建 PR 或打 tag 发版。
    - 提交身份一律显式指定：`git -c user.name="wyyzcjw" -c user.email="wyyzcjw@users.noreply.github.com" commit`。
 
@@ -28,7 +28,9 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
 
 ## Phase 0 · 前置探测与三桶冲突预检（只读）
 
-1. 确认当前工作区干净（`git status -s`），读取机器可读单一事实源 [docs/plus/baselines.json](../../../docs/plus/baselines.json)。
+仅做巡检时直接执行 Phase 1 并汇报，不切分支、不更新基线。检查项目已引入的清单时，按 [特性注册表](../../../docs/plus/README.md) 与 [开关源码](../../../apps/web/src/plus/registry.ts) 核对即可。
+
+1. 合并前确认当前工作区干净（`git status -s`），读取机器可读单一事实源 [docs/plus/baselines.json](../../../docs/plus/baselines.json)。
 2. 只读拉取上游 tags：
    ```bash
    git fetch upstream --tags
@@ -56,7 +58,7 @@ vp run plus:audit-sources
 
 1. `pingdotgg/t3code` 最新正式 stable tag（过滤 nightly/alpha/beta）；
 2. `Barometer-2002/t3code-enhancer` 自基线 Release/SHA 以来的新 Release 与提交（核查 E1–E10 兼容修复或新特性）；
-3. `imetn/t4code` 自 `baselines.json` 中 `sources.t4code.commitSha` 以来的新提交（核查 T1–T32、E4 模型选择与强度滑块的兼容修复或新特性，自动跳过 `ignoredCommits` 并对照 `rejectedPatterns` / `deferredItems` 过滤）。
+3. `imetn/t4code` 自 `baselines.json` 中 `sources.t4code.commitSha` 以来的新提交（核查 T1–T32、E4 模型选择与强度滑块的兼容修复或新特性，脚本自动跳过 `ignoredCommits`，报告延后项数量。人工逐项比对 `rejectedPatterns` / `deferredItems`）。
 
 > 注意：`imetn/t4code` 为 fork 仓库，GitHub `search/code` API 往往返回空结果；深入查源码时应直接使用 `gh api repos/imetn/t4code/contents/<path>` 与 `gh api repos/imetn/t4code/commits`。
 
@@ -74,21 +76,22 @@ vp run plus:audit-sources
 
 获用户确认后执行：
 
-1. **建锚点与同步分支**（若建额外 worktree，必须建在当前仓同级目录而非 `/tmp`）：
+1. **建锚点与同步分支**（已有锚点时先核对目标提交，相同则复用，不覆盖已有锚点。若建额外 worktree，必须建在当前仓同级目录而非 `/tmp`）：
    ```bash
-   git branch -f upstream-<new-tag> <new-tag>
+   git branch upstream-<new-tag> <new-tag>
    git checkout -b sync/upstream-<new-tag>
    git merge --no-ff <new-tag>
    ```
    严禁把历史 Plus commits 整体 `rebase` 到新 tag。
 2. **分桶解冲突与关键不变量复核**：
-   - **`plus/` 目录**：无条件保留我方（`--ours`）。
+   - **`plus/` 目录**：优先保留本地模块，逐项核对上游同名路径和接口变化，记录冲突处理。
    - **红区核心接线文件**：优先采纳新版上游结构，再对照 `scripts/plus-guard.ts` 贴回最小接线，特别核查以下易回归点：
      - E4 在 `ComposerControlsBar.tsx` 和 `ProviderModelPicker.tsx` 保留 T4 Code 单面板接线，按 [SYNC.md](../../../docs/plus/SYNC.md) 验证 `thinkingSlider` 回退。附加面板和常驻权限继续跟随 enhancer。
      - `apps/web/src/components/chat/ComposerPrimaryActions.tsx`：保持默认实心圆发送按钮（禁止带回 `StageBackdropButtonArt` 或 `!bg-transparent`）。
      - `apps/web/src/localApi.ts`：保持顶层零运行时静态依赖，读取 `isFrostedContextMenuEnabled` 必须保留异步 `await import("./plus/context-menu/frostedContextMenu")` 懒加载（否则局部 mock runtime 的浏览器测试会报 `createAtomCommandScheduler is not a function`）。
      - `apps/web/src/components/Sidebar.{tsx,logic.ts,drag.ts}`：保留 T4 机器筛选胶囊、E10 底部新建入口与最近搜索、T27 侧栏右键图标，以及 T29 顶部 `Working` 分区位置/拖拽槽位/`mt-auto` 不变量。
      - `packages/client-runtime/src/state/threadListLayout.ts` 与 `apps/mobile/src/features/threads/`：保留 T11 组织排序、T20 待决策筛选与 T29 `workingShelfPosition: "top"` 及 `insertThreadListShelfSpacer` 跳过顶部 `Working`。
+     - 按 [同步清单](../../../docs/plus/SYNC.md) 分别复核 T30–T32 的原生选图、手势滑块和提及分类。保留 Plus 自研的任务列表展开和 Antigravity 预测接线，区分 T23 的 MCP 隔离与独立预测开关。
      - `apps/mobile/deps/react-native-enriched-markdown-*.tgz`：禁止 patch 本地 tarball（T18 复用原生 `enableBlockContextMenu={false}`）。
    - **黄区品牌与图标**：
      - 保持 `scripts/lib/brand-assets.ts`、`assets/codeplus/`、`T3Wordmark.tsx`、`SidebarChrome.tsx`（`T+ Code`）、`standalone-page.tsx`、`CompactBrandTitle.tsx`、Nitro `AppIcon.icon` / `T3Wordmark.imageset` 与 `CFBundleLocalizations`（含 `zh-Hans`）为 TPlus Code 配置。
@@ -126,7 +129,7 @@ vp run plus:audit-sources
      vp test run apps/web/src/components/Sidebar.browser.test.tsx apps/web/src/hooks/useRightPanelSurfaceClose.browser.test.tsx apps/web/src/reactCompilerCoverage.test.ts apps/mobile/src/reactCompilerCoverage.test.ts
      ```
 2. **更新单一事实源与规范文档**：
-   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：更新 `upstream.stableTag`、`anchorBranch`、`sources.{enhancer,t4code}` 新基线 SHA/Tag 与 `updatedAt`。
+   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：同步成功后更新 `upstream.stableTag`、`upstream.anchorBranch` 与 `updatedAt`。仅在相应来源增量已处理且不会跳过待决提交时更新该来源 SHA/Tag。保持 `releaseVersion` 到发版阶段再更新。
    - [docs/plus/SYNC.md](../../../docs/plus/SYNC.md)、[docs/plus/README.md](../../../docs/plus/README.md)、[docs/plus/PRODUCT.md](../../../docs/plus/PRODUCT.md)、[docs/plus/ARCHITECTURE.md](../../../docs/plus/ARCHITECTURE.md)、[docs/plus/DESIGN.md](../../../docs/plus/DESIGN.md)、[AGENTS.md](../../../AGENTS.md)：同步版本号、基线日期与变更项。
 
 ---

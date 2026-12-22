@@ -24351,5 +24351,7 @@
   "1d32c07064d34e6a": "Velocidade",
   "9e4187e9b469a91e": "Seletor de modelos T4 e controle de raciocínio",
   "c2a64e19923847ba": "Padrão, Rápido e Ultrarrápido no seletor de modelos.",
-  "14416558ced4125f": "Escolha um modelo e ajuste o raciocínio no mesmo painel."
+  "14416558ced4125f": "Escolha um modelo e ajuste o raciocínio no mesmo painel.",
+  "b7036ef44db03cc5": "Sugestões de mensagens do Antigravity",
+  "73b3710e2f54c504": "Requer a opção de sugerir a próxima mensagem. Após cada resposta, a última troca de mensagens é enviada a uma sessão separada do Antigravity. Isso consome cota adicional."
 }

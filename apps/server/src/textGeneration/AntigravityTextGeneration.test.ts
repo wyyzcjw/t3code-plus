@@ -15,6 +15,10 @@ import type * as AcpSchema from "effect-acp/compat";
 import { expect } from "vite-plus/test";
 
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
+import {
+  filterAntigravitySuggestion,
+  suggestionModel,
+} from "../plus/antigravity/promptSuggestion.ts";
 import { removeAntigravitySessionFiles } from "../provider/acp/AntigravitySessionFiles.ts";
 
 import {
@@ -141,11 +145,13 @@ const makeFixture = Effect.fn("makeAntigravityTextGenerationFixture")(function* 
               currentValue: currentModel,
               options: [
                 { value: modelSelection.model, name: "Gemini test" },
+                { value: "gemini-flash-low", name: "Flash (Low)" },
+                { value: "gemini-4-hydrogen", name: "Gemini Hydrogen" },
                 { value: "gemini-native-default", name: "Gemini native default" },
               ],
             },
           ];
-          if (currentModel === modelSelection.model) {
+          if (currentModel === modelSelection.model || currentModel === "gemini-4-hydrogen") {
             config.push({
               id: "thinking_level",
               name: "Thinking level",
@@ -333,6 +339,44 @@ it.layer(NodeServices.layer)("AntigravityTextGeneration", (it) => {
       expect(fixture.state.selectedModels).toEqual(Array(4).fill(modelSelection.model));
       expect(fixture.state.prompts[0]?.prompt).toEqual([
         { type: "text", text: expect.stringContaining("+handleRemoteCallback()") },
+      ]);
+      yield* fixture.assertCleaned;
+    }),
+  );
+
+  it("prefers Hydrogen Low and falls back to Flash or the selected model", () => {
+    const flash = ["gemini-flash-high", "gemini-flash-low"];
+    expect(suggestionModel([...flash, "gemini-4-hydrogen-low"], "chat")).toBe(
+      "gemini-4-hydrogen-low",
+    );
+    expect(suggestionModel([...flash, "gemini-4-hydrogen-orchestrator"], "chat")).toBe(
+      "gemini-flash-low",
+    );
+    expect(suggestionModel([], "chat")).toBe("chat");
+  });
+
+  it("drops courtesy-only predictions but keeps follow-up requests", () => {
+    for (const text of ["谢谢。", "好的，谢谢你！", "收到 👍", "OK, thanks!"]) {
+      expect(filterAntigravitySuggestion(text)).toBeNull();
+    }
+    for (const text of ["好的，修复这两个问题并补上测试吧。", "谢谢，继续。", "先实现方案一吧。"]) {
+      expect(filterAntigravitySuggestion(text)).toBe(text);
+    }
+  });
+
+  it.effect("predicts plain text with a lightweight model in a disposable workspace", () =>
+    Effect.gen(function* () {
+      const fixture = yield* makeFixture({ outputs: ["  补上测试  "] });
+      expect(
+        yield* fixture.textGeneration.generatePromptSuggestion("Predict", modelSelection),
+      ).toBe("补上测试");
+      expect(fixture.state.selectedModels).toEqual(["gemini-4-hydrogen"]);
+      expect(fixture.state.promptThinkingLevels).toEqual(["low"]);
+      expect(fixture.state.prompts[0]?.prompt).toEqual([
+        { type: "text", text: expect.stringContaining("Do not use tools") },
+      ]);
+      expect(fixture.state.prompts[0]?.prompt).not.toEqual([
+        { type: "text", text: expect.stringContaining("JSON object") },
       ]);
       yield* fixture.assertCleaned;
     }),

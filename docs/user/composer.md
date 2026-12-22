@@ -97,11 +97,17 @@ On web and desktop, press `ArrowUp` in an empty composer to recall earlier promp
 
 ## Suggested next prompt
 
-After a turn completes, the empty composer shows a predicted next message (tab complete) for providers that support it. It is on by default. Turn it off in **Settings → Threads → Suggest next prompt** (web and desktop). Each environment keeps its own setting.
+After a reply, a suggested follow-up may appear in the empty composer. On web or desktop, use **Settings → Threads → Suggest next prompt** to control suggestions for each environment.
 
 - Press `Tab` or `Right Arrow` to accept or `Escape` to dismiss. On mobile, type a space in the empty composer to accept.
-- Each suggestion uses one cached request against your plan's usage. Predictions never run tools.
+- Predictions can use additional quota. Accepting a suggestion fills the composer. You can edit it before sending.
 - Open threads may need a restart to pick up a change to the setting. Codex needs CLI version 0.165+ (update in **Settings → Providers**).
+
+### Antigravity (Beta)
+
+For the same environment, turn on both **Suggest next prompt** and **Settings → TPlus Code → Composer → Antigravity prompt suggestions**. The second setting is off by default, including in the Full preset.
+
+After an eligible reply, a separate session on the same Antigravity account receives excerpts from your latest message and the final reply. It has no access to attachments or tools. Each prediction uses an extra request, even if the suggestion is filtered out. It prefers Gemini Hydrogen on Low, then Flash, then the current model. Starting another turn cancels the pending prediction.
 
 ## Edit an earlier prompt
 

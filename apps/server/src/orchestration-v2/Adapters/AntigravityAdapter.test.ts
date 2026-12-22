@@ -65,6 +65,7 @@ import * as EffectAcpErrors from "effect-acp/errors";
 import * as ServerConfig from "../../config.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { normalizeAntigravitySessionUpdate } from "../../provider/acp/AntigravityProtocol.ts";
+import { antigravitySuggestionPrompt } from "../../plus/antigravity/promptSuggestion.ts";
 import { ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE } from "../../provider/antigravityAuthSupport.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
@@ -361,6 +362,8 @@ const makeAgyProfile = Effect.fn("makeAgyProfile")(function* (prefix = "t3-agy-"
 });
 
 interface OpenAgyOptions {
+  readonly samplePromptSuggestion?: AntigravityAdapterOptions["samplePromptSuggestion"];
+  readonly promptSuggestions?: Effect.Effect<boolean>;
   readonly instanceId?: ProviderInstanceId;
   readonly threadId?: ThreadId;
   readonly cwd?: string;
@@ -396,6 +399,9 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
   let spawnCount = 0;
 
   const adapterOptions: AntigravityAdapterOptions = {
+    ...(options.samplePromptSuggestion && {
+      samplePromptSuggestion: options.samplePromptSuggestion,
+    }),
     instanceId,
     selfInvocation,
     withProcess: (_stop, task) => task,
@@ -472,6 +478,7 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     model: "gemini-test-low",
   };
   const harness = yield* AdapterHarness.open(adapter, {
+    ...(options.promptSuggestions && { promptSuggestions: options.promptSuggestions }),
     threadId,
     providerSessionId: ProviderSessionId.make("provider-session-antigravity-test"),
     modelSelection,
@@ -1323,6 +1330,50 @@ describe("AntigravityAdapter workspace changes", () => {
       yield* agy.thread.turn("clear", { runtimePolicy: workspacePolicy([]) });
       assert.equal(yield* read(replacement.file), outside(replacement.file));
       assert.equal(yield* read(primary.file), "from primary");
+    }).pipe(Effect.provide(layerSession)),
+  );
+});
+
+describe("AntigravityAdapter prompt suggestions", () => {
+  it.effect("cancels stale predictions and offers only the latest completed reply", () =>
+    Effect.gen(function* () {
+      const started = yield* Deferred.make<void>();
+      const cancelled = yield* Deferred.make<void>();
+      const enabled = yield* Ref.make(true);
+      const calls: string[] = [];
+      const agy = yield* openAgyHarness({
+        promptSuggestions: Ref.get(enabled),
+        runtime: {
+          onPrompt: (_p, _o, ctrl) =>
+            ctrl.emitSessionUpdate(u.msg("done")).pipe(Effect.as(END_TURN)),
+        },
+        samplePromptSuggestion: (turn, reply) =>
+          Effect.gen(function* () {
+            const prompt = antigravitySuggestionPrompt(turn, reply);
+            if (!prompt) return null;
+            calls.push(prompt);
+            if (calls.length === 1) {
+              yield* Deferred.succeed(started, undefined);
+              return yield* Effect.never.pipe(
+                Effect.onInterrupt(() => Deferred.succeed(cancelled, undefined)),
+              );
+            }
+            return "test " + reply;
+          }),
+      });
+      yield* agy.thread.turn("first");
+      yield* Deferred.await(started);
+      const { turn } = yield* agy.thread.turn("private:second", { inlineContextLength: 8 });
+      yield* Deferred.await(cancelled);
+      const suggestion = yield* agy.harness.awaitEventOf("prompt_suggestion.updated");
+      assert.equal(suggestion.runId, turn.runId);
+      assert.equal(suggestion.text, "test done");
+      yield* Ref.set(enabled, false);
+      yield* agy.thread.turn("third");
+      yield* agy.thread.turn("fourth");
+      assert.equal(calls.length, 2);
+      assert.include(calls[1]!, JSON.stringify({ user: "second", assistant: "done" }));
+      assert.notInclude(calls[1]!, "private:");
     }).pipe(Effect.provide(layerSession)),
   );
 });

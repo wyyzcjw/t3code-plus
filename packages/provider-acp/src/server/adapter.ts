@@ -31,6 +31,7 @@ import {
   mcpServerVariableRecord,
   type ResolvedMcpServer,
   type RuntimeRequestId,
+  type TextGenerationError,
   type ThreadTokenUsageSnapshot,
   type ThreadId,
   isRuntimeModeAbove,
@@ -480,6 +481,10 @@ export interface AcpApprovalPresentation {
 }
 
 export interface AcpAdapterFlavor {
+  readonly samplePromptSuggestion?: (
+    turn: ProviderAdapter.ProviderAdapterTurnInput,
+    reply: string,
+  ) => Effect.Effect<string | null, TextGenerationError>;
   readonly buildAttachmentPrompt?: (input: {
     readonly text: string;
     readonly attachments: ReadonlyArray<ChatAttachment>;
@@ -3060,6 +3065,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
         const promptSuggestionsEnabled = input.promptSuggestions ?? Effect.succeed(false);
         // Agents read client capabilities once at initialize, so the setting reaches new sessions.
         const advertisePromptSuggestions = yield* promptSuggestionsEnabled;
+        let suggestionFiber: Fiber.Fiber<void> | undefined;
         const lastPromptedTurn = yield* Ref.make<ActiveAcpTurn | null>(null);
         // Foreground completion releases the turn while its prompt RPC can remain open.
         const pendingWirePrompts = new Map<object, ActiveAcpTurn>();
@@ -11619,6 +11625,28 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   threadDisposition,
                 },
           );
+          const sample = flavor.samplePromptSuggestion;
+          const reply = lastAssistantReply(context)?.text;
+          if (
+            sample &&
+            reply &&
+            settledStatus === "completed" &&
+            !acpIsProviderContinuationMessage(context.input.message)
+          ) {
+            suggestionFiber = yield* Effect.gen(function* () {
+              if (!(yield* promptSuggestionsEnabled)) return;
+              const text = yield* sample(context.input, reply);
+              if (!text || (yield* Ref.get(lastPromptedTurn)) !== context) return;
+              yield* offerPromptSuggestion(context.nativeThreadId, [
+                { prompt: [{ type: "text", text }] },
+              ]);
+            }).pipe(
+              Effect.timeout("25 seconds"),
+              Effect.ignoreCause,
+              Effect.interruptible,
+              Effect.forkIn(sessionScope),
+            );
+          }
           const subagentsRequiringCarryover = [...context.subagents.values()].filter(
             acpSubagentHasPendingBackgroundWork,
           );
@@ -13015,6 +13043,10 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             }
             yield* Ref.set(activeTurn, context);
             yield* Ref.set(lastPromptedTurn, context);
+            if (suggestionFiber) {
+              yield* Fiber.interrupt(suggestionFiber).pipe(Effect.forkDetach);
+              suggestionFiber = undefined;
+            }
             yield* Ref.set(stoppedRunQuarantine, false);
             const runningTurn = providerTurnPayload(context, "running", null);
             yield* emitProviderEvent({
