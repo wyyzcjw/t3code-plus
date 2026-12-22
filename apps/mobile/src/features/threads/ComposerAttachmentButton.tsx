@@ -20,6 +20,8 @@ export function ComposerAttachmentButton(props: {
   readonly children?: ReactNode;
   readonly onPickMedia: (source: ComposerMediaSource) => Promise<void>;
   readonly onPickFiles?: () => Promise<void>;
+  /** Present when the environment can keep a key out of chat. */
+  readonly onAddSecret?: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -40,6 +42,9 @@ export function ComposerAttachmentButton(props: {
     title: m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title),
     image: action.image,
   }));
+  if (props.onAddSecret) {
+    actions.push({ id: "secret", title: m(msg("Add Secret")), image: "lock" });
+  }
 
   if (actions.length === 0) {
     return props.children ? null : <View className="w-3" />;
@@ -50,6 +55,7 @@ export function ComposerAttachmentButton(props: {
     if (id === "camera") void props.onPickMedia({ captureMedia });
     else if (id === "photos") void props.onPickMedia("library");
     else if (id === "files") void props.onPickFiles?.();
+    else if (id === "secret") props.onAddSecret?.();
   };
 
   const single = chatEnhancementsEnabled && actions.length === 1 ? actions[0] : undefined;
