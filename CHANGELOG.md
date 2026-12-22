@@ -13,6 +13,8 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ### Chat and sidebar
 
+- **Drafts in existing threads (web and desktop)**. Editing or clearing an unsent reply now keeps the thread in its original position within the project. A pen icon marks the draft when you switch threads.
+
 - **Working threads pinned to top (`T29`, `plus.workspace.workingThreadsTop`)**: Extract active working threads into an expanded `Working` section near the top of the thread list in both flat and project-folder views across Web, Desktop, Mobile, and Mobile-Nitro. Preserves sidebar drag-and-drop and bottom `Snoozed`/`Settled` alignment, using an isolated local expansion key so turning the switch off restores upstream bottom-shelf defaults cleanly.
 - **Assistant image citations (`T26`, `plus.chat.imageCitations`)**: Add numbered citation badges and right-click/long-press quoting on assistant images, wired into standalone citation rows, inline comment popovers, jump-back highlighting, and unified image citation cards across Web, Mobile, and Mobile-Nitro.
 

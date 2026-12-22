@@ -47,7 +47,9 @@ If a turn fails because its workspace folder is missing, T3 pauses sending and s
 
 ### Working section (beta)
 
-Enabled by default (**Settings → General → Working section**, per device). Unpinned threads that are actively running—or waiting on subagents, watched PRs, or monitors—collapse into a **Working** section below Active, and return to the top of Active when they finish, fail, or need input. Threads in a group (beta) stay with their group in Active or Pinned.
+**Settings → General → Working section** is on by default for each device. **Working** lists unpinned threads that are running or waiting on subagents, watched PRs, or monitors. Threads in a group (beta) stay with their group in Active or Pinned.
+
+On web and desktop, **Settings → TPlus Code → Pin working threads to top** places **Working** below **Pinned** and above **Active** or the project folders. Turn it off to show **Working** below **Active** in the flat view and hide the section in the project view.
 
 On web and desktop, drag a thread in **Active** to change its position. When a thread returns from **Working**, it goes to the top of **Active**. The other threads keep their order.
 
@@ -77,7 +79,9 @@ Mobile cannot start a thread in a group, drag threads, add several selected thre
 
 ### Group threads by project (beta)
 
-Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works). On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project chosen.
+Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. You can’t manually reorder active threads in this view. On web and desktop, you can still drag a thread onto the composer. On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project chosen.
+
+On web and desktop, typing or clearing a reply in an existing thread keeps it in place. Switch to another thread and look for the pen icon to find your unsent reply. You can leave the [Working section](#working-section-beta) enabled.
 
 On web and desktop, set **Settings → General → Project order** to **Manual**, then drag a project heading onto another heading to move the folder and its threads. Pinned projects stay above unpinned projects.
 
