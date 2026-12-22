@@ -340,13 +340,20 @@ export function formatAuditMarkdown(report: AuditReport): string {
 }
 
 async function main(): Promise<void> {
-  const args = new Set(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const args = new Set(argv);
+  const outMdIndex = argv.indexOf("--out-md");
+  const outMdPath = outMdIndex >= 0 ? argv[outMdIndex + 1] : undefined;
   const report = await runDualSourceAudit();
+  const markdown = formatAuditMarkdown(report);
+  if (outMdPath) {
+    NodeFS.writeFileSync(outMdPath, `${markdown}\n`, "utf8");
+  }
   if (args.has("--json")) {
     console.log(JSON.stringify(report, null, 2));
     return;
   }
-  console.log(formatAuditMarkdown(report));
+  console.log(markdown);
 }
 
 if (import.meta.main) {

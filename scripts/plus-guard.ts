@@ -365,6 +365,18 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
       errors.push(`apps/mobile/app.config.ts missing ${marker}`);
     }
   }
+  for (const forbidden of ["u.expo.dev/d763fcb8", "ARK85ZXQ4Z", "T3 Code"] as const) {
+    if (mobileAppConfig.includes(forbidden)) {
+      errors.push(`apps/mobile/app.config.ts still contains upstream marker "${forbidden}"`);
+    }
+  }
+
+  const desktopArtifactScript = yield* fs.readFileString("scripts/build-desktop-artifact.ts");
+  if (!desktopArtifactScript.includes('DESKTOP_APP_ID = "com.wyyzcjw.tpluscode"')) {
+    errors.push(
+      'scripts/build-desktop-artifact.ts missing DESKTOP_APP_ID = "com.wyyzcjw.tpluscode"',
+    );
+  }
 
   const nitroInfoPlist = yield* fs.readFileString("apps/mobile-nitro/ios/ReactNitro/Info.plist");
   for (const marker of [

@@ -32,8 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node scripts/plus-audit-sources.ts --json > /tmp/plus-audit.json
-          node scripts/plus-audit-sources.ts > /tmp/plus-audit.md
+          node scripts/plus-audit-sources.ts --json --out-md /tmp/plus-audit.md > /tmp/plus-audit.json
           cat /tmp/plus-audit.md
 
       - name: Create or update tracking issue when updates exist
@@ -43,6 +42,15 @@ jobs:
             const fs = require("node:fs");
             const report = JSON.parse(fs.readFileSync("/tmp/plus-audit.json", "utf8"));
             const markdown = fs.readFileSync("/tmp/plus-audit.md", "utf8");
+            const sourceErrors = [
+              report.upstream?.error && `upstream: ${report.upstream.error}`,
+              report.enhancer?.error && `enhancer: ${report.enhancer.error}`,
+              report.t4code?.error && `t4code: ${report.t4code.error}`,
+            ].filter(Boolean);
+            if (sourceErrors.length > 0) {
+              core.setFailed(`Audit failed for one or more sources: ${sourceErrors.join("; ")}`);
+              return;
+            }
             if (!report.hasUpdates) {
               core.info("No new upstream stable tag or dual-source commits detected.");
               return;
