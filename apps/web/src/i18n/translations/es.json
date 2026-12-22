@@ -24338,5 +24338,11 @@
   "cae06711bd35dfff": "Citas de imágenes del asistente",
   "03f52d246380fc4f": "Cita imágenes del asistente con insignias numeradas, comentarios en línea y filas de cita unificadas.",
   "d64a26f61f690c54": "Fijar hilos en curso arriba",
-  "dad0eb535c579607": "Extrae los hilos en curso en una sección En curso expandida en la parte superior de la lista de hilos tanto en vista plana como por carpetas."
+  "dad0eb535c579607": "Extrae los hilos en curso en una sección En curso expandida en la parte superior de la lista de hilos tanto en vista plana como por carpetas.",
+  "431acfd87128ea04": "Deslizador móvil de nivel de razonamiento",
+  "a21ec502fbc525e8": "Usa un deslizador gestual para elegir el esfuerzo de razonamiento en los ajustes del modelo móvil.",
+  "b9a79df0b71b6c68": "Preferencias móviles de menciones @",
+  "6f32b171f08abd82": "Configura qué categorías (hilos, máquinas, modelos, archivos del espacio de trabajo) aparecen en el menú @ móvil.",
+  "2487daf1c9f9d323": "Selector rápido de fotos en iOS",
+  "7075c4933f7b5435": "Abre una hoja nativa de fotos recientes desde el botón + en iOS con accesos rápidos a cámara y archivos."
 }

@@ -147,6 +147,12 @@ describe("decodePreferences", () => {
       showCameraAction: true,
       showPhotoLibraryAction: true,
       showFilesAction: false,
+      plusMentionMenu: {
+        threads: "always",
+        machines: "search-only",
+        models: "favorites",
+        files: "off",
+      },
     } as const;
     expect(decodePreferences(encodePreferences(preferences))).toEqual(preferences);
   });

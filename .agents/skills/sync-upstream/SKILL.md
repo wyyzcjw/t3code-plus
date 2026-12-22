@@ -16,7 +16,7 @@ description: Synchronize TPlus Code with a new upstream pingdotgg/t3code stable 
 ## 绝对红线（任何阶段不可违反）
 
 1. **只跟 stable**：目标必须是正式 stable tag（`vX.Y.Z`），严禁同步 nightly、alpha、beta 或未发布 `main`。
-2. **只看两个增强源**：仅允许巡检 `Barometer-2002/t3code-enhancer`（E 组：E1–E10）与 `imetn/t4code`（T 组：T1–T29）。**严禁**巡检、复刻或引入 `zds-xiaoxin/stardust`（S 组）及 A 组其他衍生仓库。
+2. **只看两个增强源**：仅允许巡检 `Barometer-2002/t3code-enhancer`（E 组：E1–E10）与 `imetn/t4code`（T 组：T1–T32）。**严禁**巡检、复刻或引入 `zds-xiaoxin/stardust`（S 组）及 A 组其他衍生仓库。
 3. **人工点头硬门禁**：发现上游新版或双增强源有新提交/新特性后，必须停下汇报清单并等待用户明确拍板，禁止擅自带入新增强。
 4. **商标与品牌零漂移**：`T+ Code` 字标、`assets/codeplus/` 图标、Nitro iOS `AppIcon.icon` / `T3Wordmark.imageset`、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` 与全部译文不得被上游刷回 `T3 Code` 或 `T3` 字形；`LICENSE` 与 `NOTICE` 不得删除；`apps/marketing` 禁止部署。
 5. **模块与安全红线**：

@@ -14532,5 +14532,22 @@
   "eb1790e015a8b351": ["+", ["percent"], " % Återställs strax"],
   "8e371011c030c973": ["+", ["percent"], " % om ", ["duration"]],
   "4921b189a425ca43": "Citera bild",
-  "2c81f6d78c3f3d0e": "Per miljö"
+  "2c81f6d78c3f3d0e": "Per miljö",
+  "f6000f71c73b475d": "Alltid",
+  "cc61c0e08d01bcfe": "Alla",
+  "d410bd202b803e05": "Favoriter",
+  "82a3df936f84a7e2": "Arbetsytefiler",
+  "ffb59caa11c05df9": "Senaste",
+  "78127d6043135bcf": "Lägg till %d",
+  "acbd1796f7e07cb8": "Begränsad fotoåtkomst",
+  "86a99c2fdac34df7": "Hantera",
+  "ac81679c2420cc68": "Åtkomst till bildbibliotek",
+  "48ee3e3934ebaf4e": "Tillåt fotoåtkomst för att bläddra bland senaste foton här, eller använd systemväljaren.",
+  "9264f9a6220e6584": "Använd systemväljare",
+  "2ace9e2351b38a90": "Inga foton än",
+  "efc2cd083a65ddc0": "Visar alltid senaste aktiva trådar när du skriver @.",
+  "76bd1c71409c49b5": "Visar parkopplade och länkade maskiner vid @-nämnanden.",
+  "a1fc02c71d136ff3": "En sökfråga söker alltid bland alla tillgängliga modeller med favoriter först, om inte Av är valt.",
+  "3f1e42f43e9f23c1": "Av döljer filer helt och hoppar över filskanning i arbetsytan.",
+  "5fd1464ec1c029ce": "@-nämnandemeny"
 }

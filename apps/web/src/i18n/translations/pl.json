@@ -26035,5 +26035,11 @@
   "cae06711bd35dfff": "Cytowanie obrazów asystenta",
   "03f52d246380fc4f": "Cytuje obrazy asystenta z numerowanymi plakietkami, komentarzami w linii i ujednoliconymi wierszami cytatów.",
   "d64a26f61f690c54": "Przypnij aktywne wątki u góry",
-  "dad0eb535c579607": "Wyodrębnia wątki w trakcie pracy do rozwiniętej sekcji W trakcie na górze listy wątków w widoku płaskim i folderowym."
+  "dad0eb535c579607": "Wyodrębnia wątki w trakcie pracy do rozwiniętej sekcji W trakcie na górze listy wątków w widoku płaskim i folderowym.",
+  "431acfd87128ea04": "Mobilny suwak głębi rozumowania",
+  "a21ec502fbc525e8": "Pozwala wybierać poziom rozumowania w mobilnych ustawieniach modelu za pomocą suwaka gestów.",
+  "b9a79df0b71b6c68": "Mobilne preferencje wzmianek @",
+  "6f32b171f08abd82": "Określa kategorie (wątki, maszyny, modele, pliki obszaru roboczego) wyświetlane w mobilnym menu @.",
+  "2487daf1c9f9d323": "Szybki wybór zdjęć iOS",
+  "7075c4933f7b5435": "Otwiera natywny arkusz ostatnich zdjęć bezpośrednio z przycisku + na iOS wraz ze skrótami do aparatu i plików."
 }

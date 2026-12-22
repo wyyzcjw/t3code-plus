@@ -158,3 +158,9 @@
 - 开启 `plus.workspace.workingThreadsTop` 后，Web/桌面与双移动端在平铺视图和项目分组视图中都将活跃工作会话提取到 `Pinned` 下方、`Active` / 项目文件夹上方的 `Working` 分区，默认展开（Web 使用独立本地键 `tplus:sidebar:working-top-expanded`）。
 - 底部 `Snoozed` 与 `Settled` 分区保持 `mt-auto`（Web）或跳过顶部 `Working` 的底部弹性占位（Mobile），防止内容较少时错误撑开或塌陷。
 - 拖拽 `Pinned`/`Active` 会话或线程组时，顶部 `Working` 分区保持静止且不接受非法落点；关闭开关或切回 Vanilla 后立即退回上游底部默认折叠样式，且不污染原生 `t3code:sidebar:working-expanded`。
+
+### iOS 专项增强（T30–T32）
+
+- T30 在 iOS 端点击输入栏 `+` 按钮时先收起键盘并拉起原生半屏最近相册面板，支持多选计数角标、受限权限管理横幅、拍照与文件快捷入口；未授予相册权限或原生模块缺失时平滑回退系统选择器或上游菜单。
+- T31 在移动端会话设置选项区渲染 28pt 胶囊思考深度滑块（22pt 纯白圆柄、neutral/cobalt/prism 三档渐变与静态星点装饰、点击/拖动手势 + 触觉反馈），严格禁止持续循环重绘动画；关闭开关恢复原生 `OptionMenu`。
+- T32 在移动端 设置 → Chat 提供 `@ mention menu` 分区（Mobile 使用紧凑分段控件、Nitro 使用循环切换行），分别控制会话、机器、模型与工作区文件的展示策略，文件设为 `Off` 时完全跳过工作区文件扫描。

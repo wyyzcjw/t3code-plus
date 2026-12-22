@@ -14724,5 +14724,22 @@
   "eb1790e015a8b351": ["+", ["percent"], " % Wird gleich zurückgesetzt"],
   "8e371011c030c973": ["+", ["percent"], " % in ", ["duration"]],
   "4921b189a425ca43": "Bild zitieren",
-  "2c81f6d78c3f3d0e": "Nach Umgebung"
+  "2c81f6d78c3f3d0e": "Nach Umgebung",
+  "f6000f71c73b475d": "Immer",
+  "cc61c0e08d01bcfe": "Alle",
+  "d410bd202b803e05": "Favoriten",
+  "82a3df936f84a7e2": "Arbeitsbereichsdateien",
+  "ffb59caa11c05df9": "Zuletzt",
+  "78127d6043135bcf": "%d hinzufügen",
+  "acbd1796f7e07cb8": "Eingeschränkter Fotozugriff",
+  "86a99c2fdac34df7": "Verwalten",
+  "ac81679c2420cc68": "Zugriff auf Fotomediathek",
+  "48ee3e3934ebaf4e": "Erlaube den Fotozugriff, um letzte Fotos hier zu durchsuchen, oder nutze die Systemauswahl.",
+  "9264f9a6220e6584": "Systemauswahl nutzen",
+  "2ace9e2351b38a90": "Noch keine Fotos",
+  "efc2cd083a65ddc0": "Listet beim Tippen von @ immer aktuelle aktive Threads auf.",
+  "76bd1c71409c49b5": "Zeigt gekoppelte und verbundene Geräte bei @-Erwähnungen an.",
+  "a1fc02c71d136ff3": "Bei einer Eingabe werden immer alle verfügbaren Modelle mit Favoriten zuerst durchsucht, außer bei Aus.",
+  "3f1e42f43e9f23c1": "Aus blendet Dateien vollständig aus und überspringt Dateiscans.",
+  "5fd1464ec1c029ce": "@-Erwähnungsmenü"
 }

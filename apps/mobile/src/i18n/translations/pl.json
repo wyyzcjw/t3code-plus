@@ -15799,5 +15799,22 @@
   "eb1790e015a8b351": ["+", ["percent"], "% resetuje się za chwilę"],
   "8e371011c030c973": ["+", ["percent"], "% za ", ["duration"]],
   "4921b189a425ca43": "Cytuj obraz",
-  "2c81f6d78c3f3d0e": "Według środowiska"
+  "2c81f6d78c3f3d0e": "Według środowiska",
+  "f6000f71c73b475d": "Zawsze",
+  "cc61c0e08d01bcfe": "Wszystkie",
+  "d410bd202b803e05": "Ulubione",
+  "82a3df936f84a7e2": "Pliki obszaru roboczego",
+  "ffb59caa11c05df9": "Ostatnie",
+  "78127d6043135bcf": "Dodaj %d",
+  "acbd1796f7e07cb8": "Ograniczony dostęp do zdjęć",
+  "86a99c2fdac34df7": "Zarządzaj",
+  "ac81679c2420cc68": "Dostęp do biblioteki zdjęć",
+  "48ee3e3934ebaf4e": "Zezwól na dostęp do zdjęć, aby przeglądać ostatnie zdjęcia tutaj, lub użyj selektora systemowego.",
+  "9264f9a6220e6584": "Użyj selektora systemowego",
+  "2ace9e2351b38a90": "Brak zdjęć",
+  "efc2cd083a65ddc0": "Zawsze wyświetla ostatnie aktywne wątki po wpisaniu @.",
+  "76bd1c71409c49b5": "Pokazuje sparowane i połączone maszyny przy wzmiance @.",
+  "a1fc02c71d136ff3": "Wpisanie zapytania zawsze przeszukuje wszystkie dostępne modele z ulubionymi na górze, chyba że wyłączono.",
+  "3f1e42f43e9f23c1": "Wyłączenie całkowicie ukrywa pliki i pomija skanowanie obszaru roboczego.",
+  "5fd1464ec1c029ce": "Menu wzmianek @"
 }

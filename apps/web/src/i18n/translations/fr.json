@@ -24442,5 +24442,11 @@
   "cae06711bd35dfff": "Citations d’images de l’assistant",
   "03f52d246380fc4f": "Citez les images de l’assistant avec des badges numérotés, des commentaires intégrés et des lignes de citation unifiées.",
   "d64a26f61f690c54": "Épingler les fils en cours en haut",
-  "dad0eb535c579607": "Extrait les fils en cours dans une section En cours dépliée en haut de la liste des fils en vue plate et par dossiers."
+  "dad0eb535c579607": "Extrait les fils en cours dans une section En cours dépliée en haut de la liste des fils en vue plate et par dossiers.",
+  "431acfd87128ea04": "Curseur mobile de profondeur de réflexion",
+  "a21ec502fbc525e8": "Utilise un curseur gestuel pour choisir l’effort de réflexion dans les réglages du modèle mobile.",
+  "b9a79df0b71b6c68": "Préférences mobiles du menu @",
+  "6f32b171f08abd82": "Configure les catégories (fils, machines, modèles, fichiers de l’espace de travail) affichées dans le menu @ mobile.",
+  "2487daf1c9f9d323": "Sélecteur rapide de photos iOS",
+  "7075c4933f7b5435": "Ouvre directement une feuille native des photos récentes depuis le bouton + sur iOS avec accès rapides caméra et fichiers."
 }

@@ -66,6 +66,9 @@
 | workspace | `plus.workspace.frostedContextMenu`（T27） | 开         | 桌面端统一走毛玻璃 DOM 右键菜单，为侧栏会话菜单补齐图标并快捷开启独立窗口；Mobile/Nitro 共用 `buildPlusEnvironmentUsageRows` 展示按环境用量拆分。                                     |
 | workspace | `plus.workspace.favoriteModelOrder`（T28） | 开         | 在设置 → Providers 下提供跨提供方收藏模型排序并存至 `settings.plus["plus.workspace.favoriteModelOrder.list"]`，同步到 Web、E4 与双移动端选择器。                                      |
 | workspace | `plus.workspace.workingThreadsTop`（T29）  | 开         | Web/桌面与双移动端在平铺及项目分组视图中将工作中会话提取至顶部默认展开的“工作中”分区；Web 使用独立展开键 `tplus:sidebar:working-top-expanded`，关则完整回退上游底部收纳与折叠默认值。 |
+| chat      | `plus.mobile.quickPhotoSheet`（T30）       | 开         | iOS `T3NativePhotoSheet.swift` 原生半屏最近照片选择器（附 `NSPhotoLibraryUsageDescription`）；旧原生包或关闭时自动回退上游菜单与系统相册，零报错。                                    |
+| composer  | `plus.mobile.reasoningSlider`（T31）       | 开         | 移动端模型设置中以手势滑块替代下拉选择思考深度，严格使用静态星点与分档渐变（零持续重绘），遵循 `ultrathink` 提示词锁；关则恢复上游 `OptionMenu`。                                     |
+| composer  | `plus.mobile.mentionPreferences`（T32）    | 开         | 双移动端（Mobile/Nitro）本地存储 `plusMentionMenu`，在设置 → Chat 配置 `@` 分类显隐（文件设 `off` 跳过 RPC 扫描）；关则退回上游全量 `@` 行为。                                        |
 | theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                                                    |
 | privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                                                                                                                    |
 | workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                                                                                                                  |

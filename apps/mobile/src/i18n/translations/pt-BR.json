@@ -14671,5 +14671,22 @@
   "eb1790e015a8b351": ["+", ["percent"], "% Renova em instantes"],
   "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]],
   "4921b189a425ca43": "Citar imagem",
-  "2c81f6d78c3f3d0e": "Por ambiente"
+  "2c81f6d78c3f3d0e": "Por ambiente",
+  "f6000f71c73b475d": "Sempre",
+  "cc61c0e08d01bcfe": "Todos",
+  "d410bd202b803e05": "Favoritos",
+  "82a3df936f84a7e2": "Arquivos do workspace",
+  "ffb59caa11c05df9": "Recentes",
+  "78127d6043135bcf": "Adicionar %d",
+  "acbd1796f7e07cb8": "Acesso limitado às fotos",
+  "86a99c2fdac34df7": "Gerenciar",
+  "ac81679c2420cc68": "Acesso à fototeca",
+  "48ee3e3934ebaf4e": "Permita acesso às fotos para navegar pelas recentes aqui ou use o seletor do sistema.",
+  "9264f9a6220e6584": "Usar seletor do sistema",
+  "2ace9e2351b38a90": "Nenhuma foto ainda",
+  "efc2cd083a65ddc0": "Sempre lista threads ativas recentes ao digitar @.",
+  "76bd1c71409c49b5": "Mostra máquinas pareadas e vinculadas ao mencionar com @.",
+  "a1fc02c71d136ff3": "Digitar uma busca sempre pesquisa todos os modelos disponíveis com favoritos primeiro, salvo quando Desativado.",
+  "3f1e42f43e9f23c1": "Desativado oculta arquivos completamente e pula varreduras do workspace.",
+  "5fd1464ec1c029ce": "Menu de menções @"
 }

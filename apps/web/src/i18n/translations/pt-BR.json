@@ -24347,5 +24347,11 @@
   "cae06711bd35dfff": "Citações de imagens do assistente",
   "03f52d246380fc4f": "Cite imagens do assistente com selos numerados, comentários em linha e linhas de citação unificadas.",
   "d64a26f61f690c54": "Fixar threads em andamento no topo",
-  "dad0eb535c579607": "Extrai threads em andamento para uma seção Em andamento expandida no topo da lista de threads nas visualizações simples e por pastas."
+  "dad0eb535c579607": "Extrai threads em andamento para uma seção Em andamento expandida no topo da lista de threads nas visualizações simples e por pastas.",
+  "431acfd87128ea04": "Controle deslizante móvel de raciocínio",
+  "a21ec502fbc525e8": "Usa um controle deslizante por gestos para escolher o esforço de raciocínio nas configurações do modelo móvel.",
+  "b9a79df0b71b6c68": "Preferências móveis de menções @",
+  "6f32b171f08abd82": "Configura quais categorias (threads, máquinas, modelos, arquivos do workspace) aparecem no menu @ móvel.",
+  "2487daf1c9f9d323": "Seletor rápido de fotos no iOS",
+  "7075c4933f7b5435": "Abre uma folha nativa de fotos recentes diretamente pelo botão + no iOS com atalhos de câmera e arquivos."
 }

@@ -14728,5 +14728,22 @@
   "eb1790e015a8b351": ["+", ["percent"], " % Réinitialisation imminente"],
   "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]],
   "4921b189a425ca43": "Citer l’image",
-  "2c81f6d78c3f3d0e": "Par environnement"
+  "2c81f6d78c3f3d0e": "Par environnement",
+  "f6000f71c73b475d": "Toujours",
+  "cc61c0e08d01bcfe": "Tous",
+  "d410bd202b803e05": "Favoris",
+  "82a3df936f84a7e2": "Fichiers de l’espace de travail",
+  "ffb59caa11c05df9": "Récents",
+  "78127d6043135bcf": "Ajouter %d",
+  "acbd1796f7e07cb8": "Accès limité aux photos",
+  "86a99c2fdac34df7": "Gérer",
+  "ac81679c2420cc68": "Accès à la photothèque",
+  "48ee3e3934ebaf4e": "Autorisez l’accès aux photos pour parcourir les photos récentes ici ou utilisez le sélecteur système.",
+  "9264f9a6220e6584": "Utiliser le sélecteur système",
+  "2ace9e2351b38a90": "Aucune photo",
+  "efc2cd083a65ddc0": "Affiche toujours les fils actifs récents lorsque vous tapez @.",
+  "76bd1c71409c49b5": "Affiche les machines associées et liées lors d’une mention @.",
+  "a1fc02c71d136ff3": "Une recherche parcourt toujours tous les modèles disponibles avec les favoris en premier, sauf si Désactivé.",
+  "3f1e42f43e9f23c1": "Désactivé masque complètement les fichiers et ignore l’analyse de l’espace de travail.",
+  "5fd1464ec1c029ce": "Menu de mention @"
 }

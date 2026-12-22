@@ -24408,5 +24408,11 @@
   "cae06711bd35dfff": "Assistenten-Bildzitate",
   "03f52d246380fc4f": "Zitieren Sie Assistentenbilder mit nummerierten Badges, Inline-Kommentaren und einheitlichen Zitatzeilen.",
   "d64a26f61f690c54": "Aktive Threads oben anheften",
-  "dad0eb535c579607": "Extrahiert arbeitende Threads in einen erweiterten Bereich „In Arbeit“ oben in der Thread-Liste in Listen- und Ordneransichten."
+  "dad0eb535c579607": "Extrahiert arbeitende Threads in einen erweiterten Bereich „In Arbeit“ oben in der Thread-Liste in Listen- und Ordneransichten.",
+  "431acfd87128ea04": "Mobiler Schieberegler für Denktiefe",
+  "a21ec502fbc525e8": "Wählt den Denkaufwand in mobilen Modelleinstellungen per Gesten-Schieberegler.",
+  "b9a79df0b71b6c68": "Mobile @-Erwähnungseinstellungen",
+  "6f32b171f08abd82": "Legt fest, welche Kategorien (Threads, Geräte, Modelle, Arbeitsbereichsdateien) im mobilen @-Menü erscheinen.",
+  "2487daf1c9f9d323": "iOS-Schnellfotoauswahl",
+  "7075c4933f7b5435": "Öffnet über die +-Taste im iOS-Eingabefeld direkt eine native Ansicht der letzten Fotos mit schnellen Kamera- und Dateiaktionen."
 }

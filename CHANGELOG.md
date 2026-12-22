@@ -19,6 +19,7 @@ Builds on the upstream `v0.1.17` base with Batch 6 (`T26`–`T28`), top-extracte
 - **Frosted context menu & quick pop-out (`T27`, `plus.workspace.frostedContextMenu`)**: Render the frosted DOM context menu with icons on desktop sidebar thread menus and allow direct thread pop-out windows without enabling Labs.
 - **Mobile per-environment usage split (`T27`, `plus.usage.overviewEnhancements`)**: Show per-environment usage share bars and environment breakdowns on both Mobile and Mobile-Nitro when 2+ environments report usage.
 - **Custom favorite model order (`T28`, `plus.workspace.favoriteModelOrder`)**: Reorder favorite models across providers in Settings → Providers and sync that order across Web, E4, and mobile model pickers.
+- **iOS native quick photo sheet, reasoning slider, and `@` mention preferences (`T30`–`T32`)**: Added a native Swift Telegram-style recent-photos sheet for the iOS composer `+` button (`plus.mobile.quickPhotoSheet`), a zero-repaint gesture reasoning-depth slider in mobile model settings (`plus.mobile.reasoningSlider`), and per-category `@` mention menu controls across Mobile and Mobile-Nitro (`plus.mobile.mentionPreferences`).
 
 ### Release and maintenance
 

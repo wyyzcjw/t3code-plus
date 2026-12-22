@@ -14683,5 +14683,22 @@
   "eb1790e015a8b351": ["+", ["percent"], " % Se restablece en un momento"],
   "8e371011c030c973": ["+", ["percent"], " % en ", ["duration"]],
   "4921b189a425ca43": "Citar imagen",
-  "2c81f6d78c3f3d0e": "Por entorno"
+  "2c81f6d78c3f3d0e": "Por entorno",
+  "f6000f71c73b475d": "Siempre",
+  "cc61c0e08d01bcfe": "Todos",
+  "d410bd202b803e05": "Favoritos",
+  "82a3df936f84a7e2": "Archivos del espacio de trabajo",
+  "ffb59caa11c05df9": "Recientes",
+  "78127d6043135bcf": "Añadir %d",
+  "acbd1796f7e07cb8": "Acceso limitado a fotos",
+  "86a99c2fdac34df7": "Gestionar",
+  "ac81679c2420cc68": "Acceso a la fototeca",
+  "48ee3e3934ebaf4e": "Permite el acceso a fotos para explorar las recientes aquí o usa el selector del sistema.",
+  "9264f9a6220e6584": "Usar selector del sistema",
+  "2ace9e2351b38a90": "Aún no hay fotos",
+  "efc2cd083a65ddc0": "Siempre muestra los hilos activos recientes al escribir @.",
+  "76bd1c71409c49b5": "Muestra máquinas emparejadas y vinculadas al mencionar con @.",
+  "a1fc02c71d136ff3": "Al escribir se buscan siempre todos los modelos disponibles con favoritos primero, salvo en Desactivado.",
+  "3f1e42f43e9f23c1": "Desactivado oculta los archivos por completo y omite el escaneo del espacio de trabajo.",
+  "5fd1464ec1c029ce": "Menú de menciones @"
 }

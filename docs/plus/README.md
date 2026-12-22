@@ -1,7 +1,7 @@
 # TPlus Code · 特性注册表
 
 日期：2026-12-22（状态更新 `v0.1.17-plus.8`）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
-范围经用户确认：**E 组（E1–E10）+ T 组（T1–T29，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
+范围经用户确认：**E 组（E1–E10）+ T 组（T1–T32，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 > **自动化接手导航**：项目级 Agent 技能位于 [.agents/skills/](../../.agents/skills/)：
 >
@@ -39,37 +39,40 @@
 
 ### T 组 · imetn/t4code（基线 `5e035a42`，适配上游 0.1.17）
 
-| 编号 | 特性                                                      | 开关 ID                                                                         | 涉及模块与覆盖端                                                            | 冲突风险 | 状态                     |
-| ---- | --------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- | ------------------------ |
-| T1   | 中日韩文字后直接 `@`/`＠` 提及与全角 Markdown 快捷输入    | `plus.composer.cjkInput`                                                        | `packages/shared/src/plus/`、Web/桌面/双移动端输入框                        | 低–中    | 已落地（第一批）         |
-| T2   | 智能表格列宽、宽表放大阅读与 PNG 导出重排                 | `plus.chat.smartTables`                                                         | `apps/web/src/plus/tables/`、`MarkdownTable.tsx`                            | 低–中    | 已落地（第一批）         |
-| T3   | 同主机同会话纯文本草稿同步（默认关 Beta）                 | `plus.workspace.draftSync`                                                      | `apps/server/src/plus/drafts/`、`ws.ts`、Web/双移动端                       | 中       | 已落地（第二批）         |
-| T4   | 侧栏机器筛选胶囊、拖动排序与分组视图待处理置前            | `plus.workspace.environmentChips`                                               | `apps/web/src/plus/environment-chips/`、`Sidebar.tsx`                       | 中–高    | 已落地（第二批）         |
-| T5   | 文件/Diff/终端/Markdown 选区统一引用与旁聊闭环            | `plus.chat.unifiedCitations`                                                    | `apps/web/src/plus/citations/`、`ChatView.tsx`                              | 中–高    | 已落地（第二批）         |
-| T6   | 上游同步三桶预检、接线锁表、品牌/图标/译文守卫与双仓巡检  | _(开发与 CI 基础设施，无用户开关)_                                              | `scripts/plus-{guard,audit-sources,i18n-sync}.ts`、`baselines.json`         | 低       | 已落地（持续加固）       |
-| T7   | Agent 命令停滞提醒（仅提醒，禁止自动终止/重试，Beta）     | `plus.agent.stallWatchdog`                                                      | `apps/web/src/plus/stall/`、`ChatView.tsx`                                  | 低       | 已落地（第三批）         |
-| T8   | 移动端问答选项与补充说明双向保留                          | `plus.mobile.enhancedQuestions`                                                 | `packages/client-runtime/src/plus/questions.ts`、双移动端                   | 低       | 已落地（第三批）         |
-| T9   | 旁聊活跃/未读分组、已读折叠与历史失败提示降级             | `plus.chat.sideChatGrouping`                                                    | `apps/web/src/plus/side-chats/`、`ThreadRelationshipsControl.tsx`           | 低–中    | 已落地（第二批）         |
-| T10  | iOS 低电量模式降低玻璃效果与动效                          | `plus.mobile.lowPowerMode`                                                      | `apps/mobile/modules/t3-native-controls/`、`apps/mobile/src/plus/`          | 低       | 已落地（第三批）         |
-| T11  | 移动端会话按项目/机器分组与状态/时间排序                  | `plus.mobile.threadGrouping`                                                    | `packages/client-runtime/src/plus/threadLayout.ts`、双移动端                | 低–中    | 已落地（第三批）         |
-| T12  | 主机已装 Agent CLI 版本与最新版本检查                     | `plus.workspace.cliVersions`                                                    | `apps/web/src/plus/cli-versions/`、`ProviderInstanceCard.tsx`               | 低       | 已落地（第三批）         |
-| T13  | 记住本设备上次访问的设置栏目                              | `plus.workspace.rememberSettings`                                               | `apps/web/src/plus/settings/`、`SettingsSidebarNav.tsx`                     | 低       | 已落地（第一批）         |
-| T14  | 会话详情主机负载历史折线/采样对比                         | `plus.workspace.machineLoad`                                                    | `apps/server/src/plus/load/`、`ThreadDetailsPanel.tsx`                      | 低       | 已落地（第三批）         |
-| T15  | 右栏上下文分段透视、手动压缩与 MCP 连接器快捷管理         | `plus.chat.contextInspector`                                                    | `apps/web/src/plus/context-inspector/`、`ThreadDetailsPanel.tsx`            | 中       | 已落地（第四批）         |
-| T16  | 用量限额账号备注/显隐排序与模型家族/运行器拆分            | `plus.usage.accountManagement`                                                  | `packages/shared/src/plus/usageModelPresentation.ts`、Web/双移动端          | 中       | 已落地（第四批）         |
-| T17  | 移动端统一机器列表、连接拓扑与 iOS `PingFang SC` 中文字体 | `plus.mobile.unifiedEnvironments`                                               | `apps/mobile{,-nitro}/src/plus/environments/`、`app.config.ts`              | 中       | 已落地（第四批）         |
-| T18  | 移动端多图堆叠画廊、Markdown 块级长按引用与输入栏精简     | `plus.mobile.chatEnhancements`                                                  | `apps/mobile{,-nitro}/src/plus/chat/`、`ThreadFeed.tsx`                     | 中       | 已落地（第四批）         |
-| T19  | `cyberPolicy` 误拦一键跨模型恢复与 Antigravity 安全轮询   | `plus.agent.recoveryAndSafety`                                                  | `packages/shared/src/plus/cyberPolicyRecovery.ts`、Server/三端              | 中       | 已落地（第四批）         |
-| T20  | Worktree 安全删除预检、移动待决策筛选与可选省略来源注记   | `plus.workspace.safeThreadCleanup`（子：`plus.agent.hideSenderNote` 关）        | `apps/server/src/plus/cleanup/`、Web/双移动端                               | 中       | 已落地（第四批）         |
-| T21  | Composer 独立行引用、圆圈序号与行内评论预览               | `plus.chat.citationRows`                                                        | `apps/web/src/plus/citations/`、`AssistantCitationChip.tsx`                 | 中       | 已落地（第五批）         |
-| T22  | 用量页互斥多选筛选、按环境占比/分栏与隐藏重复源提示       | `plus.usage.overviewEnhancements`                                               | `apps/web/src/plus/usage-overview/`、`UsagePage.tsx`、双移动端              | 中       | 已落地（第五批）         |
-| T23  | Antigravity 全局 MCP 复用与标题/建议辅助隔离              | `plus.agent.antigravityMcpReuse`                                                | `apps/server/src/plus/antigravity/`、`AntigravityDriver.ts`                 | 中       | 已落地（第五批）         |
-| T24  | 跨端 Provider 实例顺序自定义（设置 / 模型选择器 / 移动）  | `plus.workspace.providerOrder`                                                  | `apps/web/src/plus/provider-order/`、`ProviderSettingsPanel.tsx`            | 中       | 已落地（第五批）         |
-| T25  | 多 Remote 仓库匹配与隐藏上游托管提示词外链                | `plus.workspace.multiRemoteMatch`（子：`plus.workspace.hideHostedPromptLinks`） | `apps/server/src/plus/repo-match/`、Web 命令面板/消息操作                   | 低–中    | 已落地（第五批）         |
-| T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡        | `plus.chat.imageCitations`                                                      | `apps/web/src/plus/citations/PlusAssistantImageCitation.tsx`、三端          | 中       | 已落地（第六批）         |
-| T27  | 桌面毛玻璃右键菜单/快捷独立窗口与移动端按环境用量拆分     | `plus.workspace.frostedContextMenu`（移动复用 `overviewEnhancements`）          | `apps/web/src/plus/context-menu/`、`localApi.ts`（懒加载）、双移动          | 中       | 已落地（第六批）         |
-| T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器       | `plus.workspace.favoriteModelOrder`                                             | `packages/shared/src/plus/favoriteModelOrder.ts`、Web/E4/双移动端           | 中       | 已落地（第六批）         |
-| T29  | 工作中会话置顶提取（平铺与项目分组顶部默认展开分区）      | `plus.workspace.workingThreadsTop`                                              | `apps/web/src/plus/sidebar/workingShelfTop.ts`、`threadListLayout.ts`、三端 | 中–高    | 已落地（v0.1.17-plus.8） |
+| 编号 | 特性                                                         | 开关 ID                                                                         | 涉及模块与覆盖端                                                            | 冲突风险 | 状态                     |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- | ------------------------ |
+| T1   | 中日韩文字后直接 `@`/`＠` 提及与全角 Markdown 快捷输入       | `plus.composer.cjkInput`                                                        | `packages/shared/src/plus/`、Web/桌面/双移动端输入框                        | 低–中    | 已落地（第一批）         |
+| T2   | 智能表格列宽、宽表放大阅读与 PNG 导出重排                    | `plus.chat.smartTables`                                                         | `apps/web/src/plus/tables/`、`MarkdownTable.tsx`                            | 低–中    | 已落地（第一批）         |
+| T3   | 同主机同会话纯文本草稿同步（默认关 Beta）                    | `plus.workspace.draftSync`                                                      | `apps/server/src/plus/drafts/`、`ws.ts`、Web/双移动端                       | 中       | 已落地（第二批）         |
+| T4   | 侧栏机器筛选胶囊、拖动排序与分组视图待处理置前               | `plus.workspace.environmentChips`                                               | `apps/web/src/plus/environment-chips/`、`Sidebar.tsx`                       | 中–高    | 已落地（第二批）         |
+| T5   | 文件/Diff/终端/Markdown 选区统一引用与旁聊闭环               | `plus.chat.unifiedCitations`                                                    | `apps/web/src/plus/citations/`、`ChatView.tsx`                              | 中–高    | 已落地（第二批）         |
+| T6   | 上游同步三桶预检、接线锁表、品牌/图标/译文守卫与双仓巡检     | _(开发与 CI 基础设施，无用户开关)_                                              | `scripts/plus-{guard,audit-sources,i18n-sync}.ts`、`baselines.json`         | 低       | 已落地（持续加固）       |
+| T7   | Agent 命令停滞提醒（仅提醒，禁止自动终止/重试，Beta）        | `plus.agent.stallWatchdog`                                                      | `apps/web/src/plus/stall/`、`ChatView.tsx`                                  | 低       | 已落地（第三批）         |
+| T8   | 移动端问答选项与补充说明双向保留                             | `plus.mobile.enhancedQuestions`                                                 | `packages/client-runtime/src/plus/questions.ts`、双移动端                   | 低       | 已落地（第三批）         |
+| T9   | 旁聊活跃/未读分组、已读折叠与历史失败提示降级                | `plus.chat.sideChatGrouping`                                                    | `apps/web/src/plus/side-chats/`、`ThreadRelationshipsControl.tsx`           | 低–中    | 已落地（第二批）         |
+| T10  | iOS 低电量模式降低玻璃效果与动效                             | `plus.mobile.lowPowerMode`                                                      | `apps/mobile/modules/t3-native-controls/`、`apps/mobile/src/plus/`          | 低       | 已落地（第三批）         |
+| T11  | 移动端会话按项目/机器分组与状态/时间排序                     | `plus.mobile.threadGrouping`                                                    | `packages/client-runtime/src/plus/threadLayout.ts`、双移动端                | 低–中    | 已落地（第三批）         |
+| T12  | 主机已装 Agent CLI 版本与最新版本检查                        | `plus.workspace.cliVersions`                                                    | `apps/web/src/plus/cli-versions/`、`ProviderInstanceCard.tsx`               | 低       | 已落地（第三批）         |
+| T13  | 记住本设备上次访问的设置栏目                                 | `plus.workspace.rememberSettings`                                               | `apps/web/src/plus/settings/`、`SettingsSidebarNav.tsx`                     | 低       | 已落地（第一批）         |
+| T14  | 会话详情主机负载历史折线/采样对比                            | `plus.workspace.machineLoad`                                                    | `apps/server/src/plus/load/`、`ThreadDetailsPanel.tsx`                      | 低       | 已落地（第三批）         |
+| T15  | 右栏上下文分段透视、手动压缩与 MCP 连接器快捷管理            | `plus.chat.contextInspector`                                                    | `apps/web/src/plus/context-inspector/`、`ThreadDetailsPanel.tsx`            | 中       | 已落地（第四批）         |
+| T16  | 用量限额账号备注/显隐排序与模型家族/运行器拆分               | `plus.usage.accountManagement`                                                  | `packages/shared/src/plus/usageModelPresentation.ts`、Web/双移动端          | 中       | 已落地（第四批）         |
+| T17  | 移动端统一机器列表、连接拓扑与 iOS `PingFang SC` 中文字体    | `plus.mobile.unifiedEnvironments`                                               | `apps/mobile{,-nitro}/src/plus/environments/`、`app.config.ts`              | 中       | 已落地（第四批）         |
+| T18  | 移动端多图堆叠画廊、Markdown 块级长按引用与输入栏精简        | `plus.mobile.chatEnhancements`                                                  | `apps/mobile{,-nitro}/src/plus/chat/`、`ThreadFeed.tsx`                     | 中       | 已落地（第四批）         |
+| T19  | `cyberPolicy` 误拦一键跨模型恢复与 Antigravity 安全轮询      | `plus.agent.recoveryAndSafety`                                                  | `packages/shared/src/plus/cyberPolicyRecovery.ts`、Server/三端              | 中       | 已落地（第四批）         |
+| T20  | Worktree 安全删除预检、移动待决策筛选与可选省略来源注记      | `plus.workspace.safeThreadCleanup`（子：`plus.agent.hideSenderNote` 关）        | `apps/server/src/plus/cleanup/`、Web/双移动端                               | 中       | 已落地（第四批）         |
+| T21  | Composer 独立行引用、圆圈序号与行内评论预览                  | `plus.chat.citationRows`                                                        | `apps/web/src/plus/citations/`、`AssistantCitationChip.tsx`                 | 中       | 已落地（第五批）         |
+| T22  | 用量页互斥多选筛选、按环境占比/分栏与隐藏重复源提示          | `plus.usage.overviewEnhancements`                                               | `apps/web/src/plus/usage-overview/`、`UsagePage.tsx`、双移动端              | 中       | 已落地（第五批）         |
+| T23  | Antigravity 全局 MCP 复用与标题/建议辅助隔离                 | `plus.agent.antigravityMcpReuse`                                                | `apps/server/src/plus/antigravity/`、`AntigravityDriver.ts`                 | 中       | 已落地（第五批）         |
+| T24  | 跨端 Provider 实例顺序自定义（设置 / 模型选择器 / 移动）     | `plus.workspace.providerOrder`                                                  | `apps/web/src/plus/provider-order/`、`ProviderSettingsPanel.tsx`            | 中       | 已落地（第五批）         |
+| T25  | 多 Remote 仓库匹配与隐藏上游托管提示词外链                   | `plus.workspace.multiRemoteMatch`（子：`plus.workspace.hideHostedPromptLinks`） | `apps/server/src/plus/repo-match/`、Web 命令面板/消息操作                   | 低–中    | 已落地（第五批）         |
+| T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡           | `plus.chat.imageCitations`                                                      | `apps/web/src/plus/citations/PlusAssistantImageCitation.tsx`、三端          | 中       | 已落地（第六批）         |
+| T27  | 桌面毛玻璃右键菜单/快捷独立窗口与移动端按环境用量拆分        | `plus.workspace.frostedContextMenu`（移动复用 `overviewEnhancements`）          | `apps/web/src/plus/context-menu/`、`localApi.ts`（懒加载）、双移动          | 中       | 已落地（第六批）         |
+| T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器          | `plus.workspace.favoriteModelOrder`                                             | `packages/shared/src/plus/favoriteModelOrder.ts`、Web/E4/双移动端           | 中       | 已落地（第六批）         |
+| T29  | 工作中会话置顶提取（平铺与项目分组顶部默认展开分区）         | `plus.workspace.workingThreadsTop`                                              | `apps/web/src/plus/sidebar/workingShelfTop.ts`、`threadListLayout.ts`、三端 | 中–高    | 已落地（v0.1.17-plus.8） |
+| T30  | iOS 原生快捷选图半屏面板（多选照片/相机/文件一体）           | `plus.mobile.quickPhotoSheet`                                                   | `T3NativePhotoSheet.swift`、`apps/mobile/src/plus/photo-sheet/`             | 低–中    | 已落地（v0.1.17-plus.8） |
+| T31  | 移动端思考深度手势滑块（静态星点零重绘、触觉反馈）           | `plus.mobile.reasoningSlider`                                                   | `apps/mobile/src/plus/reasoning-slider/`、`ThreadSettingsSheet.tsx`         | 低       | 已落地（v0.1.17-plus.8） |
+| T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件显隐与跳过扫描） | `plus.mobile.mentionPreferences`                                                | `packages/shared/src/plus/mentionMenuPrefs.ts`、双移动端设置与 `@` 菜单     | 低–中    | 已落地（v0.1.17-plus.8） |
 
 ### Plus 自有增强
 

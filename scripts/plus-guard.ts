@@ -101,7 +101,11 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile/src/features/usage/UsageRouteScreen.tsx": ["<PlusMobileUsageEnvironmentOverview"],
   "apps/mobile-nitro/src/features/usage/UsageScreen.tsx": ["<PlusNitroUsageEnvironmentOverview"],
   "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": ["usePlusMobileImageCitation"],
-  "apps/mobile/src/features/threads/ThreadSettingsSheet.tsx": ["plus.workspace.favoriteModelOrder"],
+  "apps/mobile/src/features/threads/ThreadSettingsSheet.tsx": [
+    "plus.workspace.favoriteModelOrder",
+    "plus.mobile.reasoningSlider",
+    "<PlusReasoningSliderRow",
+  ],
   "apps/mobile-nitro/src/features/modelPicker/ModelPicker.tsx": [
     "plus.workspace.favoriteModelOrder",
   ],
@@ -117,7 +121,20 @@ const wiring: Record<string, readonly string[]> = {
   "apps/web/src/components/CommandPalette.tsx": ["plus.workspace.hideHostedPromptLinks"],
   "apps/web/src/hooks/useThreadActions.ts": ["plus.workspace.safeThreadCleanup"],
   "apps/web/src/components/settings/ProviderInstanceCard.tsx": ["<VersionDetails"],
-  "apps/mobile/modules/t3-native-controls/ios/T3NativeControlsModule.swift": ["lowPowerModeChange"],
+  "apps/mobile/modules/t3-native-controls/ios/T3NativeControlsModule.swift": [
+    "lowPowerModeChange",
+    "presentPhotoSheet",
+  ],
+  "apps/mobile/src/features/threads/ComposerAttachmentButton.tsx": [
+    "plus.mobile.quickPhotoSheet",
+    "presentNativePhotoSheet",
+  ],
+  "apps/mobile/src/features/threads/use-composer-command-menu.ts": [
+    "plus.mobile.mentionPreferences",
+  ],
+  "apps/mobile-nitro/src/features/thread/ComposerCommandMenu.tsx": [
+    "plus.mobile.mentionPreferences",
+  ],
   "apps/mobile/src/features/threads/PendingUserInputCard.tsx": ["plus.mobile.enhancedQuestions"],
   "apps/mobile/src/features/threads/ThreadFeed.tsx": [
     "<UserMessagePhotoDeck",
@@ -154,6 +171,9 @@ const wiring: Record<string, readonly string[]> = {
     "plus.usage.accountManagement",
     "plus.mobile.unifiedEnvironments",
     "plus.mobile.chatEnhancements",
+    "plus.mobile.quickPhotoSheet",
+    "plus.mobile.reasoningSlider",
+    "plus.mobile.mentionPreferences",
     "plus.agent.recoveryAndSafety",
     "plus.workspace.safeThreadCleanup",
     "plus.agent.hideSenderNote",
@@ -326,6 +346,7 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
     'androidPackage: "com.wyyzcjw.tpluscode"',
     "CFBundleLocalizations",
     '"zh-Hans"',
+    "NSPhotoLibraryUsageDescription",
   ]) {
     if (!mobileAppConfig.includes(marker)) {
       errors.push(`apps/mobile/app.config.ts missing ${marker}`);

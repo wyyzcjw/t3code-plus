@@ -24028,5 +24028,11 @@
   "cae06711bd35dfff": "Assistant image citations",
   "03f52d246380fc4f": "Cite assistant images with numbered badges, inline comments, and unified citation rows.",
   "d64a26f61f690c54": "Pin working threads to top",
-  "dad0eb535c579607": "Extract working threads into an expanded Working section near the top of the thread list in both flat and folder views."
+  "dad0eb535c579607": "Extract working threads into an expanded Working section near the top of the thread list in both flat and folder views.",
+  "431acfd87128ea04": "Mobile reasoning-depth slider",
+  "a21ec502fbc525e8": "Use a gesture slider to choose reasoning effort in mobile model settings.",
+  "b9a79df0b71b6c68": "Mobile @ mention preferences",
+  "6f32b171f08abd82": "Configure which categories (threads, machines, models, workspace files) appear in the mobile @ menu.",
+  "2487daf1c9f9d323": "iOS quick photo sheet",
+  "7075c4933f7b5435": "Open a native recent-photos sheet directly from the iOS composer + button with quick camera and file actions."
 }

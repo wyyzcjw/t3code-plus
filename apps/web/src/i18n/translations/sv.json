@@ -24175,5 +24175,11 @@
   "cae06711bd35dfff": "Bildcitat från assistenten",
   "03f52d246380fc4f": "Citera assistentbilder med numrerade märken, inline-kommentarer och enhetliga citatrader.",
   "d64a26f61f690c54": "Fäst arbetande trådar överst",
-  "dad0eb535c579607": "Extraherar arbetande trådar till en expanderad sektion högst upp i trådlistan i både platt vy och mappvy."
+  "dad0eb535c579607": "Extraherar arbetande trådar till en expanderad sektion högst upp i trådlistan i både platt vy och mappvy.",
+  "431acfd87128ea04": "Mobilt reglage för resonemangsdjup",
+  "a21ec502fbc525e8": "Använd ett gestreglage för att välja resonemangsnivå i mobila modellinställningar.",
+  "b9a79df0b71b6c68": "Mobila @-nämnandeinställningar",
+  "6f32b171f08abd82": "Konfigurera vilka kategorier (trådar, maskiner, modeller, arbetsytefiler) som visas i den mobila @-menyn.",
+  "2487daf1c9f9d323": "iOS snabbval för foton",
+  "7075c4933f7b5435": "Öppnar ett inbyggt blad med senaste foton direkt från +-knappen på iOS med snabbknappar för kamera och filer."
 }

@@ -14446,5 +14446,22 @@
   "eb1790e015a8b351": ["+", ["percent"], "% Resets momentarily"],
   "8e371011c030c973": ["+", ["percent"], "% in ", ["duration"]],
   "4921b189a425ca43": "Cite image",
-  "2c81f6d78c3f3d0e": "By environment"
+  "2c81f6d78c3f3d0e": "By environment",
+  "f6000f71c73b475d": "Always",
+  "cc61c0e08d01bcfe": "All",
+  "d410bd202b803e05": "Favorites",
+  "82a3df936f84a7e2": "Workspace files",
+  "ffb59caa11c05df9": "Recents",
+  "78127d6043135bcf": "Add %d",
+  "acbd1796f7e07cb8": "Limited photo access",
+  "86a99c2fdac34df7": "Manage",
+  "ac81679c2420cc68": "Photo Library Access",
+  "48ee3e3934ebaf4e": "Allow photo access to browse recent photos here, or use the system photo picker.",
+  "9264f9a6220e6584": "Use System Picker",
+  "2ace9e2351b38a90": "No photos yet",
+  "efc2cd083a65ddc0": "Always lists recent active threads when you type @.",
+  "76bd1c71409c49b5": "Show paired and linked machines when mentioning with @.",
+  "a1fc02c71d136ff3": "Typing a query always searches all available models with favorites first, unless set to Off.",
+  "3f1e42f43e9f23c1": "Off hides files completely and skips workspace file scans.",
+  "5fd1464ec1c029ce": "@ mention menu"
 }

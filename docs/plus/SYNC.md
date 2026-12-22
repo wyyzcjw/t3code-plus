@@ -136,3 +136,4 @@
 - T27 复核双移动端（`apps/mobile`、`apps/mobile-nitro`）在 2+ 环境时展示按环境占比条与 `按环境` 分栏；桌面端统一走毛玻璃 DOM 右键菜单、侧栏会话右键带齐 11 项图标，并支持无需开启 Labs 直接弹出独立窗口。
 - T28 复核设置 → Providers 下的跨提供方「收藏模型」拖拽/上下排序与一键重置，同步至 Web 上游选择器、E4 面板与双移动端模型选择器，切回 Vanilla 后卡片隐藏且恢复上游排序。
 - T29 复核 Web/桌面与双移动端在平铺与项目分组模式下，运行中会话提取到顶部默认展开的 `Working` 分区、底部 `Snoozed`/`Settled` 保持底对齐、拖拽 Active 会话不误入顶部 Working 区；切回 Vanilla 恢复上游底部折叠行为且不污染原生存储键。
+- T30–T32 复核 iOS `T3NativePhotoSheet.swift`、`T3NativeControlsModule.swift` 的 `presentPhotoSheet` 与 `app.config.ts` 中带 TPlus Code 品牌的 `NSPhotoLibraryUsageDescription` 未丢失；复核 `ThreadSettingsSheet` 的静态星点思考深度滑块（无 `Animated.loop`）与双移动端 `@ mention menu` 分类设置，切回 Vanilla 后全部退回原生行为。
