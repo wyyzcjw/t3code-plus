@@ -5131,10 +5131,6 @@ useComposerDraftStore.subscribe((next, previous) => {
   }
 });
 
-export function useUnsentThreadKeys(enabled: boolean) {
-  return useUnsentDraftKeysStore((state) => (enabled ? state.keys : null));
-}
-
 export function useThreadHasUnsentDraft(threadRef: ScopedThreadRef | null): boolean {
   const key = threadRef === null ? null : scopedThreadKey(threadRef);
   return useUnsentDraftKeysStore((state) => (key === null ? false : state.keys.has(key)));

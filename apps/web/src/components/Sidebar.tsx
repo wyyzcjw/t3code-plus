@@ -293,7 +293,6 @@ import {
   DraftId,
   useComposerDraftStore,
   usePromotingDraftThreadKeys,
-  useUnsentThreadKeys,
 } from "../composerDraftStore";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -569,7 +568,6 @@ function useSidebarThreads(input: {
   const enhancedFolders =
     usePlusFlag(null, "plus.workspace.environmentChips") && folderGroups !== null;
   const workingThreadsTop = usePlusFlag(null, "plus.workspace.workingThreadsTop");
-  const draftKeys = useUnsentThreadKeys(enhancedFolders);
   const visits = useUiStateStore((store) =>
     enhancedFolders ? store.threadLastVisitedAtById : null,
   );
@@ -664,13 +662,9 @@ function useSidebarThreads(input: {
     visibleSnoozedThreads,
     visibleWorkingThreads,
   } = shelves;
-  const attentionThreads =
-    visits && draftKeys
-      ? activeThreads.filter((thread) => {
-          const key = threadShellKey(thread);
-          return needsAttention(thread, visits[key], draftKeys.has(key));
-        })
-      : EMPTY_THREADS;
+  const attentionThreads = visits
+    ? activeThreads.filter((thread) => needsAttention(thread, visits[threadShellKey(thread)]))
+    : EMPTY_THREADS;
   const attentionSet = new Set(attentionThreads);
   const projectFolders =
     folderGroups === null

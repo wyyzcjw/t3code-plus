@@ -817,7 +817,9 @@ export function ThemeLibrary({
         );
       })}
       {chatgptThemeEnabled &&
-      !customThemes.some((theme) => theme.id === CHATGPT_THEME_DEFINITION.id) ? (
+      ![...customThemes, ...environmentThemes].some(
+        (theme) => theme.id === CHATGPT_THEME_DEFINITION.id,
+      ) ? (
         <ThemeLibraryCard
           activeModes={pickedModesFor(CHATGPT_THEME_DEFINITION.id)}
           isActive={false}
