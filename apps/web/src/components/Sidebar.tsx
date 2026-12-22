@@ -1329,6 +1329,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const changeEnvironmentFilter = useStableCallback((next: ReadonlySet<EnvironmentId>) => {
     if (environmentChips) {
       setChipFilter(next);
+      // The empty state can be reached from the persisted exclusion list before
+      // any chip interaction; "Show all" must clear that list too.
+      if (next.size === 0) useUiStateStore.setState({ sidebarExcludedEnvironmentIds: [] });
       clearSelection();
       setSearchHighlightKey(null);
       scrollSidebarToTop(sidebarContentRef.current);

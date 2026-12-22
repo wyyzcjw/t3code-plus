@@ -9,10 +9,7 @@ import { AsyncResult, Atom } from "effect/reactivity";
 import { part, plural, useGT } from "gt-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 
-import {
-  percentOf,
-  summarizeHostStorage,
-} from "@t3tools/client-runtime/host-storage";
+import { percentOf, summarizeHostStorage } from "@t3tools/client-runtime/host-storage";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../components/ui/tooltip";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { formatBytes } from "../../lib/formatBytes";
