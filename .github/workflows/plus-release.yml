@@ -1,10 +1,11 @@
 name: Plus Release
 
-# TPlus Code releases: pushing a v<upstream>-plus.<n> tag publishes a
-# GitHub Release (notes from the matching CHANGELOG.md section) and builds
-# unsigned desktop clients for macOS / Windows / Linux on GitHub runners,
-# attaching them plus SHA256SUMS. workflow_dispatch with a tag input
-# backfills clients onto an existing release.
+# TPlus Code releases: pushing a v<upstream>-plus.<n> tag builds all unsigned
+# clients (macOS arm64 + iOS IPA) first, generates SHA256SUMS, and only
+# publishes the GitHub Release once every artifact is ready. After the new
+# release is published and verified, older v*-plus.* releases and tags are
+# removed so only the latest release remains. workflow_dispatch with a tag
+# input rebuilds and updates clients for that tag.
 on:
   push:
     tags:
@@ -12,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build clients for (e.g. v0.1.17-plus.2)"
+        description: "Release tag to build clients for (e.g. v0.1.17-plus.8)"
         required: true
         type: string
 
@@ -23,47 +24,8 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
-  release:
-    name: Publish release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-
-      - name: Extract changelog section
-        run: |
-          python3 - <<'PYEOF'
-          import os, re
-          tag = os.environ["TAG"]
-          text = open("CHANGELOG.md").read()
-          sections = re.split(r"(?m)^## ", text)
-          body = None
-          for section in sections[1:]:
-              if section.startswith(tag):
-                  body = "## " + section.strip() + "\n"
-                  break
-          if body is None:
-              body = f"TPlus Code {tag}. See CHANGELOG.md.\n"
-          open("/tmp/release-notes.md", "w").write(body)
-          PYEOF
-
-      - name: Create release if missing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; keeping it."
-          else
-            gh release create "$TAG" \
-              --title "TPlus Code $TAG" \
-              --notes-file /tmp/release-notes.md
-          fi
-
   clients:
     name: Client (${{ matrix.label }})
-    needs: release
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -158,10 +120,8 @@ jobs:
           fi
           ls -la release-clients
 
-      - name: Rename and upload assets
+      - name: Stage desktop release assets
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -189,11 +149,17 @@ jobs:
           ls -la upload
           test -n "$(ls upload)"
           if grep -aq "pk_live_" upload/*.dmg; then echo "::notice::cloud config present in dmg"; else echo "::warning::clerk key not found in dmg (may be compressed)"; fi
-          gh release upload "$TAG" upload/* --clobber
+
+      - name: Upload staged desktop artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.asset_platform }}-${{ matrix.arch }}
+          path: upload/*
+          if-no-files-found: error
+          retention-days: 1
 
   ios:
     name: Client (iOS IPA unsigned)
-    needs: release
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -216,7 +182,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Official public client config (source: .env.example, not secrets).
+      # Official public client config (source: .env.example, not secrets):
+      # enables T3 Connect cloud login/sync against the production relay.
       - name: Inject official public cloud config
         run: cp .env.example .env
 
@@ -244,25 +211,30 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
 
-      - name: Package unsigned IPA and upload
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Stage unsigned IPA
         run: |
           set -euo pipefail
           version="${TAG#v}"
           app=$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)
           echo "app=$app"
           test -n "$app"
-          mkdir -p Payload
+          mkdir -p Payload upload-ios
           cp -R "$app" Payload/
-          ipa="TPlus-Code-${version}-ios-arm64.ipa"
+          ipa="upload-ios/TPlus-Code-${version}-ios-arm64.ipa"
           zip -qry "$ipa" Payload
           ls -la "$ipa"
           if unzip -p "$ipa" 'Payload/*.app/main.jsbundle' 2>/dev/null | grep -aq "pk_live_\|relay.t3.codes"; then echo "::notice::cloud config present in IPA bundle"; else echo "::warning::cloud config not found in IPA jsbundle"; fi
-          gh release upload "$TAG" "$ipa" --clobber
 
-  checksums:
-    name: SHA256SUMS and notes
+      - name: Upload staged iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios-arm64
+          path: upload-ios/*.ipa
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish release with all assets
     needs: [clients, ios]
     runs-on: ubuntu-latest
     steps:
@@ -271,20 +243,28 @@ jobs:
         with:
           ref: ${{ env.TAG }}
 
-      - name: Generate SHA256SUMS and update notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download all staged client artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify complete asset set and generate SHA256SUMS
         run: |
           set -euo pipefail
-          mkdir -p assets && cd assets
-          for a in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E 'windows|linux|macos-x64' || true); do
-            gh release delete-asset "$TAG" "$a" --yes || true
-          done
-          gh release download "$TAG" --pattern 'TPlus-Code-*' --clobber
+          cd release-assets
+          ls -la
+          ls TPlus-Code-*.dmg >/dev/null
+          ls TPlus-Code-*.zip >/dev/null
+          ls TPlus-Code-*.ipa >/dev/null
+          test -f latest-mac.yml
           sha256sum TPlus-Code-* > SHA256SUMS
           cat SHA256SUMS
-          gh release upload "$TAG" SHA256SUMS --clobber
-          cd ..
+
+      - name: Build release notes
+        run: |
+          set -euo pipefail
           python3 - <<'PYEOF'
           import os, re
           tag = os.environ["TAG"]
@@ -316,7 +296,25 @@ jobs:
           fork based on the T3 Code source code and is not affiliated with or
           endorsed by T3 Tools, Inc.
           EOF
-          gh release edit "$TAG" --notes-file /tmp/notes.md
+
+      - name: Publish GitHub Release with all files atomically
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; replacing assets and publishing."
+            for a in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E 'windows|linux|macos-x64' || true); do
+              gh release delete-asset "$TAG" "$a" --yes || true
+            done
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --draft=false --title "TPlus Code $TAG" --notes-file /tmp/notes.md
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "TPlus Code $TAG" \
+              --notes-file /tmp/notes.md \
+              --latest
+          fi
 
       - name: Delete previous v*-plus.* releases and tags
         env:
