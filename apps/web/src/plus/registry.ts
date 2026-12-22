@@ -460,6 +460,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T4",
   },
   {
+    id: "plus.workspace.workingThreadsTop",
+    pack: "workspace",
+    label: msg("Pin working threads to top"),
+    description: msg(
+      "Extract working threads into an expanded Working section near the top of the thread list in both flat and folder views.",
+    ),
+    defaultValue: true,
+    feature: "T29",
+  },
+  {
     id: "plus.workspace.tray",
     pack: "workspace",
     label: msg("System tray"),
