@@ -36,7 +36,7 @@ import {
   PlusResidentPermissions,
   usePlusComposerSwitches,
 } from "../../plus/composer/PlusComposerControls";
-import { PlusUnifiedModelControls } from "../../plus/composer/PlusUnifiedModelControls";
+import { PlusModelEffort } from "../../plus/composer/PlusModelEffort";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -210,56 +210,9 @@ export function ComposerControlsBar(props: {
           },
         ]
       : [];
-  const usePlusUnifiedModelPicker =
-    plusComposer.enhanced &&
-    (plusComposer.thinkingSlider || plusComposer.speedTiers) &&
-    multipleModelSelections === null;
-  // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
-  const composerModelPicker = usePlusUnifiedModelPicker ? (
-    <PlusUnifiedModelControls
-      activeInstanceId={
-        providerCatalogPending
-          ? (activeThreadModelSelection?.instanceId ?? selectedInstanceId)
-          : selectedInstanceId
-      }
-      model={
-        providerCatalogPending
-          ? (activeThreadModelSelection?.model ?? selectedModelForPickerWithCustomFallback)
-          : selectedModelForPickerWithCustomFallback
-      }
-      lockedProvider={lockedProvider}
-      instanceEntries={providerInstanceEntries}
-      modelOptionsByInstance={modelOptionsByInstance}
-      traits={traitsInput}
-      size={controlSize}
-      disabled={providerCatalogPending || isSendBusy}
-      open={modelPickerOpen}
-      onOpenChange={onModelPickerOpenChange}
-      onSelectProviderModel={(instanceId, model, options) => {
-        onMultipleModelSelectionsChange(null);
-        onProviderModelSelect(instanceId, model, options);
-      }}
-      getModelDisabledReason={getModelDisabledReason}
-      onOpenProviderSetup={onOpenProviderSetup}
-      onAddProvider={onAddProvider}
-      instanceIndicatorBackground={
-        composerControlsCollapsed
-          ? "color-mix(in srgb, var(--chat-composer-glass-surface) var(--glass-opacity), transparent)"
-          : "var(--contrast-input)"
-      }
-      triggerClassName={cn(
-        "group/model-trigger",
-        MODEL_TRIGGER_STATES,
-        composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
-      )}
-      triggerShortcuts={
-        pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
-      }
-      showThinkingSlider={plusComposer.thinkingSlider}
-      showSpeedTiers={plusComposer.speedTiers}
-      ultracodeSubSwitchEnabled={plusComposer.ultracode}
-    />
-  ) : (
+  const useT4Picker =
+    plusComposer.enhanced && plusComposer.thinkingSlider && multipleModelSelections === null;
+  const composerModelPicker = (
     <ComposerModelPicker
       environmentId={environmentId}
       workspaceCwd={props.workspaceCwd}
@@ -299,15 +252,24 @@ export function ComposerControlsBar(props: {
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }
-      effortColumn={<ComposerEffortColumn traits={traitsInput} />}
+      plusModelPicker={useT4Picker}
+      effortColumn={
+        useT4Picker ? (
+          <PlusModelEffort traits={traitsInput} speedTiers={plusComposer.speedTiers} />
+        ) : (
+          <ComposerEffortColumn traits={traitsInput} />
+        )
+      }
       footer={
-        plusComposer.enhanced && plusComposer.ultracode ? (
+        plusComposer.enhanced &&
+        (useT4Picker || plusComposer.speedTiers || plusComposer.ultracode) ? (
           <PlusPickerFooter
             traits={traitsInput}
             runtimeMode={compatibleRuntimeMode}
             runtimeModeOptions={compatibleRuntimeModeOptions}
             onRuntimeModeChange={handleRuntimeModeChange}
             ultracodeSubSwitchEnabled={plusComposer.ultracode}
+            inlineSpeed={useT4Picker}
             showSpeedTiers={plusComposer.speedTiers}
             disabled={isSendBusy}
           />

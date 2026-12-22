@@ -1,16 +1,10 @@
 // E4 composer controls adapted from t3code-enhancer (`usage-rings-ui.mjs`)
 // as source components; all state stays in upstream runtime mode / traits.
-import { isReasoningControl } from "@t3tools/client-runtime/model-traits";
+
 import type { EnvironmentId, RuntimeMode } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import {
-  CheckIcon,
-  ChevronUpIcon,
-  RotateCcwIcon,
-  TriangleAlertIcon,
-  WorkflowIcon,
-} from "lucide-react";
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useRef, useState } from "react";
+import { CheckIcon, ChevronUpIcon, TriangleAlertIcon, WorkflowIcon } from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
 
 import {
   AlertDialog,
@@ -42,19 +36,13 @@ import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { isPlusEnabled } from "../registry";
 import {
-  buildEffortSliderSteps,
   buildSpeedTiers,
-  effortSliderIndex,
-  effortStepAtIndex,
   permissionTone,
   requiresPermissionConfirmation,
-  resolveDefaultEffortIndex,
   resolvePermissionNotice,
   shouldShowUltracode,
-  type EffortSliderStep,
   type SpeedTierId,
 } from "./composer.logic";
-import { PlusFastBoltIcon } from "./PlusUnifiedModelControls";
 
 export interface PlusComposerSwitches {
   readonly enhanced: boolean;
@@ -321,249 +309,50 @@ export function PlusResidentPermissions(props: {
     </>
   );
 }
+const BOLT_PATH =
+  "M11.1 1.9a.72.72 0 0 1 1.32.49l-.7 5.51h3.68a.72.72 0 0 1 .56 1.18l-7.06 9.02a.72.72 0 0 1-1.32-.49l.7-5.51H4.6a.72.72 0 0 1-.56-1.18L11.1 1.9Z";
 
-/**
- * Enhancer-style 30px capsule slider over the model's actual reasoning levels
- * (both select and boolean controls), with built-in tick dots, one-click reset,
- * and a static blue-violet highlight at the highest level (no continuous repaint).
- */
-export function PlusEffortSlider(props: {
-  readonly traits: TraitsSelectionInput;
-  readonly disabled: boolean;
-}) {
-  const gt = useGT();
-  const traits = useTraitsSelection(props.traits);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const draggingRef = useRef(false);
-  const [dragging, setDragging] = useState(false);
-
-  const selectDescriptor =
-    traits.selectDescriptors.find((candidate) => isReasoningControl(candidate)) ?? null;
-  const booleanDescriptor = selectDescriptor
-    ? null
-    : (traits.booleanDescriptors.find((candidate) => isReasoningControl(candidate)) ?? null);
-  const descriptor = selectDescriptor ?? booleanDescriptor;
-
-  if (traits.modelIsUnavailable || !descriptor) return null;
-
-  const steps: ReadonlyArray<EffortSliderStep> = selectDescriptor
-    ? buildEffortSliderSteps({
-        options: selectDescriptor.options,
-        promptInjectedValues: selectDescriptor.promptInjectedValues,
-      })
-    : [
-        {
-          id: "off",
-          label: gt({ context: "option state" })`Off`,
-          isDefault: false,
-          disabled: false,
-        },
-        {
-          id: "on",
-          label: gt({ context: "option state" })`On`,
-          isDefault: true,
-          disabled: false,
-        },
-      ];
-
-  if (steps.length === 0) return null;
-
-  const currentId = selectDescriptor
-    ? traits.selectValue(selectDescriptor)
-    : booleanDescriptor?.currentValue === true
-      ? "on"
-      : "off";
-  const index = effortSliderIndex(steps, currentId);
-  const defaultIndex = resolveDefaultEffortIndex(steps);
-  const current = steps[index] ?? steps[0]!;
-  const locked =
-    selectDescriptor !== null &&
-    selectDescriptor.id === traits.primarySelectDescriptor?.id &&
-    traits.ultrathinkInBodyText;
-  const disabled = props.disabled || locked;
-  const count = steps.length;
-  const isMax = count > 1 && index === count - 1;
-  const ratio = count <= 1 ? 1 : index / (count - 1);
-  const thumbLeft = count <= 1 ? "calc(100% - 15px)" : `calc(15px + (100% - 30px) * ${ratio})`;
-  const fillWidth = count <= 1 || isMax ? "100%" : `calc(30px + (100% - 30px) * ${ratio})`;
-
-  const commitIndex = (nextIndex: number) => {
-    if (disabled) return;
-    const step = effortStepAtIndex(steps, nextIndex, nextIndex >= index ? 1 : -1);
-    if (!step || step.id === currentId) return;
-    if (selectDescriptor) {
-      traits.changeSelect(selectDescriptor, step.id);
-    } else if (booleanDescriptor) {
-      traits.changeBoolean(booleanDescriptor.id, step.id === "on");
-    }
-  };
-
-  const pickFromClientX = (clientX: number) => {
-    if (disabled || !trackRef.current || count <= 1) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    if (!rect.width) return;
-    const usable = Math.max(1, rect.width - 30);
-    const rel = Math.max(0, Math.min(1, (clientX - rect.left - 15) / usable));
-    commitIndex(Math.round(rel * (count - 1)));
-  };
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled || event.button !== 0) return;
-    event.preventDefault();
-    draggingRef.current = true;
-    setDragging(true);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    pickFromClientX(event.clientX);
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled || (!draggingRef.current && !(event.buttons & 1))) return;
-    pickFromClientX(event.clientX);
-  };
-
-  const endDrag = () => {
-    if (!draggingRef.current) return;
-    draggingRef.current = false;
-    setDragging(false);
-  };
-
-  const canReset = !disabled && index !== defaultIndex;
-  const firstStep = steps[0]!;
-  const lastStep = steps.at(-1)!;
-
-  return (
-    <div className="flex flex-col gap-2.5 px-1 py-1" data-plus-effort-slider="true">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate font-semibold text-foreground text-sm">{current.label}</span>
-          {current.isDefault ? (
-            <span className="shrink-0 text-muted-foreground text-xs">
-              {gt({ context: "marks the default option" })`Default`}
-            </span>
-          ) : null}
-        </div>
-        <SharedTooltipTrigger
-          render={
-            <button
-              type="button"
-              disabled={!canReset}
-              aria-label={gt`Reset to default`}
-              onClick={() => commitIndex(defaultIndex)}
-              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-35"
-            />
-          }
-          label={gt`Reset to default`}
-        >
-          <RotateCcwIcon aria-hidden="true" className="size-3.5" />
-        </SharedTooltipTrigger>
-      </div>
-      <div
-        ref={trackRef}
-        role="slider"
-        tabIndex={disabled ? -1 : 0}
-        aria-disabled={disabled || undefined}
-        aria-label={descriptor.label}
-        aria-valuemin={0}
-        aria-valuemax={Math.max(0, count - 1)}
-        aria-valuenow={index}
-        aria-valuetext={current.label}
-        data-max={isMax ? "true" : undefined}
-        data-effort-row
-        className={cn(
-          "relative h-[30px] w-full select-none touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-        )}
-        style={{ backgroundColor: "var(--plus-slider-track-bg)" }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag}
-        onKeyDown={(event) => {
-          if (disabled || count <= 1) return;
-          if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-            event.preventDefault();
-            event.stopPropagation();
-            commitIndex(Math.max(0, index - 1));
-          } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-            event.preventDefault();
-            event.stopPropagation();
-            commitIndex(Math.min(count - 1, index + 1));
-          } else if (event.key === "Home") {
-            event.preventDefault();
-            event.stopPropagation();
-            commitIndex(0);
-          } else if (event.key === "End") {
-            event.preventDefault();
-            event.stopPropagation();
-            commitIndex(count - 1);
-          }
-        }}
+export function PlusFastBoltIcon(props: { readonly tier: SpeedTierId; readonly size?: number }) {
+  const size = props.size ?? 16;
+  if (props.tier === "ultrafast") {
+    const width = Math.round(size * 1.15);
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 23 20"
+        width={width}
+        height={size}
+        fill="currentColor"
+        stroke="none"
+        aria-hidden="true"
+        data-bolt-tier="ultrafast"
+        className="shrink-0"
+        style={{ width: `${width}px`, height: `${size}px` }}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 rounded-full"
-          style={{
-            width: fillWidth,
-            backgroundImage: isMax ? "var(--plus-slider-max-fill)" : "var(--plus-slider-fill)",
-            boxShadow: isMax ? "var(--plus-slider-max-shadow)" : undefined,
-            transition: dragging
-              ? "none"
-              : "width var(--plus-motion-duration) var(--plus-motion-easing)",
-          }}
-        />
-        {count > 1
-          ? steps.map((step, stepIndex) => (
-              <span
-                key={step.id}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 z-[2] size-1 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                style={{
-                  left: `calc(15px + (100% - 30px) * ${stepIndex / (count - 1)})`,
-                  backgroundColor:
-                    stepIndex <= index
-                      ? "var(--plus-slider-tick-filled-bg)"
-                      : "var(--plus-slider-tick-bg)",
-                }}
-              />
-            ))
-          : null}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 z-[3] size-7 rounded-full"
-          style={{
-            left: thumbLeft,
-            backgroundColor: "var(--plus-slider-thumb-bg)",
-            boxShadow: "var(--plus-slider-thumb-shadow)",
-            transform: dragging ? "translate(-50%, -50%) scale(1.04)" : "translate(-50%, -50%)",
-            transition: dragging
-              ? "transform 110ms ease"
-              : "left var(--plus-motion-duration) var(--plus-motion-easing), transform 110ms ease",
-          }}
-        />
-      </div>
-      {count > 1 ? (
-        <div
-          className="flex items-center justify-between gap-2 px-0.5 text-2xs text-muted-foreground"
-          aria-hidden="true"
-        >
-          <span className={cn("truncate", index === 0 && "font-medium text-foreground")}>
-            {firstStep.label}
-          </span>
-          <span className={cn("truncate", index === count - 1 && "font-medium text-foreground")}>
-            {lastStep.label}
-          </span>
-        </div>
-      ) : null}
-      {current.description ? (
-        <p className="text-muted-foreground text-xs leading-4">{current.description}</p>
-      ) : null}
-      {locked ? (
-        <p className="text-muted-foreground/80 text-xs leading-4">
-          <T>Your prompt contains "ultrathink" in the text. Remove it to change this option.</T>
-        </p>
-      ) : null}
-    </div>
+        <path d={BOLT_PATH} transform="translate(6.6 0.2) scale(0.86)" opacity={0.52} />
+        <path d={BOLT_PATH} transform="translate(-1.6 1.8) scale(0.86)" />
+      </svg>
+    );
+  }
+  const isFast = props.tier === "fast";
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      width={size}
+      height={size}
+      fill={isFast ? "currentColor" : "none"}
+      stroke={isFast ? "none" : "currentColor"}
+      strokeWidth={isFast ? 0 : 1.5}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+      data-bolt-tier={props.tier}
+      className="shrink-0"
+      style={{ width: `${size}px`, height: `${size}px` }}
+    >
+      <path d={BOLT_PATH} />
+    </svg>
   );
 }
 
@@ -583,6 +372,7 @@ export function PlusPickerFooter(props: {
   readonly onRuntimeModeChange: (mode: RuntimeMode) => void;
   readonly ultracodeSubSwitchEnabled: boolean;
   readonly showSpeedTiers: boolean;
+  readonly inlineSpeed?: boolean;
   readonly disabled: boolean;
 }) {
   const gt = useGT();
@@ -595,9 +385,16 @@ export function PlusPickerFooter(props: {
   const PermissionIcon = currentPermission?.icon;
   const permissionColor = toneColor(props.runtimeMode);
   return (
-    <div className="border-t border-border/70 bg-muted/40 px-3 py-2" data-plus-picker-footer="true">
+    <div
+      className={
+        props.inlineSpeed
+          ? "border-t border-border/35 bg-accent/45 px-2.5 py-1 dark:bg-foreground/4"
+          : "border-t border-border/70 bg-muted/40 px-3 py-2"
+      }
+      data-plus-picker-footer="true"
+    >
       <div className="flex flex-wrap items-center gap-2">
-        {props.traits ? (
+        {props.traits && !props.inlineSpeed ? (
           props.showSpeedTiers ? (
             <PlusSpeedSegment traits={props.traits} disabled={props.disabled} />
           ) : (

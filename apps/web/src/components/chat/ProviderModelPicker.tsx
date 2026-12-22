@@ -22,6 +22,7 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
 import { cn } from "~/lib/utils";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { ModelPickerContent as PlusModelPickerContent } from "../../plus/composer/ModelPickerContent";
 import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
@@ -138,6 +139,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
    * Docks an effort column beside the list and a footer under both. The popup then stays open
    * until Escape or an outside press, and picking a model moves focus to its levels.
    */
+  plusModelPicker?: boolean;
   effortColumn?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -316,8 +318,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     "data-chat-provider-model-picker-label": "true",
   } as const;
 
+  const PickerContent = props.plusModelPicker ? PlusModelPickerContent : ModelPickerContent;
   const picker = (
-    <ModelPickerContent
+    <PickerContent
       searchInputRef={searchInputRef}
       environmentId={props.environmentId}
       workspaceCwd={props.workspaceCwd ?? null}
@@ -501,20 +504,37 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         {...(docked
           ? { side: "top" as const, collisionAvoidance: { side: "shift", align: "shift" } as const }
           : {})}
+        variant={props.plusModelPicker ? "picker" : "default"}
         className="before:hidden"
         padding="none"
         touchBackdrop
       >
         {props.effortColumn ? (
           <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) flex-col">
+            <div
+              className={
+                props.plusModelPicker
+                  ? "flex max-h-(--available-height) w-84 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl"
+                  : "flex max-h-(--available-height) flex-col"
+              }
+            >
               {/* One fixed height, so a model with more options never resizes the popup. Short
                   windows shrink it and keep the footer. */}
-              <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
+              <div
+                className={
+                  props.plusModelPicker
+                    ? "contents"
+                    : "flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col"
+                }
+              >
                 {picker}
                 <div
                   data-model-picker-effort
-                  className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
+                  className={
+                    props.plusModelPicker
+                      ? "flex shrink-0 flex-col"
+                      : "flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
+                  }
                   onKeyDown={(event) => {
                     if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
                       return;
