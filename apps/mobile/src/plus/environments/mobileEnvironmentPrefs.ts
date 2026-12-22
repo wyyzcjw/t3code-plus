@@ -58,26 +58,24 @@ export function useMobileEnvironmentPrefs() {
     "plus mobile environment preferences",
   );
 
-  const savePrefs = async (next: PlusMobileEnvironmentPrefs) => {
+  const savePrefs = (next: PlusMobileEnvironmentPrefs) => {
     appAtomRegistry.set(localOverrideAtom, next);
-    if (!hostEnvironmentId) return;
-    try {
-      await updateSettings({
-        environmentId: hostEnvironmentId,
-        input: {
-          patch: {
-            plus: {
-              ...plusRecord,
-              [PLUS_MOBILE_ENV_PREFS_KEY]: next,
-            },
+    if (!hostEnvironmentId) return Promise.resolve();
+    return updateSettings({
+      environmentId: hostEnvironmentId,
+      input: {
+        patch: {
+          plus: {
+            ...plusRecord,
+            [PLUS_MOBILE_ENV_PREFS_KEY]: next,
           },
         },
-      });
-    } finally {
+      },
+    }).finally(() => {
       if (appAtomRegistry.get(localOverrideAtom) === next) {
         appAtomRegistry.set(localOverrideAtom, null);
       }
-    }
+    });
   };
 
   const moveEnvironment = (currentIds: ReadonlyArray<string>, targetId: string, delta: -1 | 1) => {
