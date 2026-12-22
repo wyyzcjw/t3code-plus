@@ -208,6 +208,35 @@ export function ChatScreen() {
   const preferences = useAtomValue(preferencesAtom);
   const preferencesLoaded = useAtomValue(preferencesLoadedAtom);
   const chatEnhancementsEnabled = useAnyNitroPlusFlag("plus.mobile.chatEnhancements", true);
+  const mentionPrefsEnabled = useAnyNitroPlusFlag("plus.mobile.mentionPreferences", true);
+  const nextCategoryMode = (
+    current: "always" | "search-only" | "off",
+  ): "always" | "search-only" | "off" =>
+    current === "always" ? "search-only" : current === "search-only" ? "off" : "always";
+  const nextModelMode = (
+    current: "all" | "favorites" | "search-only" | "off",
+  ): "all" | "favorites" | "search-only" | "off" =>
+    current === "all"
+      ? "favorites"
+      : current === "favorites"
+        ? "search-only"
+        : current === "search-only"
+          ? "off"
+          : "all";
+  const categoryModeLabel = (mode: "always" | "search-only" | "off") =>
+    mode === "always"
+      ? m(msg("Always"))
+      : mode === "search-only"
+        ? m(msg("Search"))
+        : m(msg("Off"));
+  const modelModeLabel = (mode: "all" | "favorites" | "search-only" | "off") =>
+    mode === "all"
+      ? m(msg("All"))
+      : mode === "favorites"
+        ? m(msg("Favorites"))
+        : mode === "search-only"
+          ? m(msg("Search"))
+          : m(msg("Off"));
   return (
     <SettingsPage>
       <GroupedSection title={m(msg("While the agent is running"))}>
@@ -286,6 +315,58 @@ export function ChatScreen() {
           onChange={(resizeImageAttachments) => void savePreferences({ resizeImageAttachments })}
         />
       </GroupedSection>
+      {mentionPrefsEnabled ? (
+        <GroupedSection title={m(msg("@ mention menu"))}>
+          <GroupedRow
+            title={m(msg("Threads"))}
+            detail={categoryModeLabel(preferences.plusMentionMenu.threads)}
+            onPress={() =>
+              void savePreferences({
+                plusMentionMenu: {
+                  ...preferences.plusMentionMenu,
+                  threads: nextCategoryMode(preferences.plusMentionMenu.threads),
+                },
+              })
+            }
+          />
+          <GroupedRow
+            title={m(msg("Machines"))}
+            detail={categoryModeLabel(preferences.plusMentionMenu.machines)}
+            onPress={() =>
+              void savePreferences({
+                plusMentionMenu: {
+                  ...preferences.plusMentionMenu,
+                  machines: nextCategoryMode(preferences.plusMentionMenu.machines),
+                },
+              })
+            }
+          />
+          <GroupedRow
+            title={m(msg("Models"))}
+            detail={modelModeLabel(preferences.plusMentionMenu.models)}
+            onPress={() =>
+              void savePreferences({
+                plusMentionMenu: {
+                  ...preferences.plusMentionMenu,
+                  models: nextModelMode(preferences.plusMentionMenu.models),
+                },
+              })
+            }
+          />
+          <GroupedRow
+            title={m(msg("Workspace files"))}
+            detail={categoryModeLabel(preferences.plusMentionMenu.files)}
+            onPress={() =>
+              void savePreferences({
+                plusMentionMenu: {
+                  ...preferences.plusMentionMenu,
+                  files: nextCategoryMode(preferences.plusMentionMenu.files),
+                },
+              })
+            }
+          />
+        </GroupedSection>
+      ) : null}
       <GroupedSection title={m(msg({ context: "settings section for haptic feedback" })`Feedback`)}>
         <ToggleRow
           title={m(msg("Streaming haptics"))}

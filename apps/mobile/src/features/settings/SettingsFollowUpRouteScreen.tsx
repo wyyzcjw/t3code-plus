@@ -14,6 +14,7 @@ import {
 } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { COMPOSER_ATTACHMENT_ACTIONS } from "../../plus/chat/composerControls";
+import { PlusMentionMenuSettingsSection } from "../../plus/mention-prefs/PlusMentionMenuSettingsSection";
 import { useMobileFlag } from "../../plus/useMobileFlag";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { SettingsSection } from "./components/SettingsSection";
@@ -44,6 +45,7 @@ export function SettingsFollowUpRouteScreen() {
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
+  const mentionPrefsEnabled = useMobileFlag("plus.mobile.mentionPreferences", null);
   const preferencesReady = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
   const preferences = AsyncResult.isSuccess(preferencesResult)
     ? preferencesResult.value
@@ -140,6 +142,12 @@ export function SettingsFollowUpRouteScreen() {
           }}
         />
       </SettingsSection>
+      {mentionPrefsEnabled ? (
+        <PlusMentionMenuSettingsSection
+          value={preferences?.plusMentionMenu}
+          onChange={(plusMentionMenu) => void savePreferences({ plusMentionMenu })}
+        />
+      ) : null}
       <SettingsSection title={gt({ context: "settings section for haptic feedback" })`Feedback`}>
         <SettingsSwitchRow
           label={gt`Streaming haptics`}

@@ -1,22 +1,33 @@
 import { useAtomValue } from "@effect/atom-react";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import type { ComposerMediaSource } from "../../lib/composerImages";
-import { filterEnabledAttachmentActions } from "../../plus/chat/composerControls";
+import {
+  resolveComposerAttachmentPresentation,
+  type ComposerAttachmentAction,
+} from "../../plus/chat/composerControls";
+import {
+  canPresentNativePhotoSheet,
+  presentNativePhotoSheet,
+} from "../../plus/photo-sheet/nativePhotoSheet";
 import { useMobileFlag } from "../../plus/useMobileFlag";
 import { mobilePreferencesAtom } from "../../state/preferences";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { useComposerCamera } from "./ComposerCamera";
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
   readonly size?: "regular" | "large";
   readonly supportsFiles?: boolean;
+  readonly existingAttachmentCount?: number;
   readonly children?: ReactNode;
   readonly onPickMedia: (source: ComposerMediaSource) => Promise<void>;
   readonly onPickFiles?: () => Promise<void>;
@@ -24,37 +35,96 @@ export function ComposerAttachmentButton(props: {
   const gt = useGT();
   const m = useMessages();
   const { scale } = useAndroidControlSizing();
+  const { themeAppearance } = useAppearancePreferences();
   const { camera, captureMedia } = useComposerCamera();
   const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
+  const quickPhotoSheetEnabled = useMobileFlag("plus.mobile.quickPhotoSheet", null);
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const preferences = AsyncResult.isSuccess(preferencesResult)
     ? preferencesResult.value
     : undefined;
 
-  const actions = filterEnabledAttachmentActions({
+  const presentation = resolveComposerAttachmentPresentation({
     chatEnhancementsEnabled,
+    quickPhotoSheetEnabled,
+    supportsNativePhotoSheet: canPresentNativePhotoSheet(),
     preferences,
     supportsFiles: Boolean(props.supportsFiles && props.onPickFiles),
-  }).map((action) => ({
-    id: action.id,
-    title: m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title),
-    image: action.image,
-  }));
+  });
 
-  if (actions.length === 0) {
+  if (presentation.mode === "none") {
     return props.children ? null : <View className="w-3" />;
   }
 
+  const formatActionTitle = (action: ComposerAttachmentAction) =>
+    m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title);
+
+  const actions = presentation.actions.map((action) => ({
+    id: action.id,
+    title: formatActionTitle(action),
+    image: action.image,
+  }));
+
   const pick = (id: string) => {
-    if (props.disabled) return;
+    if (props.disabled || !presentation.actions.some((action) => action.id === id)) return;
     if (id === "camera") void props.onPickMedia({ captureMedia });
     else if (id === "photos") void props.onPickMedia("library");
     else if (id === "files") void props.onPickFiles?.();
   };
 
-  const single = chatEnhancementsEnabled && actions.length === 1 ? actions[0] : undefined;
+  const openPhotoSheet = () => {
+    if (props.disabled) return;
+    void KeyboardController.dismiss();
+    const maxSelection = Math.max(
+      1,
+      PROVIDER_SEND_TURN_MAX_ATTACHMENTS - (props.existingAttachmentCount ?? 0),
+    );
+    void presentNativePhotoSheet({
+      allowVideos: Boolean(props.supportsFiles),
+      maxSelection,
+      appearance: themeAppearance,
+      secondaryActions: presentation.secondaryActions.map((action) => ({
+        id: action.id,
+        title: formatActionTitle(action),
+      })),
+      strings: {
+        recentsTitle: gt`Recents`,
+        closeLabel: gt`Close`,
+        addCountTemplate: gt`Add %d`,
+        limitedAccessBanner: gt`Limited photo access`,
+        manageAccessButton: gt`Manage`,
+        permissionTitle: gt`Photo Library Access`,
+        permissionMessage: gt`Allow photo access to browse recent photos here, or use the system photo picker.`,
+        openSystemPickerButton: gt`Use System Picker`,
+        openSettingsButton: gt`Open Settings`,
+        emptyTitle: gt`No photos yet`,
+      },
+    })
+      .then((result) => {
+        if (result.kind === "assets") {
+          void props.onPickMedia({
+            preselected: [...result.assets],
+            cleanupTemporaryUris: true,
+          });
+        } else if (result.kind === "action") {
+          pick(result.action);
+        } else if (result.kind === "system-library") {
+          pick("photos");
+        }
+      })
+      .catch(() => {
+        pick("photos");
+      });
+  };
+
+  const single = presentation.mode === "single" ? actions[0] : undefined;
   const label = single?.title ?? (props.children ? gt`Add image` : gt`Add attachment`);
-  const onDirectPress = single ? () => pick(single.id) : undefined;
+  const onDirectPress =
+    presentation.mode === "photo-sheet"
+      ? openPhotoSheet
+      : single
+        ? () => pick(single.id)
+        : undefined;
 
   const button =
     props.children !== undefined ? (
@@ -88,7 +158,7 @@ export function ComposerAttachmentButton(props: {
   return (
     <>
       {camera}
-      {props.disabled || single ? (
+      {props.disabled || onDirectPress ? (
         button
       ) : (
         <Menu

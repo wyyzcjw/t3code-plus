@@ -10,7 +10,7 @@ import { AsyncResult } from "effect/reactivity";
 import { isSkillReloadCommand } from "@t3tools/client-runtime/providerSkills";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { saveMobilePreferences } from "../../state/preferences";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomValue } from "@effect/atom-react";
 import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/attachments";
 import { pastedTextDisposition, replaceTextSelection } from "@t3tools/client-runtime/text-paste";
@@ -476,8 +476,19 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     props.selectedThread.projectId,
   );
   const cjk = cjkInputEnabled(props.serverConfig?.settings.plus);
+  const preferences = useAtomValue(mobilePreferencesAtom);
+  const plusMentionMenu = AsyncResult.isSuccess(preferences)
+    ? preferences.value.plusMentionMenu
+    : undefined;
+  const favoriteModelKeys = new Set(
+    AsyncResult.isSuccess(preferences)
+      ? (preferences.value.modelFavorites ?? []).map((fav) => `${fav.provider}:${fav.model}`)
+      : [],
+  );
   const composerMenu = useComposerCommandMenu({
     cjk,
+    plusMentionMenu,
+    favoriteModelKeys,
     projects,
     draftMessage: draftMessage,
     ownerKey: composerDraftKey,
@@ -1092,6 +1103,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 supportsFiles={
                   props.serverConfig?.environment.capabilities.fileAttachments !== undefined
                 }
+                existingAttachmentCount={draftAttachments.length}
                 onPickMedia={props.onPickDraftMedia}
                 onPickFiles={props.onPickDraftFiles}
               />

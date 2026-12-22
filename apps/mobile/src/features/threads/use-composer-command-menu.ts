@@ -3,6 +3,13 @@ import {
   withCjkTriggerLeadingSpace,
 } from "@t3tools/shared/plus/cjkComposerTrigger";
 import {
+  DEFAULT_PLUS_MOBILE_MENTION_MENU,
+  filterMentionModels,
+  resolveMentionFileQuery,
+  shouldIncludeMentionCategory,
+  type PlusMentionMenuSettings,
+} from "@t3tools/shared/plus/mentionMenuPrefs";
+import {
   applyMobileFilterEnvironmentPrefs,
   useMobileEnvironmentPrefs,
 } from "../../plus/environments/mobileEnvironmentPrefs";
@@ -30,6 +37,7 @@ const EMPTY_THREAD_SHELLS: ReadonlyArray<EnvironmentThreadShell> = [];
 const EMPTY_ENVIRONMENTS: ReadonlyArray<ComposerEnvironmentCandidate> = [];
 const EMPTY_PROJECTS: ReadonlyArray<ComposerProjectCandidate> = [];
 const NO_LINKED_ENVIRONMENTS: ReadonlyMap<EnvironmentId, string> = new Map();
+const EMPTY_FAVORITE_MODEL_KEYS: ReadonlySet<string> = new Set();
 import { COMPOSER_CONTEXT_MAX_RECORDS } from "@t3tools/contracts";
 import {
   formatComposerContextReference,
@@ -333,6 +341,8 @@ export function useComposerCommandMenu({
   onFreshSession,
   onForkLatest,
   offersSideChat = false,
+  plusMentionMenu,
+  favoriteModelKeys,
 }: {
   readonly cjk?: boolean;
   readonly draftMessage: string;
@@ -363,6 +373,8 @@ export function useComposerCommandMenu({
   readonly onFreshSession?: () => void;
   readonly onForkLatest?: ForkLatest | undefined;
   readonly offersSideChat?: boolean;
+  readonly plusMentionMenu?: PlusMentionMenuSettings | undefined;
+  readonly favoriteModelKeys?: ReadonlySet<string> | undefined;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -410,6 +422,11 @@ export function useComposerCommandMenu({
   };
 
   const unifiedEnvEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", environmentId);
+  const mentionPrefsEnabled = useMobileFlag("plus.mobile.mentionPreferences", environmentId);
+  const mentionMenu = mentionPrefsEnabled
+    ? (plusMentionMenu ?? DEFAULT_PLUS_MOBILE_MENTION_MENU)
+    : null;
+  const resolvedFavoriteModelKeys = favoriteModelKeys ?? EMPTY_FAVORITE_MODEL_KEYS;
   const { prefs: mobileEnvPrefs } = useMobileEnvironmentPrefs();
   const orderedEnvironments = unifiedEnvEnabled
     ? applyMobileFilterEnvironmentPrefs(environments, mobileEnvPrefs)
@@ -421,15 +438,25 @@ export function useComposerCommandMenu({
     }
     return detectComposerMenuTrigger(draftMessage, selection.end, cjk);
   })();
+  const fileQuery =
+    trigger?.kind === "path"
+      ? mentionMenu
+        ? resolveMentionFileQuery(mentionMenu.files, trigger.query)
+        : trigger.query
+      : null;
   const pathSearch = useComposerPathSearch({
     environmentId,
-    cwd: trigger?.kind === "path" ? projectCwd : null,
-    query: trigger?.kind === "path" ? trigger.query : null,
+    cwd: fileQuery !== null ? projectCwd : null,
+    query: fileQuery,
   });
   // Mounts older settled threads matching the mention, here and on linked machines, which shells
   // may leave out.
   useThreadSearch(
-    trigger?.kind === "path" && environmentId ? [environmentId, ...linkedEnvironments.keys()] : [],
+    trigger?.kind === "path" &&
+      environmentId &&
+      (!mentionMenu || shouldIncludeMentionCategory(mentionMenu.threads, trigger.query))
+      ? [environmentId, ...linkedEnvironments.keys()]
+      : [],
     trigger?.kind === "path" ? trigger.query : "",
     { titlesOnly: true },
   );
@@ -598,55 +625,75 @@ export function useComposerCommandMenu({
     }
 
     if (trigger.kind === "path") {
-      const threadItems = environmentId
-        ? matchComposerThreadItems(
-            {
-              shells: threadShells,
-              environmentId,
-              linkedEnvironments,
-              excludeThreadId: currentThreadId,
-              query: trigger.query,
-              now,
-              threadOpens,
-            },
-            messages,
-          )
-        : [];
-      const environmentItems = environmentId
-        ? matchComposerEnvironmentItems(
-            {
-              environments: orderedEnvironments,
-              linkedEnvironments,
-              environmentId,
-              query: trigger.query,
-            },
-            messages,
-          )
-        : [];
-      const modelItems =
+      const includeThreads =
+        !mentionMenu || shouldIncludeMentionCategory(mentionMenu.threads, trigger.query);
+      const includeMachines =
+        !mentionMenu || shouldIncludeMentionCategory(mentionMenu.machines, trigger.query);
+      const threadItems =
+        environmentId && includeThreads
+          ? matchComposerThreadItems(
+              {
+                shells: threadShells,
+                environmentId,
+                linkedEnvironments,
+                excludeThreadId: currentThreadId,
+                query: trigger.query,
+                now,
+                threadOpens,
+              },
+              messages,
+            )
+          : [];
+      const environmentItems =
+        environmentId && includeMachines
+          ? matchComposerEnvironmentItems(
+              {
+                environments: orderedEnvironments,
+                linkedEnvironments,
+                environmentId,
+                query: trigger.query,
+              },
+              messages,
+            )
+          : [];
+      const rawModelItems =
         modelOptions && modelProviders
           ? buildComposerModelItems(modelOptions, trigger.query, modelProviders)
           : [];
+      const modelItems = mentionMenu
+        ? filterMentionModels({
+            items: rawModelItems,
+            mode: mentionMenu.models,
+            query: trigger.query,
+            getModelKey: (item) =>
+              item.type === "model"
+                ? `${item.option.selection.instanceId}:${item.option.selection.model}`
+                : item.id,
+            favoriteKeys: resolvedFavoriteModelKeys,
+          })
+        : rawModelItems;
       return [
         ...threadItems,
         ...environmentItems,
         ...modelItems,
-        ...(environmentId
-          ? matchComposerProjectItems({ projects, environmentId, query: trigger.query }).map(
+        ...(environmentId && fileQuery !== null
+          ? matchComposerProjectItems({ projects, environmentId, query: fileQuery }).map(
               (item) => ({ ...item, kind: "directory" as const }),
             )
           : []),
-        ...pathSearch.entries.map((entry) => {
-          const parts = entry.path.normalize("NFC").split("/");
-          return {
-            id: `path:${entry.path}`,
-            type: "path" as const,
-            path: entry.path,
-            kind: entry.kind,
-            label: parts[parts.length - 1] ?? entry.path,
-            description: parts.length > 1 ? parts.slice(0, -1).join("/") : "",
-          };
-        }),
+        ...(fileQuery !== null
+          ? pathSearch.entries.map((entry) => {
+              const parts = entry.path.normalize("NFC").split("/");
+              return {
+                id: `path:${entry.path}`,
+                type: "path" as const,
+                path: entry.path,
+                kind: entry.kind,
+                label: parts[parts.length - 1] ?? entry.path,
+                description: parts.length > 1 ? parts.slice(0, -1).join("/") : "",
+              };
+            })
+          : []),
       ];
     }
 

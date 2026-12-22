@@ -4,6 +4,12 @@ import {
   useNitroEnvironmentPrefs,
 } from "../../plus/environments/PlusNitroEnvironmentsView.tsx";
 import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
+import {
+  filterMentionModels,
+  resolveMentionFileQuery,
+  shouldIncludeMentionCategory,
+} from "@t3tools/shared/plus/mentionMenuPrefs";
+import { preferencesAtom } from "../../state/preferences.ts";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import {
   type ComposerEnvironmentCandidate,
@@ -737,10 +743,19 @@ function MenuPopover(props: {
   const m = useMessages();
   const { trigger } = props;
   const environmentId = props.threadRef.environmentId;
+  const mentionPrefsEnabled = useNitroPlusFlag(environmentId, "plus.mobile.mentionPreferences");
+  const plusMentionMenu = useAtomValue(preferencesAtom, (prefs) => prefs.plusMentionMenu);
+  const mentionMenu = mentionPrefsEnabled ? plusMentionMenu : null;
+  const fileQuery =
+    trigger.kind === "path"
+      ? mentionMenu
+        ? resolveMentionFileQuery(mentionMenu.files, trigger.query)
+        : trigger.query
+      : null;
   const pathEntries = usePathSearch(
     environmentId,
-    trigger.kind === "path" ? props.cwd : null,
-    trigger.kind === "path" ? trigger.query : null,
+    fileQuery !== null ? props.cwd : null,
+    fileQuery,
   );
   const threadShell = useAtomValue(
     trigger.kind === "pull-request"
@@ -757,12 +772,15 @@ function MenuPopover(props: {
   // Thread mentions rank by recency as of when the menu opened.
   const [now] = useState(() => Date.now());
   const shells = useAtomValue(
-    trigger.kind === "path" && trigger.query.trim() !== ""
+    trigger.kind === "path" &&
+      (mentionMenu
+        ? shouldIncludeMentionCategory(mentionMenu.threads, trigger.query)
+        : trigger.query.trim() !== "")
       ? environmentThreadShells.threadShellsAtom
       : NO_SHELLS,
   );
   const projects = useAtomValue(
-    trigger.kind === "path" && trigger.query.trim() !== ""
+    trigger.kind === "path" && fileQuery !== null && fileQuery.trim() !== ""
       ? environmentProjects.projectsAtom
       : NO_PROJECTS,
   );
@@ -828,44 +846,63 @@ function MenuPopover(props: {
               }${entry.title}`,
             }))
           : [
-              ...matchComposerThreadItems(
-                {
-                  shells,
-                  environmentId,
-                  linkedEnvironments,
-                  excludeThreadId: props.hasThread ? props.threadRef.threadId : null,
-                  threadOpens: appThreadOpens,
-                  query: trigger.query,
-                  now,
-                },
-                m,
-              ),
-              ...matchComposerEnvironmentItems(
-                {
-                  environments,
-                  linkedEnvironments,
-                  environmentId,
-                  query: trigger.query,
-                },
-                m,
-              ),
-              ...modelItems(props.options, props.providers, trigger.query),
-              ...matchComposerProjectItems({
-                projects,
-                environmentId,
-                query: trigger.query,
-              }).map((item): CommandItem => ({ ...item, kind: "directory" })),
-              ...pathEntries.map((entry): CommandItem => {
-                const parts = entry.path.normalize("NFC").split("/");
-                return {
-                  id: `path:${entry.path}`,
-                  type: "path",
-                  path: entry.path,
-                  kind: entry.kind,
-                  label: parts[parts.length - 1] ?? entry.path,
-                  description: parts.length > 1 ? parts.slice(0, -1).join("/") : "",
-                };
-              }),
+              ...(!mentionMenu || shouldIncludeMentionCategory(mentionMenu.threads, trigger.query)
+                ? matchComposerThreadItems(
+                    {
+                      shells,
+                      environmentId,
+                      linkedEnvironments,
+                      excludeThreadId: props.hasThread ? props.threadRef.threadId : null,
+                      threadOpens: appThreadOpens,
+                      query: trigger.query,
+                      now,
+                    },
+                    m,
+                  )
+                : []),
+              ...(!mentionMenu || shouldIncludeMentionCategory(mentionMenu.machines, trigger.query)
+                ? matchComposerEnvironmentItems(
+                    {
+                      environments,
+                      linkedEnvironments,
+                      environmentId,
+                      query: trigger.query,
+                    },
+                    m,
+                  )
+                : []),
+              ...(mentionMenu
+                ? filterMentionModels({
+                    items: modelItems(props.options, props.providers, trigger.query),
+                    mode: mentionMenu.models,
+                    query: trigger.query,
+                    getModelKey: (item) =>
+                      item.type === "model"
+                        ? `${item.option.selection.instanceId}:${item.option.selection.model}`
+                        : item.id,
+                    favoriteKeys: new Set<string>(),
+                  })
+                : modelItems(props.options, props.providers, trigger.query)),
+              ...(fileQuery !== null
+                ? matchComposerProjectItems({
+                    projects,
+                    environmentId,
+                    query: fileQuery,
+                  }).map((item): CommandItem => ({ ...item, kind: "directory" }))
+                : []),
+              ...(fileQuery !== null
+                ? pathEntries.map((entry): CommandItem => {
+                    const parts = entry.path.normalize("NFC").split("/");
+                    return {
+                      id: `path:${entry.path}`,
+                      type: "path",
+                      path: entry.path,
+                      kind: entry.kind,
+                      label: parts[parts.length - 1] ?? entry.path,
+                      description: parts.length > 1 ? parts.slice(0, -1).join("/") : "",
+                    };
+                  })
+                : []),
             ];
   const pullRequestNotice =
     trigger.kind !== "pull-request" || items.length > 0

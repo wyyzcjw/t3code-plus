@@ -22,6 +22,10 @@ import { ToolCallVisibility } from "@t3tools/contracts/settings";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { MOBILE_THEME_IDS, type MobileThemeId } from "@t3tools/shared/mobileTheme";
+import {
+  DEFAULT_PLUS_MOBILE_MENTION_MENU,
+  normalizePlusMentionMenuSettings,
+} from "@t3tools/shared/plus/mentionMenuPrefs";
 
 import { NAVIGATION_TAB_ORDER, type NavigationTab } from "../navigation/navigationTabs.ts";
 
@@ -303,6 +307,12 @@ const Preferences = Schema.Struct({
   showCameraAction: Schema.Boolean,
   showPhotoLibraryAction: Schema.Boolean,
   showFilesAction: Schema.Boolean,
+  plusMentionMenu: Schema.Struct({
+    threads: Schema.Literals(["always", "search-only", "off"]),
+    machines: Schema.Literals(["always", "search-only", "off"]),
+    models: Schema.Literals(["all", "favorites", "search-only", "off"]),
+    files: Schema.Literals(["always", "search-only", "off"]),
+  }),
   /** Whether iOS Live Activities / Android ongoing agent activity updates are enabled. */
   liveActivitiesEnabled: Schema.Boolean,
   /** Push only approvals, questions and failures; finished turns stay quiet. */
@@ -369,6 +379,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   showCameraAction: true,
   showPhotoLibraryAction: true,
   showFilesAction: true,
+  plusMentionMenu: DEFAULT_PLUS_MOBILE_MENTION_MENU,
   liveActivitiesEnabled: true,
   notificationsOnlyWhenNeeded: false,
   streamingHapticsEnabled: false,
@@ -611,6 +622,7 @@ export function decodePreferences(raw: string | undefined): Preferences {
       DEFAULT_PREFERENCES.showPhotoLibraryAction,
     ),
     showFilesAction: boolOr(record.showFilesAction, DEFAULT_PREFERENCES.showFilesAction),
+    plusMentionMenu: normalizePlusMentionMenuSettings(record.plusMentionMenu),
     liveActivitiesEnabled: boolOr(
       record.liveActivitiesEnabled,
       DEFAULT_PREFERENCES.liveActivitiesEnabled,

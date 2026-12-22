@@ -297,6 +297,8 @@ const config: ExpoConfig = {
         "Allow TPlus Code to connect to servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
+      NSPhotoLibraryUsageDescription:
+        "Allow TPlus Code to display your recent photos and videos so you can quickly attach them to messages.",
       NSPhotoLibraryAddUsageDescription:
         "Allow TPlus Code to save images and videos to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.

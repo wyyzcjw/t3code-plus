@@ -128,6 +128,10 @@ import {
 } from "./thread-settings-sheet-state";
 import { readFavoriteModelOrder } from "@t3tools/shared/plus/favoriteModelOrder";
 import { useMobileFlag } from "../../plus/useMobileFlag";
+import {
+  isPlusReasoningSliderDescriptor,
+  PlusReasoningSliderRow,
+} from "../../plus/reasoning-slider/PlusReasoningSliderRow";
 import { formatProviderUpdateRequiredNotice } from "@t3tools/client-runtime/providerUpdateRequiredModels";
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -833,6 +837,10 @@ function ThreadSettingsOptionsItem(props: {
   const gt = useGT();
   const m = useMessages();
   const session = useThreadSettingsSession();
+  const reasoningSliderEnabled = useMobileFlag(
+    "plus.mobile.reasoningSlider",
+    session.environmentId,
+  );
   const configs = useAtomValue(environmentServerConfigsAtom);
   const selectedProvider = session.environmentId
     ? (configs
@@ -858,6 +866,20 @@ function ThreadSettingsOptionsItem(props: {
         layout={THREAD_SETTINGS_OPTIONS_LAYOUT_TRANSITION}
       >
         {session.displayedDescriptors.map((descriptor) => {
+          if (reasoningSliderEnabled && isPlusReasoningSliderDescriptor(descriptor)) {
+            return (
+              <Animated.View
+                key={descriptor.id}
+                entering={
+                  props.animationsReady ? THREAD_SETTINGS_OPTION_ENTER_TRANSITION : undefined
+                }
+                exiting={props.animationsReady ? THREAD_SETTINGS_OPTION_EXIT_TRANSITION : undefined}
+                layout={THREAD_SETTINGS_OPTIONS_LAYOUT_TRANSITION}
+              >
+                <PlusReasoningSliderRow descriptor={descriptor} session={session} />
+              </Animated.View>
+            );
+          }
           if (descriptor.type === "select") {
             const primary = descriptor.id === session.promptTraits.primarySelectDescriptor?.id;
             const controlled = primary && session.promptTraits.ultrathinkPromptControlled;

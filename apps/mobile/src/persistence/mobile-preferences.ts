@@ -28,6 +28,10 @@ import {
   type SidebarProjectGroupingMode,
 } from "@t3tools/contracts";
 import { ToolCallVisibility } from "@t3tools/contracts/settings";
+import {
+  normalizePlusMentionMenuSettings,
+  type PlusMentionMenuSettings,
+} from "@t3tools/shared/plus/mentionMenuPrefs";
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
@@ -187,6 +191,7 @@ export interface Preferences {
   readonly showCameraAction?: boolean;
   readonly showPhotoLibraryAction?: boolean;
   readonly showFilesAction?: boolean;
+  readonly plusMentionMenu?: PlusMentionMenuSettings;
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
   readonly toolCallVisibility?: ToolCallVisibility;
@@ -313,6 +318,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     showCameraAction?: boolean;
     showPhotoLibraryAction?: boolean;
     showFilesAction?: boolean;
+    plusMentionMenu?: PlusMentionMenuSettings;
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;
     toolCallVisibility?: ToolCallVisibility;
@@ -506,6 +512,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.showFilesAction === "boolean") {
     preferences.showFilesAction = parsed.showFilesAction;
+  }
+  if (typeof parsed.plusMentionMenu === "object" && parsed.plusMentionMenu !== null) {
+    preferences.plusMentionMenu = normalizePlusMentionMenuSettings(parsed.plusMentionMenu);
   }
   if (Array.isArray(parsed.microphones)) {
     preferences.microphones = parsed.microphones.flatMap((entry): MicrophoneEntry[] => {
