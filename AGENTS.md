@@ -158,7 +158,7 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ---
 
-## TPlus Code 增补区（Plus additions, 2026-12-22, v0.1.17-plus.8 开发中）
+## TPlus Code 增补区（Plus additions, 2026-12-23, v0.1.17-plus.9）
 
 > 本节为 TPlus Code fork 的增补规范，与上文上游内容冲突时以本节为准；
 > 上游原文不改写，同步上游时保留本节。详细规范见 `docs/plus/`：

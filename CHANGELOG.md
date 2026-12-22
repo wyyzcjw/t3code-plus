@@ -5,6 +5,25 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.9 — 2026-12-23
+
+Hardening and bug-fix release addressing security, streaming accuracy, cross-surface parity, and CI/release reliability.
+
+### Critical & runtime fixes
+
+- **Mobile OTA & identity isolation**: Disabled upstream Expo EAS OTA updates and removed the upstream Apple Team ID from `apps/mobile/app.config.ts`, replaced remaining upstream `"T3 Code"` permission and widget copy, updated macOS desktop packaging `appId` (`com.wyyzcjw.tpluscode`) and TCC descriptions, and added anti-regression checks in `plus:check-branding`.
+- **Streaming `tok/s` accuracy**: Separated per-delta burst capping from the first-frame floor in `composerUsage.logic.ts` so smooth streaming is no longer artificially under-reported, while capping block-delivered spikes both live and on completed turns.
+- **Mobile `@` mention favorites (`T32`)**: Resolved server-backed and alias-normalized model favorites on both `apps/mobile` and `apps/mobile-nitro` so default `"favorites"` mode lists favorite models properly.
+- **Safe worktree cleanup (`T20`)**: Prevented fail-open automatic worktree deletion when preflight inspection fails, gated `plus.thread.inspectCleanup` on the server switch, included archived side-chats/subagents in cascade detection, and replaced prefix-based scratch matching with `isScratchProject` + `path.resolve`.
+- **Privacy & Antigravity reliability (`E2`, `T23`)**: Resolved relay tracing config lazily in `relayTracing.ts` so disabling `plus.privacy.noTelemetry` restores upstream tracing; serialized `prepareAntigravityHelperProfile` per profile with atomic `mcp_config.json` writes to eliminate concurrent symlink races; unified Antigravity settings reads through `ProviderHost`.
+
+### UI, cross-surface parity, and maintenance
+
+- **Composer, citations, and floating panels**: Added `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard navigation to the T4 reasoning slider, switched speed tier classification to `serviceTierSpeed`, hardened `FloatingDeck` drag cleanup/ARIA/`Alt+S` input guards, and migrated selection citation toolbars to `ownerDocument`/`defaultView` for popped-out windows.
+- **Cross-surface parity**: Wired `T24` custom provider order into the upstream web model picker and Mobile-Nitro; added a `Show hidden` / `Hide filtered` reverse-state toggle for `T16` in Mobile-Nitro; deduplicated shared physical usage sources in per-environment `T22`/`T27` breakdowns; reconciled optimistic mobile environment preference overrides; self-healed corrupted `T3` draft JSON files; preserved `0o600` permissions on `PlusTray` settings writes.
+- **CI, watch workflow, and docs**: Removed the obfuscated issue-creation script and `issues: write` permission from `plus-ci.yml`, deduplicated `plus-upstream-watch.yml` to a single audit call that surfaces API errors, and synchronized `AGENTS.md`, `NOTICE`, and `docs/plus/README.md`.
+- **Distribution note**: Releases remain unsigned (macOS arm64 `.dmg`/`.zip` requires Gatekeeper right-click open and manual update install; iOS `.ipa` requires self-signing/sideloading; no Windows/Linux packages).
+
 ## v0.1.17-plus.8 — 2026-12-23
 
 - **Model picker on web and desktop (E4)**. The T4 Code picker replaces the previous two-view panel. Search models, switch providers, open favorites and adjust reasoning without leaving the panel. The picker remembers the last tab separately for each environment. Turn off **T4 model picker and reasoning slider** in **Settings → TPlus Code** to restore the original picker. Existing switch preferences carry over.
