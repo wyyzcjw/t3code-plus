@@ -12,7 +12,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import {
   percentOf,
   summarizeHostStorage,
-} from "../../components/chat/ThreadDetailsMachineLoad.logic";
+} from "@t3tools/client-runtime/host-storage";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../components/ui/tooltip";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { formatBytes } from "../../lib/formatBytes";
