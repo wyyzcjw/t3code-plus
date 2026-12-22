@@ -6,7 +6,8 @@ import {
 } from "@t3tools/shared/assistantCitations";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { PencilIcon, QuoteIcon } from "lucide-react";
+import { ImageIcon, PencilIcon, QuoteIcon } from "lucide-react";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import {
   useEffect,
   useEffectEvent,
@@ -166,6 +167,8 @@ export function AssistantCitationEmbed({
   trailing: boolean;
 }) {
   const gt = useGT();
+  const imageCitationsEnabled = usePlusFlag(citation.environmentId, "plus.chat.imageCitations");
+  const imageCitation = imageCitationsEnabled ? parseAssistantImageCitation(citation) : null;
   const wholeResponse = citation.prefix === "" && citation.suffix === "";
   const { comment, ...quoted } = citation;
   return (
@@ -178,7 +181,17 @@ export function AssistantCitationEmbed({
       leading={leading}
       trailing={trailing}
       preview={
-        wholeResponse ? (
+        imageCitation ? (
+          <span className="inline-flex items-center gap-1.5 text-foreground">
+            <ImageIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate font-medium">{imageCitation.label}</span>
+            {imageCitation.reference ? (
+              <span className="truncate text-xs text-muted-foreground">
+                · {imageCitation.reference}
+              </span>
+            ) : null}
+          </span>
+        ) : wholeResponse ? (
           flat(citation.text)
         ) : (
           <>

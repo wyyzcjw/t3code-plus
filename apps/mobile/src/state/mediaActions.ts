@@ -34,7 +34,7 @@ import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { loadLocalAttachmentPreview } from "../lib/localAttachmentPreview";
 import { mediaLibraryKind, saveToMediaLibrary } from "../lib/saveToMediaLibrary";
 
-type MediaMenuActionId = MediaActionId | "add-to-chat";
+type MediaMenuActionId = MediaActionId | "add-to-chat" | "cite-image";
 
 const SAVED_CONFIRMATION_MS = 2_000;
 
@@ -55,6 +55,7 @@ export function useMediaActions(
     /** Lets a started save finish after the viewer closes; only its result UI stops with unmount. */
     readonly keepSavingAfterClose?: boolean;
     readonly onAttachFile?: AttachPreviewFile | undefined;
+    readonly onQuoteImage?: (() => void) | undefined;
   },
 ) {
   const m = useMessages();
@@ -208,11 +209,21 @@ export function useMediaActions(
 
   const reference = source?.reference;
   const onAttachFile = options?.onAttachFile;
+  const onQuoteImage = options?.onQuoteImage;
   const relativePath = reference?.kind === "file" ? reference.relativePath : undefined;
   const threadId = source && "threadId" in source ? source.threadId : undefined;
   const actions: { id: MediaMenuActionId; title: string; run: () => void; disabled?: boolean }[] =
     source
       ? [
+          ...(onQuoteImage
+            ? [
+                {
+                  id: "cite-image" as const,
+                  title: gt`Cite image`,
+                  run: onQuoteImage,
+                },
+              ]
+            : []),
           ...(onAttachFile
             ? [
                 {

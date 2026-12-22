@@ -31,6 +31,7 @@ import { useRightPanelStore } from "../../rightPanelStore";
 import { cancelDetachedImage } from "../media/cancelDetachedImage";
 import { MediaActions, type MediaActionSource } from "../media/MediaActions";
 import { MediaVideoPlayer } from "../media/MediaVideoPlayer";
+import { PlusAssistantImageWrapper } from "../../plus/citations/PlusAssistantImageCitation";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 import { markdownImageGallery, markdownImageItems } from "./markdownImageGallery";
 
@@ -277,26 +278,38 @@ export function ChatMarkdownImage(props: {
   });
 
   if (settled) {
+    const reference = props.actionsSource.reference;
+    const imageReference =
+      reference?.kind === "file"
+        ? (reference.relativePath ?? reference.path)
+        : reference?.kind === "url"
+          ? reference.url
+          : props.originalUrl;
     return (
-      <MediaActions source={props.actionsSource}>
-        <img
-          {...props.imageProps}
-          ref={markLoadedIfComplete}
-          src={src}
-          alt={props.alt}
-          data-markdown-copy={props.copyMarkdown}
-          decoding="async"
-          loading="lazy"
-          className={cn(
-            CHAT_MARKDOWN_IMAGE_SIZE_CLASS_NAME,
-            props.className,
-            props.onImageExpand && "cursor-zoom-in",
-          )}
-          style={props.style}
-          {...expandableMarkdownImageProps(props.onImageExpand, props.alt, m)}
-          {...imageEvents(src)}
-        />
-      </MediaActions>
+      <PlusAssistantImageWrapper
+        label={props.alt.trim() || props.actionsSource.name}
+        reference={imageReference}
+      >
+        <MediaActions source={props.actionsSource}>
+          <img
+            {...props.imageProps}
+            ref={markLoadedIfComplete}
+            src={src}
+            alt={props.alt}
+            data-markdown-copy={props.copyMarkdown}
+            decoding="async"
+            loading="lazy"
+            className={cn(
+              CHAT_MARKDOWN_IMAGE_SIZE_CLASS_NAME,
+              props.className,
+              props.onImageExpand && "cursor-zoom-in",
+            )}
+            style={props.style}
+            {...expandableMarkdownImageProps(props.onImageExpand, props.alt, m)}
+            {...imageEvents(src)}
+          />
+        </MediaActions>
+      </PlusAssistantImageWrapper>
     );
   }
   if (!props.standalone) {

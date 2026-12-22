@@ -276,6 +276,10 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { PlusNewChatBottom } from "../plus/sidebar/PlusNewChatBottom";
+import {
+  enrichSidebarThreadMenuItems,
+  isFrostedContextMenuEnabled,
+} from "../plus/context-menu/frostedContextMenu";
 import { PlusRecentSearches } from "../plus/sidebar/PlusRecentSearches";
 import { usePlusSidebarLayout } from "../plus/sidebar/usePlusSidebar";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
@@ -3419,52 +3423,55 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
+        const frostedMenuEnabled = isFrostedContextMenuEnabled();
+        const sidebarMenuItems = buildSidebarThreadMenuItems(
+          {
+            canOperate: readEnvironmentScope(
+              threadRef.environmentId,
+              AuthOrchestrationOperateScope,
+            ),
+            canTriage: threadTriagePermitted(threadRef.environmentId),
+            ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
+              ? { grouped: !!thread.group }
+              : {}),
+            branch: thread.branch ?? null,
+            isPinned,
+            isSettled,
+            isSnoozed,
+            canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+            isRegeneratingTitle,
+            isRunning: !threadRuntimeCanArchive(thread.runtime),
+            hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
+            canShareWithGuest: appAtomRegistry.get(canShareWithGuestAtom(threadRef.environmentId)),
+            canMoveWorkspace: canMoveThreadWorkspace(thread),
+            canContinueElsewhere:
+              threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
+            canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+            canRename: !fromSearch,
+            // With Labs off, an open window still offers its way back.
+            canPopout:
+              threadPopoutsSupported &&
+              (frostedMenuEnabled || threadPopoutWindowsEnabled || wasPoppedOut),
+            isPoppedOut: wasPoppedOut,
+            ...(threadKey === routeThreadKey
+              ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
+              : {}),
+            supports: {
+              settlement: configLoaded,
+              snooze: configLoaded,
+              pinning: configLoaded,
+              titleRegeneration: configLoaded,
+            },
+            snoozePresets,
+            confirmsDelete: confirmThreadDelete,
+          },
+          messages,
+        );
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
-            buildSidebarThreadMenuItems(
-              {
-                canOperate: readEnvironmentScope(
-                  threadRef.environmentId,
-                  AuthOrchestrationOperateScope,
-                ),
-                canTriage: threadTriagePermitted(threadRef.environmentId),
-                ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
-                  ? { grouped: !!thread.group }
-                  : {}),
-                branch: thread.branch ?? null,
-                isPinned,
-                isSettled,
-                isSnoozed,
-                canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
-                isRegeneratingTitle,
-                isRunning: !threadRuntimeCanArchive(thread.runtime),
-                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
-                canShareWithGuest: appAtomRegistry.get(
-                  canShareWithGuestAtom(threadRef.environmentId),
-                ),
-                canMoveWorkspace: canMoveThreadWorkspace(thread),
-                canContinueElsewhere:
-                  threadCanStartHandoff(thread.handoff) &&
-                  readCanMoveThreads(threadRef.environmentId),
-                canTurnIntoProject: canTurnThreadIntoProject(threadRef),
-                canRename: !fromSearch,
-                // With Labs off, an open window still offers its way back.
-                canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
-                isPoppedOut: wasPoppedOut,
-                ...(threadKey === routeThreadKey
-                  ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
-                  : {}),
-                supports: {
-                  settlement: configLoaded,
-                  snooze: configLoaded,
-                  pinning: configLoaded,
-                  titleRegeneration: configLoaded,
-                },
-                snoozePresets,
-                confirmsDelete: confirmThreadDelete,
-              },
-              messages,
-            ),
+            frostedMenuEnabled
+              ? enrichSidebarThreadMenuItems(sidebarMenuItems, { isPoppedOut: wasPoppedOut })
+              : sidebarMenuItems,
             position,
             source,
             { minWidth: 176 },

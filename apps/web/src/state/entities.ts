@@ -495,6 +495,12 @@ export function readEnvironmentThreadGroupsEnabled(environmentId: EnvironmentId)
   );
 }
 
+export function readEnvironmentPlusSettings(
+  environmentId: EnvironmentId,
+): Readonly<Record<string, unknown>> | undefined {
+  return appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings.plus;
+}
+
 export function readEnvironmentThreadRefs(
   environmentId: EnvironmentId,
 ): ReadonlyArray<ScopedThreadRef> {

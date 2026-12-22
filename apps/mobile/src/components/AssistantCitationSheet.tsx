@@ -1,5 +1,6 @@
 import { ASSISTANT_CITATION_MAX_COMMENT_LENGTH, type AssistantCitation } from "@t3tools/contracts";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { useState } from "react";
 import { T, useGT } from "gt-react-native";
 import { Platform, ScrollView, TextInput, View } from "react-native";
@@ -7,7 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
 import { requestThreadMessageJump } from "../features/threads/threadMessageJump";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
+import { useMobileFlag } from "../plus/useMobileFlag";
 import { AppText as Text } from "./ui/AppText";
+import { SymbolView } from "./ui/AppSymbol";
 import { ListActionRow } from "./ui/ListActionRow";
 import { ListSection } from "./ui/ListSection";
 import { Sheet } from "./ui/Sheet";
@@ -42,6 +45,8 @@ export function AssistantCitationSheet(props: {
   const openLinkedThread = useOpenLinkedThread();
   const insets = useSafeAreaInsets();
   const citation = props.citation;
+  const imageCitationsEnabled = useMobileFlag("plus.chat.imageCitations", citation.environmentId);
+  const imageCitation = imageCitationsEnabled ? parseAssistantImageCitation(citation) : null;
   const [comment, setComment] = useState(citation.comment ?? "");
   const commentChanged = comment.trim() !== (citation.comment ?? "");
   const commentTooLong = commentChanged && props.canChangeComment?.(comment) === false;
@@ -71,11 +76,31 @@ export function AssistantCitationSheet(props: {
       >
         <View className="flex-row gap-3 rounded-2xl bg-grouped-card p-4">
           <View className="w-1 rounded-full bg-primary" />
-          <Text selectable textRole="body" className="min-w-0 flex-1 text-foreground-muted">
-            {contextBefore(citation.prefix)}
-            <Text className="font-t3-medium text-foreground">{citation.text}</Text>
-            {contextAfter(citation.suffix)}
-          </Text>
+          {imageCitation ? (
+            <View className="min-w-0 flex-1 gap-1">
+              <View className="flex-row items-center gap-1.5">
+                <SymbolView name="photo" size={16} tintColorClassName="accent-foreground-muted" />
+                <Text
+                  selectable
+                  textRole="body"
+                  className="min-w-0 flex-1 font-t3-medium text-foreground"
+                >
+                  {imageCitation.label}
+                </Text>
+              </View>
+              {imageCitation.reference ? (
+                <Text selectable className="text-xs text-foreground-muted">
+                  {imageCitation.reference}
+                </Text>
+              ) : null}
+            </View>
+          ) : (
+            <Text selectable textRole="body" className="min-w-0 flex-1 text-foreground-muted">
+              {contextBefore(citation.prefix)}
+              <Text className="font-t3-medium text-foreground">{citation.text}</Text>
+              {contextAfter(citation.suffix)}
+            </Text>
+          )}
         </View>
         {props.onCommentChange ? (
           <ListSection title={gt({ context: "noun" })`Comment`}>

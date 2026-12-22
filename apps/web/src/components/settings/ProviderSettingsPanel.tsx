@@ -150,6 +150,11 @@ import {
 } from "@t3tools/shared/plus/providerOrder";
 import { isPlusEnabled, mergePlusValues } from "~/plus/registry";
 import { PlusProviderOrderControls } from "~/plus/settings/PlusProviderOrderControls";
+import { PlusFavoriteModelsSection } from "~/plus/settings/PlusFavoriteModelsSection";
+import {
+  PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY,
+  readFavoriteModelOrder,
+} from "@t3tools/shared/plus/favoriteModelOrder";
 
 function providerInstanceName(instance: ProviderInstanceConfig): string {
   return (
@@ -831,6 +836,13 @@ export function EnvironmentProviderSettings({
 
   const providerOrderEnabled = isPlusEnabled(settings.plus, "plus.workspace.providerOrder");
   const storedProviderOrder = providerOrderEnabled ? readProviderInstanceOrder(settings.plus) : [];
+  const favoriteModelOrderEnabled = isPlusEnabled(
+    settings.plus,
+    "plus.workspace.favoriteModelOrder",
+  );
+  const storedFavoriteModelOrder = favoriteModelOrderEnabled
+    ? readFavoriteModelOrder(settings.plus)
+    : [];
   const orderedRows = providerOrderEnabled
     ? sortByProviderInstanceOrder(rows, (row) => row.instanceId, storedProviderOrder)
     : rows;
@@ -1209,6 +1221,30 @@ export function EnvironmentProviderSettings({
         sources={settings.usageLimitSources}
         readOnly={readOnly}
       />
+
+      {favoriteModelOrderEnabled && favorites.length > 0 ? (
+        <PlusFavoriteModelsSection
+          favorites={favorites}
+          favoriteOrder={storedFavoriteModelOrder}
+          serverProviders={serverProviders}
+          readOnly={readOnly}
+          onReorder={(nextOrder) =>
+            updateSettings({
+              plus: mergePlusValues(settings.plus, {
+                [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: nextOrder,
+              }),
+            })
+          }
+          onResetOrder={() =>
+            updateSettings({
+              plus: mergePlusValues(settings.plus, {
+                [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: [],
+              }),
+            })
+          }
+          onToggleFavorite={(provider, model) => void toggleModelFavorite(provider, model)}
+        />
+      ) : null}
 
       {/* The server drops text generators under a provider allow-list. */}
       {managedPolicy?.limits?.providers?.allowedDrivers === undefined ? (

@@ -1,5 +1,6 @@
 import { CommandAlert } from "../plus/stall/CommandAlert";
 import { CitationContext, useSideChatCitations } from "../plus/citations/useSideChatCitations";
+import { PlusAssistantImageCitationContext } from "../plus/citations/PlusAssistantImageCitation";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -3582,6 +3583,9 @@ export default function ChatView(props: ChatViewProps) {
     surfaces: rightPanelState.surfaces,
     sideChat,
     sideChatDisabledReason,
+    onCiteAssistantImage: isPlusEnabled(settings.plus, "plus.chat.imageCitations")
+      ? citeAssistantTextStable
+      : undefined,
   });
   const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
     (unifiedCitations ? selectionCitations.appendText : sideChat.openDraft)(
@@ -5111,7 +5115,14 @@ export default function ChatView(props: ChatViewProps) {
       checkpointScopes={serverProjection?.checkpointScopes}
     >
       <CitationContext value={unifiedCitations ? selectionCitations : null}>
-        {content}
+        <PlusAssistantImageCitationContext
+          value={{
+            environmentId: activeThread.environmentId,
+            onCiteAssistantImage: citeAssistantTextStable,
+          }}
+        >
+          {content}
+        </PlusAssistantImageCitationContext>
       </CitationContext>
     </FileMetadataThreadProvider>
   );

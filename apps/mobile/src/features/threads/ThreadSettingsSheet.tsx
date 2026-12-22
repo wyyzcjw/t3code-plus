@@ -126,6 +126,8 @@ import {
   searchCatalogModels,
   providerSectionIsCollapsed,
 } from "./thread-settings-sheet-state";
+import { readFavoriteModelOrder } from "@t3tools/shared/plus/favoriteModelOrder";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { formatProviderUpdateRequiredNotice } from "@t3tools/client-runtime/providerUpdateRequiredModels";
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -321,6 +323,7 @@ type ThreadSettingsSessionValue = {
   readonly providerInstanceId?: ProviderInstanceId;
   readonly providerGroups: ReadonlyArray<ProviderGroup>;
   readonly favoriteKeys: ReadonlySet<string>;
+  readonly favoriteOrder: ReadonlyArray<string>;
   readonly favoritesLoaded: boolean;
   readonly toggleFavorite: (option: ModelOption) => void;
   readonly runtimeMode: RuntimeMode;
@@ -418,6 +421,11 @@ function ThreadSettingsSessionProvider(
       modelFavoriteKey(favorite.provider, resolveModelFavoriteSlug(catalogProviders, favorite)),
     ),
   );
+  const favoriteOrderEnabled = useMobileFlag(
+    "plus.workspace.favoriteModelOrder",
+    props.environmentId,
+  );
+  const favoriteOrder = favoriteOrderEnabled ? readFavoriteModelOrder(settings?.plus) : [];
   const [railChoice, setRailChoice] = useState<string>();
   const rail =
     railChoice === FAVORITES_SECTION_KEY ||
@@ -595,6 +603,7 @@ function ThreadSettingsSessionProvider(
     currentModelLabel: appliedModel?.shortName ?? props.selectedModel?.model,
     reportedModelSelection: props.reportedModelSelection ?? null,
     favoriteKeys,
+    favoriteOrder,
     favoritesLoaded,
     providerExpansionOverrides,
     searchQuery,
@@ -779,7 +788,7 @@ function buildThreadSettingsCatalogItems(
   if (searching || session.rail === FAVORITES_SECTION_KEY) {
     const models = searching
       ? searchCatalogModels(groups, session.searchQuery, session.favoriteKeys)
-      : favoriteCatalogModels(groups, session.favoriteKeys);
+      : favoriteCatalogModels(groups, session.favoriteKeys, session.favoriteOrder);
     if (!searching) items.push({ kind: "header", key: FAVORITES_SECTION_KEY });
     items.push(...modelItems(models, true));
   }

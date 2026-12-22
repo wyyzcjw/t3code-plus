@@ -67,6 +67,11 @@ import {
 import { Icon } from "../../ui/Icon.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
+import {
+  readFavoriteModelOrder,
+  sortByFavoriteModelOrder,
+} from "@t3tools/shared/plus/favoriteModelOrder";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { SwitchGlyph } from "../settings/controls.tsx";
@@ -646,6 +651,13 @@ function ModelPickerContent() {
   const runtimeMode = draftTarget ? draftTarget.runtimeMode : threadPicks.runtimeMode;
 
   const favorites = resolveModelPreferences(config?.settings ?? DEFAULT_SERVER_SETTINGS).favorites;
+  const favoriteOrderEnabled = useNitroPlusFlag(
+    config?.environment.environmentId ?? null,
+    "plus.workspace.favoriteModelOrder",
+  );
+  const favoriteModelOrder = favoriteOrderEnabled
+    ? readFavoriteModelOrder(config?.settings?.plus)
+    : [];
   const providers = config?.providers ?? [];
   // A favorite saved under an alias sits on its catalog row.
   const favoriteKeys = new Set(
@@ -690,7 +702,9 @@ function ModelPickerContent() {
         shortName: option.shortName,
         isFavorite: favoriteKeys.has(option.key),
       }))
-    : filtered;
+    : rail === "favorites" && favoriteModelOrder.length > 0
+      ? [...sortByFavoriteModelOrder(filtered, (option) => option.key, favoriteModelOrder)]
+      : filtered;
 
   const descriptors = optionDescriptors(current, selection);
   const runtimeModes = RUNTIME_MODE_CHOICES.filter(

@@ -1,4 +1,5 @@
 import { useCitations } from "../../plus/citations/useSideChatCitations";
+import { buildImageCitationFromElement } from "../../plus/citations/PlusAssistantImageCitation";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import {
@@ -149,6 +150,7 @@ export function MediaActions({
 }) {
   const m = useMessages();
   const citations = useCitations();
+  const citeAssistantImage = citations?.citeAssistantImage ?? null;
   const { save, copyImage, canReadMedia, assertCanReadMedia, readAttachmentFile } =
     useMediaActions(source);
   const [tooltipOpen, setTooltipOpen] = useState(false);
@@ -156,7 +158,11 @@ export function MediaActions({
   const reference = source.reference;
   const tooltip = reference?.kind === "file" ? reference.path : (reference?.url ?? source.name);
 
-  const showMenu = async (position: { x: number; y: number }, menuSource: ContextMenuSource) => {
+  const showMenu = async (
+    position: { x: number; y: number },
+    menuSource: ContextMenuSource,
+    targetElement: HTMLElement | null,
+  ) => {
     const api = readLocalApi();
     if (!api || menuOpen.current) return;
     menuOpen.current = true;
@@ -170,7 +176,14 @@ export function MediaActions({
         typeof navigator !== "undefined" &&
         Boolean(focusedClipboard()?.write) &&
         typeof ClipboardItem !== "undefined";
-      const items: ContextMenuItem<MediaActionId | "cite" | "cite-side">[] = [];
+      const canCiteAssistantImage =
+        isImage &&
+        citeAssistantImage !== null &&
+        targetElement?.closest("[data-assistant-citation-source]") !== null;
+      const items: ContextMenuItem<MediaActionId | "cite" | "cite-side" | "cite-image">[] = [];
+      if (canCiteAssistantImage) {
+        items.push({ id: "cite-image", label: m(msg("Cite image")) });
+      }
       if (isImage && citations?.image) {
         items.push({ id: "cite", label: m(msg("Add to chat")), disabled: unavailable });
         if (citations.terminalProps.onAddTerminalContextToSideChat)
@@ -210,6 +223,25 @@ export function MediaActions({
 
       const action = await api.contextMenu.show(items, position, menuSource);
       if (!action) return;
+      if (action === "cite-image") {
+        if (targetElement && citeAssistantImage) {
+          const imageReference =
+            reference?.kind === "file"
+              ? (reference.relativePath ?? reference.path)
+              : reference?.kind === "url"
+                ? reference.url
+                : undefined;
+          const built = buildImageCitationFromElement({
+            element: targetElement,
+            label: source.name,
+            reference: imageReference,
+          });
+          if (built) {
+            citeAssistantImage(built.citation, built.sourceAnchor);
+          }
+        }
+        return;
+      }
       if (action === "cite" || action === "cite-side") {
         failureTitle = m(msg("Could not complete media action"));
         assertCanReadMedia();
@@ -303,6 +335,9 @@ export function MediaActions({
               ? { x: bounds.left, y: bounds.bottom }
               : { x: event.clientX, y: event.clientY },
             contextMenuSourceOf(event),
+            typeof HTMLElement !== "undefined" && event.currentTarget instanceof HTMLElement
+              ? event.currentTarget
+              : null,
           );
         }}
         onKeyDown={(event) => {
@@ -314,7 +349,13 @@ export function MediaActions({
           event.preventDefault();
           event.stopPropagation();
           const bounds = event.currentTarget.getBoundingClientRect();
-          void showMenu({ x: bounds.left, y: bounds.bottom }, "keyboard");
+          void showMenu(
+            { x: bounds.left, y: bounds.bottom },
+            "keyboard",
+            typeof HTMLElement !== "undefined" && event.currentTarget instanceof HTMLElement
+              ? event.currentTarget
+              : null,
+          );
         }}
       />
       <TooltipPopup variant={reference?.kind === "file" ? "path" : "code"}>{tooltip}</TooltipPopup>

@@ -17,6 +17,8 @@ import type { FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { MediaActionsMenu } from "../../components/MediaActionsMenu";
 import { PresentationSource } from "../../components/ui/NativePresentation";
 import { useMediaActions } from "../../state/mediaActions";
+import { buildAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
+import { usePlusMobileImageCitation } from "../../plus/citations/PlusMobileImageCitation";
 import type { MediaActionsSource } from "../../lib/mediaActionsSource";
 import { useImageAssetUrlState } from "../../state/assets";
 import { WorkspaceMutationIdContext } from "./workspaceMutationIdContext";
@@ -110,7 +112,30 @@ export function ThreadMarkdownImageView(props: {
   const gt = useGT();
   const withGallery = useFilePreviewGallery();
   const sourceIdentifier = useId();
-  const mediaActions = useMediaActions(props.actionsSource);
+  const imageCitationSource = usePlusMobileImageCitation();
+  const reference = props.actionsSource?.reference;
+  const imageReference =
+    reference?.kind === "file"
+      ? (reference.relativePath ?? reference.path)
+      : reference?.kind === "url"
+        ? reference.url
+        : undefined;
+  const mediaActions = useMediaActions(props.actionsSource, undefined, {
+    onQuoteImage:
+      imageCitationSource && props.actionsSource
+        ? () => {
+            imageCitationSource.onCiteAssistantText(
+              buildAssistantImageCitation({
+                environmentId: imageCitationSource.environmentId,
+                threadId: imageCitationSource.threadId,
+                messageId: imageCitationSource.messageId,
+                label: props.alt?.trim() || props.actionsSource?.name || gt`Image`,
+                ...(imageReference ? { reference: imageReference } : {}),
+              }),
+            );
+          }
+        : undefined,
+  });
   const contextWidth = useContext(MarkdownImageAvailableWidthContext);
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const availableWidth =

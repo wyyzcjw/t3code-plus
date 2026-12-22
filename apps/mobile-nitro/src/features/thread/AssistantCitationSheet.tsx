@@ -13,6 +13,8 @@ import {
   createAssistantTextSelector,
   withAssistantCitationComment,
 } from "@t3tools/shared/assistantCitations";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { T3UIKit } from "app-t3uikit";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
@@ -328,6 +330,11 @@ function AssistantCitationSheetContent(props: {
   const theme = useTheme();
   const m = useMessages();
   const { citation } = props;
+  const imageCitationsEnabled = useNitroPlusFlag(
+    citation.environmentId,
+    "plus.chat.imageCitations",
+  );
+  const imageCitation = imageCitationsEnabled ? parseAssistantImageCitation(citation) : null;
   const [comment, setComment] = useState(citation.comment ?? "");
   const commentChanged = comment.trim() !== (citation.comment ?? "");
   const commentTooLong = commentChanged && props.canChangeComment?.(comment) === false;
@@ -355,19 +362,43 @@ function AssistantCitationSheetContent(props: {
       >
         <View layout={{ width: 4 }} style={{ background: theme.primary, cornerRadius: 2 }} />
         <View layout={{ flex: 1, gap: 4 }}>
-          {citation.prefix ? (
-            <Text fontSize={14} lineHeight={20} color={theme.muted}>
-              {contextBefore(citation.prefix)}
-            </Text>
-          ) : null}
-          <Text fontSize={15} lineHeight={22} fontWeight="medium" color={theme.foreground}>
-            {citation.text}
-          </Text>
-          {citation.suffix ? (
-            <Text fontSize={14} lineHeight={20} color={theme.muted}>
-              {contextAfter(citation.suffix)}
-            </Text>
-          ) : null}
+          {imageCitation ? (
+            <>
+              <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Icon name="photo" size={16} color={theme.muted} />
+                <Text
+                  fontSize={15}
+                  lineHeight={22}
+                  fontWeight="medium"
+                  color={theme.foreground}
+                  layout={{ flex: 1 }}
+                >
+                  {imageCitation.label}
+                </Text>
+              </View>
+              {imageCitation.reference ? (
+                <Text fontSize={13} lineHeight={18} color={theme.muted}>
+                  {imageCitation.reference}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <>
+              {citation.prefix ? (
+                <Text fontSize={14} lineHeight={20} color={theme.muted}>
+                  {contextBefore(citation.prefix)}
+                </Text>
+              ) : null}
+              <Text fontSize={15} lineHeight={22} fontWeight="medium" color={theme.foreground}>
+                {citation.text}
+              </Text>
+              {citation.suffix ? (
+                <Text fontSize={14} lineHeight={20} color={theme.muted}>
+                  {contextAfter(citation.suffix)}
+                </Text>
+              ) : null}
+            </>
+          )}
         </View>
       </View>
 

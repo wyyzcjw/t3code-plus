@@ -1,4 +1,5 @@
 import { useMobileFlag } from "../../plus/useMobileFlag";
+import { PlusMobileUsageEnvironmentOverview } from "../../plus/usage-overview/PlusMobileUsageEnvironmentOverview";
 import { parseUsageModelDisplay } from "@t3tools/shared/plus/usageModelPresentation";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
@@ -451,6 +452,14 @@ function UsageScreen(props: {
                           columns={width >= 900 ? 6 : wide ? 3 : 2}
                         />
                         <BreakdownSection merged={merged} metric={metric} wide={wide} />
+                        {plusOverview ? (
+                          <PlusMobileUsageEnvironmentOverview
+                            selectedEnvironments={selectedEnvironments}
+                            hiddenProviders={hiddenProviders}
+                            metric={metric}
+                            wide={wide}
+                          />
+                        ) : null}
                         {merged.models.length > 0 ? (
                           <SettingsSection title={gt`By model`}>
                             <View className="p-4">

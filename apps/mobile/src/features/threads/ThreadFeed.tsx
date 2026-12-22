@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
 import { PlusQuotableMarkdownBlocks } from "../../plus/chat/PlusQuotableMarkdownBlocks";
+import { PlusMobileImageCitationContext } from "../../plus/citations/PlusMobileImageCitation";
 import {
   UserMessageCitationSegments,
   userMessageHasCitations,
@@ -1500,8 +1501,19 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
       withChipIcon(props.linkHandlers.linkCustomization?.(href), threadIcons.get(href)),
   };
 
+  const imageCitationsEnabled = useMobileFlag("plus.chat.imageCitations", props.environmentId);
+  const imageCitationContextValue =
+    imageCitationsEnabled && props.citationSource && props.onCiteAssistantText
+      ? {
+          environmentId: props.environmentId,
+          threadId: props.citationSource.threadId,
+          messageId: props.citationSource.messageId,
+          onCiteAssistantText: props.onCiteAssistantText,
+        }
+      : null;
+
   return (
-    <>
+    <PlusMobileImageCitationContext.Provider value={imageCitationContextValue}>
       <AssistantMarkdownBlocks
         environmentId={props.environmentId}
         markdown={liveMarkdown}
@@ -1567,7 +1579,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
           </ScrollView>
         </Sheet>
       ) : null}
-    </>
+    </PlusMobileImageCitationContext.Provider>
   );
 });
 

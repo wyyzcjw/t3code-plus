@@ -47,11 +47,13 @@ import { threadEnvironment } from "../state/threads";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
 import { readEnvironmentScope } from "../state/session";
 import {
+  readEnvironmentPlusSettings,
   readEnvironmentServerConfigLoaded,
   readEnvironmentSupportsAutoSettleOptOut,
   readProjects,
   readThreadShell,
 } from "../state/entities";
+import { isPlusEnabled } from "../plus/registry";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { readLocalApi } from "../localApi";
 import { settleAndAdvance, snoozeAndAdvance } from "../settleAndAdvance";
@@ -155,7 +157,15 @@ export function useThreadActionMenu(input: {
         canTriage: threadTriagePermitted(threadRef.environmentId),
         canFind: onFind !== undefined,
         // With Labs off, an open window still offers its way back.
-        canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+        canPopout:
+          threadPopoutsSupported &&
+          ((typeof readEnvironmentPlusSettings === "function" &&
+            isPlusEnabled(
+              readEnvironmentPlusSettings(threadRef.environmentId),
+              "plus.workspace.frostedContextMenu",
+            )) ||
+            threadPopoutWindowsEnabled ||
+            wasPoppedOut),
         isPoppedOut: wasPoppedOut,
         canRename: onStartRename !== undefined,
         ...(groups ? { grouped: !!thread.group, groups } : {}),

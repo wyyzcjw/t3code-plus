@@ -76,6 +76,13 @@ import {
   type ProviderInstanceEntry,
 } from "../../providerInstances";
 import { providerModelKey, sortProviderModelItems } from "../../modelOrdering";
+import {
+  favoriteModelOrderKey,
+  readFavoriteModelOrder,
+  sortByFavoriteModelOrder,
+} from "@t3tools/shared/plus/favoriteModelOrder";
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import { primaryServerSettingsAtom, serverEnvironment } from "../../state/server";
 import { hasRuntimeModelCatalog } from "../../providerModels";
 
 type ModelPickerItem = {
@@ -398,6 +405,16 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   const highlightedModelKeyRef = useRef<string | null>(null);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const favoriteModelOrderEnabled = usePlusFlag(
+    props.environmentId,
+    "plus.workspace.favoriteModelOrder",
+  );
+  const favoriteModelOrder = useAtomValue(
+    props.environmentId
+      ? serverEnvironment.settingsValueAtom(props.environmentId)
+      : primaryServerSettingsAtom,
+    (settings) => readFavoriteModelOrder(settings?.plus),
+  );
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
   );
@@ -735,11 +752,25 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       result = result.filter((m) => m.instanceId === selectedInstanceId);
     }
 
-    return sortProviderModelItems(result, {
+    const sorted = sortProviderModelItems(result, {
       favoriteModelKeys: favoritesSet,
       groupFavorites: selectedInstanceId !== "favorites",
       instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
     });
+    if (
+      selectedInstanceId === "favorites" &&
+      favoriteModelOrderEnabled &&
+      favoriteModelOrder.length > 0
+    ) {
+      return [
+        ...sortByFavoriteModelOrder(
+          sorted,
+          (model) => favoriteModelOrderKey(model.instanceId, model.slug),
+          favoriteModelOrder,
+        ),
+      ];
+    }
+    return sorted;
   })();
 
   const legacySection = (() => {

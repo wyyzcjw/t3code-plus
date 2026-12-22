@@ -57,6 +57,7 @@ import { toggleUsageEnvironment } from "./usageEnvironmentSelection.ts";
 import { PROVIDER_LABEL, PROVIDER_ORDER } from "./usageProviders.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
+import { PlusNitroUsageEnvironmentOverview } from "../../plus/usage-overview/PlusNitroUsageEnvironmentOverview.tsx";
 
 type UsageView = UsageChartMetric | "limits";
 const TOKENS_LABEL = msg({ context: "usage view tab" })`Tokens`;
@@ -383,6 +384,18 @@ export function UsageScreen() {
       add("totals", dim(<TotalsSection merged={merged} isPast24Hours={isPast24Hours} />));
       if (metric === "cost" ? merged.costUsd > 0 : merged.totalTokens > 0) {
         add("breakdown", dim(<BreakdownSection merged={merged} metric={metric} />));
+      }
+      if (plusOverview && selectedEnvironments.length >= 2) {
+        add(
+          "environments",
+          dim(
+            <PlusNitroUsageEnvironmentOverview
+              selectedEnvironments={selectedEnvironments}
+              hiddenProviders={hiddenProviders}
+              metric={metric}
+            />,
+          ),
+        );
       }
       if (merged.models.length > 0) {
         add(

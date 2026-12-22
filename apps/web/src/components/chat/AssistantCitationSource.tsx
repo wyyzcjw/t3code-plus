@@ -1,5 +1,6 @@
 import type { LegendListRef } from "@legendapp/list/react";
 import type { AssistantCitation, MessageId, ScopedThreadRef } from "@t3tools/contracts";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { type M, useMessages, msg } from "gt-react";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import {
@@ -67,6 +68,13 @@ export function observeAssistantCitationCommentSource({
       !source.contains(range.startContainer) ||
       !source.contains(range.endContainer)
     ) {
+      if (parseAssistantImageCitation(citation)) {
+        if (!source.contains(range.startContainer)) {
+          unavailable();
+          return false;
+        }
+        return true;
+      }
       const repaired = resolveAssistantCitationRange(source, citation);
       if (!repaired) {
         unavailable();
@@ -178,8 +186,16 @@ function observeAssistantCitationSource(
     const state = list.getState();
     const index = state.indexByKey(itemKey);
     if (index === undefined || !(state.sizeAtIndex(index) > 0)) return;
-    const range = resolveAssistantCitationRange(root, request.citation);
-    const rect = (range ?? root).getBoundingClientRect();
+    const imageCitation = parseAssistantImageCitation(request.citation);
+    const imageTarget = imageCitation
+      ? (root.querySelectorAll<HTMLElement>("[data-plus-assistant-image]")[
+          Math.max(0, (imageCitation.ordinal ?? 1) - 1)
+        ] ??
+        root.querySelectorAll<HTMLElement>("img")[Math.max(0, (imageCitation.ordinal ?? 1) - 1)] ??
+        null)
+      : null;
+    const range = imageCitation ? null : resolveAssistantCitationRange(root, request.citation);
+    const rect = (range ?? imageTarget ?? root).getBoundingClientRect();
     if (rect.height <= 0 || scrollNode.clientHeight <= 0) {
       clear();
       return;
@@ -227,7 +243,7 @@ function observeAssistantCitationSource(
       ) {
         root.focus({ preventScroll: true });
       }
-      if (!range) {
+      if (!range && !imageCitation) {
         toastManager.add({
           type: "warning",
           title: m(msg("The quoted text has changed")),

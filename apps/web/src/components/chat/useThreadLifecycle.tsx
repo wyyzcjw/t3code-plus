@@ -1,4 +1,5 @@
 import { type M, msg, useGT, useMessages } from "gt-react";
+import { isFrostedContextMenuEnabled } from "../../plus/context-menu/frostedContextMenu";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -785,7 +786,11 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         return false;
       // An unsent draft has no thread to move.
       if (!threadPopoutsSupported || !activeThreadShell || !activeThreadRef) return false;
-      if (returnToMainWindow === null && !getClientSettings().threadPopoutWindowsEnabled)
+      if (
+        returnToMainWindow === null &&
+        !getClientSettings().threadPopoutWindowsEnabled &&
+        !isFrostedContextMenuEnabled()
+      )
         return false;
       if (event.repeat) return;
       if (returnToMainWindow) returnToMainWindow();

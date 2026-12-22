@@ -1,4 +1,5 @@
 import { rankModelPickerSearch } from "@t3tools/client-runtime/model-search";
+import { sortByFavoriteModelOrder } from "@t3tools/shared/plus/favoriteModelOrder";
 import type { ModelOption, ProviderGroup } from "../../lib/modelOptions";
 import type { ModelSelection, ProviderInstanceId } from "@t3tools/contracts";
 
@@ -33,11 +34,12 @@ export function searchCatalogModels(
 export function favoriteCatalogModels(
   providerGroups: ReadonlyArray<ProviderGroup>,
   favoriteKeys: ReadonlySet<string>,
+  favoriteOrder?: ReadonlyArray<string>,
 ): ReadonlyArray<ModelOption> {
   if (favoriteKeys.size === 0) {
     return [];
   }
-  return providerGroups.flatMap((group) =>
+  const models = providerGroups.flatMap((group) =>
     group.models.filter(
       (model) =>
         favoriteKeys.has(model.key) &&
@@ -48,6 +50,10 @@ export function favoriteCatalogModels(
         ),
     ),
   );
+  if (!favoriteOrder || favoriteOrder.length === 0) {
+    return models;
+  }
+  return sortByFavoriteModelOrder(models, (model) => model.key, favoriteOrder);
 }
 
 export function pendingModelAfterPress(input: {
