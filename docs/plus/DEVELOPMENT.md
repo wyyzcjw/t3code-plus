@@ -1,6 +1,6 @@
 # TPlus Code · 开发规范
 
-日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-22｜版本：v0.1.17-plus.8｜基线：pingdotgg/t3code `v0.1.17`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
 [ARCHITECTURE.md](ARCHITECTURE.md)，产品/设计见
 [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)。
@@ -86,9 +86,12 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
   不渲染 `StageBackdropButtonArt`，也不要用 `!bg-transparent` 穿透 E1 主题的
   `button[type="submit"]` 纯色底；后续迭代与同步上游须保持默认实心发送按钮，
   环境识别 artwork 只保留在侧栏顶部 `SidebarStageBackdrop`。
-- i18n 只补 en/zh 并增量合并新增键，禁止直接提交全量 `gt generate` 产物
-  （`gt generate` 会把 `en.json` 中已品牌化的 `TPlus Code` 刷回 `T3 Code` 并重排全部 11 份语言文件）；
-  其余语言缺键回退英文源串。同步上游后须复核译文未被刷回 "T3 Code"。
+- i18n 只补增量新增键并严格保持原 JSON 键序，禁止直接提交全量 `gt generate` 产物或对整个语言文件做字母重排（`gt generate` 会把 `en.json` 中已品牌化的 `TPlus Code` 刷回 `T3 Code`，重排键序则会导致 20 万行级别无意义 diff 并放大上游同步冲突）；新增键用 `node scripts/plus-i18n-sync.ts --diff` 查看，末尾追加至全部 11 份语言文件后用 `node scripts/plus-i18n-sync.ts --check` 与 `vp run plus:check-branding` 验收。
+- `vp run plus:i18n-sync -- --diff` 在 Effect CLI 下会把 `--diff` 误判为位置参数；直接运行 `node scripts/plus-i18n-sync.ts --diff` / `node scripts/plus-i18n-sync.ts --check`（或 `vp run plus:i18n-sync --check` 不带额外 `--`）。
+- `apps/web/src/localApi.ts` 必须保持模块加载期零运行时依赖（禁止顶层静态导入会拉起 `state/server.ts` / `connection/catalog.ts` 的 Plus 模块），否则局部 mock `@t3tools/client-runtime/state/runtime` 的浏览器测试（如 `useRightPanelSurfaceClose.browser.test.tsx`）会在 import 阶段因 `createAtomCommandScheduler is not a function` 失败；需要读取 Plus 开关时在异步函数内使用 `await import(...)` 懒加载。
+- 跨端共享代码（`packages/shared/`、`packages/client-runtime/`、`apps/mobile*`）禁止使用 Hermes 不支持的 ES2023 数组 API（如 `.toSorted()`，受 `t3code/no-hermes-unsupported-apis` 约束），改用 `[...arr].sort(...)`。
+- 本仓静态检查必须走 `vp run check <paths>`（不可用裸 `vp check` 或 `vp lint`，它们不加载 `effecttsgo` 插件）；单测统一从 `"vite-plus/test"` 导入，禁止从 `"vitest"` 导入。
+- 本机实机联调 `vp run dev` 时必须显式覆盖 `T3CODE_HOME="$PWD/.t3/<isolated-dir>"`，因为父终端环境可能已继承宿主真实运行的 `T3CODE_HOME`；严禁读写 `~/.t3/userdata`。
 - 流式速率（E5 `PlusComposerContextRing`）必须在自身组件内用
   `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))` 隔离订阅并做节流，
   严禁把 `ChatView` 主视图从 `quietThreadAtom` 改成 `threadAtom`（否则流式期间触发整页高频重渲染）。
@@ -117,17 +120,28 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 - 合入 main 前：定向 check/test/build 全绿 + 开关冒烟
   （Vanilla 一致、Full 逐项开关无残留、E7·E6→E8 组合抽查）。
 
+## 自动化脚本速查
+
+| 命令                                                       | 用途                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `vp run plus:audit-sources`                                | 只读巡检 `t3code` / `t3code-enhancer` / `t4code` 相对 `baselines.json` 的新增发布与提交 |
+| `vp run plus:sync-preflight origin/upstream-v0.1.17 <tag>` | 上游同步三桶冲突预检（红区接线 / 黄区品牌与配置 / 绿区无重叠）                          |
+| `vp run plus:check-locks`                                  | 校验 `scripts/plus-guard.ts` 全部接线锚点与发送按钮样式守卫                             |
+| `vp run plus:check-branding`                               | 校验全端 `T+` 字标、图标一致性、CI 触发块、移动端配置、译文品牌与 `baselines.json`      |
+| `node scripts/plus-i18n-sync.ts --diff` / `--check`        | 计算增量新增 i18n 键哈希 / 校验全语言键齐性与零 `T3 Code` 漂移                          |
+| `vp run icons:export` / `vp run icons:check`               | macOS 本机从 `assets/codeplus/` 导出/校验 Web 与桌面图标                                |
+| `vp run check <paths>`                                     | 增量格式、类型、Oxlint 与 Effect 规则一次校验                                           |
+| `vp run check:changed`                                     | 推送前增量门禁（注意上游 `i18n`/`knip` 差异不阻断 `plus-ci.yml`）                       |
+
 ## 发布流程
 
-1. 更新 `CHANGELOG.md` 新条目（`v<上游stable>-plus.<n>`）。
-2. 打 tag 并推送，触发 `plus-release.yml`：macOS arm64 dmg + 更新 zip +
-   `latest-mac.yml`、iOS 未签名 IPA、`SHA256SUMS`，资产上传 Release；
-   Release notes 按 CHANGELOG 生成，含非官方声明与未签名限制。
-3. 构建注入官方公开配置（workflow 内 `cp .env.example .env`）；
-   更新源指向本仓，客户端 `allowPrerelease=true`。
-4. 监控 Actions 至资产齐全，核对 Release 资产名/大小/sha512 一致。
-5. 已知限制写进 notes：未签名（Gatekeeper/Squirrel/侧载）、
-   云登录与 iOS 推送未实机验证、Windows/Linux 不构建。
+1. 确认 `main` 上 `Plus CI` 全部 11 个 job 绿灯。
+2. 更新 `CHANGELOG.md` 新条目（`v<上游stable>-plus.<n>`）与 `docs/plus/baselines.json` 中的 `releaseVersion`。
+3. 经用户明确同意后打 annotated tag 并推送，触发 `.github/workflows/plus-release.yml`：
+   - **原子构建阶段**：并行跑 `clients`（macOS arm64 `.dmg`/`.zip`/`latest-mac.yml`）与 `ios`（未签名 `.ipa`）并各自暂存为 Actions Artifact，全部产物齐备后才进入 `publish` 生成 `SHA256SUMS` 并一次性创建发布 GitHub Release（绝不发布空壳或残缺版本）。
+   - **自动清理阶段**：`publish` 校验新 Release 资产齐全后，`prune-old-releases` 自动删除所有更旧的 `v*-plus.*` GitHub Releases 与对应远程 Git tags，仅保留最新 1 版。
+4. 构建注入官方公开配置（workflow 内 `cp .env.example .env`）；更新源指向本仓，客户端 `allowPrerelease=true`。
+5. 已知限制写进 notes：未签名（Gatekeeper/Squirrel/侧载）、云登录与 iOS 推送未实机验证、Windows/Linux 不构建。
 
 ## 已知限制清单
 
@@ -152,3 +166,9 @@ T10 修改了 iOS 原生模块，需重建 React Native 客户端。切换低电
 - T15 的 `PlusThreadDetailsConnectors` 与 `PlusThreadDetailsContext` 统一受 `visible.context` 控制（`setThreadDetailsItem` 在取消勾选默认隐藏项时会将键删回 `undefined` 而非写 `false`，切勿只判断 `!== false`）。直接向隔离 SQLite 写入测试 `tokenUsage` 后须清空测试浏览器的 `t3code:connection-runtime` IndexedDB 缓存并刷新。
 - T17 更新了 `apps/mobile/app.config.ts` 与 `apps/mobile-nitro/ios/ReactNitro/Info.plist` 的 `CFBundleLocalizations`（含 `zh-Hans`），需重新生成/构建 iOS 原生包生效。
 - T18 移动端块级长按引用严禁通过替换或 patch `apps/mobile/deps/react-native-enriched-markdown-*.tgz` 实现（`.pnpmfile.cjs` 禁止 patch 本地 tarball 且降级会破坏朗读高亮）；应复用现有 `1.2.0-t3.21` 原生支持的 `enableBlockContextMenu={false}` + `PlusQuotableMarkdownBlocks` / `HighlightedCodeBlock` 包装，并保持引用提取文本与 `collectMobileAssistantTextSelectors` 的 AST/公式归一化一致。
+
+### 第五、六批与 T29 联调
+
+- T21/T26 助手文本与图片引用复用上游 `AssistantCitation` 契约，Web/Mobile/Nitro 共用同一套结构；回跳定位图片时通过图片索引/引用标识匹配，不得触发纯文本摘录的「引用文本已变更」误报。
+- T27 在 `apps/web/src/localApi.ts` 中必须懒加载 `frostedContextMenu.ts`，避免破坏 `useRightPanelSurfaceClose.browser.test.tsx` 等单测的模块隔离。
+- T29 在 Web 侧栏顶部启用 `Working` 分区时，必须同步维护三处不变量：`Sidebar.logic.ts` 的 `sectionAtSidebarSlot` 与 `adjustInsertionSlotForTopWorkingShelf`、`Sidebar.drag.ts` 的 `hasTopWorkingShelf`/`isBottomShelfHeader`、以及 `Sidebar.tsx` 的 `Snoozed`/`Settled` `mt-auto` 与 `resolveFirstBottomShelfSelector`；在 Mobile 端 `insertThreadListShelfSpacer` 必须跳过顶部 `list-working-shelf`。

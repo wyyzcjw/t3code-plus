@@ -158,7 +158,7 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ---
 
-## TPlus Code 增补区（Plus additions, 2026-12-22, v0.1.17-plus.7）
+## TPlus Code 增补区（Plus additions, 2026-12-22, v0.1.17-plus.8）
 
 > 本节为 TPlus Code fork 的增补规范，与上文上游内容冲突时以本节为准；
 > 上游原文不改写，同步上游时保留本节。详细规范见 `docs/plus/`：
@@ -200,7 +200,11 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
 - 关 = 零行为差异（不渲染/不请求/不写数据/无残留）；新数据独立存储，
   不改上游 schema；PR 标注上游冲突面与回退验证。
 - Plus 组件读开关走 environment `settings.plus` + `isPlusEnabled`，
-  不用 `useScopedSettings()`（Provider 外抛错）。
+  不用 `useScopedSettings()`（Provider 外抛错）；`apps/web/src/localApi.ts` 保持模块顶层零运行时依赖（读取 Plus 开关走异步 `await import(...)` 懒加载）。
+- 自动化接手技能（项目级 Skill，后续 Agent 按任务自动读取执行）：
+  - 上游同步与双仓巡检：[`.agents/skills/sync-upstream/SKILL.md`](.agents/skills/sync-upstream/SKILL.md)
+  - 外部/自有特性引入与验证：[`.agents/skills/tplus-feature-port/SKILL.md`](.agents/skills/tplus-feature-port/SKILL.md)
+  - 门禁验收与原子发版：[`.agents/skills/tplus-release/SKILL.md`](.agents/skills/tplus-release/SKILL.md)
 - **外部引入特性 1:1 还原（以 E4 + E5 为标杆）**：
   后续新版本推进中，凡引入或升级外部项目（`t3code-enhancer` 等；已完全去除
   `stardust` S 组复刻）的 UI 特性，须对照原项目源码与实际运行效果 **1:1 对齐
@@ -246,9 +250,10 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
 
 - Node 26.14 / pnpm 12.26；门禁 `plus-ci.yml`（上游 `ci.yml` 仅手动
   触发，同步时保留触发块）。定向 check/test 先行，全量归 CI。
-- 发布：CHANGELOG 条目 → tag `v<stable>-plus.<n>` → `plus-release.yml`
-  产 macOS arm64 dmg/zip/`latest-mac.yml` + iOS 未签名 IPA +
-  `SHA256SUMS`；构建注入官方公开配置（`.env.example`）连官方云。
+- 发布：确认 `Plus CI` 11 个 job 绿灯 → 更新 `CHANGELOG.md` 与 `docs/plus/baselines.json` →
+  tag `v<stable>-plus.<n>` → `plus-release.yml` 并行构建全部客户端产物（macOS arm64 dmg/zip/`latest-mac.yml` +
+  iOS 未签名 IPA），齐备后一次性生成 `SHA256SUMS` 并原子发布 Release，验证通过后自动清理所有更旧的
+  `v*-plus.*` Release 与对应 Git tag（仅保留最新 1 版）；构建注入官方公开配置（`.env.example`）连官方云。
 - 全部未签名：Gatekeeper 右键打开、IPA 自签侧载、应用内更新装不上
   需手动下 dmg；notes 必须写明。commit 身份统一
   `wyyzcjw <wyyzcjw@users.noreply.github.com>`。

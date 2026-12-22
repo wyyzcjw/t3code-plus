@@ -1,6 +1,6 @@
 # TPlus Code · 产品规范
 
-日期：2026-12-22｜版本：v0.1.17-plus.7｜基线：pingdotgg/t3code `v0.1.17`（stable）
+日期：2026-12-22｜版本：v0.1.17-plus.8｜基线：pingdotgg/t3code `v0.1.17`（stable）
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。

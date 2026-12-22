@@ -1,6 +1,6 @@
 # TPlus Code · 架构与开关
 
-日期：2026-12-22｜版本：v0.1.17-plus.7｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-22｜版本：v0.1.17-plus.8｜基线：pingdotgg/t3code `v0.1.17`
 
 ## 扩展点边界
 
