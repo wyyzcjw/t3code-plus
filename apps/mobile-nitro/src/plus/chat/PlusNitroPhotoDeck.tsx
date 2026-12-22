@@ -1,4 +1,6 @@
 import type { AssistantCitation, ChatAttachment, ScopedThreadRef } from "@t3tools/contracts";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
+import { useNitroPlusFlag } from "../useNitroPlusFlag.ts";
 import { msg } from "gt-i18n";
 import { useState, type ComponentType } from "react";
 import { Text, View } from "nitro-ui-renderer";
@@ -198,7 +200,14 @@ export function PlusNitroCitationCard(props: {
 }) {
   const theme = useTheme();
   const m = useMessages();
-  const preview = props.citation.text.replace(/\s+/g, " ").trim() || m(msg("Assistant quote"));
+  const imageCitationsEnabled = useNitroPlusFlag(
+    props.citation.environmentId,
+    "plus.chat.imageCitations",
+  );
+  const imageCitation = imageCitationsEnabled ? parseAssistantImageCitation(props.citation) : null;
+  const preview = imageCitation
+    ? imageCitation.label
+    : props.citation.text.replace(/\s+/g, " ").trim() || m(msg("Assistant quote"));
   const comment = props.citation.comment?.trim();
 
   return (
@@ -226,6 +235,11 @@ export function PlusNitroCitationCard(props: {
             cornerRadius: 2,
           }}
         />
+        {imageCitation ? (
+          <View layout={{ justifyContent: "center" }}>
+            <Icon name="photo" size={14} color={theme.userBubbleForeground} />
+          </View>
+        ) : null}
         <Text
           fontSize={13}
           lineHeight={18}

@@ -1,3 +1,11 @@
+import {
+  USAGE_CONTRACT_VERSION,
+  type EnvironmentId,
+  type UsageProviderKind,
+  type UsageSummary,
+} from "@t3tools/contracts";
+import { mergeUsage } from "../usageMerge.ts";
+
 export function toggleExclusiveFromAll<T>(
   current: ReadonlySet<T> | null,
   item: T,
@@ -71,4 +79,71 @@ export function computeEnvironmentUsageShares(
       ...entry,
       share: entry.value / total,
     }));
+}
+
+export const PLUS_ENVIRONMENT_USAGE_PALETTE = [
+  "#2563eb",
+  "#10b981",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+] as const;
+
+export interface PlusEnvironmentUsageRow {
+  readonly environmentId: string;
+  readonly label: string;
+  readonly totalTokens: number;
+  readonly costUsd: number;
+  readonly sessions: number;
+  readonly color: string;
+}
+
+export function buildPlusEnvironmentUsageRows(
+  environments: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly label: string;
+    readonly summary: UsageSummary | null;
+  }>,
+  hiddenProviders: ReadonlySet<UsageProviderKind>,
+): ReadonlyArray<PlusEnvironmentUsageRow> {
+  const rows: PlusEnvironmentUsageRow[] = [];
+  for (let index = 0; index < environments.length; index += 1) {
+    const environment = environments[index]!;
+    if (environment.summary === null) continue;
+    const filteredSummary =
+      hiddenProviders.size === 0
+        ? environment.summary
+        : {
+            ...environment.summary,
+            sources: environment.summary.sources.filter(
+              (source) => !hiddenProviders.has(source.fingerprint.provider),
+            ),
+            buckets: environment.summary.buckets.filter(
+              (bucket) => !hiddenProviders.has(bucket.provider),
+            ),
+          };
+    const single = mergeUsage(
+      [
+        {
+          environmentId: environment.environmentId,
+          label: environment.label,
+          summary: filteredSummary,
+        },
+      ],
+      USAGE_CONTRACT_VERSION,
+    );
+    if (single.totalTokens <= 0 && single.costUsd <= 0) continue;
+    rows.push({
+      environmentId: environment.environmentId,
+      label: environment.label,
+      totalTokens: single.totalTokens,
+      costUsd: single.costUsd,
+      sessions: single.sessions,
+      color:
+        PLUS_ENVIRONMENT_USAGE_PALETTE[index % PLUS_ENVIRONMENT_USAGE_PALETTE.length] ?? "#2563eb",
+    });
+  }
+  return rows;
 }

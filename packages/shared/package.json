@@ -821,6 +821,14 @@
     "./plus/repositoryIdentityMatch": {
       "types": "./src/plus/repositoryIdentityMatch.ts",
       "import": "./src/plus/repositoryIdentityMatch.ts"
+    },
+    "./plus/imageCitations": {
+      "types": "./src/plus/imageCitations.ts",
+      "import": "./src/plus/imageCitations.ts"
+    },
+    "./plus/favoriteModelOrder": {
+      "types": "./src/plus/favoriteModelOrder.ts",
+      "import": "./src/plus/favoriteModelOrder.ts"
     }
   },
   "scripts": {

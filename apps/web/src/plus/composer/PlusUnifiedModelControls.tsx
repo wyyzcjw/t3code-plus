@@ -8,6 +8,12 @@ import {
   readProviderInstanceOrder,
 } from "@t3tools/shared/plus/providerOrder";
 import {
+  favoriteModelOrderKey,
+  isPlusFavoriteModelOrderEnabled,
+  readFavoriteModelOrder,
+  sortByFavoriteModelOrder,
+} from "@t3tools/shared/plus/favoriteModelOrder";
+import {
   ANTIGRAVITY_DEFAULT_MODEL,
   type ProviderDriverKind,
   type ProviderInstanceId,
@@ -561,6 +567,9 @@ function PlusUnifiedModelControlsView(
   const syncedProviderOrder = useAtomValue(primaryServerSettingsAtom, (settings) =>
     isPlusProviderOrderEnabled(settings?.plus) ? readProviderInstanceOrder(settings?.plus) : [],
   );
+  const syncedFavoriteModelOrder = useAtomValue(primaryServerSettingsAtom, (settings) =>
+    isPlusFavoriteModelOrderEnabled(settings?.plus) ? readFavoriteModelOrder(settings?.plus) : [],
+  );
   const effectiveProviderOrder =
     syncedProviderOrder.length > 0 ? syncedProviderOrder : providerOrder;
   const sortedEntries = applyProviderOrder(props.instanceEntries, effectiveProviderOrder);
@@ -577,10 +586,18 @@ function PlusUnifiedModelControlsView(
   const rawViewedModels = (props.modelOptionsByInstance.get(effectiveViewedId) ?? []).filter(
     (candidate) => !candidate.isUnavailable && candidate.slug !== ANTIGRAVITY_DEFAULT_MODEL,
   );
-  const filteredModels = rawViewedModels.filter((candidate) => {
+  const matchingModels = rawViewedModels.filter((candidate) => {
     if (!normQ) return true;
     return `${candidate.name} ${candidate.slug}`.toLowerCase().includes(normQ);
   });
+  const filteredModels =
+    !normQ && syncedFavoriteModelOrder.length > 0
+      ? sortByFavoriteModelOrder(
+          matchingModels,
+          (candidate) => favoriteModelOrderKey(effectiveViewedId, candidate.slug),
+          syncedFavoriteModelOrder,
+        )
+      : matchingModels;
 
   const hasMoreHarnesses = enabledEntries.length > HARNESS_COLLAPSED_LIMIT;
   let orderedHarnesses = enabledEntries;

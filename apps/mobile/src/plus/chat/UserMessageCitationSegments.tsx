@@ -1,4 +1,5 @@
 import type { AssistantCitation } from "@t3tools/contracts";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { textDirection } from "@t3tools/shared/textDirection";
 import { useGT } from "gt-react-native";
 import { memo, useState, type ReactNode } from "react";
@@ -6,6 +7,8 @@ import { Pressable, View } from "react-native";
 
 import { AssistantCitationSheet } from "../../components/AssistantCitationSheet";
 import { AppText as Text } from "../../components/ui/AppText";
+import { SymbolView } from "../../components/ui/AppSymbol";
+import { useMobileFlag } from "../useMobileFlag";
 import type {
   ReviewCommentMessageSegment,
   ReviewInlineComment,
@@ -28,9 +31,13 @@ export const UserMessageCitationCard = memo(function UserMessageCitationCard(pro
 }) {
   const { citation, textStyle, onPress } = props;
   const gt = useGT();
+  const imageCitationsEnabled = useMobileFlag("plus.chat.imageCitations", citation.environmentId);
+  const imageCitation = imageCitationsEnabled ? parseAssistantImageCitation(citation) : null;
   const { themeAppearance } = useAppearancePreferences();
   const isDark = themeAppearance === "dark";
-  const quotePreview = flattenQuotePreview(citation.text) || gt`Assistant quote`;
+  const quotePreview = imageCitation
+    ? imageCitation.label
+    : flattenQuotePreview(citation.text) || gt`Assistant quote`;
   const comment = citation.comment?.trim() ? citation.comment.trim() : undefined;
   const quoteFontSize = Math.max(12, Math.round(textStyle.fontSize * 0.86));
   const quoteLineHeight = Math.round(quoteFontSize * 1.38);
@@ -62,6 +69,11 @@ export const UserMessageCitationCard = memo(function UserMessageCitationCard(pro
             backgroundColor: isDark ? "rgba(255, 255, 255, 0.28)" : "rgba(0, 0, 0, 0.22)",
           }}
         />
+        {imageCitation ? (
+          <View style={{ justifyContent: "center" }}>
+            <SymbolView name="photo" size={14} tintColor={textStyle.mutedColor} />
+          </View>
+        ) : null}
         <Text
           numberOfLines={2}
           ellipsizeMode="tail"

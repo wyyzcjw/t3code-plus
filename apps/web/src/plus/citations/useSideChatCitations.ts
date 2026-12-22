@@ -4,8 +4,9 @@ import { readResizeImageAttachments } from "../../hooks/useResizeImageAttachment
 import { addQuotedImage } from "./sideChatSelection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { AssistantCitation, EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { createContext, use } from "react";
+import type { AssistantCitationSourceAnchor } from "../../lib/assistantTextSelection";
 
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../../composerDraftStore";
@@ -31,6 +32,9 @@ export function useSideChatCitations(input: {
   readonly surfaces: ReadonlyArray<RightPanelSurface>;
   readonly sideChat: ReturnType<typeof useSideChat>;
   readonly sideChatDisabledReason: string | null;
+  readonly onCiteAssistantImage?:
+    | ((citation: AssistantCitation, sourceAnchor: AssistantCitationSourceAnchor) => boolean)
+    | undefined;
 }) {
   const { activeThreadRef, composerRef, environmentId, sideChat } = input;
   const activeRightPanelThreadRef =
@@ -94,6 +98,7 @@ export function useSideChatCitations(input: {
   );
   const hasOpenSideChat = openSideChatTabRef !== null;
   return {
+    citeAssistantImage: input.onCiteAssistantImage ?? null,
     appendText: (text: string) => {
       if (!openSideChatTabRef) return sideChat.openDraft(text);
       const drafts = useComposerDraftStore.getState();

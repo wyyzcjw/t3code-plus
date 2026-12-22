@@ -242,6 +242,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T21",
   },
   {
+    id: "plus.chat.imageCitations",
+    pack: "chat",
+    label: msg("Assistant image citations"),
+    description: msg(
+      "Cite assistant images with numbered badges, inline comments, and unified citation rows.",
+    ),
+    defaultValue: true,
+    feature: "T26",
+  },
+  {
     id: "plus.chat.sideChatGrouping",
     pack: "chat",
     label: msg("Group side chats"),
@@ -370,6 +380,26 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
       "Reorder provider instances in Settings and sync that order across model pickers and usage views.",
     ),
     feature: "T24",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.favoriteModelOrder",
+    pack: "workspace",
+    label: msg("Custom favorite model order"),
+    description: msg(
+      "Reorder favorite models across providers in Settings and sync that order across web and mobile pickers.",
+    ),
+    feature: "T28",
+    defaultValue: true,
+  },
+  {
+    id: "plus.workspace.frostedContextMenu",
+    pack: "workspace",
+    label: msg("Frosted context menu & quick pop-out"),
+    description: msg(
+      "Use the frosted DOM context menu with icons on desktop and show quick pop-out actions for threads.",
+    ),
+    feature: "T27",
     defaultValue: true,
   },
   {

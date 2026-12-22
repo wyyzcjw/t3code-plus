@@ -1,7 +1,9 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { AssistantCitation } from "@t3tools/contracts";
 import { assistantCitationExcerpt, formatCircledOrdinal } from "@t3tools/shared/plus/citationRows";
+import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
+import { ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { textDirection } from "~/textDirection";
 
@@ -67,7 +69,8 @@ export function PlusCitationRow({
   readonly renderSourceLink: (excerpt: string) => ReactNode;
   readonly commentControl: ReactNode;
 }) {
-  const excerpt = assistantCitationExcerpt(citation);
+  const imageCitation = parseAssistantImageCitation(citation);
+  const excerpt = imageCitation ? imageCitation.label : assistantCitationExcerpt(citation);
   const comment = citation.comment?.trim();
 
   return (
@@ -75,16 +78,20 @@ export function PlusCitationRow({
       contentEditable={false}
       data-assistant-citation-chip="true"
       data-plus-citation-row="true"
+      data-plus-image-citation={imageCitation ? "true" : undefined}
       data-markdown-copy={serializeAssistantCitation(citation)}
       className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 py-0.5 align-baseline text-sm leading-snug"
     >
-      <span className="inline-flex min-w-0 max-w-full items-baseline gap-1 text-info-foreground">
+      <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-info-foreground">
         <span
           aria-hidden="true"
           className="shrink-0 font-mono text-xs font-semibold text-info-foreground select-none"
         >
           {formatCircledOrdinal(ordinal)}
         </span>
+        {imageCitation ? (
+          <ImageIcon aria-hidden="true" className="size-3.5 shrink-0 text-info-foreground/90" />
+        ) : null}
         {renderSourceLink(excerpt)}
       </span>
       {comment ? (
