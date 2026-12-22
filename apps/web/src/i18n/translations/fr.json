@@ -24440,5 +24440,7 @@
   "7fdd2686ef4572a4": "Menu contextuel dépoli et fenêtre détachée rapide",
   "9e0f8f060cbdb9f8": "Utilise le menu contextuel DOM dépoli avec icônes sur ordinateur et affiche les actions rapides pour détacher un fil.",
   "cae06711bd35dfff": "Citations d’images de l’assistant",
-  "03f52d246380fc4f": "Citez les images de l’assistant avec des badges numérotés, des commentaires intégrés et des lignes de citation unifiées."
+  "03f52d246380fc4f": "Citez les images de l’assistant avec des badges numérotés, des commentaires intégrés et des lignes de citation unifiées.",
+  "d64a26f61f690c54": "Épingler les fils en cours en haut",
+  "dad0eb535c579607": "Extrait les fils en cours dans une section En cours dépliée en haut de la liste des fils en vue plate et par dossiers."
 }

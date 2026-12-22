@@ -129,6 +129,92 @@ describe("buildThreadListItems", () => {
     );
   });
 
+  it("extracts the Working shelf above active threads and project folders when workingShelfPosition is top", () => {
+    const threads = [
+      { ...settledOther!, settledOverride: "settled" as const },
+      working!,
+      active!,
+      { ...pinned!, pinnedAt: "2026-06-01T00:00:00.000Z" },
+    ];
+    const flatLayout = buildThreadListItems({
+      threads,
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      workingShelfEnabled: true,
+      workingShelfPosition: "top",
+      isWorking: (thread) => thread.id === working!.id,
+      workingShelfExpanded: true,
+      settledShelfExpanded: false,
+    });
+
+    expect(flatLayout.items.map((item) => item.thread.id)).toEqual([
+      pinned!.id,
+      working!.id,
+      active!.id,
+    ]);
+    expect(flatLayout).toMatchObject({
+      workingCount: 1,
+      workingShelfHeaderIndex: 1,
+      workingShelfEndIndex: 2,
+      settledCount: 1,
+      settledShelfHeaderIndex: 3,
+    });
+
+    const flatRows = buildThreadListRowItems({
+      ...flatLayout,
+      pendingTasks: [],
+      workingShelfExpanded: true,
+      workingShelfPosition: "top",
+      settledShelfExpanded: false,
+    });
+    expect(
+      flatRows.map((row) => (row.type === "list-thread" ? row.item.thread.id : row.type)),
+    ).toEqual([pinned!.id, "list-working-shelf", working!.id, active!.id, "list-settled-shelf"]);
+
+    const folderLayout = buildThreadListItems({
+      threads,
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      workingShelfEnabled: true,
+      workingShelfPosition: "top",
+      isWorking: (thread) => thread.id === working!.id,
+      workingShelfExpanded: true,
+      settledShelfExpanded: false,
+      projectFolders: {
+        groups: [
+          {
+            key: "proj-alpha",
+            memberProjectRefs: [
+              { environmentId: active!.environmentId, projectId: active!.projectId },
+            ],
+            keepEmpty: false,
+          },
+        ],
+        collapsedKeys: new Set(),
+        showAllKeys: new Set(),
+      },
+    });
+    const folderRows = buildThreadListRowItems({
+      ...folderLayout,
+      pendingTasks: [],
+      workingShelfExpanded: true,
+      workingShelfPosition: "top",
+      settledShelfExpanded: false,
+    });
+    expect(
+      folderRows.map((row) => (row.type === "list-thread" ? row.item.thread.id : row.type)),
+    ).toEqual([
+      pinned!.id,
+      "list-working-shelf",
+      working!.id,
+      "list-project-folder",
+      active!.id,
+      "list-settled-shelf",
+    ]);
+  });
+
   it("lays out collapsible group headings and shares snooze wake labels", () => {
     const groupA = { id: "group-a", name: "Alpha" };
     const icon = { kind: "lucide", name: "bug", color: "red" } as const;

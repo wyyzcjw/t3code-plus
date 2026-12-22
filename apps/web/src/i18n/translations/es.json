@@ -24336,5 +24336,7 @@
   "7fdd2686ef4572a4": "Menú contextual esmerilado y ventana rápida",
   "9e0f8f060cbdb9f8": "Usa el menú contextual DOM esmerilado con iconos en escritorio y muestra accesos rápidos para abrir hilos en ventana aparte.",
   "cae06711bd35dfff": "Citas de imágenes del asistente",
-  "03f52d246380fc4f": "Cita imágenes del asistente con insignias numeradas, comentarios en línea y filas de cita unificadas."
+  "03f52d246380fc4f": "Cita imágenes del asistente con insignias numeradas, comentarios en línea y filas de cita unificadas.",
+  "d64a26f61f690c54": "Fijar hilos en curso arriba",
+  "dad0eb535c579607": "Extrae los hilos en curso en una sección En curso expandida en la parte superior de la lista de hilos tanto en vista plana como por carpetas."
 }

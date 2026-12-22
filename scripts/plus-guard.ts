@@ -43,7 +43,10 @@ const wiring: Record<string, readonly string[]> = {
     "<PlusNewChatBottom",
     "<SidebarEnvironmentFilter",
     "enrichSidebarThreadMenuItems",
+    "resolveWorkingShelfPlacement",
   ],
+  "apps/web/src/components/Sidebar.logic.ts": ["adjustInsertionSlotForTopWorkingShelf"],
+  "apps/web/src/components/Sidebar.drag.ts": ["hasTopWorkingShelf"],
   "apps/web/src/components/ChatView.tsx": [
     "<PlusNewChatHero",
     "<CitationContext",
@@ -128,7 +131,9 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile-nitro/src/features/home/HomeScreen.tsx": [
     "plus.mobile.threadGrouping",
     "plus.workspace.safeThreadCleanup",
+    "plus.workspace.workingThreadsTop",
   ],
+  "apps/mobile/src/features/home/HomeScreen.tsx": ["plus.workspace.workingThreadsTop"],
   "apps/mobile/src/plus/thread-list/useOrganization.ts": ["plus.mobile.threadGrouping"],
   "apps/web/src/plus/registry.ts": [
     "plus.agent.stallWatchdog",
@@ -142,6 +147,7 @@ const wiring: Record<string, readonly string[]> = {
     "plus.workspace.rememberSettings",
     "plus.workspace.draftSync",
     "plus.workspace.environmentChips",
+    "plus.workspace.workingThreadsTop",
     "plus.chat.unifiedCitations",
     "plus.chat.sideChatGrouping",
     "plus.chat.contextInspector",

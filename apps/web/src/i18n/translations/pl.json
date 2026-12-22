@@ -26033,5 +26033,7 @@
   "7fdd2686ef4572a4": "Matowe menu kontekstowe i szybkie okno",
   "9e0f8f060cbdb9f8": "Używaj matowego menu kontekstowego DOM z ikonami na komputerze i pokazuj szybkie otwieranie wątków w osobnym oknie.",
   "cae06711bd35dfff": "Cytowanie obrazów asystenta",
-  "03f52d246380fc4f": "Cytuje obrazy asystenta z numerowanymi plakietkami, komentarzami w linii i ujednoliconymi wierszami cytatów."
+  "03f52d246380fc4f": "Cytuje obrazy asystenta z numerowanymi plakietkami, komentarzami w linii i ujednoliconymi wierszami cytatów.",
+  "d64a26f61f690c54": "Przypnij aktywne wątki u góry",
+  "dad0eb535c579607": "Wyodrębnia wątki w trakcie pracy do rozwiniętej sekcji W trakcie na górze listy wątków w widoku płaskim i folderowym."
 }

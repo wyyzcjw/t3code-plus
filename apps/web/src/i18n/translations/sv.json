@@ -24173,5 +24173,7 @@
   "7fdd2686ef4572a4": "Frostad kontextmeny & snabbfönster",
   "9e0f8f060cbdb9f8": "Använd den frostade DOM-kontextmenyn med ikoner på skrivbordet och visa snabbåtgärder för fristående trådfönster.",
   "cae06711bd35dfff": "Bildcitat från assistenten",
-  "03f52d246380fc4f": "Citera assistentbilder med numrerade märken, inline-kommentarer och enhetliga citatrader."
+  "03f52d246380fc4f": "Citera assistentbilder med numrerade märken, inline-kommentarer och enhetliga citatrader.",
+  "d64a26f61f690c54": "Fäst arbetande trådar överst",
+  "dad0eb535c579607": "Extraherar arbetande trådar till en expanderad sektion högst upp i trådlistan i både platt vy och mappvy."
 }

@@ -5,6 +5,27 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.8 — 2026-12-22
+
+Builds on the upstream `v0.1.17` base with Batch 6 (`T26`–`T28`), top-extracted working threads (`T29`), dual-source sync guards, and atomic release automation. Every user-facing feature remains switch-gated with zero Vanilla residue.
+
+### Chat and sidebar
+
+- **Working threads pinned to top (`T29`, `plus.workspace.workingThreadsTop`)**: Extract active working threads into an expanded `Working` section near the top of the thread list in both flat and project-folder views across Web, Desktop, Mobile, and Mobile-Nitro. Preserves sidebar drag-and-drop and bottom `Snoozed`/`Settled` alignment, using an isolated local expansion key so turning the switch off restores upstream bottom-shelf defaults cleanly.
+- **Assistant image citations (`T26`, `plus.chat.imageCitations`)**: Add numbered citation badges and right-click/long-press quoting on assistant images, wired into standalone citation rows, inline comment popovers, jump-back highlighting, and unified image citation cards across Web, Mobile, and Mobile-Nitro.
+
+### Workspace, usage, and desktop
+
+- **Frosted context menu & quick pop-out (`T27`, `plus.workspace.frostedContextMenu`)**: Render the frosted DOM context menu with icons on desktop sidebar thread menus and allow direct thread pop-out windows without enabling Labs.
+- **Mobile per-environment usage split (`T27`, `plus.usage.overviewEnhancements`)**: Show per-environment usage share bars and environment breakdowns on both Mobile and Mobile-Nitro when 2+ environments report usage.
+- **Custom favorite model order (`T28`, `plus.workspace.favoriteModelOrder`)**: Reorder favorite models across providers in Settings → Providers and sync that order across Web, E4, and mobile model pickers.
+
+### Release and maintenance
+
+- **Atomic release & automatic cleanup**: Build all macOS arm64 and unsigned iOS IPA artifacts before publishing a GitHub Release, then automatically prune older `v*-plus.*` releases and tags once the new release assets and `SHA256SUMS` are verified.
+- **Dual-source workflow & guards**: Added machine-readable baseline tracking (`docs/plus/baselines.json`), dual-source upstream/reference auditing, automated i18n parity and branding checks, and expanded wiring locks.
+- **Distribution note**: Releases remain unsigned (macOS arm64 `.dmg`/`.zip` requires Gatekeeper right-click open and manual update install; iOS `.ipa` requires self-signing/sideloading).
+
 ## v0.1.17-plus.7 — 2026-12-22
 
 Tcode-Plus is now **TPlus Code**. This release keeps the upstream v0.1.17 base and removes the Stardust integrations. The Vanilla preset keeps Plus enhancements off.

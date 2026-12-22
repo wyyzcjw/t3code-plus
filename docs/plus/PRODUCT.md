@@ -4,7 +4,7 @@
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5e035a42) 六批确认项（T1–T28）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5e035a42) 确认项（T1–T29）。
 T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -53,6 +53,7 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡               | `plus.chat.imageCitations`                                                                          | 开         |
 | T27  | 移动端按环境用量拆分与桌面毛玻璃右键菜单、侧栏图标与快捷独立窗口 | `plus.workspace.frostedContextMenu`（移动环境拆分复用 `plus.usage.overviewEnhancements`）           | 开         |
 | T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器              | `plus.workspace.favoriteModelOrder`                                                                 | 开         |
+| T29  | 工作中会话置顶提取（平铺与项目分组默认展开顶部“工作中”分区）     | `plus.workspace.workingThreadsTop`                                                                  | 开         |
 | E1   | Plus App 双模主题（明/暗/跟随系统）                              | `plus.theme.chatgpt`                                                                                | 开         |
 | E2   | 全链路去遥测（需重启，整组）                                     | `plus.privacy.noTelemetry`                                                                          | 开         |
 | E3   | 系统托盘（关窗隐藏、长任务提醒）                                 | `plus.workspace.tray`（子：`closeToTray`、`notifyOnComplete`）                                      | 开         |
