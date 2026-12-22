@@ -521,15 +521,18 @@ function observeInbox(
   return threadListInboxReturns.observe(threads);
 }
 
-const tracksInboxReturns = (preferences: Preferences) =>
-  preferences.workingShelfEnabled && !preferences.boringSidebarEnabled;
+const tracksInboxReturns = (preferences: Preferences, workingThreadsTop = false) =>
+  preferences.workingShelfEnabled && (workingThreadsTop || !preferences.boringSidebarEnabled);
 
 /**
  * Covered Chats holds its rows, but a thread's place in the inbox is set when it is seen to stop
  * working. These keep seeing that, and read the setting live: Settings can change it meanwhile.
  */
 function HiddenInboxObserver(props: { readonly searching: boolean }) {
-  const tracked = useAtomValue(preferencesAtom, tracksInboxReturns);
+  const workingThreadsTop = useAnyNitroPlusFlag("plus.workspace.workingThreadsTop", true);
+  const tracked = useAtomValue(preferencesAtom, (prefs) =>
+    tracksInboxReturns(prefs, workingThreadsTop),
+  );
   useLayoutEffect(() => {
     if (!tracked) threadListInboxReturns.observe(null);
   }, [tracked]);
@@ -894,7 +897,12 @@ function ChatsContent() {
 
   const now = useThreadListNow(threads, focused);
   const layoutTime = threadListLayoutTime({ threads, now, searchQuery: query });
-  const workingShelfEnabled = organization === "default" && preferences.workingShelfEnabled;
+  const workingThreadsTop = useAnyNitroPlusFlag("plus.workspace.workingThreadsTop", true);
+  const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
+  const workingShelfEnabled =
+    (organization === "default" ||
+      (workingThreadsTop && (organization === "project" || organization === "machine"))) &&
+    preferences.workingShelfEnabled;
   const boringSidebarEnabled =
     organization === "machine" ||
     organization === "project" ||
@@ -944,7 +952,7 @@ function ChatsContent() {
     threadListInboxReturns.getSnapshot,
     focused,
   );
-  const inboxTracked = tracksInboxReturns(preferences);
+  const inboxTracked = tracksInboxReturns(preferences, workingThreadsTop);
   const inbox = useMemo(
     () => observeInbox(inboxTracked ? threads : null, inboxVersion),
     [threads, inboxTracked, inboxVersion],
@@ -985,11 +993,17 @@ function ChatsContent() {
     layoutTime,
   ]);
   const {
-    threadListWorkingShelfExpanded: workingShelfExpanded,
+    threadListWorkingShelfExpanded: storedWorkingShelfExpanded,
     threadListSnoozedShelfExpanded: snoozedShelfExpanded,
     threadListSettledShelfExpanded: settledShelfExpanded,
     threadListToggledGroups,
   } = preferences;
+  const [topWorkingExpandedOverride, setTopWorkingExpandedOverride] = useState<boolean | null>(
+    null,
+  );
+  const workingShelfExpanded = workingThreadsTop
+    ? (topWorkingExpandedOverride ?? true)
+    : storedWorkingShelfExpanded;
   const toggledGroupKeys = useMemo(
     () => new Set(threadListToggledGroups),
     [threadListToggledGroups],
@@ -1051,6 +1065,7 @@ function ChatsContent() {
         now: layoutTime,
         workingShelfEnabled,
         workingShelfExpanded,
+        workingShelfPosition,
         projectFolders,
         inboxReturnAt: inbox.returnedAt,
         isWorking: inbox.isWorking,
@@ -1076,6 +1091,7 @@ function ChatsContent() {
       organization,
       workingShelfEnabled,
       workingShelfExpanded,
+      workingShelfPosition,
       projectFolders,
       inbox,
       snoozedShelfExpanded,
@@ -1113,6 +1129,8 @@ function ChatsContent() {
         workingCount: layout.workingCount,
         workingShelfExpanded,
         workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
+        workingShelfEndIndex: layout.workingShelfEndIndex,
+        workingShelfPosition,
         snoozedCount: layout.snoozedCount,
         snoozedShelfExpanded,
         snoozedShelfHeaderIndex: layout.snoozedShelfHeaderIndex,
@@ -1129,6 +1147,7 @@ function ChatsContent() {
       layout,
       pendingTasks,
       workingShelfExpanded,
+      workingShelfPosition,
       snoozedShelfExpanded,
       settledShelfExpanded,
       snoozeLabelNow,
@@ -1359,10 +1378,17 @@ function ChatsContent() {
       syncingEnvironmentIds,
     ],
   );
-  const toggleShelf = useCallback((kind: ShelfKind) => {
-    const key = SHELF_PREFERENCE[kind];
-    void savePreferences({ [key]: !readPreferences()[key] });
-  }, []);
+  const toggleShelf = useCallback(
+    (kind: ShelfKind) => {
+      if (kind === "working" && workingThreadsTop) {
+        setTopWorkingExpandedOverride((current) => !(current ?? true));
+        return;
+      }
+      const key = SHELF_PREFERENCE[kind];
+      void savePreferences({ [key]: !readPreferences()[key] });
+    },
+    [workingThreadsTop],
+  );
   const toggleProjectFolder = useCallback((folderKey: string) => {
     const next = new Set(readPreferences().threadListCollapsedProjectFolders);
     if (!next.delete(folderKey)) next.add(folderKey);

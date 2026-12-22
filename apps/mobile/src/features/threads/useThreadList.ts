@@ -188,6 +188,7 @@ export function useThreadList(input: {
   readonly organization?: Organization | null;
   readonly workingShelfEnabled: boolean;
   readonly workingShelfExpanded: boolean;
+  readonly workingShelfPosition?: "top" | "bottom";
   readonly projectFolders?: ThreadListProjectFolders | null;
   readonly snoozedShelfExpanded: boolean;
   readonly settledShelfExpanded: boolean;
@@ -195,7 +196,12 @@ export function useThreadList(input: {
 }) {
   // Rows hold resolved text, so two builds of an unchanged row compare equal; a language switch rebuilds them.
   const messages = useMessages();
-  const { threads, workingShelfEnabled, projectFolders = null } = input;
+  const {
+    threads,
+    workingShelfEnabled,
+    workingShelfPosition = "bottom",
+    projectFolders = null,
+  } = input;
   const organization = input.organization ?? null;
   const activeReorderDisabled =
     (!!organization && organization !== "default") ||
@@ -212,8 +218,13 @@ export function useThreadList(input: {
   );
   const inbox = useMemo(
     () =>
-      observeInbox(workingShelfEnabled && projectFolders === null ? threads : null, inboxVersion),
-    [threads, workingShelfEnabled, projectFolders, inboxVersion],
+      observeInbox(
+        workingShelfEnabled && (projectFolders === null || workingShelfPosition === "top")
+          ? threads
+          : null,
+        inboxVersion,
+      ),
+    [threads, workingShelfEnabled, workingShelfPosition, projectFolders, inboxVersion],
   );
   // Section order does not depend on reorder permissions, so host readiness updates skip re-sorting.
   const orderedReorderSections = useMemo(
@@ -315,6 +326,7 @@ export function useThreadList(input: {
         now: layoutTime,
         workingShelfEnabled,
         workingShelfExpanded: input.workingShelfExpanded,
+        workingShelfPosition,
         projectFolders,
         inboxReturnAt: inbox.returnedAt,
         isWorking: inbox.isWorking,
@@ -350,6 +362,7 @@ export function useThreadList(input: {
       layoutTime,
       workingShelfEnabled,
       input.workingShelfExpanded,
+      workingShelfPosition,
       projectFolders,
       inbox.returnedAt,
       inbox.isWorking,
@@ -403,6 +416,8 @@ export function useThreadList(input: {
       workingCount: layout.workingCount,
       workingShelfExpanded: input.workingShelfExpanded,
       workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
+      workingShelfEndIndex: layout.workingShelfEndIndex,
+      workingShelfPosition,
       snoozedCount: layout.snoozedCount,
       snoozedShelfExpanded: input.snoozedShelfExpanded,
       snoozedShelfHeaderIndex: layout.snoozedShelfHeaderIndex,
@@ -424,6 +439,7 @@ export function useThreadList(input: {
     layout,
     pendingTasks,
     input.workingShelfExpanded,
+    workingShelfPosition,
     input.snoozedShelfExpanded,
     input.settledShelfExpanded,
     input.now,

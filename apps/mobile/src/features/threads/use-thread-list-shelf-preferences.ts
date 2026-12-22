@@ -7,7 +7,10 @@ import { useMemo } from "react";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 
-export function useThreadListShelfPreferences() {
+export function useThreadListShelfPreferences(options?: {
+  readonly defaultWorkingExpanded?: boolean;
+}) {
+  const defaultWorkingExpanded = options?.defaultWorkingExpanded === true;
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const loaded = AsyncResult.isSuccess(preferencesResult);
@@ -17,7 +20,10 @@ export function useThreadListShelfPreferences() {
     loaded && preferencesResult.value.threadListSettledShelfExpanded === true;
   const workingShelfEnabled = loaded && preferencesResult.value.workingShelfEnabled !== false;
   const workingShelfExpanded =
-    loaded && preferencesResult.value.threadListWorkingShelfExpanded === true;
+    loaded &&
+    (typeof preferencesResult.value.threadListWorkingShelfExpanded === "boolean"
+      ? preferencesResult.value.threadListWorkingShelfExpanded
+      : defaultWorkingExpanded);
   const boringSidebarEnabled = loaded && preferencesResult.value.boringSidebarEnabled === true;
   const collapsedFolders = loaded
     ? preferencesResult.value.threadListCollapsedProjectFolders
@@ -49,9 +55,13 @@ export function useThreadListShelfPreferences() {
   const toggleWorkingShelf = () => {
     if (!loaded) return;
     void savePreferences({
-      transform: (current) => ({
-        threadListWorkingShelfExpanded: current.threadListWorkingShelfExpanded !== true,
-      }),
+      transform: (current) => {
+        const currentExpanded =
+          typeof current.threadListWorkingShelfExpanded === "boolean"
+            ? current.threadListWorkingShelfExpanded
+            : defaultWorkingExpanded;
+        return { threadListWorkingShelfExpanded: !currentExpanded };
+      },
     });
   };
   const toggleProjectFolder = (folderKey: string) => {

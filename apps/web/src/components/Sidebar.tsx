@@ -282,6 +282,11 @@ import {
 } from "../plus/context-menu/frostedContextMenu";
 import { PlusRecentSearches } from "../plus/sidebar/PlusRecentSearches";
 import { usePlusSidebarLayout } from "../plus/sidebar/usePlusSidebar";
+import {
+  resolveFirstBottomShelfSelector,
+  resolveWorkingShelfPlacement,
+  WORKING_SHELF_TOP_EXPANDED_KEY,
+} from "../plus/sidebar/workingShelfTop";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -563,13 +568,18 @@ function useSidebarThreads(input: {
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
   const enhancedFolders =
     usePlusFlag(null, "plus.workspace.environmentChips") && folderGroups !== null;
+  const workingThreadsTop = usePlusFlag(null, "plus.workspace.workingThreadsTop");
   const draftKeys = useUnsentThreadKeys(enhancedFolders);
   const visits = useUiStateStore((store) =>
     enhancedFolders ? store.threadLastVisitedAtById : null,
   );
-  const workingShelfEnabled =
-    useClientSettings((s) => s.sidebarWorkingShelfEnabled) &&
-    (folderGroups === null || enhancedFolders);
+  const upstreamWorkingShelfEnabled = useClientSettings((s) => s.sidebarWorkingShelfEnabled);
+  const { enabled: workingShelfEnabled, position: workingShelfPosition } =
+    resolveWorkingShelfPlacement({
+      plusWorkingTopEnabled: workingThreadsTop,
+      upstreamWorkingShelfEnabled,
+      hasFolderGroups: folderGroups !== null,
+    });
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -587,8 +597,8 @@ function useSidebarThreads(input: {
     Schema.Boolean,
   );
   const [workingShelfExpanded, setWorkingShelfExpanded] = useLocalStorage(
-    WORKING_SHELF_EXPANDED_KEY,
-    false,
+    workingShelfPosition === "top" ? WORKING_SHELF_TOP_EXPANDED_KEY : WORKING_SHELF_EXPANDED_KEY,
+    workingShelfPosition === "top",
     Schema.Boolean,
   );
   // Shared with the old per-project sidebar, so folders keep their open state.
@@ -698,11 +708,11 @@ function useSidebarThreads(input: {
   const orderedThreads = [
     ...pinnedThreads,
     ...attentionThreads,
-    ...(enhancedFolders ? visibleWorkingThreads : EMPTY_THREADS),
+    ...(workingShelfPosition === "top" ? visibleWorkingThreads : EMPTY_THREADS),
     ...(projectFolders === null
       ? activeThreads
       : projectFolders.flatMap((folder) => folder.threads)),
-    ...(enhancedFolders ? EMPTY_THREADS : visibleWorkingThreads),
+    ...(workingShelfPosition === "top" ? EMPTY_THREADS : visibleWorkingThreads),
     ...visibleSnoozedThreads,
     ...renderedSettledThreads,
   ];
@@ -719,6 +729,7 @@ function useSidebarThreads(input: {
   return {
     ...partition,
     workingShelfEnabled,
+    workingShelfPosition,
     threads,
     searchableThreads:
       optimisticDrop === null
@@ -1508,6 +1519,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     visibleThreads,
     inboxReturnAt,
     workingShelfEnabled,
+    workingShelfPosition,
     snoozeNow,
     searchableThreads,
     settledVisibleCount,
@@ -2450,9 +2462,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       };
     }
     dragCarriedRef.current = carried;
-    const firstShelf = list?.querySelector(
-      '[data-testid="sidebar-working-header"], [data-testid="sidebar-snoozed-header"], [data-testid="sidebar-settled-header"]',
-    );
+    const firstShelf = list?.querySelector(resolveFirstBottomShelfSelector(workingShelfPosition));
     const scale = labelHeight / SIDEBAR_DRAG_LABEL_HEIGHT;
     // Match the sorting strategy's measured card height and fallback when the list has only slim rows.
     const cardGrowth =
@@ -2564,16 +2574,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const pinnedRows = rowsOf(pinnedThreads, "pinned");
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
-    const activeRows = rowsOf(activeThreads, "active");
-    if (projectFolders === null || !environmentChips)
-      items.push({ kind: "marker", marker: "active-placeholder" });
-    items.push(...activeRows);
-    if (workingThreads.length > 0) {
+    if (workingShelfPosition === "top" && workingThreads.length > 0) {
       items.push({ kind: "marker", marker: "working-header" });
       items.push(...rowsOf(visibleWorkingThreads, "working"));
     }
-    if (projectFolders !== null && environmentChips)
-      items.push({ kind: "marker", marker: "active-placeholder" });
+    const activeRows = rowsOf(activeThreads, "active");
+    items.push({ kind: "marker", marker: "active-placeholder" });
+    items.push(...activeRows);
+    if (workingShelfPosition !== "top" && workingThreads.length > 0) {
+      items.push({ kind: "marker", marker: "working-header" });
+      items.push(...rowsOf(visibleWorkingThreads, "working"));
+    }
     if (snoozedThreads.length > 0) {
       items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
@@ -4494,7 +4505,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionHeader
                               key="working-shelf-header"
                               marker="working-header"
-                              className={projectFolders === null ? "mt-auto" : ""}
+                              className={cn(workingShelfPosition !== "top" && "mt-auto")}
                               label={gt({ context: "sidebar section" })`Working`}
                               count={workingThreads.length}
                               toggle={{
@@ -4509,7 +4520,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionHeader
                               key="snoozed-shelf-header"
                               marker="snoozed-header"
-                              className={cn(workingThreads.length === 0 && "mt-auto")}
+                              className={cn(
+                                (workingShelfPosition === "top" || workingThreads.length === 0) &&
+                                  "mt-auto",
+                              )}
                               label={gt({ context: "sidebar section" })`Snoozed`}
                               count={snoozedThreads.length}
                               toggle={{
@@ -4525,7 +4539,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               key="settled-shelf-header"
                               marker="settled-header"
                               className={cn(
-                                workingThreads.length + snoozedThreads.length === 0 && "mt-auto",
+                                (workingShelfPosition === "top" ? 0 : workingThreads.length) +
+                                  snoozedThreads.length ===
+                                  0 && "mt-auto",
                               )}
                               label={gt({ context: "sidebar section" })`Settled`}
                               count={settledCount}

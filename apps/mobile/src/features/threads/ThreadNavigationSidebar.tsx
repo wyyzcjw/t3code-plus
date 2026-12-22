@@ -1,6 +1,7 @@
 import { machineScopes } from "@t3tools/client-runtime/plus/threadLayout";
 import { useOrganizationMenu } from "../../plus/thread-list/useOrganization";
 import { useLowPowerModeEnabled } from "../../plus/power/lowPowerMode";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../state/active-new-task";
@@ -324,6 +325,11 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   }
   const showMoreSettled = () =>
     setSettledVisibleCount((count) => count + THREAD_LIST_SETTLED_PAGE_COUNT);
+  const workingThreadsTop = useMobileFlag(
+    "plus.workspace.workingThreadsTop",
+    options.selectedEnvironmentId,
+  );
+  const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const {
     loaded: shelfPreferencesLoaded,
     settledShelfExpanded,
@@ -338,7 +344,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     toggleSnoozedShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
-  } = useThreadListShelfPreferences();
+  } = useThreadListShelfPreferences({ defaultWorkingExpanded: workingThreadsTop });
   const organization = useOrganizationMenu();
   const useMachines = organization.mode === "machine";
   const boringSidebarEnabled =
@@ -414,6 +420,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     shelfPreferencesLoaded,
     workingShelfEnabled,
     workingShelfExpanded,
+    workingShelfPosition,
     projectFolders,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -453,7 +460,9 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           },
         ]
       : threadListItems;
-  const listItems: readonly SidebarListItem[] = insertThreadListShelfSpacer(baseListItems);
+  const listItems: readonly SidebarListItem[] = insertThreadListShelfSpacer(baseListItems, {
+    workingShelfAtTop: workingThreadsTop,
+  });
   const iosListPaddingBottom = Math.max(noticeClearance, Math.max(insets.bottom, 16) + 16);
   const androidListPaddingBottom = Math.max(
     // The list ends this inset above the bottom the notice measures from.

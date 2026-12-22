@@ -486,6 +486,11 @@ export function HomeScreen(props: HomeScreenProps) {
   }
   const showMoreSettled = () =>
     setSettledVisibleCount((count) => count + THREAD_LIST_SETTLED_PAGE_COUNT);
+  const workingThreadsTop = useMobileFlag(
+    "plus.workspace.workingThreadsTop",
+    props.selectedEnvironmentId,
+  );
+  const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const {
     loaded: shelfPreferencesLoaded,
     settledShelfExpanded,
@@ -500,7 +505,7 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleSnoozedShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
-  } = useThreadListShelfPreferences();
+  } = useThreadListShelfPreferences({ defaultWorkingExpanded: workingThreadsTop });
   const organization = useOrganizationMenu();
   const unifiedEnvEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", null);
   const { prefs: mobileEnvPrefs } = useMobileEnvironmentPrefs();
@@ -618,6 +623,7 @@ export function HomeScreen(props: HomeScreenProps) {
     shelfPreferencesLoaded,
     workingShelfEnabled,
     workingShelfExpanded,
+    workingShelfPosition,
     projectFolders,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -668,7 +674,9 @@ export function HomeScreen(props: HomeScreenProps) {
     actions: props.bulkActions,
     onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
   });
-  const homeListItems = insertThreadListShelfSpacer(threadListItems);
+  const homeListItems = insertThreadListShelfSpacer(threadListItems, {
+    workingShelfAtTop: workingThreadsTop,
+  });
   const hasAnyThreads =
     props.threads.some((thread) => thread.archivedAt === null) ||
     props.pendingTasks.length > 0 ||
