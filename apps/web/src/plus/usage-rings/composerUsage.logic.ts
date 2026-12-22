@@ -465,6 +465,13 @@ export const SPEED_STAT_INTERVAL_MS = 1000;
 const SPEED_PAUSE_GAP_MS = 2500;
 export const SPEED_IDLE_THRESHOLD_MS = 1800;
 const SPEED_FIRST_FRAME_MS = 250;
+// Providers that deliver whole blocks at once (ACP) would otherwise read as
+// thousands of tok/s; a burst is charged at least the time this rate needs.
+const SPEED_MAX_BURST_TOKENS_PER_SEC = 500;
+
+function burstFloorMs(tokens: number): number {
+  return Math.max(SPEED_FIRST_FRAME_MS, (tokens * 1000) / SPEED_MAX_BURST_TOKENS_PER_SEC);
+}
 
 export interface OutputItemStats {
   readonly totalTokens: number;
@@ -700,15 +707,19 @@ export function updateSpeedTracker(
       clockNow - serverTextAt >= SPEED_IDLE_THRESHOLD_MS &&
       !liveSnapshot.anyStreaming;
     tracker.turnKey = liveSnapshot.turnKey;
-    tracker.measuredActiveMs = Math.max(SPEED_FIRST_FRAME_MS, liveSnapshot.activeMs || 0);
+    tracker.measuredActiveMs = Math.max(
+      burstFloorMs(liveSnapshot.totalTokens),
+      liveSnapshot.activeMs || 0,
+    );
     tracker.lastTokens = liveSnapshot.totalTokens;
     tracker.lastGrowthAt = stalePaused ? serverTextAt : clockNow;
   } else if (liveSnapshot.totalTokens > tracker.lastTokens) {
     const dt = clockNow - tracker.lastGrowthAt;
+    const floorMs = burstFloorMs(liveSnapshot.totalTokens - tracker.lastTokens);
     if (dt > 0 && dt <= SPEED_PAUSE_GAP_MS) {
-      tracker.measuredActiveMs += dt;
+      tracker.measuredActiveMs += Math.max(dt, floorMs);
     } else if (dt > SPEED_PAUSE_GAP_MS) {
-      tracker.measuredActiveMs += SPEED_FIRST_FRAME_MS;
+      tracker.measuredActiveMs += floorMs;
     }
     tracker.lastTokens = liveSnapshot.totalTokens;
     tracker.lastGrowthAt = clockNow;
