@@ -829,6 +829,10 @@
     "./plus/favoriteModelOrder": {
       "types": "./src/plus/favoriteModelOrder.ts",
       "import": "./src/plus/favoriteModelOrder.ts"
+    },
+    "./plus/mentionMenuPrefs": {
+      "types": "./src/plus/mentionMenuPrefs.ts",
+      "import": "./src/plus/mentionMenuPrefs.ts"
     }
   },
   "scripts": {

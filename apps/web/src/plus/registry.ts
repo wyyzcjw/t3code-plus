@@ -71,6 +71,24 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T1",
   },
   {
+    id: "plus.mobile.reasoningSlider",
+    pack: "composer",
+    label: msg("Mobile reasoning-depth slider"),
+    description: msg("Use a gesture slider to choose reasoning effort in mobile model settings."),
+    defaultValue: true,
+    feature: "T31",
+  },
+  {
+    id: "plus.mobile.mentionPreferences",
+    pack: "composer",
+    label: msg("Mobile @ mention preferences"),
+    description: msg(
+      "Configure which categories (threads, machines, models, workspace files) appear in the mobile @ menu.",
+    ),
+    defaultValue: true,
+    feature: "T32",
+  },
+  {
     id: "plus.composer.enhanced",
     pack: "composer",
     label: msg("Composer enhancements"),
@@ -214,6 +232,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     ),
     defaultValue: true,
     feature: "T18",
+  },
+  {
+    id: "plus.mobile.quickPhotoSheet",
+    pack: "chat",
+    label: msg("iOS quick photo sheet"),
+    description: msg(
+      "Open a native recent-photos sheet directly from the iOS composer + button with quick camera and file actions.",
+    ),
+    defaultValue: true,
+    feature: "T30",
   },
   {
     id: "plus.chat.smartTables",
