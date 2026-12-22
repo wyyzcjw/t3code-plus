@@ -4179,6 +4179,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           thread={thread}
                           variant={rowVariant}
+                          alignWithFolder={
+                            section === "working" &&
+                            workingShelfPosition === "top" &&
+                            projectFolders !== null
+                          }
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
                           }

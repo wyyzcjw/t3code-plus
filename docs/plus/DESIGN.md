@@ -158,6 +158,7 @@
 ### T29 交互（工作中会话置顶提取）
 
 - 开启 `plus.workspace.workingThreadsTop` 后，Web/桌面与双移动端在平铺视图和项目分组视图中都将活跃工作会话提取到 `Pinned` 下方、`Active` / 项目文件夹上方的 `Working` 分区，默认展开（Web 使用独立本地键 `tplus:sidebar:working-top-expanded`）。
+- Web 和桌面端按项目分组时，顶部 `Working` 卡片的项目图标与下方项目图标对齐，项目名、会话标题和机器信息与项目内普通会话的标题左对齐。平铺视图保留原有缩进。
 - 底部 `Snoozed` 与 `Settled` 分区保持 `mt-auto`（Web）或跳过顶部 `Working` 的底部弹性占位（Mobile），防止内容较少时错误撑开或塌陷。
 - 拖拽 `Pinned`/`Active` 会话或线程组时，顶部 `Working` 分区保持静止且不接受非法落点；关闭开关或切回 Vanilla 后立即退回上游底部默认折叠样式，且不污染原生 `t3code:sidebar:working-expanded`。
 
