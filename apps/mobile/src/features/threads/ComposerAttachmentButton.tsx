@@ -33,15 +33,16 @@ export function ComposerAttachmentButton(props: {
     ? preferencesResult.value
     : undefined;
 
-  const actions = filterEnabledAttachmentActions({
-    chatEnhancementsEnabled,
-    preferences,
-    supportsFiles: Boolean(props.supportsFiles && props.onPickFiles),
-  }).map((action) => ({
-    id: action.id,
-    title: m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title),
-    image: action.image,
-  }));
+  const actions: Array<{ id: string; title: string; image: string }> =
+    filterEnabledAttachmentActions({
+      chatEnhancementsEnabled,
+      preferences,
+      supportsFiles: Boolean(props.supportsFiles && props.onPickFiles),
+    }).map((action) => ({
+      id: action.id,
+      title: m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title),
+      image: action.image,
+    }));
   if (props.onAddSecret) {
     actions.push({ id: "secret", title: m(msg("Add Secret")), image: "lock" });
   }

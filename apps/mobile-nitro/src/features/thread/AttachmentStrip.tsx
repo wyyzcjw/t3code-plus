@@ -88,7 +88,9 @@ export function AttachButton(props: {
     return (
       <Pressable
         onPress={() => {
-          if (props.enabled) props.onPick(single.id);
+          if (!props.enabled) return;
+          if (single.id === "secret") props.onAddSecret?.();
+          else props.onPick(single.id);
         }}
         layout={{
           width: props.size,

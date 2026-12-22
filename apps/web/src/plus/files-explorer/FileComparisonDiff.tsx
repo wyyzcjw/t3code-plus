@@ -6,11 +6,8 @@ import { useEffect, useRef } from "react";
 
 import { DiffWorkerPoolProvider } from "../../components/DiffWorkerPoolProvider";
 import { useRenderedAppearance } from "../../hooks/useTheme";
-import {
-  DIFF_SURFACE_THEME_UNSAFE_CSS,
-  getRenderablePatch,
-  useDiffThemeName,
-} from "../../lib/diffRendering";
+import { DIFF_VIEW_UNSAFE_CSS } from "../../components/diffs/StyledDiffCodeView";
+import { getRenderablePatch, useDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { useEnvironmentQuery } from "../../state/query";
 import { reviewEnvironment } from "../../state/review";
@@ -179,7 +176,7 @@ export function FileComparisonDiff(props: {
                 theme: diffThemeName,
                 themeType: appearance,
                 preferredHighlighter: PREFERRED_HIGHLIGHTER,
-                unsafeCSS: DIFF_SURFACE_THEME_UNSAFE_CSS,
+                unsafeCSS: DIFF_VIEW_UNSAFE_CSS,
                 disableFileHeader: true,
                 onPostRender: (container, _instance, phase) => {
                   if (phase === "unmount" || revealedRef.current || !comparison.revealFirstChange) {
