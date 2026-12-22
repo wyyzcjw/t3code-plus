@@ -1,0 +1,88 @@
+name: Plus Upstream & Dual-Source Watch
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: plus-upstream-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    name: Audit upstream stable, t3code-enhancer, and t4code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae43b1e # v6.4.0
+        with:
+          node-version: "26.14.0"
+
+      - name: Run read-only upstream & dual-source audit
+        id: audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/plus-audit-sources.ts --json > /tmp/plus-audit.json
+          node scripts/plus-audit-sources.ts > /tmp/plus-audit.md
+          cat /tmp/plus-audit.md
+
+      - name: Create or update tracking issue when updates exist
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("/tmp/plus-audit.json", "utf8"));
+            const markdown = fs.readFileSync("/tmp/plus-audit.md", "utf8");
+            if (!report.hasUpdates) {
+              core.info("No new upstream stable tag or dual-source commits detected.");
+              return;
+            }
+
+            const issueTitle = "[Upstream Watch] TPlus Code 上游与双仓增量巡检";
+            const marker = "<!-- plus-upstream-watch -->";
+            const body = [
+              marker,
+              `> 自动只读巡检时间：\`${report.auditedAt}\`（严格只汇报，不自动改代码或合入 PR）。`,
+              "> 请人工核对后使用项目 Skill `sync-upstream` 或按需挑选兼容修复。",
+              "",
+              markdown,
+            ].join("\n");
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 50,
+            });
+            const existing = issues.find(
+              (issue) => !issue.pull_request && (issue.body || "").includes(marker),
+            );
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                title: issueTitle,
+                body,
+              });
+              core.info(`Updated tracking issue #${existing.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: issueTitle,
+                body,
+              });
+              core.info(`Created tracking issue #${created.data.number}`);
+            }

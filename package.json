@@ -34,6 +34,8 @@
     "plus:check-locks": "node scripts/plus-guard.ts locks",
     "plus:check-branding": "node scripts/plus-guard.ts branding",
     "plus:sync-preflight": "node scripts/plus-guard.ts preflight",
+    "plus:audit-sources": "node scripts/plus-audit-sources.ts",
+    "plus:i18n-sync": "node scripts/plus-i18n-sync.ts",
     "check:changed": "node scripts/check-changed.ts",
     "report:server": "node scripts/metrics/server/server-metrics.ts",
     "report:client": "node scripts/metrics/web/client-metrics.ts",

@@ -8,6 +8,11 @@ import * as Schema from "effect/Schema";
 import { Argument, Command } from "effect/cli";
 import { gitLines } from "./check-changed.ts";
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
+import {
+  formatAuditMarkdown,
+  isStableReleaseTag,
+  runDualSourceAudit,
+} from "./plus-audit-sources.ts";
 
 const TPLUS_WORDMARK_PATH =
   "M17.5 56V10.5H0V0H48V10.5H30.5V56H17.5ZM66.25 6H77.75V22.25H94V33.75H77.75V50H66.25V33.75H50V22.25H66.25V6Z";
@@ -301,9 +306,154 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
     }
   }
 
+  // Upstream ci.yml must remain manual-dispatch only (Blacksmith runners unavailable here)
+  const upstreamCi = yield* fs.readFileString(".github/workflows/ci.yml");
+  const ciError = validateCiManualDispatchOnly(upstreamCi);
+  if (ciError) errors.push(ciError);
+
+  // Mobile and Nitro bundle identifiers, URL schemes, and CJK localizations must not drift
+  const mobileAppConfig = yield* fs.readFileString("apps/mobile/app.config.ts");
+  for (const marker of [
+    'appName: "TPlus Code"',
+    'scheme: "tpluscode"',
+    'iosBundleIdentifier: "com.wyyzcjw.tpluscode"',
+    'androidPackage: "com.wyyzcjw.tpluscode"',
+    "CFBundleLocalizations",
+    '"zh-Hans"',
+  ]) {
+    if (!mobileAppConfig.includes(marker)) {
+      errors.push(`apps/mobile/app.config.ts missing ${marker}`);
+    }
+  }
+
+  const nitroInfoPlist = yield* fs.readFileString("apps/mobile-nitro/ios/ReactNitro/Info.plist");
+  for (const marker of [
+    "<key>CFBundleLocalizations</key>",
+    "<string>zh-Hans</string>",
+    "Allow TPlus Code to use your camera",
+  ]) {
+    if (!nitroInfoPlist.includes(marker)) {
+      errors.push(`apps/mobile-nitro/ios/ReactNitro/Info.plist missing ${marker}`);
+    }
+  }
+  if (nitroInfoPlist.includes("T3 Code")) {
+    errors.push('apps/mobile-nitro/ios/ReactNitro/Info.plist contains upstream "T3 Code" copy');
+  }
+
+  // Single source of truth for upstream & dual-source baselines
+  const baselinesRaw = yield* fs.readFileString("docs/plus/baselines.json");
+  const baselinesDecoded = yield* decodeBaselines(baselinesRaw).pipe(
+    Effect.mapError((cause) => `docs/plus/baselines.json invalid: ${String(cause)}`),
+  );
+  if (!isStableReleaseTag(baselinesDecoded.upstream.stableTag)) {
+    errors.push(
+      `docs/plus/baselines.json upstream.stableTag must be vX.Y.Z, got ${baselinesDecoded.upstream.stableTag}`,
+    );
+  }
+  if (!baselinesDecoded.excludedRepos.includes("zds-xiaoxin/stardust")) {
+    errors.push('docs/plus/baselines.json excludedRepos must include "zds-xiaoxin/stardust"');
+  }
+  const syncDoc = yield* fs.readFileString("docs/plus/SYNC.md");
+  if (!syncDoc.includes(baselinesDecoded.upstream.stableTag)) {
+    errors.push(
+      `docs/plus/SYNC.md drifted from docs/plus/baselines.json upstream.stableTag (${baselinesDecoded.upstream.stableTag})`,
+    );
+  }
+
   if (errors.length) return yield* Effect.fail(errors.join("\n"));
-  yield* Console.log("Plus branding, wordmark, and icon consistency OK");
+  yield* Console.log("Plus branding, wordmark, CI guard, mobile config, and icon consistency OK");
 });
+
+const BaselinesSchema = Schema.fromJsonString(
+  Schema.Struct({
+    schemaVersion: Schema.Literal(1),
+    updatedAt: Schema.String,
+    releaseVersion: Schema.String,
+    upstream: Schema.Struct({
+      repo: Schema.String,
+      stableTag: Schema.String,
+      anchorBranch: Schema.String,
+    }),
+    sources: Schema.Struct({
+      enhancer: Schema.Struct({
+        repo: Schema.String,
+        commitSha: Schema.String,
+        ignoredCommits: Schema.Array(Schema.String),
+      }),
+      t4code: Schema.Struct({
+        repo: Schema.String,
+        commitSha: Schema.String,
+        ignoredCommits: Schema.Array(Schema.String),
+      }),
+    }),
+    excludedRepos: Schema.Array(Schema.String),
+  }),
+);
+const decodeBaselines = Schema.decodeUnknownEffect(BaselinesSchema);
+
+export function validateCiManualDispatchOnly(ciYaml: string): string | null {
+  const onBlockMatch = /^on:\s*\n((?:[ \t]+.*\n?)*)/m.exec(ciYaml);
+  if (!onBlockMatch) {
+    return ".github/workflows/ci.yml missing top-level `on:` trigger block";
+  }
+  const triggerKeys = [...onBlockMatch[1]!.matchAll(/^  ([a-zA-Z0-9_-]+):/gm)].map(
+    (match) => match[1]!,
+  );
+  if (triggerKeys.length !== 1 || triggerKeys[0] !== "workflow_dispatch") {
+    return `.github/workflows/ci.yml must trigger only on workflow_dispatch (found: ${triggerKeys.join(", ") || "none"})`;
+  }
+  return null;
+}
+
+const YELLOW_PATH_PATTERNS = [
+  /^assets\/codeplus\//,
+  /^apps\/web\/public\//,
+  /^apps\/mobile-nitro\/ios\/ReactNitro\/(?:AppIcon\.icon\/|Assets\.xcassets\/T3Wordmark\.imageset\/|Info\.plist$)/,
+  /^apps\/mobile\/app\.config\.ts$/,
+  /\/T3Wordmark\.tsx$/,
+  /^scripts\/lib\/brand-assets\.ts$/,
+  /^apps\/[^/]+\/src\/i18n\/translations\/.*\.json$/,
+  /^\.github\/workflows\/ci\.yml$/,
+  /^(?:NOTICE|LICENSE)$/,
+] as const;
+
+export function isYellowSyncPath(file: string): boolean {
+  return YELLOW_PATH_PATTERNS.some((pattern) => pattern.test(file));
+}
+
+export interface SyncPathBuckets {
+  readonly red: ReadonlyArray<string>;
+  readonly yellow: ReadonlyArray<string>;
+  readonly plusIsolated: ReadonlyArray<string>;
+  readonly otherOverlap: ReadonlyArray<string>;
+  readonly greenCount: number;
+}
+
+export function classifySyncPaths(
+  upstreamChanged: ReadonlyArray<string>,
+  forkChanged: ReadonlySet<string>,
+): SyncPathBuckets {
+  const red: string[] = [];
+  const yellow: string[] = [];
+  const plusIsolated: string[] = [];
+  const otherOverlap: string[] = [];
+  let greenCount = 0;
+
+  for (const file of upstreamChanged) {
+    if (file.includes("/plus/")) {
+      plusIsolated.push(file);
+    } else if (Object.hasOwn(wiring, file)) {
+      red.push(file);
+    } else if (isYellowSyncPath(file)) {
+      yellow.push(file);
+    } else if (forkChanged.has(file)) {
+      otherOverlap.push(file);
+    } else {
+      greenCount += 1;
+    }
+  }
+  return { red, yellow, plusIsolated, otherOverlap, greenCount };
+}
 
 const preflight = Command.make(
   "preflight",
@@ -313,19 +463,46 @@ const preflight = Command.make(
       return yield* Effect.fail("Expected stable refs such as upstream-v0.1.17 or v0.1.18");
     const changed = yield* gitLines(".", ["diff", "--name-only", base, target, "--"]);
     const fork = new Set(yield* gitLines(".", ["diff", "--name-only", base, "--"]));
-    const hits = changed.filter(
-      (file) => fork.has(file) || Object.hasOwn(wiring, file) || file.includes("/plus/"),
+    const buckets = classifySyncPaths(changed, fork);
+    const totalReview =
+      buckets.red.length +
+      buckets.yellow.length +
+      buckets.plusIsolated.length +
+      buckets.otherOverlap.length;
+    const formatBucket = (title: string, items: ReadonlyArray<string>) =>
+      items.length === 0 ? `${title}: 0` : `${title} (${items.length}):\n  ${items.join("\n  ")}`;
+    yield* Console.log(
+      [
+        `${base} -> ${target}: ${changed.length} upstream files (${buckets.greenCount} green, ${totalReview} to review)`,
+        formatBucket("RED (core wiring)", buckets.red),
+        formatBucket("YELLOW (brand/icons/i18n/CI/license)", buckets.yellow),
+        formatBucket("PLUS (/plus/ isolated)", buckets.plusIsolated),
+        formatBucket("OTHER (fork overlap)", buckets.otherOverlap),
+      ].join("\n\n"),
     );
-    yield* Console.log(`${base} → ${target}: ${hits.length} paths to review\n${hits.join("\n")}`);
     yield* checkWiring();
     yield* checkBranding();
   }),
 );
+
+const audit = Command.make(
+  "audit",
+  {},
+  Effect.fn("Plus.audit")(function* () {
+    const report = yield* Effect.tryPromise({
+      try: () => runDualSourceAudit(),
+      catch: (cause) => (cause instanceof Error ? cause.message : String(cause)),
+    });
+    yield* Console.log(formatAuditMarkdown(report));
+  }),
+);
+
 const command = Command.make("plus-guard").pipe(
   Command.withSubcommands([
     Command.make("locks", {}, () => checkWiring()),
     Command.make("branding", {}, () => checkBranding()),
     preflight,
+    audit,
   ]),
 );
 if (import.meta.main)
