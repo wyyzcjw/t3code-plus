@@ -14726,5 +14726,7 @@
   "1200e62a6d540c14": [["hop"], " · Non vérifié"],
   "35191466396e93e0": ["+", ["percent"], " % maintenant"],
   "eb1790e015a8b351": ["+", ["percent"], " % Réinitialisation imminente"],
-  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]],
+  "4921b189a425ca43": "Citer l’image",
+  "2c81f6d78c3f3d0e": "Par environnement"
 }

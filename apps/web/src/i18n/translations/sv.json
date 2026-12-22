@@ -24158,5 +24158,20 @@
   "db7510b9fd01d062": "Åsidosättningar",
   "4b0d04596075e4c8": "Alla repon använder standardkontot. Lägg till en åsidosättning för att använda en annan inloggning för en ägare eller ett repo.",
   "1c62629150f90c20": "Alla repon som ägaren har",
-  "d474542c17ada902": "Lägg till åsidosättning"
+  "d474542c17ada902": "Lägg till åsidosättning",
+  "4921b189a425ca43": "Citera bild",
+  "a2abf7c762846f68": "Bild",
+  "88a5de2b69151abb": ["Citera bild ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Favoritmodeller",
+  "3bc4bdce969e0261": "Dra eller använd pilknapparna för att ordna favoritmodeller över leverantörer och enheter.",
+  "e968d58aa4f5952a": "Återställ ordningen på favoritmodeller",
+  "09963a9bb5939b3c": ["Flytta ", ["model"], " upp"],
+  "d1daf34237a0cafa": ["Flytta ", ["model"], " ned"],
+  "6aed82523fc3a72f": ["Ta bort ", ["model"], " från favoriter"],
+  "f51955d19ababeee": "Anpassad ordning för favoritmodeller",
+  "2ab672334906d81e": "Ändra ordning på favoritmodeller mellan leverantörer i Inställningar och synkronisera till webb och mobil.",
+  "7fdd2686ef4572a4": "Frostad kontextmeny & snabbfönster",
+  "9e0f8f060cbdb9f8": "Använd den frostade DOM-kontextmenyn med ikoner på skrivbordet och visa snabbåtgärder för fristående trådfönster.",
+  "cae06711bd35dfff": "Bildcitat från assistenten",
+  "03f52d246380fc4f": "Citera assistentbilder med numrerade märken, inline-kommentarer och enhetliga citatrader."
 }

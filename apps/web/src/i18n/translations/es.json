@@ -24321,5 +24321,20 @@
   "db7510b9fd01d062": "Anulaciones",
   "4b0d04596075e4c8": "Todos los repositorios usan la cuenta predeterminada. Añade una anulación para usar otro inicio de sesión en un propietario o repositorio.",
   "1c62629150f90c20": "Todos los repositorios de este propietario",
-  "d474542c17ada902": "Añadir anulación"
+  "d474542c17ada902": "Añadir anulación",
+  "4921b189a425ca43": "Citar imagen",
+  "a2abf7c762846f68": "Imagen",
+  "88a5de2b69151abb": ["Citar imagen ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Modelos favoritos",
+  "3bc4bdce969e0261": "Arrastra o usa las flechas para ordenar tus modelos favoritos entre proveedores y dispositivos.",
+  "e968d58aa4f5952a": "Restablecer el orden predeterminado de modelos favoritos",
+  "09963a9bb5939b3c": ["Subir ", ["model"]],
+  "d1daf34237a0cafa": ["Bajar ", ["model"]],
+  "6aed82523fc3a72f": ["Quitar ", ["model"], " de favoritos"],
+  "f51955d19ababeee": "Orden personalizado de modelos favoritos",
+  "2ab672334906d81e": "Reordena modelos favoritos entre proveedores en Ajustes y sincroniza ese orden en los selectores web y móvil.",
+  "7fdd2686ef4572a4": "Menú contextual esmerilado y ventana rápida",
+  "9e0f8f060cbdb9f8": "Usa el menú contextual DOM esmerilado con iconos en escritorio y muestra accesos rápidos para abrir hilos en ventana aparte.",
+  "cae06711bd35dfff": "Citas de imágenes del asistente",
+  "03f52d246380fc4f": "Cita imágenes del asistente con insignias numeradas, comentarios en línea y filas de cita unificadas."
 }

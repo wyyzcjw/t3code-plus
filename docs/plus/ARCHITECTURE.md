@@ -1,6 +1,6 @@
 # TPlus Code · 架构与开关
 
-日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`
+日期：2026-12-22｜版本：v0.1.17-plus.7｜基线：pingdotgg/t3code `v0.1.17`
 
 ## 扩展点边界
 
@@ -62,6 +62,9 @@
 | workspace | `plus.agent.antigravityMcpReuse`（T23）    | 开         | 复用 `~/.gemini/config/mcp_config.json`（回退 `antigravity/mcp_config.json`，替换空占位）；文本生成辅助改用空 MCP 隔离 helper profile。           |
 | workspace | `plus.workspace.providerOrder`（T24）      | 开         | 在设置 → Providers 中调整顺序并存至 `settings.plus["plus.workspace.providerOrder.list"]`，同步到 E4 模型选择器与移动端模型列表。                  |
 | workspace | `plus.workspace.multiRemoteMatch`（T25）   | 开         | `RepositoryIdentity.remoteKeys` 支持多 remote 精确优先+集合交集匹配；子开关 `plus.workspace.hideHostedPromptLinks` 隐藏 `app.t3.codes` 复制链接。 |
+| chat      | `plus.chat.imageCitations`（T26）          | 开         | 助手图片渲染编号角标与右键“引用图片”，复用 `AssistantCitation` 接入独立行与行内评论弹窗，并在 Web/Mobile/Nitro 统一展示图片引用卡。               |
+| workspace | `plus.workspace.frostedContextMenu`（T27） | 开         | 桌面端统一走毛玻璃 DOM 右键菜单，为侧栏会话菜单补齐图标并快捷开启独立窗口；Mobile/Nitro 共用 `buildPlusEnvironmentUsageRows` 展示按环境用量拆分。 |
+| workspace | `plus.workspace.favoriteModelOrder`（T28） | 开         | 在设置 → Providers 下提供跨提供方收藏模型排序并存至 `settings.plus["plus.workspace.favoriteModelOrder.list"]`，同步到 Web、E4 与双移动端选择器。  |
 | theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                |
 | privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                                                                                |
 | workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                                                                              |

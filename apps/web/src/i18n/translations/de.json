@@ -24391,5 +24391,20 @@
   "db7510b9fd01d062": "Überschreibungen",
   "4b0d04596075e4c8": "Jedes Repository verwendet das Standardkonto. Füge eine Überschreibung hinzu, um für einen Besitzer oder ein Repository eine andere Anmeldung zu verwenden.",
   "1c62629150f90c20": "Alle Repositorys dieses Besitzers",
-  "d474542c17ada902": "Überschreibung hinzufügen"
+  "d474542c17ada902": "Überschreibung hinzufügen",
+  "4921b189a425ca43": "Bild zitieren",
+  "a2abf7c762846f68": "Bild",
+  "88a5de2b69151abb": ["Bild zitieren ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Favorisierte Modelle",
+  "3bc4bdce969e0261": "Ziehen Sie Einträge oder nutzen Sie die Pfeiltasten, um die Reihenfolge favorisierter Modelle anbieter- und geräteübergreifend festzulegen.",
+  "e968d58aa4f5952a": "Reihenfolge der favorisierten Modelle zurücksetzen",
+  "09963a9bb5939b3c": [["model"], " nach oben verschieben"],
+  "d1daf34237a0cafa": [["model"], " nach unten verschieben"],
+  "6aed82523fc3a72f": [["model"], " aus Favoriten entfernen"],
+  "f51955d19ababeee": "Benutzerdefinierte Favoritenreihenfolge",
+  "2ab672334906d81e": "Ordnen Sie favorisierte Modelle in den Einstellungen anbieterübergreifend neu und synchronisieren Sie die Reihenfolge in Web und Mobil.",
+  "7fdd2686ef4572a4": "Milchglas-Kontextmenü & Schnell-Pop-out",
+  "9e0f8f060cbdb9f8": "Verwendet auf dem Desktop das Milchglas-DOM-Kontextmenü mit Symbolen und zeigt Schnellaktionen zum Auslagern von Threads.",
+  "cae06711bd35dfff": "Assistenten-Bildzitate",
+  "03f52d246380fc4f": "Zitieren Sie Assistentenbilder mit nummerierten Badges, Inline-Kommentaren und einheitlichen Zitatzeilen."
 }

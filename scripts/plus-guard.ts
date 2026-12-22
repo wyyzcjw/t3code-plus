@@ -34,7 +34,11 @@ const wiring: Record<string, readonly string[]> = {
     "bg-message-action",
     "text-message-action-foreground",
   ],
-  "apps/web/src/components/Sidebar.tsx": ["<PlusNewChatBottom", "<SidebarEnvironmentFilter"],
+  "apps/web/src/components/Sidebar.tsx": [
+    "<PlusNewChatBottom",
+    "<SidebarEnvironmentFilter",
+    "enrichSidebarThreadMenuItems",
+  ],
   "apps/web/src/components/ChatView.tsx": [
     "<PlusNewChatHero",
     "<CitationContext",
@@ -71,11 +75,27 @@ const wiring: Record<string, readonly string[]> = {
   ],
   "apps/web/src/components/chat/AssistantCitationChip.tsx": [
     "plus.chat.citationRows",
+    "plus.chat.imageCitations",
     "<PlusCitationRow",
+  ],
+  "apps/web/src/components/chat/ChatMarkdownMedia.tsx": ["<PlusAssistantImageWrapper"],
+  "apps/web/src/localApi.ts": ["isFrostedContextMenuEnabled"],
+  "apps/web/src/components/chat/ModelPickerContent.tsx": [
+    "plus.workspace.favoriteModelOrder",
+    "sortByFavoriteModelOrder",
   ],
   "apps/web/src/components/settings/ProviderSettingsPanel.tsx": [
     "plus.workspace.providerOrder",
+    "plus.workspace.favoriteModelOrder",
     "<PlusProviderOrderControls",
+    "<PlusFavoriteModelsSection",
+  ],
+  "apps/mobile/src/features/usage/UsageRouteScreen.tsx": ["<PlusMobileUsageEnvironmentOverview"],
+  "apps/mobile-nitro/src/features/usage/UsageScreen.tsx": ["<PlusNitroUsageEnvironmentOverview"],
+  "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": ["usePlusMobileImageCitation"],
+  "apps/mobile/src/features/threads/ThreadSettingsSheet.tsx": ["plus.workspace.favoriteModelOrder"],
+  "apps/mobile-nitro/src/features/modelPicker/ModelPicker.tsx": [
+    "plus.workspace.favoriteModelOrder",
   ],
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": [
     "plus.agent.antigravityMcpReuse",
@@ -127,9 +147,12 @@ const wiring: Record<string, readonly string[]> = {
     "plus.workspace.safeThreadCleanup",
     "plus.agent.hideSenderNote",
     "plus.chat.citationRows",
+    "plus.chat.imageCitations",
     "plus.usage.overviewEnhancements",
     "plus.agent.antigravityMcpReuse",
     "plus.workspace.providerOrder",
+    "plus.workspace.favoriteModelOrder",
+    "plus.workspace.frostedContextMenu",
     "plus.workspace.multiRemoteMatch",
     "plus.workspace.hideHostedPromptLinks",
     'id: "vanilla"',

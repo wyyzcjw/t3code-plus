@@ -1,10 +1,10 @@
 # TPlus Code · 产品规范
 
-日期：2026-12-21｜版本：v0.1.17-plus.5｜基线：pingdotgg/t3code `v0.1.17`（stable）
+日期：2026-12-22｜版本：v0.1.17-plus.7｜基线：pingdotgg/t3code `v0.1.17`（stable）
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5e035a42) 五批确认项（T1–T25）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5e035a42) 六批确认项（T1–T28）。
 T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -50,6 +50,9 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T23  | Antigravity 全局 MCP 复用与标题/建议辅助隔离                     | `plus.agent.antigravityMcpReuse`                                                                    | 开         |
 | T24  | 跨端 Provider 实例顺序自定义（设置 / 模型选择器 / 移动端）       | `plus.workspace.providerOrder`                                                                      | 开         |
 | T25  | 多 Remote 跨环境仓库匹配与隐藏上游托管提示词外链                 | `plus.workspace.multiRemoteMatch`（子：`plus.workspace.hideHostedPromptLinks` 默认开）              | 开         |
+| T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡               | `plus.chat.imageCitations`                                                                          | 开         |
+| T27  | 移动端按环境用量拆分与桌面毛玻璃右键菜单、侧栏图标与快捷独立窗口 | `plus.workspace.frostedContextMenu`（移动环境拆分复用 `plus.usage.overviewEnhancements`）           | 开         |
+| T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器              | `plus.workspace.favoriteModelOrder`                                                                 | 开         |
 | E1   | Plus App 双模主题（明/暗/跟随系统）                              | `plus.theme.chatgpt`                                                                                | 开         |
 | E2   | 全链路去遥测（需重启，整组）                                     | `plus.privacy.noTelemetry`                                                                          | 开         |
 | E3   | 系统托盘（关窗隐藏、长任务提醒）                                 | `plus.workspace.tray`（子：`closeToTray`、`notifyOnComplete`）                                      | 开         |

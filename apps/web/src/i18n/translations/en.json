@@ -24011,5 +24011,20 @@
   "2a8f25632bc020c6": "Usage filters & environment overview",
   "807345568697a4cd": "Use exclusive-from-All filters, show per-environment share and breakdown, and omit noisy duplicate-source notices.",
   "15f71083e8d18bcf": "Move provider up",
-  "c71593f2df934ac9": "Move provider down"
+  "c71593f2df934ac9": "Move provider down",
+  "4921b189a425ca43": "Cite image",
+  "a2abf7c762846f68": "Image",
+  "88a5de2b69151abb": ["Cite image ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Favorite models",
+  "3bc4bdce969e0261": "Drag or use the arrow buttons to set the order of starred models across providers and devices.",
+  "e968d58aa4f5952a": "Reset favorite model order to default",
+  "09963a9bb5939b3c": ["Move ", ["model"], " up"],
+  "d1daf34237a0cafa": ["Move ", ["model"], " down"],
+  "6aed82523fc3a72f": ["Remove ", ["model"], " from favorites"],
+  "f51955d19ababeee": "Custom favorite model order",
+  "2ab672334906d81e": "Reorder favorite models across providers in Settings and sync that order across web and mobile pickers.",
+  "7fdd2686ef4572a4": "Frosted context menu & quick pop-out",
+  "9e0f8f060cbdb9f8": "Use the frosted DOM context menu with icons on desktop and show quick pop-out actions for threads.",
+  "cae06711bd35dfff": "Assistant image citations",
+  "03f52d246380fc4f": "Cite assistant images with numbered badges, inline comments, and unified citation rows."
 }

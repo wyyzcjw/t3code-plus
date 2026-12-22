@@ -26018,5 +26018,20 @@
   "db7510b9fd01d062": "Nadpisania",
   "4b0d04596075e4c8": "Każde repozytorium używa konta domyślnego. Dodaj nadpisanie, aby użyć innego loginu dla właściciela lub repozytorium.",
   "1c62629150f90c20": "Wszystkie repozytoria tego właściciela",
-  "d474542c17ada902": "Dodaj nadpisanie"
+  "d474542c17ada902": "Dodaj nadpisanie",
+  "4921b189a425ca43": "Cytuj obraz",
+  "a2abf7c762846f68": "Obraz",
+  "88a5de2b69151abb": ["Cytuj obraz ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Ulubione modele",
+  "3bc4bdce969e0261": "Przeciągnij lub użyj strzałek, aby ustawić kolejność ulubionych modeli między dostawcami i urządzeniami.",
+  "e968d58aa4f5952a": "Przywróć domyślną kolejność ulubionych modeli",
+  "09963a9bb5939b3c": ["Przenieś ", ["model"], " w górę"],
+  "d1daf34237a0cafa": ["Przenieś ", ["model"], " w dół"],
+  "6aed82523fc3a72f": ["Usuń ", ["model"], " z ulubionych"],
+  "f51955d19ababeee": "Własna kolejność ulubionych modeli",
+  "2ab672334906d81e": "Zmieniaj kolejność ulubionych modeli w Ustawieniach i synchronizuj ją w selektorach web i mobilnych.",
+  "7fdd2686ef4572a4": "Matowe menu kontekstowe i szybkie okno",
+  "9e0f8f060cbdb9f8": "Używaj matowego menu kontekstowego DOM z ikonami na komputerze i pokazuj szybkie otwieranie wątków w osobnym oknie.",
+  "cae06711bd35dfff": "Cytowanie obrazów asystenta",
+  "03f52d246380fc4f": "Cytuje obrazy asystenta z numerowanymi plakietkami, komentarzami w linii i ujednoliconymi wierszami cytatów."
 }

@@ -24330,5 +24330,20 @@
   "db7510b9fd01d062": "Substituições",
   "4b0d04596075e4c8": "Todos os repositórios usam a conta padrão. Adicione uma substituição para usar outro login em um proprietário ou repositório.",
   "1c62629150f90c20": "Todos os repositórios deste proprietário",
-  "d474542c17ada902": "Adicionar substituição"
+  "d474542c17ada902": "Adicionar substituição",
+  "4921b189a425ca43": "Citar imagem",
+  "a2abf7c762846f68": "Imagem",
+  "88a5de2b69151abb": ["Citar imagem ", ["badge"], ": ", ["label"]],
+  "7610f9d5a26948e6": "Modelos favoritos",
+  "3bc4bdce969e0261": "Arraste ou use os botões de seta para definir a ordem dos modelos favoritos entre provedores e dispositivos.",
+  "e968d58aa4f5952a": "Redefinir ordem dos modelos favoritos",
+  "09963a9bb5939b3c": ["Mover ", ["model"], " para cima"],
+  "d1daf34237a0cafa": ["Mover ", ["model"], " para baixo"],
+  "6aed82523fc3a72f": ["Remover ", ["model"], " dos favoritos"],
+  "f51955d19ababeee": "Ordem personalizada de modelos favoritos",
+  "2ab672334906d81e": "Reordene modelos favoritos entre provedores nas Configurações e sincronize a ordem nos seletores web e móvel.",
+  "7fdd2686ef4572a4": "Menu contextual fosco e janela rápida",
+  "9e0f8f060cbdb9f8": "Use o menu contextual DOM fosco com ícones no desktop e exiba ações rápidas para abrir conversas em janela separada.",
+  "cae06711bd35dfff": "Citações de imagens do assistente",
+  "03f52d246380fc4f": "Cite imagens do assistente com selos numerados, comentários em linha e linhas de citação unificadas."
 }

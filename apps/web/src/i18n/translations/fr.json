@@ -24425,5 +24425,20 @@
   "db7510b9fd01d062": "Remplacements",
   "4b0d04596075e4c8": "Chaque dépôt utilise le compte par défaut. Ajoutez un remplacement pour utiliser un autre identifiant pour un propriétaire ou un dépôt.",
   "1c62629150f90c20": "Tous les dépôts de ce propriétaire",
-  "d474542c17ada902": "Ajouter un remplacement"
+  "d474542c17ada902": "Ajouter un remplacement",
+  "4921b189a425ca43": "Citer l’image",
+  "a2abf7c762846f68": "Image",
+  "88a5de2b69151abb": ["Citer l’image ", ["badge"], " : ", ["label"]],
+  "7610f9d5a26948e6": "Modèles favoris",
+  "3bc4bdce969e0261": "Glissez-déposez ou utilisez les flèches pour définir l’ordre des modèles favoris entre fournisseurs et appareils.",
+  "e968d58aa4f5952a": "Réinitialiser l’ordre des modèles favoris",
+  "09963a9bb5939b3c": ["Monter ", ["model"]],
+  "d1daf34237a0cafa": ["Descendre ", ["model"]],
+  "6aed82523fc3a72f": ["Retirer ", ["model"], " des favoris"],
+  "f51955d19ababeee": "Ordre personnalisé des modèles favoris",
+  "2ab672334906d81e": "Réorganisez vos modèles favoris entre fournisseurs dans les réglages et synchronisez cet ordre sur web et mobile.",
+  "7fdd2686ef4572a4": "Menu contextuel dépoli et fenêtre détachée rapide",
+  "9e0f8f060cbdb9f8": "Utilise le menu contextuel DOM dépoli avec icônes sur ordinateur et affiche les actions rapides pour détacher un fil.",
+  "cae06711bd35dfff": "Citations d’images de l’assistant",
+  "03f52d246380fc4f": "Citez les images de l’assistant avec des badges numérotés, des commentaires intégrés et des lignes de citation unifiées."
 }
