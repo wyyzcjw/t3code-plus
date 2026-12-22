@@ -85,7 +85,11 @@
 | workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 只控制侧栏底部入口，与侧栏搜索、新建页布局独立                                                                                                                                        |
 | workspace | `plus.workspace.newChatLayout`（E10）      | 开         | 仅空白草稿使用吸底布局，沿用项目、机器和 Git 控件，发送后回到常规会话布局                                                                                                             |
 
-E4 单模型弹窗复用上游触发器、会话锁和 traits。T4 页签按环境写入 `tplus:model-picker-last-tab:v1:<environment>`，锁定会话不读写。多模型和关闭开关时走上游列表。
+### E4 模型选择与思考强度
+
+`plus.composer.enhanced` 与 `plus.composer.thinkingSlider` 同时开启时，单模型弹窗采用 T4 Code 布局，复用上游触发器、会话锁和模型选项。选中多个模型或关闭任一开关时使用上游列表。速度档由 `plus.composer.speedTiers` 单独控制，面板内只展示一次。
+
+提供方或收藏页签保存在当前设备的 `localStorage`，键为 `tplus:model-picker-last-tab:v1:<environment>`。锁定提供方的会话不读写此偏好。页签记忆不改变模型选择，也不覆盖 T24、T28 的排序设置。
 
 ### E4 附加面板边界
 

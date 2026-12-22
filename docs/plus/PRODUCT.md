@@ -4,7 +4,7 @@
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5d29efe2) 确认项（T1–T32）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5d29efe2) 确认项（T1–T32 及 E4 的模型选择与思考强度控件）。
 T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -79,8 +79,6 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 
 联动定版：E5 独占 `plus.usage.dataLayer` 数据层与底栏双环/上下文/`tok/s` 展示（顶栏去重，仅保留可选负载三环）；
 E6 独立负责时间线折叠去重与整轮改动卡；
-E4 的 Web/桌面模型选择与思考强度改用 T4 Code，沿用 `thinkingSlider` 开关。
-关闭后恢复上游选择器，速度档仍由 `speedTiers` 独立控制。附加面板与常驻权限沿用 enhancer。
 E1 只管配色、布局归 E10；
 E7 点击跳 E8 侧栏、E8 关时降级上游打开；S 组（stardust）不再纳入规划。
 
@@ -96,6 +94,14 @@ E7 点击跳 E8 侧栏、E8 关时降级上游打开；S 组（stardust）不再
 - 浮窗默认关闭。开启后支持拖出、回停、Alt+S 换边与全屏返回。关闭开关或切入窄窗时，
   当前浮窗回停并保留会话，放宽窗口后不自动弹回。
 - E10 常驻搜索沿用原有历史和键盘选择，支持选回、移除和清空。与新建页布局、侧栏底部入口独立。
+
+### E4 模型选择与思考强度
+
+Web 和桌面端默认启用「T4 模型选择器与思考强度滑块」。沿用 `plus.composer.thinkingSlider`，升级保留已有偏好。入口和[快捷键](../user/keybindings.md)不变。
+
+- 单模型模式在同一面板切换提供方、收藏、搜索和调节强度。跨提供方排序沿用 T24 和 T28。选择多个模型后使用上游列表。
+- 关闭此项恢复上游选择器。`plus.composer.speedTiers` 独立控制速度档样式，附加面板与常驻权限沿用 enhancer。关闭父开关 `plus.composer.enhanced` 可一起还原这些控件。
+- 移动端的 `plus.mobile.reasoningSlider`（T31）独立生效。特性编号 T4 仍指侧栏机器筛选。
 
 ### E4 附加面板
 

@@ -2,6 +2,18 @@
 
 Use the composer to send prompts, attach files, reference threads or pull requests, invoke skills, and steer or queue follow-ups.
 
+## Choose a model and adjust reasoning
+
+On web and desktop, click the model name in the composer or press `mod+shift+m` (`Cmd` on macOS, `Ctrl` on Windows and Linux).
+
+1. Pick a provider at the top, open **Favorites**, or type to search available models. If the thread restricts which providers you can use, start a new thread to choose another provider.
+2. Select a model. The panel stays open so you can adjust its options. Click or drag the reasoning slider to a supported level. Speed is a separate option when the model offers it.
+3. Press `Esc` to close the panel. If you have entered a search, the first `Esc` clears it.
+
+The picker remembers the last provider or Favorites tab for each environment on this device. A thread locked to a provider opens on that provider. If the prompt contains `ultrathink` and controls the reasoning level, remove that word to unlock the slider.
+
+To restore the original picker, turn off **T4 model picker and reasoning slider** under **Settings → TPlus Code → Composer**. The [multiple-model workflow](./thread-sidebar.md#start-in-the-background-and-multi-model-runs) uses the original picker once several models are selected. Mobile has its own reasoning slider setting.
+
 ## Limits and large pastes
 
 - **Message length**: Up to 120,000 characters.

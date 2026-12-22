@@ -22,7 +22,7 @@ behavior.
 | E1  | Plus App light/dark theme                         | `plus.theme.chatgpt`                                            |
 | E2  | Telemetry off (privacy group)                     | `plus.privacy.noTelemetry`                                      |
 | E3  | Tray: close-to-tray, task notifications           | `plus.workspace.tray`                                           |
-| E4  | Composer: context menu, permissions, effort/speed | `plus.composer.enhanced`                                        |
+| E4  | Composer, permissions, T4 model picker and slider | `plus.composer.enhanced`                                        |
 | E5  | Composer usage rings & streaming tok/s            | `plus.usage.topbar`                                             |
 | E6  | Timeline folding + turn change card               | `plus.chat.timelineFold`                                        |
 | E7  | Inline diff in the timeline                       | `plus.chat.inlineDiff`                                          |
@@ -35,6 +35,11 @@ Full / Lite / Privacy / Theme / Vanilla presets. See
 [docs/plus/README.md](docs/plus/README.md) for the full registry,
 [docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) for the extension
 contract, and [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync.
+
+On web and desktop, [choose a model and adjust reasoning](docs/user/composer.md#choose-a-model-and-adjust-reasoning)
+in the same panel. To use the original picker while keeping the attachment
+menu and permissions controls, turn off **T4 model picker and reasoning slider**
+in **Settings → TPlus Code**.
 
 ## For agents / 接手指南
 
@@ -67,4 +72,4 @@ does not grant rights to T3 Tools, Inc.'s trademarks or branding; see
 Attribution (plain-text, factual): this project is derived from the
 source code at https://github.com/pingdotgg/t3code (MIT, T3 Tools Inc.),
 with features adapted from https://github.com/Barometer-2002/t3code-enhancer
-(MIT, Barometer-2002).
+(MIT, Barometer-2002) and https://github.com/imetn/t4code (MIT).
