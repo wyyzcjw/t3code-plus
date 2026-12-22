@@ -5,6 +5,29 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## v0.1.17-plus.7 — 2026-12-22
+
+Tcode-Plus is now **TPlus Code**. This release keeps the upstream v0.1.17 base and removes the Stardust integrations. The Vanilla preset keeps Plus enhancements off.
+
+### Chat and file review
+
+- Type `@` or `＠` directly after Chinese, Japanese or Korean text. Full-width Markdown shortcuts also work in the composer. The send button keeps its solid background.
+- Quote selections, images and individual lines in chats and side chats. Numbered citation rows let you preview inline comments. Expand tables for reading or export them as PNGs.
+- Repeated file operations collapse into a summary. Expand a turn to review changed files and line counts. Inline diffs now load missing patch details on demand and open the corresponding file or the standard diff viewer.
+- In the file sidebar, click to preview and double-click to keep a tab. Switching files preserves pinned tabs. The launcher adapts to two, three or four columns. Floating panels dock when the window narrows and stay docked when it widens.
+
+### Workspace and agents
+
+- Search from the sidebar, revisit recent queries and filter threads by machine. Group side chats, match repositories across multiple Git remotes and check worktree state before deleting a thread.
+- Inspect context usage, manage MCP connectors, view host load and CLI versions, and break down usage by account, environment, model family or harness. Reorder provider instances across clients.
+- Antigravity can reuse global MCP configuration while keeping title and suggestion requests isolated. Fixed text generation availability reporting for these requests.
+- Plain-text draft sync and command stall reminders are opt-in. Drafts stay within the same thread on the same host. Reminders never stop or retry commands. Floating panels also remain off by default.
+
+### Mobile and distribution
+
+- Mobile adds grouped threads, a pending-decision filter, a unified machine list, stacked image galleries and long-press quotes. Question forms retain selections and notes. On iOS, Low Power Mode reduces animation and glass effects.
+- This release targets Apple silicon Macs and iOS only. Windows and Linux packages are unavailable. Cloud sign-in and iOS push notifications have not been verified on devices.
+
 ## v0.1.17-plus.6 — 2026-12-21
 
 Polish E4 unified model trigger and effort popover to match `t3code-enhancer` 1:1:
