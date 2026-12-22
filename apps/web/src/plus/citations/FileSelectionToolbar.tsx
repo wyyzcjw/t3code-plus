@@ -377,24 +377,26 @@ export function FileSelectionToolbar({
       event.stopPropagation();
       focusTarget.focus({ preventScroll: true });
     };
-    document.addEventListener("keydown", focusActions, true);
-    document.addEventListener("selectionchange", actions.selectionChanged);
+    const ownerDoc = viewport.ownerDocument;
+    ownerDoc.addEventListener("keydown", focusActions, true);
+    ownerDoc.addEventListener("selectionchange", actions.selectionChanged);
     return () => {
-      document.removeEventListener("keydown", focusActions, true);
-      document.removeEventListener("selectionchange", actions.selectionChanged);
+      ownerDoc.removeEventListener("keydown", focusActions, true);
+      ownerDoc.removeEventListener("selectionchange", actions.selectionChanged);
       actions.dispose();
       actionsRef.current = null;
     };
   }, [editorRef, fileContents, filePath, viewport]);
 
   if (!viewport || !filePath || !selection || selection.excerpt.filePath !== filePath) return null;
+  const ownerWindow = viewport.ownerDocument.defaultView ?? window;
   const tooLong = selection.rawLength > FILE_EXCERPT_MAX_TEXT_LENGTH;
   const dismiss = () => {
     actionsRef.current?.cancel();
     setSelection(null);
   };
   const clearSelection = () => {
-    window.getSelection()?.removeAllRanges();
+    ownerWindow.getSelection()?.removeAllRanges();
     try {
       editorRef?.current?.setSelections([]);
     } catch {

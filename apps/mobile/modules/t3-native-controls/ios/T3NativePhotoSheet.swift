@@ -1102,8 +1102,12 @@ private final class T3NativePhotoSheetViewController: UIViewController,
 
   private func dismissAndDeliver(_ result: [String: Any]) {
     guard !completed else { return }
-    dismiss(animated: true) { [weak self] in
-      self?.deliverOnce(result)
+    if presentingViewController != nil {
+      dismiss(animated: true) { [weak self] in
+        self?.deliverOnce(result)
+      }
+    } else {
+      deliverOnce(result)
     }
   }
 

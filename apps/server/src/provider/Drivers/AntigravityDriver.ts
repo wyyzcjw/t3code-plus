@@ -66,7 +66,6 @@ import * as AntigravityInstallation from "../AntigravityInstallation.ts";
 import { isLauncherExecutable } from "../localBinaryProbe.ts";
 import { brokenRuntimeError } from "../providerCompatibility.ts";
 import * as AntigravityUsage from "./AntigravityUsage.ts";
-import * as ServerSettings from "../../serverSettings.ts";
 import {
   hasAntigravityGlobalHooks,
   prepareAntigravityHelperProfile,
@@ -632,15 +631,10 @@ export const AntigravityDriver: ProviderDriver<
         }),
     });
 
-    const serverSettingsOption = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
-    const isPlusAntigravityMcpReuseEnabled = Option.match(serverSettingsOption, {
-      onNone: () => Effect.succeed(false),
-      onSome: (service) =>
-        service.getSettings.pipe(
-          Effect.map((current) => current.plus["plus.agent.antigravityMcpReuse"] !== false),
-          Effect.orElseSucceed(() => false),
-        ),
-    });
+    const isPlusAntigravityMcpReuseEnabled = host.settings.get.pipe(
+      Effect.map((current) => current.plus["plus.agent.antigravityMcpReuse"] !== false),
+      Effect.orElseSucceed(() => true),
+    );
 
     const prepareSpawn = Effect.fn("AntigravityDriver.prepareSpawn")(function* (
       cwd: string,
@@ -1279,14 +1273,10 @@ export const AntigravityDriver: ProviderDriver<
       driver: DRIVER,
       load: loadTextGeneration,
     });
-    const suggestionsEnabled = Option.match(serverSettingsOption, {
-      onNone: () => Effect.succeed(false),
-      onSome: (service) =>
-        service.getSettings.pipe(
-          Effect.map((current) => current.plus["plus.agent.antigravityPromptSuggestions"] === true),
-          Effect.orElseSucceed(() => false),
-        ),
-    });
+    const suggestionsEnabled = host.settings.get.pipe(
+      Effect.map((current) => current.plus["plus.agent.antigravityPromptSuggestions"] === true),
+      Effect.orElseSucceed(() => false),
+    );
 
     const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,

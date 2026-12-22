@@ -13,6 +13,7 @@ import * as GitWorkflowService from "../../git/GitWorkflowService.ts";
 import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ManagedProjectFolders from "../../project/ManagedProjectFolders.ts";
 import * as ProjectService from "../../project/ProjectService.ts";
+import * as ServerSettings from "../../serverSettings.ts";
 import * as TerminalManager from "../../terminal/Manager.ts";
 import * as TaskFolders from "../../workspace/TaskFolders.ts";
 
@@ -29,6 +30,7 @@ const GIT_OP_MARKERS = [
 export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const settings = yield* ServerSettings.ServerSettingsService;
   const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const projectService = yield* ProjectService.ProjectService;
@@ -39,6 +41,13 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
   return Effect.fn("PlusThreadCleanup.inspect")(function* (
     input: PlusThreadCleanupInspectionInput,
   ): Effect.fn.Return<PlusThreadCleanupInspection, PlusThreadCleanupError> {
+    const serverSettings = yield* settings.getSettings.pipe(Effect.orElseSucceed(() => null));
+    if (serverSettings?.plus["plus.workspace.safeThreadCleanup"] === false) {
+      return yield* new PlusThreadCleanupError({
+        message: "Thread cleanup inspection is disabled.",
+      });
+    }
+
     const shell = yield* threadManagement
       .getThreadShell(input.threadId)
       .pipe(Effect.orElseSucceed(() => null));
@@ -97,15 +106,14 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
       .getShell(shell.projectId)
       .pipe(Effect.orElseSucceed(() => Option.none()));
     const project = Option.getOrUndefined(projectOpt);
-    const isProjectRoot = project !== undefined && project.workspaceRoot === worktreePath;
-    const scratchRoot = Option.getOrUndefined(yield* managedFolders.scratchRoot);
-    const isScratch =
-      scratchRoot !== undefined &&
-      project !== undefined &&
-      project.workspaceRoot.startsWith(scratchRoot);
+    const isProjectRoot =
+      project !== undefined && path.resolve(project.workspaceRoot) === path.resolve(worktreePath);
+    const isScratch = yield* managedFolders
+      .isScratchProject(shell.projectId)
+      .pipe(Effect.orElseSucceed(() => false));
 
     const family = yield* Effect.flatten(
-      threadManagement.readShellSnapshot({ location: "active", familyOf: input.threadId }),
+      threadManagement.readShellSnapshot({ familyOf: input.threadId }),
     ).pipe(Effect.orElseSucceed(() => null));
     const cascadedIds = new Set<ThreadId>([input.threadId]);
     if (family !== null) {

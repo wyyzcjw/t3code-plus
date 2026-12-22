@@ -75,7 +75,7 @@ export async function confirmPlusSafeWorktreeDelete(input: {
   const inspection = inspectionResult._tag === "Success" ? inspectionResult.value : null;
   const hazardLines = inspection ? formatThreadCleanupHazardLines(inspection, input.m) : [];
 
-  if (input.automaticWorktreeCleanup && hazardLines.length === 0) {
+  if (input.automaticWorktreeCleanup && inspection !== null && hazardLines.length === 0) {
     return settlePromise(() => Promise.resolve(true));
   }
 

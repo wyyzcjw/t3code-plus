@@ -32,6 +32,7 @@ export function TerminalQuote({
       cancelAnimationFrame(frame);
       setQuote(null);
     };
+    const ownerWindow = root.ownerDocument.defaultView ?? window;
     const down = (event: PointerEvent) => {
       if (!(
         event.target instanceof Element && event.target.closest("[data-terminal-selection-toolbar]")
@@ -41,7 +42,7 @@ export function TerminalQuote({
     const up = (event: MouseEvent) => {
       if (event.button !== 0) return;
       dismiss();
-      frame = requestAnimationFrame(() => {
+      frame = ownerWindow.requestAnimationFrame(() => {
         const selection = read.current?.();
         if (!selection) return;
         setQuote({
@@ -50,20 +51,20 @@ export function TerminalQuote({
             bounds: root.getBoundingClientRect(),
             selectionRect: null,
             pointer: { x: event.clientX, y: event.clientY, avoidPointer: true },
-            viewport: { width: window.innerWidth, height: window.innerHeight },
+            viewport: { width: ownerWindow.innerWidth, height: ownerWindow.innerHeight },
           }),
         });
       });
     };
     root.addEventListener("mouseup", up);
-    window.addEventListener("pointerdown", down, true);
-    window.addEventListener("keydown", dismiss);
+    ownerWindow.addEventListener("pointerdown", down, true);
+    ownerWindow.addEventListener("keydown", dismiss);
     root.addEventListener("wheel", dismiss);
     return () => {
-      cancelAnimationFrame(frame);
+      ownerWindow.cancelAnimationFrame(frame);
       root.removeEventListener("mouseup", up);
-      window.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("keydown", dismiss);
+      ownerWindow.removeEventListener("pointerdown", down, true);
+      ownerWindow.removeEventListener("keydown", dismiss);
       root.removeEventListener("wheel", dismiss);
     };
   }, [mount, read]);

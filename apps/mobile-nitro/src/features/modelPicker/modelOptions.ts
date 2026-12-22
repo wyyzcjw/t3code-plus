@@ -12,6 +12,11 @@ import {
   type ServerConfig,
 } from "@t3tools/contracts";
 import { getProviderOptionDescriptors } from "@t3tools/shared/model";
+import {
+  isPlusProviderOrderEnabled,
+  readProviderInstanceOrder,
+  sortByProviderInstanceOrder,
+} from "@t3tools/shared/plus/providerOrder";
 
 export type ModelOption = {
   readonly key: string;
@@ -113,7 +118,16 @@ function computeModelOptions(
     provider.auth.status !== "unauthenticated" &&
     !(provider.driver === "antigravity" && provider.availability === "unavailable");
 
-  for (const provider of config?.providers ?? []) {
+  const rawProviders = config?.providers ?? [];
+  const providers = isPlusProviderOrderEnabled(config?.settings?.plus)
+    ? sortByProviderInstanceOrder(
+        rawProviders,
+        (provider) => provider.instanceId,
+        readProviderInstanceOrder(config?.settings?.plus),
+      )
+    : rawProviders;
+
+  for (const provider of providers) {
     if (!usable(provider)) continue;
     const providerLabel = resolveProviderInstanceDisplayName({
       instanceId: provider.instanceId,

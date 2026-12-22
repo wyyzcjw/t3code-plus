@@ -77,17 +77,23 @@ export function useNitroEnvironmentPrefs() {
   const savePrefs = async (next: PlusMobileEnvironmentPrefs) => {
     appAtomRegistry.set(localOverrideAtom, next);
     if (!hostEnvironmentId) return;
-    await runAtomCommand(appAtomRegistry, serverEnvironment.updateSettings, {
-      environmentId: hostEnvironmentId,
-      input: {
-        patch: {
-          plus: {
-            ...plusRecord,
-            [PLUS_MOBILE_ENV_PREFS_KEY]: next,
+    try {
+      await runAtomCommand(appAtomRegistry, serverEnvironment.updateSettings, {
+        environmentId: hostEnvironmentId,
+        input: {
+          patch: {
+            plus: {
+              ...plusRecord,
+              [PLUS_MOBILE_ENV_PREFS_KEY]: next,
+            },
           },
         },
-      },
-    });
+      });
+    } finally {
+      if (appAtomRegistry.get(localOverrideAtom) === next) {
+        appAtomRegistry.set(localOverrideAtom, null);
+      }
+    }
   };
 
   const moveEnvironment = (currentIds: ReadonlyArray<string>, targetId: string, delta: -1 | 1) => {

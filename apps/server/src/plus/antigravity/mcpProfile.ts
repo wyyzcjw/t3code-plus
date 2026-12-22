@@ -6,6 +6,17 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
+
+const helperProfileLocks = new Map<string, Semaphore.Semaphore>();
+
+function lockForHelperProfile(sourceProfile: string): Semaphore.Semaphore {
+  const existing = helperProfileLocks.get(sourceProfile);
+  if (existing) return existing;
+  const created = Semaphore.makeUnsafe(1);
+  helperProfileLocks.set(sourceProfile, created);
+  return created;
+}
 
 const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 const decodeJsonObject = Schema.decodeUnknownOption(Schema.fromJsonString(JsonObject));
@@ -168,32 +179,50 @@ export const prepareAntigravityHelperProfile = Effect.fn("plus.prepareAntigravit
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const sourceProfile = path.resolve(input.sourceProfileDirectory);
-    const helperProfile = path.join(
-      path.dirname(sourceProfile),
-      `${path.basename(sourceProfile)}-helper`,
+    const lock = lockForHelperProfile(sourceProfile);
+
+    return yield* lock.withPermits(1)(
+      Effect.gen(function* () {
+        const helperProfile = path.join(
+          path.dirname(sourceProfile),
+          `${path.basename(sourceProfile)}-helper`,
+        );
+        const sourceAcpDir = path.join(sourceProfile, "antigravity-acp");
+        const helperAcpDir = path.join(helperProfile, "antigravity-acp");
+        const helperConfigDir = path.join(helperProfile, "config");
+
+        yield* fs.makeDirectory(helperProfile, { recursive: true, mode: 0o700 });
+        yield* fs.makeDirectory(helperConfigDir, { recursive: true, mode: 0o700 });
+        yield* fs.makeDirectory(sourceAcpDir, { recursive: true, mode: 0o700 });
+
+        const existingLink = yield* fs.readLink(helperAcpDir).pipe(Effect.option);
+        const resolvedExisting = Option.map(existingLink, (target) =>
+          path.resolve(path.dirname(helperAcpDir), target),
+        );
+        if (Option.isNone(resolvedExisting) || resolvedExisting.value !== sourceAcpDir) {
+          yield* fs
+            .remove(helperAcpDir, { recursive: true, force: true })
+            .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.void));
+          const linkType = input.platform === "win32" ? "junction" : "dir";
+          yield* Effect.tryPromise({
+            try: () => NodeFSP.symlink(sourceAcpDir, helperAcpDir, linkType),
+            catch: (cause) => new AntigravityMcpLinkError({ link: helperAcpDir, cause }),
+          });
+        }
+
+        // Write an explicit empty MCP config atomically only when missing or drifted.
+        const helperMcpPath = path.join(helperConfigDir, "mcp_config.json");
+        const existingMcp = yield* fs.readFileString(helperMcpPath).pipe(
+          Effect.map((value): string | undefined => value),
+          Effect.catchReason("PlatformError", "NotFound", () => Effect.undefined),
+        );
+        if (existingMcp !== EMPTY_MCP_CONFIG_JSON) {
+          const tmpPath = `${helperMcpPath}.tmp`;
+          yield* fs.writeFileString(tmpPath, EMPTY_MCP_CONFIG_JSON, { mode: 0o600 });
+          yield* fs.rename(tmpPath, helperMcpPath);
+        }
+        return helperProfile;
+      }),
     );
-    const sourceAcpDir = path.join(sourceProfile, "antigravity-acp");
-    const helperAcpDir = path.join(helperProfile, "antigravity-acp");
-    const helperConfigDir = path.join(helperProfile, "config");
-
-    yield* fs.makeDirectory(helperProfile, { recursive: true, mode: 0o700 });
-    yield* fs.makeDirectory(helperConfigDir, { recursive: true, mode: 0o700 });
-    yield* fs.makeDirectory(sourceAcpDir, { recursive: true, mode: 0o700 });
-
-    const existingLink = yield* fs.readLink(helperAcpDir).pipe(Effect.option);
-    if (Option.isNone(existingLink) || path.resolve(existingLink.value) !== sourceAcpDir) {
-      yield* fs
-        .remove(helperAcpDir, { recursive: true, force: true })
-        .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.void));
-      const linkType = input.platform === "win32" ? "junction" : "dir";
-      yield* Effect.tryPromise({
-        try: () => NodeFSP.symlink(sourceAcpDir, helperAcpDir, linkType),
-        catch: (cause) => new AntigravityMcpLinkError({ link: helperAcpDir, cause }),
-      });
-    }
-
-    // Write an explicit empty MCP config so Agy CLI never inherits external user MCP servers here.
-    yield* fs.writeFileString(path.join(helperConfigDir, "mcp_config.json"), EMPTY_MCP_CONFIG_JSON);
-    return helperProfile;
   },
 );

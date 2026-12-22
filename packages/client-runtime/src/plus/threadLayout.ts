@@ -5,6 +5,8 @@ import { isThreadWorking } from "../state/threadInbox.ts";
 import { adjacentGroupMembers } from "../state/threadGroups.ts";
 import type { EnvironmentId } from "@t3tools/contracts";
 
+import { isThreadNeedsDecision } from "./safeCleanup.ts";
+
 export type Organization = "default" | "project" | "machine" | "activity" | "created" | "status";
 export function machineScopes(
   scopes: readonly HomeProjectScope[],
@@ -34,11 +36,7 @@ export function machineScopes(
   });
 }
 const rank = (t: EnvironmentThreadShell) =>
-  t.hasPendingApprovals || t.hasPendingUserInput || t.pendingSubagentRequest != null
-    ? 0
-    : isThreadWorking(t)
-      ? 1
-      : 2;
+  isThreadNeedsDecision(t) ? 0 : isThreadWorking(t) ? 1 : 2;
 export function organizeActive(threads: readonly EnvironmentThreadShell[], mode: Organization) {
   const time = (t: EnvironmentThreadShell) =>
     Date.parse(

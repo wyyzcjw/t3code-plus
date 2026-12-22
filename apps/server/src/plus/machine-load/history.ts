@@ -12,7 +12,7 @@ export function createLoadHistory(platform: string) {
     bins.set(slot, {
       cpu: sample.cpuUtilization,
       memory: sample.totalMemoryBytes
-        ? 1 - sample.availableMemoryBytes / sample.totalMemoryBytes
+        ? Math.max(0, Math.min(1, 1 - sample.availableMemoryBytes / sample.totalMemoryBytes))
         : 0,
     });
     const points = [...bins.values()];

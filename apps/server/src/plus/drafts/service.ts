@@ -37,9 +37,14 @@ export const makeDraftService = Effect.fn("PlusDraftService.make")(function* () 
   const read = Effect.fn("PlusDraftService.read")(function* (threadId: ThreadId) {
     const file = fileFor(threadId);
     if (!(yield* fs.exists(file))) return { threadId, revision: 0, text: "" };
-    const draft = yield* decode(yield* fs.readFileString(file));
-    if (draft.threadId !== threadId) return yield* unavailable();
-    return draft;
+    const decoded = yield* fs.readFileString(file).pipe(
+      Effect.flatMap(decode),
+      Effect.orElseSucceed(() => null),
+    );
+    if (decoded === null || decoded.threadId !== threadId) {
+      return { threadId, revision: 0, text: "" };
+    }
+    return decoded;
   });
   const save = Effect.fn("PlusDraftService.save")(
     function* (input: PlusDraft) {

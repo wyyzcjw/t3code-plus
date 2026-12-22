@@ -470,7 +470,11 @@ const SPEED_FIRST_FRAME_MS = 250;
 const SPEED_MAX_BURST_TOKENS_PER_SEC = 500;
 
 function burstFloorMs(tokens: number): number {
-  return Math.max(SPEED_FIRST_FRAME_MS, (tokens * 1000) / SPEED_MAX_BURST_TOKENS_PER_SEC);
+  return (tokens * 1000) / SPEED_MAX_BURST_TOKENS_PER_SEC;
+}
+
+function firstFrameFloorMs(tokens: number): number {
+  return Math.max(SPEED_FIRST_FRAME_MS, burstFloorMs(tokens));
 }
 
 export interface OutputItemStats {
@@ -604,7 +608,10 @@ function collectOutputItemStats(
   const timedMs = mergeDurationMs(ranges);
   const activeMs =
     totalTokens > 0 && timedMs <= 0 && minFirstFrameMs > 0 ? minFirstFrameMs : timedMs;
-  const fallbackRate = totalTokens > 0 && activeMs > 0 ? (totalTokens * 1000) / activeMs : null;
+  const fallbackRate =
+    totalTokens > 0 && activeMs > 0
+      ? (totalTokens * 1000) / Math.max(activeMs, burstFloorMs(totalTokens))
+      : null;
   return {
     totalTokens,
     activeMs,
@@ -708,18 +715,18 @@ export function updateSpeedTracker(
       !liveSnapshot.anyStreaming;
     tracker.turnKey = liveSnapshot.turnKey;
     tracker.measuredActiveMs = Math.max(
-      burstFloorMs(liveSnapshot.totalTokens),
+      firstFrameFloorMs(liveSnapshot.totalTokens),
       liveSnapshot.activeMs || 0,
     );
     tracker.lastTokens = liveSnapshot.totalTokens;
     tracker.lastGrowthAt = stalePaused ? serverTextAt : clockNow;
   } else if (liveSnapshot.totalTokens > tracker.lastTokens) {
     const dt = clockNow - tracker.lastGrowthAt;
-    const floorMs = burstFloorMs(liveSnapshot.totalTokens - tracker.lastTokens);
-    if (dt > 0 && dt <= SPEED_PAUSE_GAP_MS) {
-      tracker.measuredActiveMs += Math.max(dt, floorMs);
-    } else if (dt > SPEED_PAUSE_GAP_MS) {
-      tracker.measuredActiveMs += floorMs;
+    const deltaTokens = liveSnapshot.totalTokens - tracker.lastTokens;
+    if (dt > SPEED_PAUSE_GAP_MS) {
+      tracker.measuredActiveMs += firstFrameFloorMs(deltaTokens);
+    } else {
+      tracker.measuredActiveMs += Math.max(Math.max(0, dt), burstFloorMs(deltaTokens));
     }
     tracker.lastTokens = liveSnapshot.totalTokens;
     tracker.lastGrowthAt = clockNow;
@@ -778,7 +785,8 @@ export function lastTurnOutputRate(
       continue;
     }
     if (end > completedAt) {
-      let rate = output.outputTokens / elapsedSeconds;
+      const turnFloorSeconds = burstFloorMs(output.outputTokens) / 1000;
+      let rate = output.outputTokens / Math.max(elapsedSeconds, turnFloorSeconds);
       if (turn.id && turnItems) {
         const itemStats = collectOutputItemStats(
           turnItems,
@@ -797,7 +805,8 @@ export function lastTurnOutputRate(
               : 0;
           const effectiveTokens = output.outputTokens - untimedReasoning;
           if (effectiveTokens > 0) {
-            rate = (effectiveTokens * 1000) / itemStats.timedMs;
+            const effectiveMs = Math.max(itemStats.timedMs, burstFloorMs(effectiveTokens));
+            rate = (effectiveTokens * 1000) / effectiveMs;
           }
         }
       }

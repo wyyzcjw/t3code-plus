@@ -10,11 +10,13 @@ export function isPlusFavoriteModelOrderEnabled(
   return plus?.["plus.workspace.favoriteModelOrder"] !== false;
 }
 
+const EMPTY_FAVORITE_MODEL_ORDER: ReadonlyArray<string> = [];
+
 export function readFavoriteModelOrder(
   plus: Readonly<Record<string, unknown>> | null | undefined,
 ): ReadonlyArray<string> {
   const raw = plus?.[PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY];
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) return EMPTY_FAVORITE_MODEL_ORDER;
   const seen = new Set<string>();
   const result: string[] = [];
   for (const entry of raw) {
@@ -24,7 +26,7 @@ export function readFavoriteModelOrder(
     seen.add(trimmed);
     result.push(trimmed);
   }
-  return result;
+  return result.length > 0 ? result : EMPTY_FAVORITE_MODEL_ORDER;
 }
 
 export function sortByFavoriteModelOrder<T>(

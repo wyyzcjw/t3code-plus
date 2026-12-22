@@ -16,6 +16,7 @@ import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/at
 import { pastedTextDisposition, replaceTextSelection } from "@t3tools/client-runtime/text-paste";
 import {
   AuthOrchestrationOperateScope,
+  DEFAULT_SERVER_SETTINGS,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type EnvironmentId,
@@ -24,6 +25,7 @@ import {
   type ServerConfig as T3ServerConfig,
   type UsageLimitsReport,
 } from "@t3tools/contracts";
+import { resolveModelFavoriteSlug, resolveModelPreferences } from "@t3tools/shared/serverSettings";
 import {
   collectProviderUsageLimits,
   hasProviderUsageLimits,
@@ -480,10 +482,18 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const plusMentionMenu = AsyncResult.isSuccess(preferences)
     ? preferences.value.plusMentionMenu
     : undefined;
+  const legacyFavorites = AsyncResult.isSuccess(preferences)
+    ? (preferences.value.modelFavorites ?? [])
+    : [];
+  const modelFavorites = resolveModelPreferences(
+    props.serverConfig?.settings ?? DEFAULT_SERVER_SETTINGS,
+    { favorites: legacyFavorites },
+  ).favorites;
+  const catalogProviders = props.serverConfig?.providers ?? [];
   const favoriteModelKeys = new Set(
-    AsyncResult.isSuccess(preferences)
-      ? (preferences.value.modelFavorites ?? []).map((fav) => `${fav.provider}:${fav.model}`)
-      : [],
+    modelFavorites.map(
+      (fav) => `${fav.provider}:${resolveModelFavoriteSlug(catalogProviders, fav)}`,
+    ),
   );
   const composerMenu = useComposerCommandMenu({
     cjk,

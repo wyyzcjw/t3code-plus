@@ -379,7 +379,7 @@ export class PlusTrayController {
       }
       NodeFS.mkdirSync(NodePath.dirname(this.#host.settingsPath), { recursive: true });
       const temporaryPath = `${this.#host.settingsPath}.plus-tray.tmp`;
-      NodeFS.writeFileSync(temporaryPath, next);
+      NodeFS.writeFileSync(temporaryPath, next, { mode: 0o600 });
       NodeFS.renameSync(temporaryPath, this.#host.settingsPath);
       try {
         this.#settingsMtimeMs = NodeFS.statSync(this.#host.settingsPath).mtimeMs;

@@ -4,6 +4,7 @@ import { ComposerSpeedControl } from "~/components/chat/ComposerModelEffort";
 import {
   isReasoningControl,
   selectableProviderOptionChoices,
+  serviceTierSpeed,
 } from "@t3tools/client-runtime/model-traits";
 import type { ProviderOptionDescriptor } from "@t3tools/contracts";
 
@@ -256,6 +257,29 @@ function ReasoningPowerSlider(props: {
     draggingRef.current = false;
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (props.disabled || props.choices.length === 0) return;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = Math.min(props.choices.length - 1, selectedIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = Math.max(0, selectedIndex - 1);
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = props.choices.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const target = props.choices[nextIndex];
+    if (target && target.id !== props.selectedId) {
+      props.onSelect(target.id);
+    }
+    const radios = trackRef.current?.querySelectorAll<HTMLButtonElement>("[role='radio']");
+    radios?.[nextIndex]?.focus();
+  };
+
   return (
     <div
       ref={trackRef}
@@ -266,6 +290,7 @@ function ReasoningPowerSlider(props: {
         "w-full",
         props.disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
       )}
+      onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -511,24 +536,13 @@ function SpeedSegment(props: {
   checked: boolean;
   label: string;
   compact?: boolean;
-  speed?: string;
+  speedKind?: "fast" | "ultrafast" | null;
   description?: string | undefined;
   onPick: () => void;
 }) {
-  const speed = props.speed ?? props.label;
-  const isFast = speed === "Fast" || speed === "Ultrafast";
-  const shortLabel =
-    props.compact && speed === "Standard"
-      ? "Std"
-      : props.compact && speed === "Ultrafast" && !props.checked
-        ? ""
-        : props.compact && speed === "Fast" && !props.checked
-          ? ""
-          : props.compact && speed === "Ultrafast"
-            ? "Ultra"
-            : speed === "Standard"
-              ? "Std"
-              : props.label;
+  const speedKind = props.speedKind ?? null;
+  const isFast = speedKind === "fast" || speedKind === "ultrafast";
+  const shortLabel = props.compact && isFast && !props.checked ? "" : props.label;
   const buttonProps = {
     type: "button",
     role: "radio",
@@ -545,7 +559,7 @@ function SpeedSegment(props: {
     <>
       {isFast ? (
         <span className={cn("inline-flex items-center", props.checked && "text-warning")}>
-          <FastBolt ultra={speed === "Ultrafast"} />
+          <FastBolt ultra={speedKind === "ultrafast"} />
         </span>
       ) : null}
       {shortLabel ? <span>{shortLabel}</span> : null}
@@ -581,6 +595,7 @@ function SpeedControl(props: { traits: TraitsSelection }) {
             <SpeedSegment
               key={option.id}
               checked={option.id === traits.selectValue(speedSelect)}
+              speedKind={serviceTierSpeed(option)}
               label={option.label}
               compact={compact}
               description={option.description}
@@ -592,7 +607,7 @@ function SpeedControl(props: { traits: TraitsSelection }) {
               <SpeedSegment
                 key={String(value)}
                 checked={(fastToggle.currentValue === true) === value}
-                speed={value ? "Fast" : "Standard"}
+                speedKind={value ? "fast" : null}
                 label={
                   value
                     ? gt({ context: "response speed" })`Fast`

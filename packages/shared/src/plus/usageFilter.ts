@@ -4,7 +4,7 @@ import {
   type UsageProviderKind,
   type UsageSummary,
 } from "@t3tools/contracts";
-import { mergeUsage } from "../usageMerge.ts";
+import { mergeUsage, sourceIdentity } from "../usageMerge.ts";
 
 export function toggleExclusiveFromAll<T>(
   current: ReadonlySet<T> | null,
@@ -108,28 +108,77 @@ export function buildPlusEnvironmentUsageRows(
   }>,
   hiddenProviders: ReadonlySet<UsageProviderKind>,
 ): ReadonlyArray<PlusEnvironmentUsageRow> {
+  const prepared = environments
+    .map((environment, index) => {
+      if (environment.summary === null) return null;
+      const filteredSummary =
+        hiddenProviders.size === 0
+          ? environment.summary
+          : {
+              ...environment.summary,
+              sources: environment.summary.sources.filter(
+                (source) => !hiddenProviders.has(source.fingerprint.provider),
+              ),
+              buckets: environment.summary.buckets.filter(
+                (bucket) => !hiddenProviders.has(bucket.provider),
+              ),
+            };
+      return { environment, index, filteredSummary };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+  const sourceKey = sourceIdentity(
+    prepared.flatMap((entry) => entry.filteredSummary.sources.map((source) => source.fingerprint)),
+  );
+  const claimedSourceKeys = new Set<string>();
   const rows: PlusEnvironmentUsageRow[] = [];
-  for (let index = 0; index < environments.length; index += 1) {
-    const environment = environments[index]!;
-    if (environment.summary === null) continue;
-    const filteredSummary =
-      hiddenProviders.size === 0
-        ? environment.summary
+
+  for (const { environment, index, filteredSummary } of prepared) {
+    const providerSourceCounts = new Map<UsageProviderKind, number>();
+    for (const source of filteredSummary.sources) {
+      providerSourceCounts.set(
+        source.fingerprint.provider,
+        (providerSourceCounts.get(source.fingerprint.provider) ?? 0) + 1,
+      );
+    }
+    const keptSources = [];
+    const keptSourcePathsByProvider = new Map<UsageProviderKind, Set<string>>();
+    const excludedProvidersWithSingleSource = new Set<UsageProviderKind>();
+    for (const source of filteredSummary.sources) {
+      const key = sourceKey(source.fingerprint);
+      if (claimedSourceKeys.has(key)) {
+        if ((providerSourceCounts.get(source.fingerprint.provider) ?? 0) === 1) {
+          excludedProvidersWithSingleSource.add(source.fingerprint.provider);
+        }
+        continue;
+      }
+      claimedSourceKeys.add(key);
+      keptSources.push(source);
+      const paths = keptSourcePathsByProvider.get(source.fingerprint.provider) ?? new Set<string>();
+      paths.add(source.fingerprint.resolvedHomePath);
+      keptSourcePathsByProvider.set(source.fingerprint.provider, paths);
+    }
+    const dedupedSummary =
+      keptSources.length === filteredSummary.sources.length
+        ? filteredSummary
         : {
-            ...environment.summary,
-            sources: environment.summary.sources.filter(
-              (source) => !hiddenProviders.has(source.fingerprint.provider),
-            ),
-            buckets: environment.summary.buckets.filter(
-              (bucket) => !hiddenProviders.has(bucket.provider),
-            ),
+            ...filteredSummary,
+            sources: keptSources,
+            buckets: filteredSummary.buckets.filter((bucket) => {
+              if (bucket.sourcePath !== undefined) {
+                return (
+                  keptSourcePathsByProvider.get(bucket.provider)?.has(bucket.sourcePath) ?? false
+                );
+              }
+              return !excludedProvidersWithSingleSource.has(bucket.provider);
+            }),
           };
     const single = mergeUsage(
       [
         {
           environmentId: environment.environmentId,
           label: environment.label,
-          summary: filteredSummary,
+          summary: dedupedSummary,
         },
       ],
       USAGE_CONTRACT_VERSION,

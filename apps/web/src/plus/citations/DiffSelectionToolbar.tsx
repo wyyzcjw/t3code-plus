@@ -172,6 +172,7 @@ export function DiffSelectionToolbar({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to Shadow DOM selections inside Pierre diff containers
   useEffect(() => {
     if (!viewport || disabled) return;
+    const ownerDoc = viewport.ownerDocument;
     const clear = () => setSelection(null);
     const update = () => {
       if (isEditableFormFocused(viewport)) {
@@ -215,17 +216,19 @@ export function DiffSelectionToolbar({
       event.stopPropagation();
       focusTarget.focus({ preventScroll: true });
     };
-    document.addEventListener("keydown", focusActions, true);
-    document.addEventListener("selectionchange", actions.selectionChanged);
+    ownerDoc.addEventListener("keydown", focusActions, true);
+    ownerDoc.addEventListener("selectionchange", actions.selectionChanged);
     return () => {
-      document.removeEventListener("keydown", focusActions, true);
-      document.removeEventListener("selectionchange", actions.selectionChanged);
+      ownerDoc.removeEventListener("keydown", focusActions, true);
+      ownerDoc.removeEventListener("selectionchange", actions.selectionChanged);
       actions.dispose();
       actionsRef.current = null;
+      clear();
     };
   }, [disabled, knownFilePaths, viewport]);
 
   if (!viewport || disabled || !selection) return null;
+  const ownerWindow = viewport.ownerDocument.defaultView ?? window;
   const tooLong = selection.rawLength > FILE_EXCERPT_MAX_TEXT_LENGTH;
   const dismiss = () => {
     actionsRef.current?.cancel();
@@ -235,7 +238,7 @@ export function DiffSelectionToolbar({
     if (tooLong) return;
     const accepted = onCite(selection.excerpt);
     if (accepted === false) return;
-    window.getSelection()?.removeAllRanges();
+    ownerWindow.getSelection()?.removeAllRanges();
     dismiss();
   };
   const citeToSideChat = () => {
@@ -244,7 +247,7 @@ export function DiffSelectionToolbar({
     void Promise.resolve(onCiteToSideChat(selection.excerpt))
       .then((accepted) => {
         if (!accepted) return;
-        window.getSelection()?.removeAllRanges();
+        ownerWindow.getSelection()?.removeAllRanges();
         dismiss();
       })
       .finally(() => {

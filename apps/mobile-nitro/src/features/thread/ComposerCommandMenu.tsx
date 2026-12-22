@@ -38,6 +38,7 @@ import {
 } from "@t3tools/client-runtime/providerSkills";
 import {
   AuthFilesystemReadScope,
+  DEFAULT_SERVER_SETTINGS,
   type ComposerContextRecord,
   type EnvironmentId,
   type EnvironmentMachineKind,
@@ -52,6 +53,7 @@ import {
   type ServerProviderSlashCommand,
   type ThreadPullRequestLink,
 } from "@t3tools/contracts";
+import { resolveModelFavoriteSlug, resolveModelPreferences } from "@t3tools/shared/serverSettings";
 import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
@@ -97,7 +99,7 @@ import { peerLinkEnvironment } from "../../state/peerLinks.ts";
 import { projectEnvironment } from "../../state/projects.ts";
 import { providerWorkspaceSnapshotRefresh } from "../../state/providerWorkspace.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
-import { useEnvironmentScope } from "../../state/server.ts";
+import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
 import {
   environmentProjects,
   environmentThreadDetails,
@@ -812,6 +814,20 @@ function MenuPopover(props: {
       link.label,
     ]),
   );
+  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
+  const favoriteModelKeys = (() => {
+    if (!mentionMenu) return new Set<string>();
+    const favorites = resolveModelPreferences(
+      serverConfig?.settings ?? DEFAULT_SERVER_SETTINGS,
+    ).favorites;
+    const favoriteProviders = serverConfig?.providers ?? props.providers;
+    return new Set(
+      favorites.map(
+        (favorite) =>
+          `${favorite.provider}:${resolveModelFavoriteSlug(favoriteProviders, favorite)}`,
+      ),
+    );
+  })();
   const items: CommandItem[] =
     trigger.kind === "slash-command"
       ? slashItems({
@@ -880,7 +896,7 @@ function MenuPopover(props: {
                       item.type === "model"
                         ? `${item.option.selection.instanceId}:${item.option.selection.model}`
                         : item.id,
-                    favoriteKeys: new Set<string>(),
+                    favoriteKeys: favoriteModelKeys,
                   })
                 : modelItems(props.options, props.providers, trigger.query)),
               ...(fileQuery !== null

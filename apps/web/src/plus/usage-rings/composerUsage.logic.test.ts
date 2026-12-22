@@ -186,4 +186,87 @@ describe("composerUsage.logic", () => {
     expect(agg?.cacheInput).toBe(1500);
     expect(agg?.cacheRead).toBe(900);
   });
+
+  it("preserves smooth 50ms streaming speed while capping block bursts live and after completion", () => {
+    const smooth = createSpeedTracker();
+    let reading = null;
+    for (let i = 1; i <= 20; i += 1) {
+      const now = 10_000 + i * 50;
+      reading = updateSpeedTracker(
+        smooth,
+        {
+          turnKey: "turn-smooth",
+          totalTokens: i * 4,
+          activeMs: i * 50,
+          timedMs: i * 50,
+          hasReasoningItem: false,
+          latestUpdatedAt: now,
+          latestActivityAt: now,
+          anyStreaming: true,
+          fallbackRate: 80,
+        },
+        now,
+      );
+    }
+    expect(reading?.value).toBeGreaterThan(60);
+    expect(reading?.value).toBeLessThanOrEqual(85);
+
+    const burst = createSpeedTracker();
+    const burstFirst = updateSpeedTracker(
+      burst,
+      {
+        turnKey: "turn-burst",
+        totalTokens: 10,
+        activeMs: 250,
+        timedMs: 0,
+        hasReasoningItem: false,
+        latestUpdatedAt: 20_000,
+        latestActivityAt: 20_000,
+        anyStreaming: true,
+        fallbackRate: 40,
+      },
+      20_000,
+    );
+    expect(burstFirst?.value).toBeLessThanOrEqual(500);
+    const burstSameMs = updateSpeedTracker(
+      burst,
+      {
+        turnKey: "turn-burst",
+        totalTokens: 1010,
+        activeMs: 250,
+        timedMs: 5,
+        hasReasoningItem: false,
+        latestUpdatedAt: 20_000,
+        latestActivityAt: 20_000,
+        anyStreaming: true,
+        fallbackRate: 500,
+      },
+      20_000,
+    );
+    expect(burstSameMs?.value).toBeLessThanOrEqual(500);
+
+    const completedBurst = lastTurnOutputRate(
+      [
+        {
+          id: "t-burst",
+          status: "completed",
+          startedAt: 0,
+          completedAt: 10,
+          turnTokenUsage: { usageStatus: "complete", outputTokens: 1000 },
+        },
+      ],
+      null,
+      [
+        {
+          type: "assistant_message",
+          providerTurnId: "t-burst",
+          text: "block",
+          startedAt: 0,
+          completedAt: 10,
+        },
+      ],
+      [],
+    );
+    expect(completedBurst).toBeLessThanOrEqual(500);
+  });
 });

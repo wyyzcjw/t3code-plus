@@ -81,6 +81,10 @@ import {
   readFavoriteModelOrder,
   sortByFavoriteModelOrder,
 } from "@t3tools/shared/plus/favoriteModelOrder";
+import {
+  readProviderInstanceOrder,
+  sortByProviderInstanceOrder,
+} from "@t3tools/shared/plus/providerOrder";
 import { usePlusFlag } from "../../plus/usePlusFlag";
 import { primaryServerSettingsAtom, serverEnvironment } from "../../state/server";
 import { hasRuntimeModelCatalog } from "../../providerModels";
@@ -405,6 +409,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   const highlightedModelKeyRef = useRef<string | null>(null);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const providerOrderEnabled = usePlusFlag(props.environmentId, "plus.workspace.providerOrder");
+  const providerOrder = useAtomValue(
+    props.environmentId
+      ? serverEnvironment.settingsValueAtom(props.environmentId)
+      : primaryServerSettingsAtom,
+    (settings) => readProviderInstanceOrder(settings?.plus),
+  );
   const favoriteModelOrderEnabled = usePlusFlag(
     props.environmentId,
     "plus.workspace.favoriteModelOrder",
@@ -704,7 +715,10 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     return disabled;
   })();
   const sidebarInstanceEntries = (() => {
-    const enabledEntries = instanceEntries.filter(isProviderInstancePickerVisible);
+    const rawEnabledEntries = instanceEntries.filter(isProviderInstancePickerVisible);
+    const enabledEntries = providerOrderEnabled
+      ? sortByProviderInstanceOrder(rawEnabledEntries, (entry) => entry.instanceId, providerOrder)
+      : rawEnabledEntries;
     if (!isLocked) {
       return enabledEntries;
     }

@@ -1,10 +1,11 @@
 export const PLUS_PROVIDER_ORDER_STORAGE_KEY = "plus.workspace.providerOrder.list";
+const EMPTY_PROVIDER_ORDER: ReadonlyArray<string> = [];
 
 export function readProviderInstanceOrder(
   plus: Readonly<Record<string, unknown>> | null | undefined,
 ): ReadonlyArray<string> {
   const raw = plus?.[PLUS_PROVIDER_ORDER_STORAGE_KEY];
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) return EMPTY_PROVIDER_ORDER;
   const seen = new Set<string>();
   const result: string[] = [];
   for (const entry of raw) {
@@ -14,7 +15,7 @@ export function readProviderInstanceOrder(
     seen.add(trimmed);
     result.push(trimmed);
   }
-  return result;
+  return result.length > 0 ? result : EMPTY_PROVIDER_ORDER;
 }
 
 export function isPlusProviderOrderEnabled(

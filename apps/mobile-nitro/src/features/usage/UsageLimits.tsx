@@ -605,6 +605,7 @@ export function useUsageLimitBlocks(props: {
   const { enabled, now, failedLabels, selectedEnvironmentIds } = props;
   const theme = useTheme();
   const m = useMessages();
+  const [showHidden, setShowHidden] = useState(false);
   const presentations = useAtomValue(
     enabled ? environmentPresentations.presentationsWithProvidersAtom : EMPTY_PRESENTATIONS_ATOM,
   );
@@ -628,10 +629,16 @@ export function useUsageLimitBlocks(props: {
       }
     }
     const accounts = collectLimitAccounts(selected);
-    const pools = plusAccountMgmt
-      ? applyPlusLimitPreferences(accounts, now, readPlusUsageDisplayPrefs(firstPlusRecord), false)
-          .visiblePools
-      : collectLimitPools(accounts, now);
+    const appliedLimits = plusAccountMgmt
+      ? applyPlusLimitPreferences(
+          accounts,
+          now,
+          readPlusUsageDisplayPrefs(firstPlusRecord),
+          showHidden,
+        )
+      : null;
+    const pools = appliedLimits ? appliedLimits.visiblePools : collectLimitPools(accounts, now);
+    const hiddenPoolCount = appliedLimits ? appliedLimits.hiddenPoolCount : 0;
     const quotaSources = collectHttpQuotaSources(selected);
     const notices = collectLimitNotices(selected, m);
     const externalLinks = collectExternalUsageLinks(selected, m);
@@ -639,6 +646,8 @@ export function useUsageLimitBlocks(props: {
       [];
     if (
       pools.length === 0 &&
+      hiddenPoolCount === 0 &&
+      !showHidden &&
       notices.length === 0 &&
       failedLabels.length === 0 &&
       externalLinks.length === 0 &&
@@ -681,6 +690,26 @@ export function useUsageLimitBlocks(props: {
         node: <LimitPoolCard pool={pool} now={now} environmentIds={environmentIds} />,
       });
     }
+    if (plusAccountMgmt && (hiddenPoolCount > 0 || showHidden)) {
+      const toggleLabel = showHidden ? m(msg("Hide filtered")) : m(msg("Show hidden"));
+      blocks.push({
+        key: "limits:plus-hidden-toggle",
+        signature: `${showHidden}:${hiddenPoolCount}:${toggleLabel}`,
+        node: (
+          <View layout={{ paddingHorizontal: 16, paddingBottom: 8, alignItems: "flex-end" }}>
+            <Pressable
+              onPress={() => setShowHidden((current) => !current)}
+              style={{ background: theme.subtle, cornerRadius: 8 }}
+              layout={{ paddingHorizontal: 10, paddingVertical: 6 }}
+            >
+              <Text fontSize={13} fontWeight="medium" color={theme.foreground}>
+                {toggleLabel}
+              </Text>
+            </Pressable>
+          </View>
+        ),
+      });
+    }
     for (const link of externalLinks) {
       blocks.push({
         key: `limits:link:${link.driver}:${link.url}`,
@@ -704,7 +733,10 @@ export function useUsageLimitBlocks(props: {
     m,
     failedLabels,
     theme.secondary,
+    theme.subtle,
+    theme.foreground,
     environmentIds,
+    showHidden,
   ]);
 }
 

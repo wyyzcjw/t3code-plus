@@ -114,4 +114,28 @@ describe("T23 Antigravity global MCP reuse & helper isolation", () => {
         expect(yield* hasAntigravityGlobalHooks(profileDir)).toBe(true);
       }).pipe(Effect.provide(NodeServices.layer)),
   );
+
+  it.effect("handles concurrent helper profile preparation without symlink races", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "tplus-agy-concurrent-" });
+      const profileDir = path.join(root, "profile-race");
+
+      const results = yield* Effect.all(
+        Array.from({ length: 4 }, () =>
+          prepareAntigravityHelperProfile({
+            sourceProfileDirectory: profileDir,
+            platform: "darwin",
+          }),
+        ),
+        { concurrency: "unbounded" },
+      );
+
+      expect(new Set(results).size).toBe(1);
+      expect(yield* fs.readFileString(path.join(results[0]!, "config", "mcp_config.json"))).toBe(
+        EMPTY_MCP_CONFIG_JSON,
+      );
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
 });

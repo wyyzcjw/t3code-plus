@@ -116,31 +116,36 @@ function FloatingPanel(props: {
   const dockSurface = usePlusFloatingStore((state) => state.dockSurface);
   const raiseSurface = usePlusFloatingStore((state) => state.raiseSurface);
   const [dragFrame, setDragFrame] = useState<FloatFrame | null>(null);
+  const cleanupDragRef = useRef<(() => void) | null>(null);
   const frame = dragFrame ?? props.frame;
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- removes window drag listeners if panel unmounts mid-drag
+  useEffect(() => {
+    return () => {
+      cleanupDragRef.current?.();
+      cleanupDragRef.current = null;
+    };
+  }, []);
 
   const startPointer = (event: ReactPointerEvent, mode: "move" | FloatResizeDirection) => {
     if (event.button !== 0) return;
     event.preventDefault();
+    cleanupDragRef.current?.();
     raiseSurface(props.scope, props.surfaceId);
     const start = { x: event.clientX, y: event.clientY };
     const origin = props.frame;
     let latest = origin;
-    const onMove = (moveEvent: PointerEvent) => {
-      const dx = moveEvent.clientX - start.x;
-      const dy = moveEvent.clientY - start.y;
-      latest =
-        mode === "move"
-          ? moveFloatFrame(origin, dx, dy, viewport())
-          : resizeFloatFrame(origin, mode, dx, dy, viewport());
-      setDragFrame(latest);
-    };
-    const onUp = (upEvent: PointerEvent) => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+    const ownerWindow = event.currentTarget.ownerDocument.defaultView ?? window;
+    const ownerDoc = event.currentTarget.ownerDocument;
+    const finish = (upEvent: PointerEvent | null) => {
+      ownerWindow.removeEventListener("pointermove", onMove);
+      ownerWindow.removeEventListener("pointerup", onUp);
+      ownerWindow.removeEventListener("pointercancel", onCancel);
+      cleanupDragRef.current = null;
       setDragFrame(null);
       setFrame(props.scope, props.surfaceId, latest);
-      if (mode === "move") {
-        const tabBar = document.querySelector("[data-right-panel-tabbar]");
+      if (mode === "move" && upEvent !== null) {
+        const tabBar = ownerDoc.querySelector("[data-right-panel-tabbar]");
         if (
           pointerOverRect(
             { x: upEvent.clientX, y: upEvent.clientY },
@@ -151,8 +156,25 @@ function FloatingPanel(props: {
         }
       }
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    const onMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - start.x;
+      const dy = moveEvent.clientY - start.y;
+      latest =
+        mode === "move"
+          ? moveFloatFrame(origin, dx, dy, viewport())
+          : resizeFloatFrame(origin, mode, dx, dy, viewport());
+      setDragFrame(latest);
+    };
+    const onUp = (upEvent: PointerEvent) => finish(upEvent);
+    const onCancel = () => finish(null);
+    cleanupDragRef.current = () => {
+      ownerWindow.removeEventListener("pointermove", onMove);
+      ownerWindow.removeEventListener("pointerup", onUp);
+      ownerWindow.removeEventListener("pointercancel", onCancel);
+    };
+    ownerWindow.addEventListener("pointermove", onMove);
+    ownerWindow.addEventListener("pointerup", onUp);
+    ownerWindow.addEventListener("pointercancel", onCancel);
   };
 
   const onTitleKeyDown = (event: ReactKeyboardEvent) => {
@@ -196,29 +218,31 @@ function FloatingPanel(props: {
         zIndex: props.zIndex,
       }}
     >
-      <div
-        tabIndex={0}
-        role="button"
-        aria-label={gt`Move floating panel: ${{ title: props.title }}`}
-        onKeyDown={onTitleKeyDown}
-        onPointerDown={(event) => startPointer(event, "move")}
-        className="flex h-[34px] shrink-0 touch-none cursor-grab items-center gap-1.5 border-b border-border ps-3 pe-1.5 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
-      >
-        {props.preview ? (
-          <GripVertical
-            aria-hidden
-            className="pointer-events-none size-3.5 shrink-0 text-muted-foreground/55"
-          />
-        ) : null}
-        <span className="min-w-0 flex-1 truncate text-(length:--plus-label-size) font-medium text-foreground">
-          {props.title}
-        </span>
+      <div className="flex h-[34px] shrink-0 items-center gap-1 border-b border-border pe-1.5 select-none">
+        <div
+          tabIndex={0}
+          role="button"
+          aria-label={gt`Move floating panel: ${{ title: props.title }}`}
+          onKeyDown={onTitleKeyDown}
+          onPointerDown={(event) => startPointer(event, "move")}
+          className="flex h-full min-w-0 flex-1 touch-none cursor-grab items-center gap-1.5 ps-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
+        >
+          {props.preview ? (
+            <GripVertical
+              aria-hidden
+              className="pointer-events-none size-3.5 shrink-0 text-muted-foreground/55"
+            />
+          ) : null}
+          <span className="min-w-0 flex-1 truncate text-(length:--plus-label-size) font-medium text-foreground">
+            {props.title}
+          </span>
+        </div>
         <button
           type="button"
           aria-label={gt`Return to main panel`}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => dockSurface(props.scope, props.surfaceId)}
-          className="flex size-6 items-center justify-center rounded-(--plus-radius-control) text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex size-6 shrink-0 items-center justify-center rounded-(--plus-radius-control) text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <PanelRightClose className="size-3.5" strokeWidth={1.5} />
         </button>
@@ -227,7 +251,7 @@ function FloatingPanel(props: {
           aria-label={gt`Close floating panel and return to main panel`}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => dockSurface(props.scope, props.surfaceId)}
-          className="flex size-6 items-center justify-center rounded-(--plus-radius-control) text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex size-6 shrink-0 items-center justify-center rounded-(--plus-radius-control) text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <X className="size-3.5" strokeWidth={1.5} />
         </button>
@@ -275,8 +299,16 @@ export function PlusFloatingDeck(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for the Alt+S swap shortcut
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || !event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || !event.altKey) return;
       if (event.code !== "KeyS" && event.key.toLowerCase() !== "s") return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [role='textbox'], .xterm") !== null)
+      ) {
+        return;
+      }
       event.preventDefault();
       toggleSwapped();
     };
