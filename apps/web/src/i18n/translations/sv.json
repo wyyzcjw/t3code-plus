@@ -39,10 +39,7 @@
   "5474603cad54e7d0": "Ultrafast",
   "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
   "4941e2f0833d151b": "Switch",
-  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
   "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
-  "2bba8490579e4c32": "Choose model",
-  "814aeb3be245e800": "Locked",
   "1a72bbbe42a2aaa1": "Inloggning krävs",
   "2b2a670d42a82cb0": "Avstängd",
   "2ad613a74f345962": ["Kunde inte aktivera ", ["server"]],
@@ -366,10 +363,7 @@
   "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
   "b36b01172cff365e": "Persistent permissions",
   "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
-  "4786cf258335d7e3": "Thinking-depth slider",
-  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b33a6bdb4b4d4759": "Speed tiers",
-  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
   "3806d09c128305a7": "Ultracode",
   "429287282636bd2e": "Uses more of your quota while on.",
   "19b02ae22421758c": "Usage data layer",
@@ -24181,5 +24175,9 @@
   "b9a79df0b71b6c68": "Mobila @-nämnandeinställningar",
   "6f32b171f08abd82": "Konfigurera vilka kategorier (trådar, maskiner, modeller, arbetsytefiler) som visas i den mobila @-menyn.",
   "2487daf1c9f9d323": "iOS snabbval för foton",
-  "7075c4933f7b5435": "Öppnar ett inbyggt blad med senaste foton direkt från +-knappen på iOS med snabbknappar för kamera och filer."
+  "7075c4933f7b5435": "Öppnar ett inbyggt blad med senaste foton direkt från +-knappen på iOS med snabbknappar för kamera och filer.",
+  "1d32c07064d34e6a": "Hastighet",
+  "9e4187e9b469a91e": "T4-modellväljare och reglage för resonemang",
+  "c2a64e19923847ba": "Standard, Snabb och Ultrasnabb i modellväljaren.",
+  "14416558ced4125f": "Välj modell och justera resonemangsnivån i samma panel."
 }

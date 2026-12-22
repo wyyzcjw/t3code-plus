@@ -72,7 +72,7 @@
 | theme     | `plus.theme.chatgpt`（E1）                 | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                                                    |
 | privacy   | `plus.privacy.noTelemetry`（E2）           | 开         | 需重启；整组开关，状态明细只读展示                                                                                                                                                    |
 | workspace | `plus.workspace.tray`（E3）                | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                                                                                                                  |
-| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：圆形+菜单/左下常驻权限/合一模型滑块/速度档默认开；Ultracode 默认关（额度成本提示）                                                                                            |
+| composer  | `plus.composer.enhanced`（E4）             | 开         | 子开关：圆形+菜单/左下常驻权限/T4 模型选择与强度滑块/速度档默认开；Ultracode 默认关（额度成本提示）                                                                                   |
 | usage     | `plus.usage.dataLayer`（E5）               | 开         | 关则 E5 用量展示全隐藏且不采集                                                                                                                                                        |
 | usage     | `plus.usage.topbar`（E5）                  | 双环       | 底栏双环+上下文/tok/s（E5，顶栏去重）/ 关闭；负载三环关、多账号角标开（旧存 `capsule` 自动回退 `rings`）                                                                              |
 | chat      | `plus.chat.timelineFold`（E6）             | 开         | 子选项：整轮文件改动卡开                                                                                                                                                              |
@@ -84,6 +84,8 @@
 | workspace | `plus.workspace.sidebarSearch`（E10）      | 开         | 含最近搜索                                                                                                                                                                            |
 | workspace | `plus.workspace.newChatBottom`（E10）      | 开         | 只控制侧栏底部入口，与侧栏搜索、新建页布局独立                                                                                                                                        |
 | workspace | `plus.workspace.newChatLayout`（E10）      | 开         | 仅空白草稿使用吸底布局，沿用项目、机器和 Git 控件，发送后回到常规会话布局                                                                                                             |
+
+E4 单模型弹窗复用上游触发器、会话锁和 traits。T4 页签按环境写入 `tplus:model-picker-last-tab:v1:<environment>`，锁定会话不读写。多模型和关闭开关时走上游列表。
 
 ### E4 附加面板边界
 

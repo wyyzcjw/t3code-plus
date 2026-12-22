@@ -211,7 +211,8 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
   容器形态、落位顺序、控件质感、语义配色与交互闭环**（不得降级成简陋替代或与
   上游控件重复堆叠）；同时遵守独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套
   - 禁持续重绘动画 + 流式统计隔离订阅（不拖累 `quietThreadAtom`）。已落盘标杆：
-    E4（`PlusUnifiedModelControls` 合一模型/滑块面板 + 左下 `PlusResidentPermissions`
+    E4（Web/桌面模型选择与强度滑块采用 T4 Code 单面板，禁止恢复 enhancer 双视图，
+    复用 `plus.composer.thinkingSlider` + 左下 `PlusResidentPermissions`
     胶囊/288px 审批卡 + 30px 圆形 `+`）与 E5（左下 5h/7d 同心双环
     `PlusComposerQuotaRing` + 右下上下文占比/隔离订阅 `tok/s`
     `PlusComposerContextRing` + 顶栏去重）。E6–E10（含侧栏搜索）已于 2026-12-22 确认，

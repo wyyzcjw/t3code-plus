@@ -24,62 +24,64 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 存于 server settings.json 的 `plus` 对象。语义正向：开 = 增强生效，
 关 = 零行为差异（不渲染、不发请求、不写数据、无残留占位）。
 
-| 编号 | 特性                                                             | 开关 id                                                                                             | 默认       |
-| ---- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- |
-| T1   | 中日韩文字后直接 @ / ＠ 和全角 Markdown 快捷输入                 | `plus.composer.cjkInput`                                                                            | 开         |
-| T2   | 智能表格、放大阅读和 PNG 重排（Web / 桌面）                      | `plus.chat.smartTables`                                                                             | 开         |
-| T3   | 同一主机、同一会话的纯文本草稿同步（Web、桌面和移动端）          | `plus.workspace.draftSync`                                                                          | 关（Beta） |
-| T4   | 机器筛选与项目分组中的待处理、工作中会话                         | `plus.workspace.environmentChips`                                                                   | 开         |
-| T5   | 主会话和旁聊的选区引用及图片引用                                 | `plus.chat.unifiedCitations`                                                                        | 开         |
-| T9   | 旁聊分组和历史失败提示降级                                       | `plus.chat.sideChatGrouping`                                                                        | 开         |
-| T7   | Web 和桌面当前会话的命令停滞提醒                                 | `plus.agent.stallWatchdog`                                                                          | 关（Beta） |
-| T8   | 移动问答保留选择和补充说明                                       | `plus.mobile.enhancedQuestions`                                                                     | 开         |
-| T10  | iOS 低电量减少玻璃效果和动画                                     | `plus.mobile.lowPowerMode`                                                                          | 开         |
-| T11  | 移动会话分组与排序                                               | `plus.mobile.threadGrouping`                                                                        | 开         |
-| T12  | 主机上的 Agent CLI 版本                                          | `plus.workspace.cliVersions`                                                                        | 开         |
-| T14  | 会话详情中的主机负载历史                                         | `plus.workspace.machineLoad`                                                                        | 开         |
-| T13  | 记住本设备上次访问的设置栏目（Web / 桌面）                       | `plus.workspace.rememberSettings`                                                                   | 开         |
-| T15  | 右栏上下文构成分析、会话压缩入口与 MCP 连接器快捷管理            | `plus.chat.contextInspector`                                                                        | 开         |
-| T16  | 用量限额账号备注/排序/窗口隐藏与模型家族、运行器拆分展示         | `plus.usage.accountManagement`                                                                      | 开         |
-| T17  | 移动端统一机器列表、连接拓扑切换与 iOS PingFang SC 中文字体      | `plus.mobile.unifiedEnvironments`                                                                   | 开         |
-| T18  | 移动端多图堆叠画廊、Markdown 块级长按引用与输入栏控件精简        | `plus.mobile.chatEnhancements`                                                                      | 开         |
-| T19  | 策略误拦跨模型恢复横幅与 Antigravity 安全轮询间隔（15m–24h）     | `plus.agent.recoveryAndSafety`                                                                      | 开         |
-| T20  | Worktree 会话安全删除预检、移动待决策筛选与可选省略来源注记      | `plus.workspace.safeThreadCleanup`（子：`plus.agent.hideSenderNote` 默认关）                        | 开         |
-| T21  | Composer 独立行引用、圆圈序号与行内评论预览（Web / 桌面 / 移动） | `plus.chat.citationRows`                                                                            | 开         |
-| T22  | 用量页互斥多选筛选、按环境占比/分栏与隐藏重复目录提示            | `plus.usage.overviewEnhancements`                                                                   | 开         |
-| T23  | Antigravity 全局 MCP 复用与标题/建议辅助隔离                     | `plus.agent.antigravityMcpReuse`                                                                    | 开         |
-| T24  | 跨端 Provider 实例顺序自定义（设置 / 模型选择器 / 移动端）       | `plus.workspace.providerOrder`                                                                      | 开         |
-| T25  | 多 Remote 跨环境仓库匹配与隐藏上游托管提示词外链                 | `plus.workspace.multiRemoteMatch`（子：`plus.workspace.hideHostedPromptLinks` 默认开）              | 开         |
-| T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡               | `plus.chat.imageCitations`                                                                          | 开         |
-| T27  | 移动端按环境用量拆分与桌面毛玻璃右键菜单、侧栏图标与快捷独立窗口 | `plus.workspace.frostedContextMenu`（移动环境拆分复用 `plus.usage.overviewEnhancements`）           | 开         |
-| T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器              | `plus.workspace.favoriteModelOrder`                                                                 | 开         |
-| T29  | 工作中会话置顶提取（平铺与项目分组默认展开顶部“工作中”分区）     | `plus.workspace.workingThreadsTop`                                                                  | 开         |
-| T30  | iOS 原生快捷选图半屏面板（最近相册多选 + 相机/文件入口）         | `plus.mobile.quickPhotoSheet`                                                                       | 开         |
-| T31  | 移动端思考深度手势滑块（静态分档渐变、触觉反馈、零持续重绘）     | `plus.mobile.reasoningSlider`                                                                       | 开         |
-| T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件按需展示与跳过扫描） | `plus.mobile.mentionPreferences`                                                                    | 开         |
-| E1   | Plus App 双模主题（明/暗/跟随系统）                              | `plus.theme.chatgpt`                                                                                | 开         |
-| E2   | 全链路去遥测（需重启，整组）                                     | `plus.privacy.noTelemetry`                                                                          | 开         |
-| E3   | 系统托盘（关窗隐藏、长任务提醒）                                 | `plus.workspace.tray`（子：`closeToTray`、`notifyOnComplete`）                                      | 开         |
-| E4   | Composer 增强（圆形+菜单/左下常驻权限/合一模型与滑块/速度档）    | `plus.composer.enhanced`（子：`plusMenu`、`persistentPermissions`、`thinkingSlider`、`speedTiers`） | 开         |
-| E4   | Ultracode 工作流开关（额度成本提示）                             | `plus.composer.ultracode`                                                                           | 关         |
-| E5   | 用量统一数据层（关则双环/统计全隐藏且不采集）                    | `plus.usage.dataLayer`                                                                              | 开         |
-| E5   | 底栏用量双环展示（开启底栏双环 / 关闭）                          | `plus.usage.topbar`                                                                                 | `rings`    |
-| E5   | 底栏上下文占比与流式 `tok/s`                                     | `plus.usage.tokPerSecond`                                                                           | 开         |
-| E5   | 机器负载三环（CPU/内存/磁盘）                                    | `plus.usage.loadRings`                                                                              | 关         |
-| E5   | 多账号角标                                                       | `plus.usage.multiAccountBadges`                                                                     | 开         |
-| E6   | 时间线折叠去重 + 整轮改动卡                                      | `plus.chat.timelineFold`                                                                            | 开         |
-| Plus | 对话任务列表自动展开                                             | `plus.chat.expandTasks`                                                                             | 开         |
-| E7   | 行内 Diff（默认折叠，侧栏联动跟随 E8）                           | `plus.chat.inlineDiff`                                                                              | 开         |
-| E8   | 文件侧栏三段视图（单击预览/双击固定）                            | `plus.workspace.filesExplorer`                                                                      | 开         |
-| E9   | 工作区启动台（搜索 + 单键启动）                                  | `plus.workspace.launcher`                                                                           | 开         |
-| E9   | 多浮窗（拖出/Alt+S/全屏胶囊，Beta）                              | `plus.workspace.floatingPanels`                                                                     | 关         |
-| E10  | 侧栏常驻搜索 + 最近搜索                                          | `plus.workspace.sidebarSearch`                                                                      | 开         |
-| E10  | 侧栏底部「新建对话」入口                                         | `plus.workspace.newChatBottom`                                                                      | 开         |
-| E10  | 新建会话布局（输入框吸底）                                       | `plus.workspace.newChatLayout`                                                                      | 开         |
+| 编号 | 特性                                                                 | 开关 id                                                                                             | 默认       |
+| ---- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- |
+| T1   | 中日韩文字后直接 @ / ＠ 和全角 Markdown 快捷输入                     | `plus.composer.cjkInput`                                                                            | 开         |
+| T2   | 智能表格、放大阅读和 PNG 重排（Web / 桌面）                          | `plus.chat.smartTables`                                                                             | 开         |
+| T3   | 同一主机、同一会话的纯文本草稿同步（Web、桌面和移动端）              | `plus.workspace.draftSync`                                                                          | 关（Beta） |
+| T4   | 机器筛选与项目分组中的待处理、工作中会话                             | `plus.workspace.environmentChips`                                                                   | 开         |
+| T5   | 主会话和旁聊的选区引用及图片引用                                     | `plus.chat.unifiedCitations`                                                                        | 开         |
+| T9   | 旁聊分组和历史失败提示降级                                           | `plus.chat.sideChatGrouping`                                                                        | 开         |
+| T7   | Web 和桌面当前会话的命令停滞提醒                                     | `plus.agent.stallWatchdog`                                                                          | 关（Beta） |
+| T8   | 移动问答保留选择和补充说明                                           | `plus.mobile.enhancedQuestions`                                                                     | 开         |
+| T10  | iOS 低电量减少玻璃效果和动画                                         | `plus.mobile.lowPowerMode`                                                                          | 开         |
+| T11  | 移动会话分组与排序                                                   | `plus.mobile.threadGrouping`                                                                        | 开         |
+| T12  | 主机上的 Agent CLI 版本                                              | `plus.workspace.cliVersions`                                                                        | 开         |
+| T14  | 会话详情中的主机负载历史                                             | `plus.workspace.machineLoad`                                                                        | 开         |
+| T13  | 记住本设备上次访问的设置栏目（Web / 桌面）                           | `plus.workspace.rememberSettings`                                                                   | 开         |
+| T15  | 右栏上下文构成分析、会话压缩入口与 MCP 连接器快捷管理                | `plus.chat.contextInspector`                                                                        | 开         |
+| T16  | 用量限额账号备注/排序/窗口隐藏与模型家族、运行器拆分展示             | `plus.usage.accountManagement`                                                                      | 开         |
+| T17  | 移动端统一机器列表、连接拓扑切换与 iOS PingFang SC 中文字体          | `plus.mobile.unifiedEnvironments`                                                                   | 开         |
+| T18  | 移动端多图堆叠画廊、Markdown 块级长按引用与输入栏控件精简            | `plus.mobile.chatEnhancements`                                                                      | 开         |
+| T19  | 策略误拦跨模型恢复横幅与 Antigravity 安全轮询间隔（15m–24h）         | `plus.agent.recoveryAndSafety`                                                                      | 开         |
+| T20  | Worktree 会话安全删除预检、移动待决策筛选与可选省略来源注记          | `plus.workspace.safeThreadCleanup`（子：`plus.agent.hideSenderNote` 默认关）                        | 开         |
+| T21  | Composer 独立行引用、圆圈序号与行内评论预览（Web / 桌面 / 移动）     | `plus.chat.citationRows`                                                                            | 开         |
+| T22  | 用量页互斥多选筛选、按环境占比/分栏与隐藏重复目录提示                | `plus.usage.overviewEnhancements`                                                                   | 开         |
+| T23  | Antigravity 全局 MCP 复用与标题/建议辅助隔离                         | `plus.agent.antigravityMcpReuse`                                                                    | 开         |
+| T24  | 跨端 Provider 实例顺序自定义（设置 / 模型选择器 / 移动端）           | `plus.workspace.providerOrder`                                                                      | 开         |
+| T25  | 多 Remote 跨环境仓库匹配与隐藏上游托管提示词外链                     | `plus.workspace.multiRemoteMatch`（子：`plus.workspace.hideHostedPromptLinks` 默认开）              | 开         |
+| T26  | 助手图片编号角标引用、行内评论与跨端统一图片引用卡                   | `plus.chat.imageCitations`                                                                          | 开         |
+| T27  | 移动端按环境用量拆分与桌面毛玻璃右键菜单、侧栏图标与快捷独立窗口     | `plus.workspace.frostedContextMenu`（移动环境拆分复用 `plus.usage.overviewEnhancements`）           | 开         |
+| T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器                  | `plus.workspace.favoriteModelOrder`                                                                 | 开         |
+| T29  | 工作中会话置顶提取（平铺与项目分组默认展开顶部“工作中”分区）         | `plus.workspace.workingThreadsTop`                                                                  | 开         |
+| T30  | iOS 原生快捷选图半屏面板（最近相册多选 + 相机/文件入口）             | `plus.mobile.quickPhotoSheet`                                                                       | 开         |
+| T31  | 移动端思考深度手势滑块（静态分档渐变、触觉反馈、零持续重绘）         | `plus.mobile.reasoningSlider`                                                                       | 开         |
+| T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件按需展示与跳过扫描）     | `plus.mobile.mentionPreferences`                                                                    | 开         |
+| E1   | Plus App 双模主题（明/暗/跟随系统）                                  | `plus.theme.chatgpt`                                                                                | 开         |
+| E2   | 全链路去遥测（需重启，整组）                                         | `plus.privacy.noTelemetry`                                                                          | 开         |
+| E3   | 系统托盘（关窗隐藏、长任务提醒）                                     | `plus.workspace.tray`（子：`closeToTray`、`notifyOnComplete`）                                      | 开         |
+| E4   | Composer 增强（圆形+菜单/左下常驻权限/T4 模型选择与强度滑块/速度档） | `plus.composer.enhanced`（子：`plusMenu`、`persistentPermissions`、`thinkingSlider`、`speedTiers`） | 开         |
+| E4   | Ultracode 工作流开关（额度成本提示）                                 | `plus.composer.ultracode`                                                                           | 关         |
+| E5   | 用量统一数据层（关则双环/统计全隐藏且不采集）                        | `plus.usage.dataLayer`                                                                              | 开         |
+| E5   | 底栏用量双环展示（开启底栏双环 / 关闭）                              | `plus.usage.topbar`                                                                                 | `rings`    |
+| E5   | 底栏上下文占比与流式 `tok/s`                                         | `plus.usage.tokPerSecond`                                                                           | 开         |
+| E5   | 机器负载三环（CPU/内存/磁盘）                                        | `plus.usage.loadRings`                                                                              | 关         |
+| E5   | 多账号角标                                                           | `plus.usage.multiAccountBadges`                                                                     | 开         |
+| E6   | 时间线折叠去重 + 整轮改动卡                                          | `plus.chat.timelineFold`                                                                            | 开         |
+| Plus | 对话任务列表自动展开                                                 | `plus.chat.expandTasks`                                                                             | 开         |
+| E7   | 行内 Diff（默认折叠，侧栏联动跟随 E8）                               | `plus.chat.inlineDiff`                                                                              | 开         |
+| E8   | 文件侧栏三段视图（单击预览/双击固定）                                | `plus.workspace.filesExplorer`                                                                      | 开         |
+| E9   | 工作区启动台（搜索 + 单键启动）                                      | `plus.workspace.launcher`                                                                           | 开         |
+| E9   | 多浮窗（拖出/Alt+S/全屏胶囊，Beta）                                  | `plus.workspace.floatingPanels`                                                                     | 关         |
+| E10  | 侧栏常驻搜索 + 最近搜索                                              | `plus.workspace.sidebarSearch`                                                                      | 开         |
+| E10  | 侧栏底部「新建对话」入口                                             | `plus.workspace.newChatBottom`                                                                      | 开         |
+| E10  | 新建会话布局（输入框吸底）                                           | `plus.workspace.newChatLayout`                                                                      | 开         |
 
 联动定版：E5 独占 `plus.usage.dataLayer` 数据层与底栏双环/上下文/`tok/s` 展示（顶栏去重，仅保留可选负载三环）；
 E6 独立负责时间线折叠去重与整轮改动卡；
-E4 只走 enhancer 路线；E1 只管配色、布局归 E10；
+E4 的 Web/桌面模型选择与思考强度改用 T4 Code，沿用 `thinkingSlider` 开关。
+关闭后恢复上游选择器，速度档仍由 `speedTiers` 独立控制。附加面板与常驻权限沿用 enhancer。
+E1 只管配色、布局归 E10；
 E7 点击跳 E8 侧栏、E8 关时降级上游打开；S 组（stardust）不再纳入规划。
 
 ### E6–E10 时间线、工作区与侧栏搜索
@@ -125,10 +127,10 @@ Theme（仅 E1）/ Vanilla（全关 = 上游原版，一键回退位）。
 ## Backlog（后续版本推进与未排期项）
 
 - **外部特性 1:1 还原逐项推进**（沿用 E4 + E5 标杆，对照原项目源码与实机明/暗双模截图验收）：
-  - 已完成：E4（合一模型/滑块/速度档 + 左下常驻权限 + 可搜索的 `+` 附加面板）、E5（左下额度双环 + 右下上下文占比/`tok/s` + 顶栏去重）。
+  - 已完成：E4（T4 模型选择/强度滑块/速度档 + 左下常驻权限 + 可搜索的 `+` 附加面板）、E5（左下额度双环 + 右下上下文占比/`tok/s` + 顶栏去重）。
   - E6–E10 时间线、工作区与侧栏搜索已确认，见[联动与回退约定](#e6e10-时间线工作区与侧栏搜索)。
   - E10 已确认（2026-12-21）：新建会话页和侧栏底部入口。新建页支持选择项目、切换项目和在可用时清除项目。侧栏入口保留快捷键与 Shift 点击行为。两项均可独立关闭，也可单独保留侧栏搜索。
-- **CI 浏览器测试补齐（已完成，2026-12-22）**：已补齐 `PlusUnifiedModelControls` 弹窗焦点回退与 `listbox`/`option` 语义角色，适配 `ChatView.handoffCompaction.browser.test.tsx`，并清理 S5 拆除后残留的 `GuestPage.browser.test.tsx` 与 `MessagesTimeline.browser.test.tsx` 断言。
+- **CI 浏览器测试补齐（已完成，2026-12-22）**：已补齐 模型选择弹窗焦点回退与 `listbox`/`option` 语义角色，适配 `ChatView.handoffCompaction.browser.test.tsx`，并清理 S5 拆除后残留的 `GuestPage.browser.test.tsx` 与 `MessagesTimeline.browser.test.tsx` 断言。
 - T4 Code（imetn/t4code）未排期参考项包括同步分级流水线和签名分发蓝本。
   不学：46 模块膨胀、无开关硬定制、品牌邻近命名、私有 Relay 默认。
 - 移动端差距：iOS CJK 本地化与 PingFang SC 字体（T17）、统一机器列表与连接拓扑（T17）、

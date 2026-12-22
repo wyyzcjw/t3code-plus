@@ -13,6 +13,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { act, render } from "../../../test/render";
+import { PlusModelEffort } from "../../plus/composer/PlusModelEffort";
 import { OwnerWindowContext } from "../../lib/ownerWindow";
 import { PortalContainerContext } from "../ui/portal-container";
 import { ComposerEffortColumn, describeComposerEffort } from "./ComposerModelEffort";
@@ -167,4 +168,22 @@ it("moves between effort and option rows with arrow keys in a thread pop-out", a
 
   await press("ArrowUp");
   expect(popoutWindow.document.activeElement?.textContent).toContain("High");
+});
+
+it("keeps the T4 slider on reasoning when the agent reports session mode first", async () => {
+  function Slider() {
+    const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
+    return (
+      <PlusModelEffort speedTiers traits={traitsInput(options, (next) => setOptions(next ?? []))} />
+    );
+  }
+  await using screen = await render(<Slider />, { router: false });
+  const levels = screen.getByRole("radiogroup", { name: "Thinking" });
+  await expect.element(levels.getByRole("radio")).toHaveLength(3);
+  const high = levels.getByRole("radio", { name: "High" });
+  await userEvent.click(high);
+  await expect.element(high).toHaveAttribute("aria-checked", "true");
+  await expect
+    .element(screen.getByRole("button", { name: "Session Mode: Bypass Permissions" }))
+    .toBeVisible();
 });

@@ -39,10 +39,7 @@
   "5474603cad54e7d0": "Ultrafast",
   "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
   "4941e2f0833d151b": "Switch",
-  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
   "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
-  "2bba8490579e4c32": "Choose model",
-  "814aeb3be245e800": "Locked",
   "1a72bbbe42a2aaa1": "サインインが必要",
   "2b2a670d42a82cb0": "オフ",
   "2ad613a74f345962": [["server"], " を有効化できませんでした"],
@@ -365,10 +362,7 @@
   "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
   "b36b01172cff365e": "Persistent permissions",
   "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
-  "4786cf258335d7e3": "Thinking-depth slider",
-  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b33a6bdb4b4d4759": "Speed tiers",
-  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
   "3806d09c128305a7": "Ultracode",
   "429287282636bd2e": "Uses more of your quota while on.",
   "19b02ae22421758c": "Usage data layer",
@@ -23282,5 +23276,9 @@
   "b9a79df0b71b6c68": "モバイル @ メンション設定",
   "6f32b171f08abd82": "モバイルの @ メニューに表示するカテゴリ（スレッド、マシン、モデル、ワークスペースファイル）を設定します。",
   "2487daf1c9f9d323": "iOS クイック写真シート",
-  "7075c4933f7b5435": "iOS の + ボタンからカメラとファイルのクイック操作付きで最近の写真シートを直接開きます。"
+  "7075c4933f7b5435": "iOS の + ボタンからカメラとファイルのクイック操作付きで最近の写真シートを直接開きます。",
+  "1d32c07064d34e6a": "速度",
+  "9e4187e9b469a91e": "T4 モデル選択と推論強度スライダー",
+  "c2a64e19923847ba": "モデル選択で標準、高速、超高速を切り替えます。",
+  "14416558ced4125f": "同じパネルでモデルの選択と推論強度の調整ができます。"
 }

@@ -39,10 +39,7 @@
   "5474603cad54e7d0": "Ultrafast",
   "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
   "4941e2f0833d151b": "Switch",
-  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
   "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
-  "2bba8490579e4c32": "Choose model",
-  "814aeb3be245e800": "Locked",
   "1a72bbbe42a2aaa1": "로그인 필요",
   "2b2a670d42a82cb0": "꺼짐",
   "2ad613a74f345962": [["server"], " 활성화 실패"],
@@ -365,10 +362,7 @@
   "4284d665cf9132d0": "The + button lists seven kinds of context to attach.",
   "b36b01172cff365e": "Persistent permissions",
   "5185c29114e6f2dd": "The permission level stays visible; high levels ask before switching.",
-  "4786cf258335d7e3": "Thinking-depth slider",
-  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b33a6bdb4b4d4759": "Speed tiers",
-  "ddbb065551010b70": "Standard, Fast and Ultrafast in the model picker footer.",
   "3806d09c128305a7": "Ultracode",
   "429287282636bd2e": "Uses more of your quota while on.",
   "19b02ae22421758c": "Usage data layer",
@@ -23124,5 +23118,9 @@
   "b9a79df0b71b6c68": "모바일 @ 멘션 설정",
   "6f32b171f08abd82": "모바일 @ 메뉴에 표시할 카테고리(스레드, 기기, 모델, 작업 공간 파일)를 설정합니다.",
   "2487daf1c9f9d323": "iOS 빠른 사진 시트",
-  "7075c4933f7b5435": "iOS 입력창 + 버튼에서 카메라 및 파일 빠른 작업과 함께 최근 사진 시트를 바로 엽니다."
+  "7075c4933f7b5435": "iOS 입력창 + 버튼에서 카메라 및 파일 빠른 작업과 함께 최근 사진 시트를 바로 엽니다.",
+  "1d32c07064d34e6a": "속도",
+  "9e4187e9b469a91e": "T4 모델 선택기 및 추론 강도 슬라이더",
+  "c2a64e19923847ba": "모델 선택기에서 표준, 고속, 초고속을 선택합니다.",
+  "14416558ced4125f": "한 패널에서 모델을 선택하고 추론 강도를 조절합니다."
 }

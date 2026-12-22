@@ -22549,10 +22549,7 @@
   "4284d665cf9132d0": "+ 按钮列出七类可附加的上下文。",
   "b36b01172cff365e": "常驻权限",
   "5185c29114e6f2dd": "权限等级常驻可见；切到高权限前二次确认。",
-  "4786cf258335d7e3": "思考深度滑块",
-  "73976a8ac1248933": "模型面板里按模型实际档位滑动的思考深度滑块。",
   "b33a6bdb4b4d4759": "速度档位",
-  "ddbb065551010b70": "模型面板底部的 Standard / Fast / Ultrafast 分段。",
   "96679780fe2b832c": "切换权限？",
   "4a478a1e77a2df34": ["切换到", ["mode"], "？"],
   "5474603cad54e7d0": "Ultrafast",
@@ -22666,10 +22663,7 @@
   "333af58f186d1abe": [["speed"], "，悬停查看统计详情"],
   "d2390ae9123dc473": "The agent will act without asking first. You can switch back at any time.",
   "4941e2f0833d151b": "Switch",
-  "7607bd39c9c1b98d": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
   "90724025b49c2255": "Workflow mode on top of the speed tier. Uses more of your quota while on.",
-  "2bba8490579e4c32": "Choose model",
-  "814aeb3be245e800": "Locked",
   "1a72bbbe42a2aaa1": "需登录",
   "2b2a670d42a82cb0": "已关闭",
   "2ad613a74f345962": ["无法启用 ", ["server"]],
@@ -22729,5 +22723,9 @@
   "b9a79df0b71b6c68": "移动端 @ 提及分类偏好",
   "6f32b171f08abd82": "自定义移动端 @ 菜单展示的分类（会话、机器、模型、工作区文件）。",
   "2487daf1c9f9d323": "iOS 快捷选图面板",
-  "7075c4933f7b5435": "点击 iOS 输入栏 + 按钮直接弹出原生最近照片半屏面板，并集成相机与文件快捷入口。"
+  "7075c4933f7b5435": "点击 iOS 输入栏 + 按钮直接弹出原生最近照片半屏面板，并集成相机与文件快捷入口。",
+  "1d32c07064d34e6a": "速度",
+  "9e4187e9b469a91e": "T4 模型选择器与思考强度滑块",
+  "c2a64e19923847ba": "在模型选择器中提供标准、快速和极速档位。",
+  "14416558ced4125f": "在同一面板中选择模型并调节思考强度。"
 }

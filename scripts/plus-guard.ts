@@ -34,7 +34,11 @@ const wiring: Record<string, readonly string[]> = {
     "plus.composer.cjkInput",
     "detectPlusTrigger",
   ],
-  "apps/web/src/components/chat/ComposerControlsBar.tsx": ["<PlusUnifiedModelControls"],
+  "apps/web/src/components/chat/ComposerControlsBar.tsx": [
+    "<PlusModelEffort",
+    "plusModelPicker={useT4Picker}",
+  ],
+  "apps/web/src/components/chat/ProviderModelPicker.tsx": ["PlusModelPickerContent"],
   "apps/web/src/components/chat/ComposerPrimaryActions.tsx": [
     "bg-message-action",
     "text-message-action-foreground",

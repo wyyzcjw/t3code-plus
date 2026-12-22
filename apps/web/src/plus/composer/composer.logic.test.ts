@@ -6,19 +6,12 @@ import { normalizeCjkMarkdownEdit } from "@t3tools/shared/plus/cjkMarkdownEdit";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  applyProviderOrder,
-  buildEffortSliderSteps,
   hasComposerToken,
   buildSpeedTiers,
   classifySpeedTier,
-  effortSliderIndex,
-  effortStepAtIndex,
   isHighPermission,
-  moveProviderOrder,
   permissionTone,
   requiresPermissionConfirmation,
-  resolveDefaultEffortIndex,
-  resolveDefaultSpeedTier,
   resolvePermissionNotice,
   resolvePlusComposerLayout,
   shouldShowUltracode,
@@ -62,41 +55,6 @@ describe("plus composer permissions", () => {
         isDraft: true,
       }),
     ).toBeNull();
-  });
-});
-
-describe("plus composer effort slider", () => {
-  const options = [
-    { id: "low", label: "Low" },
-    { id: "medium", label: "Medium", isDefault: true },
-    { id: "high", label: "High" },
-    { id: "ultrathink", label: "Ultrathink" },
-  ];
-
-  it("excludes prompt-injected levels so the highest selectable level sits at the end", () => {
-    const steps = buildEffortSliderSteps({ options, promptInjectedValues: ["ultrathink"] });
-    expect(steps.map((step) => step.id)).toEqual(["low", "medium", "high"]);
-    expect(effortStepAtIndex(steps, 99, 1)?.id).toBe("high");
-    expect(effortStepAtIndex(steps, -5, -1)?.id).toBe("low");
-    expect(resolveDefaultEffortIndex(steps)).toBe(1);
-  });
-
-  it("reversed agent order (off last) is flipped to ascending", () => {
-    const steps = buildEffortSliderSteps({
-      options: [
-        { id: "high", label: "High" },
-        { id: "low", label: "Low" },
-        { id: "off", label: "Off" },
-      ],
-    });
-    expect(steps.map((step) => step.id)).toEqual(["off", "low", "high"]);
-  });
-
-  it("index falls back to the default level, then medium, then the first enabled step", () => {
-    const steps = buildEffortSliderSteps({ options, promptInjectedValues: ["ultrathink"] });
-    expect(effortSliderIndex(steps, "high")).toBe(2);
-    expect(effortSliderIndex(steps, "missing")).toBe(1);
-    expect(effortSliderIndex(steps, null)).toBe(1);
   });
 });
 
@@ -181,24 +139,6 @@ describe("plus composer narrow layout", () => {
     expect(resolvePlusComposerLayout(899)).toBe("compact");
     expect(resolvePlusComposerLayout(640)).toBe("compact");
     expect(resolvePlusComposerLayout(639)).toBe("overflow");
-  });
-});
-
-describe("plus unified picker helpers", () => {
-  it("orders providers by saved ids and moves entries cleanly", () => {
-    const entries = [{ instanceId: "a" }, { instanceId: "b" }, { instanceId: "c" }];
-    expect(applyProviderOrder(entries, ["c", "a"]).map((e) => e.instanceId)).toEqual([
-      "c",
-      "a",
-      "b",
-    ]);
-    expect(moveProviderOrder(["a", "b", "c"], "c", "a")).toEqual(["c", "a", "b"]);
-    expect(moveProviderOrder(["a", "b"], "a", "a")).toEqual(["a", "b"]);
-  });
-
-  it("resolves default speed tier from explicit default or standard", () => {
-    const tiers = buildSpeedTiers({ fastModeValue: true })!;
-    expect(resolveDefaultSpeedTier(tiers)?.id).toBe("standard");
   });
 });
 
