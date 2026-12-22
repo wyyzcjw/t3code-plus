@@ -317,3 +317,77 @@ jobs:
           endorsed by T3 Tools, Inc.
           EOF
           gh release edit "$TAG" --notes-file /tmp/notes.md
+
+      - name: Delete previous v*-plus.* releases and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import json, os, re, subprocess
+
+          current_tag = os.environ["TAG"]
+          pattern = re.compile(r"^v(\d+)\.(\d+)\.(\d+)-plus\.(\d+)$")
+
+          def parse_ver(tag: str):
+              m = pattern.match(tag)
+              if not m:
+                  return None
+              return tuple(int(part) for part in m.groups())
+
+          current_ver = parse_ver(current_tag)
+          if current_ver is None:
+              print(f"Skipping cleanup: {current_tag} is not a vX.Y.Z-plus.N tag.")
+              raise SystemExit(0)
+
+          # Confirm the new release actually has DMG, IPA, and SHA256SUMS before removing older ones.
+          current_info = json.loads(
+              subprocess.check_output(
+                  ["gh", "release", "view", current_tag, "--json", "assets,isDraft"],
+                  text=True,
+              )
+          )
+          asset_names = [a["name"] for a in current_info.get("assets", [])]
+          has_dmg = any(name.endswith(".dmg") for name in asset_names)
+          has_ipa = any(name.endswith(".ipa") for name in asset_names)
+          has_sums = "SHA256SUMS" in asset_names
+          if current_info.get("isDraft") or not (has_dmg and has_ipa and has_sums):
+              print(
+                  f"Skipping cleanup: {current_tag} is incomplete "
+                  f"(draft={current_info.get('isDraft')}, dmg={has_dmg}, ipa={has_ipa}, sums={has_sums})."
+              )
+              raise SystemExit(0)
+
+          releases = json.loads(
+              subprocess.check_output(
+                  ["gh", "release", "list", "--limit", "100", "--json", "tagName,isDraft"],
+                  text=True,
+              )
+          )
+          plus_releases = [
+              (parse_ver(r["tagName"]), r["tagName"])
+              for r in releases
+              if not r.get("isDraft") and parse_ver(r["tagName"]) is not None
+          ]
+          newest_ver = max((ver for ver, _ in plus_releases), default=current_ver)
+          if current_ver < newest_ver:
+              print(
+                  f"Skipping cleanup: {current_tag} is older than newest release {newest_ver}."
+              )
+              raise SystemExit(0)
+
+          to_delete = [
+              tag for ver, tag in plus_releases if tag != current_tag and ver < current_ver
+          ]
+          if not to_delete:
+              print(f"No older v*-plus.* releases to delete (keeping {current_tag}).")
+              raise SystemExit(0)
+
+          for old_tag in to_delete:
+              print(f"Deleting old release and tag: {old_tag}")
+              subprocess.run(
+                  ["gh", "release", "delete", old_tag, "--cleanup-tag", "--yes"],
+                  check=True,
+              )
+          print(f"Cleanup complete: kept only {current_tag}, deleted {len(to_delete)} older release(s).")
+          PYEOF

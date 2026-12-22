@@ -55,7 +55,8 @@
   引用上游仅限纯文本事实署名，依据上游 `TRADEMARK.md`。
 - 版本命名 `v<上游stable>-plus.<n>`（首版 `v0.1.17-plus.1`），Release 不附
   二进制时须在正文写明从源码构建；附二进制前须复核品牌资产与
-  `third-party-licenses.json` 随包保留。
+  `third-party-licenses.json` 随包保留；`plus-release.yml` 在新版 macOS `.dmg`、
+  iOS `.ipa` 与 `SHA256SUMS` 全部上传后自动清理所有更旧的 `v*-plus.*` Release 与对应 Git tag，仅保留最新 1 版。
 - CI 门禁是 `plus-ci.yml`（GitHub 托管 runner）；上游 `ci.yml` 依赖
   Blacksmith runner，本仓改为仅手动触发，同步时保留该触发块、其余取上游。
 - `apps/marketing` 含未审查的上游文案，禁止直接部署为 TPlus Code 官网。
