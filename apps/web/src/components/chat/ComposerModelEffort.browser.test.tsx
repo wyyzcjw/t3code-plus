@@ -1,4 +1,5 @@
 import {
+  EnvironmentId,
   ProviderDriverKind,
   ProviderInstanceId,
   type ProviderOptionSelection,
@@ -13,8 +14,9 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { act, render } from "../../../test/render";
-import { PlusModelEffort } from "../../plus/composer/PlusModelEffort";
+import { PlusUnifiedModelControls } from "../../plus/composer/PlusUnifiedModelControls";
 import { OwnerWindowContext } from "../../lib/ownerWindow";
+import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { PortalContainerContext } from "../ui/portal-container";
 import { ComposerEffortColumn, describeComposerEffort } from "./ComposerModelEffort";
 import type { TraitsSelectionInput } from "./TraitsPicker";
@@ -61,6 +63,16 @@ const models: ReadonlyArray<ServerProviderModel> = [
           ],
         },
         { id: "auto_approve", label: "Auto-approve tools", type: "boolean", currentValue: false },
+        {
+          id: "cyberAccessProgram",
+          label: "Cyber Access",
+          type: "select",
+          currentValue: "standard",
+          options: [
+            { id: "standard", label: "Standard" },
+            { id: "preview", label: "Preview" },
+          ],
+        },
       ],
     }),
   },
@@ -170,20 +182,73 @@ it("moves between effort and option rows with arrow keys in a thread pop-out", a
   expect(popoutWindow.document.activeElement?.textContent).toContain("High");
 });
 
-it("keeps the T4 slider on reasoning when the agent reports session mode first", async () => {
+it("keeps the enhancer slider on reasoning when the agent reports session mode first", async () => {
+  const instanceEntries = deriveProviderInstanceEntries(
+    [
+      { id: "devin", name: "Devin", enabled: true },
+      { id: "enabled-agent", name: "Enabled agent", enabled: true },
+      { id: "disabled-agent", name: "Disabled agent", enabled: false },
+    ].map(({ id, name, enabled }) => ({
+      instanceId: ProviderInstanceId.make(id),
+      driver: ProviderDriverKind.make("acpRegistry"),
+      displayName: name,
+      enabled,
+      installed: true,
+      status: "ready",
+      version: null,
+      checkedAt: "2026-01-01T00:00:00.000Z",
+      auth: { status: "authenticated" },
+      models,
+      slashCommands: [],
+      skills: [],
+    })),
+  );
   function Slider() {
     const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
     return (
-      <PlusModelEffort speedTiers traits={traitsInput(options, (next) => setOptions(next ?? []))} />
+      <PlusUnifiedModelControls
+        environmentId={EnvironmentId.make("test")}
+        cwd={null}
+        activeInstanceId={ProviderInstanceId.make("devin")}
+        model="fusion"
+        instanceEntries={instanceEntries}
+        modelOptionsByInstance={new Map([[ProviderInstanceId.make("devin"), models]])}
+        lockedProvider={null}
+        size="sm"
+        disabled={false}
+        onSelectProviderModel={() => {}}
+        showSpeedTiers
+        ultracodeSubSwitchEnabled={false}
+        traits={traitsInput(options, (next) => setOptions(next ?? []))}
+      />
     );
   }
   await using screen = await render(<Slider />, { router: false });
-  const levels = screen.getByRole("radiogroup", { name: "Thinking" });
-  await expect.element(levels.getByRole("radio")).toHaveLength(3);
-  const high = levels.getByRole("radio", { name: "High" });
-  await userEvent.click(high);
-  await expect.element(high).toHaveAttribute("aria-checked", "true");
+  const trigger = screen.getByRole("button", { name: /^Fusion/ });
+  await userEvent.click(trigger);
+  const slider = page.getByRole("slider", { name: "Thinking" });
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+  slider.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+  expect(trigger.element().textContent).toMatch(/High$/);
+  const sessionMode = page.getByRole("button", { name: "Session Mode: Bypass Permissions" });
+  await expect.element(sessionMode).toBeVisible();
+  const cyberAccess = page.getByRole("button", { name: "Cyber Access: Standard" });
+  await expect.element(cyberAccess).toBeVisible();
+  const cyberAccessBounds = cyberAccess.element().getBoundingClientRect();
+  const sessionModeBounds = sessionMode.element().getBoundingClientRect();
+  expect(cyberAccessBounds.width).toBe(sessionModeBounds.width);
+  expect(cyberAccessBounds.height).toBeLessThan(sessionModeBounds.height);
+  await userEvent.click(cyberAccess);
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Preview" }));
+  await expect.element(page.getByRole("button", { name: "Cyber Access: Preview" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: /^High.*Fusion/ }));
+  await expect.element(page.getByRole("option", { name: /Fusion/ })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Enabled agent" })).toBeVisible();
   await expect
-    .element(screen.getByRole("button", { name: "Session Mode: Bypass Permissions" }))
-    .toBeVisible();
+    .element(page.getByRole("button", { name: "Disabled agent" }))
+    .not.toBeInTheDocument();
+  await userEvent.click(page.getByRole("button", { name: "Back" }));
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
 });

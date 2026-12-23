@@ -24444,11 +24444,14 @@
   "2487daf1c9f9d323": "Sélecteur rapide de photos iOS",
   "7075c4933f7b5435": "Ouvre directement une feuille native des photos récentes depuis le bouton + sur iOS avec accès rapides caméra et fichiers.",
   "1d32c07064d34e6a": "Vitesse",
-  "9e4187e9b469a91e": "Sélecteur de modèle T4 et curseur de raisonnement",
+  "4786cf258335d7e3": "Thinking-depth slider",
   "c2a64e19923847ba": "Standard, Rapide et Ultrarapide dans le sélecteur de modèle.",
-  "14416558ced4125f": "Choisissez un modèle et réglez le raisonnement dans le même panneau.",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b7036ef44db03cc5": "Suggestions de messages Antigravity",
   "73b3710e2f54c504": "Activez aussi « Suggérer le prochain message ». Après chaque réponse, le dernier échange est envoyé à une session Antigravity distincte. Cela consomme du quota supplémentaire.",
   "1ef166ebf7929f74": "Plus de paramètres",
-  "e2ee633d8dedf277": "Nouveau worktree"
+  "e2ee633d8dedf277": "Nouveau worktree",
+  "d3eac98386b6bf1c": ["Aucune donnée de quota pour ", ["provider"]],
+  "b4143a13f7128a67": "Sélectionner un modèle",
+  "b341c64834ae2470": ["Plus +", ["count"]]
 }

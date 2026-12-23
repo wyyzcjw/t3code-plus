@@ -26037,11 +26037,14 @@
   "2487daf1c9f9d323": "Szybki wybór zdjęć iOS",
   "7075c4933f7b5435": "Otwiera natywny arkusz ostatnich zdjęć bezpośrednio z przycisku + na iOS wraz ze skrótami do aparatu i plików.",
   "1d32c07064d34e6a": "Szybkość",
-  "9e4187e9b469a91e": "Wybór modelu T4 i suwak rozumowania",
+  "4786cf258335d7e3": "Thinking-depth slider",
   "c2a64e19923847ba": "Tryby standardowy, szybki i ultraszybki w selektorze modeli.",
-  "14416558ced4125f": "Wybierz model i dostosuj poziom rozumowania w jednym panelu.",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b7036ef44db03cc5": "Sugestie kolejnej wiadomości w Antigravity",
   "73b3710e2f54c504": "Wymaga włączenia sugestii kolejnej wiadomości. Po każdej odpowiedzi ostatnia wymiana wiadomości trafia do osobnej sesji Antigravity. Zużywa to dodatkową część limitu.",
   "1ef166ebf7929f74": "Więcej ustawień",
-  "e2ee633d8dedf277": "Nowy worktree"
+  "e2ee633d8dedf277": "Nowy worktree",
+  "d3eac98386b6bf1c": ["Brak danych o limicie dla ", ["provider"]],
+  "b4143a13f7128a67": "Wybierz model",
+  "b341c64834ae2470": ["Więcej +", ["count"]]
 }

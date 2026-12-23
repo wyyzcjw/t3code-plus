@@ -21,14 +21,14 @@ Enhancements are organized into **E-group** (adapted from
 reasoning slider adapted from `imetn/t4code`), **T-group** (adapted from
 `imetn/t4code`), and **Plus** additions.
 
-### E-group (t3code-enhancer + T4 model picker)
+### E-group (t3code-enhancer)
 
 | ID  | Feature                                           | Switch                                                                                           |
 | --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | E1  | Plus App light/dark theme                         | `plus.theme.chatgpt`                                                                             |
 | E2  | Telemetry off (privacy group)                     | `plus.privacy.noTelemetry`                                                                       |
 | E3  | Tray: close-to-tray, task notifications           | `plus.workspace.tray`                                                                            |
-| E4  | Composer, permissions, T4 model picker and slider | `plus.composer.enhanced` (`plus.composer.thinkingSlider`)                                        |
+| E4  | Composer, permissions, model picker and slider    | `plus.composer.enhanced` (`plus.composer.thinkingSlider`)                                        |
 | E5  | Composer usage rings & streaming tok/s            | `plus.usage.topbar` (`plus.usage.dataLayer`)                                                     |
 | E6  | Timeline folding + turn change card               | `plus.chat.timelineFold`                                                                         |
 | E7  | Inline diff in the timeline                       | `plus.chat.inlineDiff`                                                                           |
@@ -88,8 +88,8 @@ so optional features such as Antigravity suggestions stay off. See
 contract, and [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync.
 
 On web and desktop, [choose a model and adjust reasoning](docs/user/composer.md#choose-a-model-and-adjust-reasoning)
-in the same panel. To use the original picker while keeping the attachment
-menu and permissions controls, turn off **T4 model picker and reasoning slider**
+from the composer. To use the original picker while keeping the attachment
+menu and permissions controls, turn off **Thinking-depth slider**
 in **Settings → TPlus Code**.
 
 ## For agents / 接手指南

@@ -24,7 +24,7 @@ To free a default shortcut, choose **Unassign** from its row menu (**Reset to de
 
 Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat → Send shortcut** (`Shift+Enter` always inserts a newline).
 
-In the [T4 model picker](./composer.md#choose-a-model-and-adjust-reasoning), type to search and use `Up` or `Down` followed by `Enter` to choose a model. With search closed and the model list focused, press `Left` or `Shift+Tab` to reach the provider tabs. Move between tabs with `Left` or `Right`, then press `Down` to return to the list. Press `mod+shift+e` to focus reasoning options.
+In the [model picker](./composer.md#choose-a-model-and-adjust-reasoning), focus the reasoning slider and use the arrow keys to change levels. Press `Home` or `End` to jump to the lowest or highest level.
 
 In the original picker, press `Left` or `Shift+Tab` to reach the provider list. Press `Right` to return to search or move into effort levels.
 

@@ -173,6 +173,7 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   /** Settled threads with queued offline outbox messages stay out of Settled. */
   readonly queuedThreadKeys?: ReadonlySet<string> | undefined;
   readonly workingShelfEnabled?: boolean | undefined;
+  readonly preserveActiveOrder?: boolean;
   /** Boring mode: sort active threads by user's latest message instead of order key. */
   readonly sortActiveBySend?: boolean | undefined;
   readonly isWorking?: ((thread: T) => boolean) | undefined;
@@ -251,14 +252,15 @@ export function partitionThreadList<T extends PartitionableThread>(
   placePinnedGroups(pinned, active);
   const pinnedThreads = adjacentGroupMembers(sortPinnedThreadsByOrderKey(pinned));
   // Project folders show flat rows, so hidden groups must not change send order.
-  const activeThreads = input.sortActiveBySend
-    ? sortWorkingThreadsBySend(active)
-    : adjacentGroupMembers(
-        workingShelfEnabled
-          ? sortInboxThreadsByReturn(active, input.inboxReturnAt, visibleThreads)
-          : sortActiveThreadsByOrderKey(active, undefined, visibleThreads),
-        true,
-      );
+  const activeThreads =
+    input.sortActiveBySend && !input.preserveActiveOrder
+      ? sortWorkingThreadsBySend(active)
+      : adjacentGroupMembers(
+          workingShelfEnabled && !input.preserveActiveOrder
+            ? sortInboxThreadsByReturn(active, input.inboxReturnAt, visibleThreads)
+            : sortActiveThreadsByOrderKey(active, undefined, visibleThreads),
+          true,
+        );
   const workingThreads = adjacentGroupMembers(sortWorkingThreadsBySend(working), true);
   const snoozedByWake = sortSnoozedThreads(snoozed);
   const snoozedThreads = adjacentGroupMembers(snoozedByWake, true);

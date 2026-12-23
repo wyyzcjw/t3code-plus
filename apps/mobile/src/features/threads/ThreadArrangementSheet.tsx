@@ -1,3 +1,4 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -203,6 +204,8 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
   const holdingRows = useAtomValue(steadyShellsHoldingAtom);
   const { moveThread } = useThreadListActions();
   const { workingShelfEnabled, boringSidebarEnabled } = useThreadListShelfPreferences();
+  const workingTop = useMobileFlag("plus.workspace.workingThreadsTop", null);
+  const preserveActiveOrder = workingShelfEnabled && workingTop;
   const now = useThreadListNow(threads);
   const [expanded, setExpanded] = useState({ snoozed: false, settled: false });
   const [settledVisibleCount, setSettledVisibleCount] = useState(THREAD_LIST_SETTLED_INITIAL_COUNT);
@@ -227,15 +230,25 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
     );
     return {
       pinned,
-      active: boringSidebarEnabled
-        ? sortWorkingThreadsBySend(active)
-        : workingShelfEnabled
-          ? sortInboxThreadsByReturn(active, threadListInboxReturns.returnedAt, threads)
-          : active,
+      active: preserveActiveOrder
+        ? active
+        : boringSidebarEnabled
+          ? sortWorkingThreadsBySend(active)
+          : workingShelfEnabled
+            ? sortInboxThreadsByReturn(active, threadListInboxReturns.returnedAt, threads)
+            : active,
       snoozed: parked.filter((thread) => effectiveSnoozed(thread, { now })),
       settled: sortSettledThreads(parked.filter((thread) => !effectiveSnoozed(thread, { now }))),
     };
-  }, [threads, now, queuedThreadKeys, pendingOrder, workingShelfEnabled, boringSidebarEnabled]);
+  }, [
+    threads,
+    now,
+    queuedThreadKeys,
+    pendingOrder,
+    workingShelfEnabled,
+    boringSidebarEnabled,
+    preserveActiveOrder,
+  ]);
   const listedSettled = sections.settled.filter(olderSettledShelf.isListed);
   const olderSettledFailed = useOlderSettledShelfGrowth(olderSettledShelf, listedSettled);
   const visibleSettled = listedSettled.slice(0, settledVisibleCount);

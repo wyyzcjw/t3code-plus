@@ -30,10 +30,13 @@ const wiring: Record<string, readonly string[]> = {
     "detectPlusTrigger",
   ],
   "apps/web/src/components/chat/ComposerControlsBar.tsx": [
-    "<PlusModelEffort",
-    "plusModelPicker={useT4Picker}",
+    "<PlusUnifiedModelControls",
+    "plusComposer.thinkingSlider",
   ],
-  "apps/web/src/components/chat/ProviderModelPicker.tsx": ["PlusModelPickerContent"],
+  "apps/web/src/plus/composer/PlusUnifiedModelControls.tsx": [
+    "<PlusCapsuleTrack",
+    "data-plus-switch-models",
+  ],
   "apps/web/src/components/chat/ComposerPrimaryActions.tsx": [
     "bg-message-action",
     "text-message-action-foreground",

@@ -4,7 +4,7 @@
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5d29efe2) 确认项（T1–T32 及 E4 的模型选择与思考强度控件）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5d29efe2) 确认项（T1–T32）。
 Plus 自有增强包括对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -59,8 +59,8 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件按需展示与跳过扫描）                                                                             | `plus.mobile.mentionPreferences`                                                                    | 开         |
 | E1   | Plus App 双模主题（明/暗/跟随系统）                                                                                                          | `plus.theme.chatgpt`                                                                                | 开         |
 | E2   | 全链路去遥测（需重启，整组）                                                                                                                 | `plus.privacy.noTelemetry`                                                                          | 开         |
-| E3   | 系统托盘（关窗隐藏、长任务提醒）                                                                                                             | `plus.workspace.tray`（子：`closeToTray`、`notifyOnComplete`）                                      | 开         |
-| E4   | Composer 增强（圆形+菜单/左下常驻权限/T4 模型选择与强度滑块/速度档）                                                                         | `plus.composer.enhanced`（子：`plusMenu`、`persistentPermissions`、`thinkingSlider`、`speedTiers`） | 开         |
+| E3   | 系统托盘（关窗隐藏、长任务提醒）                                                                                                             | `plus.workspace.tray`（子：`closeToTray` 默认开、`notifyOnComplete` 默认关）                        | 开         |
+| E4   | Composer 增强（圆形+菜单/左下常驻权限/enhancer 模型选择与强度滑块/速度档）                                                                   | `plus.composer.enhanced`（子：`plusMenu`、`persistentPermissions`、`thinkingSlider`、`speedTiers`） | 开         |
 | E4   | Ultracode 工作流开关（额度成本提示）                                                                                                         | `plus.composer.ultracode`                                                                           | 关         |
 | E5   | 用量统一数据层（关则双环/统计全隐藏且不采集）                                                                                                | `plus.usage.dataLayer`                                                                              | 开         |
 | E5   | 底栏用量双环展示（开启底栏双环 / 关闭）                                                                                                      | `plus.usage.topbar`                                                                                 | `rings`    |
@@ -85,7 +85,9 @@ E7 点击跳 E8 侧栏、E8 关时降级上游打开；S 组（stardust）不再
 
 ### 项目分组与草稿（T4、T29）
 
-Web 和桌面端按项目分组时，已有会话中的未发送内容只影响草稿标记。输入、继续编辑或清空内容都不会把会话移到列表顶部。待审批、待回答、子代理请求和未读完成结果仍按待处理规则展示。新建且尚未发送的独立草稿仍保留原有入口，但只在选中项目范围时置顶于该项目会话上方；「全部」全局视图不再置顶草稿（2026-12-23 起，未开关化的上游行为偏离，同步上游时须保留）。
+Web 和桌面端按项目分组时，已有会话中的未发送内容只影响草稿标记。输入、继续编辑或清空内容都不会把会话移到列表顶部。待审批、待回答和子代理请求仍按待处理规则展示。新建且尚未发送的独立草稿仍保留原有入口，但只在选中项目范围时置顶于该项目会话上方；「全部」全局视图不再置顶草稿（2026-12-23 起，未开关化的上游行为偏离，同步上游时须保留）。
+
+启用工作中分区和 T29 置顶后，运行中的会话临时进入「工作中」。完成后按原有手动顺序或默认创建顺序回到列表，未读结果保留标记，不单独提到「待处理」。关闭 T29 后恢复上游排序。
 
 启用工作中分区和 T29 置顶后，Web 和桌面端在项目视图中将「工作中」与下方项目内的会话标题、机器信息分别左对齐。切换到平铺视图时保留原有缩进。
 
@@ -113,9 +115,9 @@ Web 和桌面端按项目分组时，已有会话中的未发送内容只影响�
 
 ### E4 模型选择与思考强度
 
-Web 和桌面端默认启用「T4 模型选择器与思考强度滑块」。沿用 `plus.composer.thinkingSlider`，升级保留已有偏好。入口和[快捷键](../user/keybindings.md)不变。
+Web 和桌面端默认启用「思考深度滑块」。沿用 `plus.composer.thinkingSlider`，升级保留已有偏好。入口和[快捷键](../user/keybindings.md)不变。
 
-- 单模型模式在同一面板切换提供方、收藏、搜索和调节强度。跨提供方排序沿用 T24 和 T28。选择多个模型后使用上游列表。
+- 单模型模式先显示强度滑块，点击卡片中央的模型名切换至提供方和模型列表。可用模型超过 6 个时显示搜索框。选择模型后返回强度视图。无强度与速度选项时直接打开模型列表。跨提供方排序沿用 T24 和 T28。选择多个模型后使用上游列表。
 - 关闭此项恢复上游选择器。`plus.composer.speedTiers` 独立控制速度档样式，附加面板与常驻权限沿用 enhancer。关闭父开关 `plus.composer.enhanced` 可一起还原这些控件。
 - 移动端的 `plus.mobile.reasoningSlider`（T31）独立生效。特性编号 T4 仍指侧栏机器筛选。
 
@@ -149,7 +151,7 @@ Theme（仅 E1）/ Vanilla（全关 = 上游原版，一键回退位）。
 ## Backlog（后续版本推进与未排期项）
 
 - **外部特性 1:1 还原逐项推进**（沿用 E4 + E5 标杆，对照原项目源码与实机明/暗双模截图验收）：
-  - 已完成：E4（T4 模型选择/强度滑块/速度档 + 左下常驻权限 + 可搜索的 `+` 附加面板）、E5（左下额度双环 + 右下上下文占比/`tok/s` + 顶栏去重）。
+  - 已完成：E4（enhancer 模型选择/强度滑块/速度档 + 左下常驻权限 + 可搜索的 `+` 附加面板）、E5（左下额度双环 + 右下上下文占比/`tok/s` + 顶栏去重）。
   - E6–E10 时间线、工作区与侧栏搜索已确认，见[联动与回退约定](#e6e10-时间线工作区与侧栏搜索)。
   - E10 已确认（2026-12-21）：新建会话页和侧栏底部入口。新建页支持选择项目、切换项目和在可用时清除项目。侧栏入口保留快捷键与 Shift 点击行为。两项均可独立关闭，也可单独保留侧栏搜索。
 - **CI 浏览器测试补齐（已完成，2026-12-22）**：已补齐 模型选择弹窗焦点回退与 `listbox`/`option` 语义角色，适配 `ChatView.handoffCompaction.browser.test.tsx`，并清理 S5 拆除后残留的 `GuestPage.browser.test.tsx` 与 `MessagesTimeline.browser.test.tsx` 断言。

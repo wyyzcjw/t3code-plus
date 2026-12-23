@@ -51,7 +51,7 @@ If a turn fails because its workspace folder is missing, T3 pauses sending and s
 
 On web and desktop, **Settings → TPlus Code → Pin working threads to top** places **Working** below **Pinned** and above **Active** or the project folders. Turn it off to show **Working** below **Active** in the flat view and hide the section in the project view.
 
-On web and desktop, drag a thread in **Active** to change its position. When a thread returns from **Working**, it goes to the top of **Active**. The other threads keep their order.
+On web and desktop, drag a thread in **Active** to change its position. With **Pin working threads to top** on, a finished thread returns to its previous position in **Active** or its project folder, even if the result is unread. With this setting off, a thread returning from **Working** goes to the top of **Active** in the flat view.
 
 ### Thread groups (beta)
 

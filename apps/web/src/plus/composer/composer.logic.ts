@@ -52,6 +52,82 @@ export function resolvePermissionNotice(input: {
   return "high-override";
 }
 
+export interface EffortSliderStep {
+  readonly id: string;
+  readonly label: string;
+  readonly description?: string | undefined;
+  readonly isDefault: boolean;
+  /** Prompt-injected levels cannot be picked from the slider. */
+  readonly disabled: boolean;
+}
+
+const OFF_LEVELS = new Set(["off", "none"]);
+
+/**
+ * Slider steps in ascending order over selectable choices (prompt-injected
+ * levels such as Ultrathink are excluded so the highest real level lands at
+ * the right edge of the capsule track and triggers max-effort styling).
+ * Reversed agent lists (off last) are flipped so the slider grows to the right.
+ */
+export function buildEffortSliderSteps(input: {
+  readonly options: ReadonlyArray<ProviderOptionChoice>;
+  readonly promptInjectedValues?: ReadonlyArray<string> | undefined;
+}): ReadonlyArray<EffortSliderStep> {
+  const injected = new Set(input.promptInjectedValues ?? []);
+  const selectable = input.options.filter((option) => !injected.has(option.id));
+  const ordered =
+    selectable.length > 1 && OFF_LEVELS.has(selectable.at(-1)!.id)
+      ? selectable.toReversed()
+      : selectable;
+  return ordered.map((option) => ({
+    id: option.id,
+    label: option.label,
+    ...(option.description ? { description: option.description } : {}),
+    isDefault: option.isDefault === true,
+    disabled: false,
+  }));
+}
+
+/** Index of the default effort step, falling back to "medium" or the first enabled step. */
+export function resolveDefaultEffortIndex(steps: ReadonlyArray<EffortSliderStep>): number {
+  const explicit = steps.findIndex((step) => step.isDefault && !step.disabled);
+  if (explicit >= 0) return explicit;
+  const medium = steps.findIndex((step) => step.id === "medium" && !step.disabled);
+  if (medium >= 0) return medium;
+  const firstEnabled = steps.findIndex((step) => !step.disabled);
+  return firstEnabled >= 0 ? firstEnabled : 0;
+}
+
+/** Index of the current level, or the default level, or the first enabled step. */
+export function effortSliderIndex(
+  steps: ReadonlyArray<EffortSliderStep>,
+  currentId: string | null | undefined,
+): number {
+  const current = steps.findIndex((step) => step.id === currentId);
+  if (current >= 0) return current;
+  return resolveDefaultEffortIndex(steps);
+}
+
+/**
+ * The step a slider position lands on: clamped to the track and snapped
+ * away from disabled steps in the direction of travel.
+ */
+export function effortStepAtIndex(
+  steps: ReadonlyArray<EffortSliderStep>,
+  index: number,
+  direction: 1 | -1 = 1,
+): EffortSliderStep | null {
+  if (steps.length === 0) return null;
+  const clamped = Math.max(0, Math.min(steps.length - 1, Math.round(index)));
+  for (let offset = 0; offset < steps.length; offset += 1) {
+    const candidate = steps[clamped + offset * direction];
+    if (candidate && !candidate.disabled) return candidate;
+    const other = steps[clamped - offset * direction];
+    if (other && !other.disabled) return other;
+  }
+  return null;
+}
+
 export type SpeedTierId = "standard" | "fast" | "ultrafast";
 
 export interface SpeedTier {
@@ -163,4 +239,48 @@ export function resolvePlusComposerLayout(width: number): PlusComposerLayout {
   if (width >= 900) return "full";
   if (width >= 640) return "compact";
   return "overflow";
+}
+
+/** Order provider entries by saved user order, appending unseen entries at the end. */
+export function applyProviderOrder<T extends { readonly instanceId: string }>(
+  entries: ReadonlyArray<T>,
+  order: ReadonlyArray<string>,
+): ReadonlyArray<T> {
+  if (order.length === 0) return entries;
+  const rank = new Map(order.map((id, index) => [id, index] as const));
+  return entries
+    .map((entry, index) => ({ entry, rank: rank.get(entry.instanceId) ?? rank.size + index }))
+    .toSorted((left, right) => left.rank - right.rank)
+    .map((item) => item.entry);
+}
+
+/** Move a provider id to another slot in the saved harness grid order. */
+export function moveProviderOrder(
+  order: ReadonlyArray<string>,
+  fromId: string,
+  toId: string,
+): ReadonlyArray<string> {
+  const from = order.indexOf(fromId);
+  const to = order.indexOf(toId);
+  if (from < 0 || to < 0 || from === to) return order;
+  const next = [...order];
+  next.splice(from, 1);
+  next.splice(to, 0, fromId);
+  return next;
+}
+
+/** Default speed tier value (explicit default, else standard tier, else first tier). */
+export function resolveDefaultSpeedTier(
+  tiers: ReadonlyArray<SpeedTier>,
+  serviceTierOptions?: ReadonlyArray<ProviderOptionChoice> | undefined,
+): SpeedTier | null {
+  if (tiers.length === 0) return null;
+  if (serviceTierOptions) {
+    const explicit = serviceTierOptions.find((option) => option.isDefault);
+    if (explicit) {
+      const matched = tiers.find((tier) => tier.value === explicit.id);
+      if (matched) return matched;
+    }
+  }
+  return tiers.find((tier) => tier.id === "standard") ?? tiers[0] ?? null;
 }

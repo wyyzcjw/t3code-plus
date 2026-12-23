@@ -336,10 +336,9 @@ export interface PlusComposerQuotaRingProps {
   readonly cwd: string | null;
 }
 
-function PlusComposerQuotaRingInner(props: PlusComposerQuotaRingProps) {
+export function useComposerQuota(props: PlusComposerQuotaRingProps) {
   const gt = useGT();
   const m = useMessages();
-  const [open, setOpen] = useState(false);
   const nowMinute = useNowMinute();
   const nowMs = Date.parse(`${nowMinute}:00Z`);
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
@@ -369,6 +368,13 @@ function PlusComposerQuotaRingInner(props: PlusComposerQuotaRingProps) {
 
   const fallbackTitle = gt`Quota`;
   const paired = pairUsageWindows(windows, { fallbackTitle });
+  return { paired, windows, unavailable, nowMs, scopedProviders, fallbackTitle };
+}
+
+function PlusComposerQuotaRingInner(props: PlusComposerQuotaRingProps) {
+  const gt = useGT();
+  const [open, setOpen] = useState(false);
+  const { paired, windows, nowMs, scopedProviders, fallbackTitle } = useComposerQuota(props);
   if (paired.length === 0) return null;
 
   const modelQuota = selectPrimaryQuotaForModel(windows, props.activeModel, fallbackTitle);

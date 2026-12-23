@@ -24177,11 +24177,14 @@
   "2487daf1c9f9d323": "iOS snabbval för foton",
   "7075c4933f7b5435": "Öppnar ett inbyggt blad med senaste foton direkt från +-knappen på iOS med snabbknappar för kamera och filer.",
   "1d32c07064d34e6a": "Hastighet",
-  "9e4187e9b469a91e": "T4-modellväljare och reglage för resonemang",
+  "4786cf258335d7e3": "Thinking-depth slider",
   "c2a64e19923847ba": "Standard, Snabb och Ultrasnabb i modellväljaren.",
-  "14416558ced4125f": "Välj modell och justera resonemangsnivån i samma panel.",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b7036ef44db03cc5": "Meddelandeförslag i Antigravity",
   "73b3710e2f54c504": "Kräver att förslag på nästa meddelande är aktiverade. Efter varje svar skickas det senaste meddelandeparet till en separat Antigravity-session. Det förbrukar extra kvot.",
   "1ef166ebf7929f74": "Fler inställningar",
-  "e2ee633d8dedf277": "Ny worktree"
+  "e2ee633d8dedf277": "Ny worktree",
+  "d3eac98386b6bf1c": ["Ingen kvotstatistik för ", ["provider"]],
+  "b4143a13f7128a67": "Välj modell",
+  "b341c64834ae2470": ["Fler +", ["count"]]
 }

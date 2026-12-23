@@ -66,7 +66,7 @@ type ColumnControl =
  * The column lists the model's reasoning levels under the header that names it. Other options,
  * such as an agent's session mode, sit below as one row each.
  */
-function columnControls(
+export function columnControls(
   selects: ReadonlyArray<SelectDescriptor>,
   toggles: ReadonlyArray<BooleanDescriptor>,
 ) {
@@ -298,30 +298,53 @@ function EffortLevels(props: { traits: TraitsSelectionInput }) {
   return (
     <>
       {effort ? <EffortRows control={effort} traits={traits} locked={locked} /> : null}
-      {others.length > 0 ? (
-        <div
-          className={cn("flex flex-col gap-0.5", effort && "mt-1 border-t border-border/70 pt-1")}
-        >
-          {others.map((control, index) =>
-            control.kind === "boolean" ? (
-              <OptionSwitchRow
-                key={control.descriptor.id}
-                descriptor={control.descriptor}
-                traits={traits}
-                tabStop={(!effort || locked) && index === 0}
-              />
-            ) : (
-              <OptionMenuRow
-                key={control.descriptor.id}
-                descriptor={control.descriptor}
-                traits={traits}
-                tabStop={(!effort || locked) && index === 0}
-              />
-            ),
-          )}
-        </div>
-      ) : null}
+      <ComposerOptionRows
+        others={others}
+        traits={traits}
+        divider={Boolean(effort)}
+        firstTabStop={!effort || locked}
+      />
     </>
+  );
+}
+
+export function ComposerOptionRows(props: {
+  others: ReadonlyArray<ColumnControl>;
+  traits: TraitsSelection;
+  divider?: boolean;
+  firstTabStop?: boolean;
+  allTabStops?: boolean;
+  compactSelectId?: string;
+}) {
+  const { others, traits } = props;
+  if (others.length === 0) return null;
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-0.5",
+        props.divider && "mt-1 border-t border-border/70 pt-1",
+      )}
+    >
+      {others.map((control, index) => {
+        const tabStop = Boolean(props.allTabStops || (props.firstTabStop && index === 0));
+        return control.kind === "boolean" ? (
+          <OptionSwitchRow
+            key={control.descriptor.id}
+            descriptor={control.descriptor}
+            traits={traits}
+            tabStop={tabStop}
+          />
+        ) : (
+          <OptionMenuRow
+            key={control.descriptor.id}
+            descriptor={control.descriptor}
+            traits={traits}
+            tabStop={tabStop}
+            compact={control.descriptor.id === props.compactSelectId}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -396,6 +419,7 @@ function OptionRowText(props: { label: string; value: string }) {
 function OptionMenuRow(props: {
   descriptor: SelectDescriptor;
   traits: TraitsSelection;
+  compact: boolean;
   /** Holds the column's tab stop when the model has no levels. */
   tabStop: boolean;
 }) {
@@ -431,7 +455,10 @@ function OptionMenuRow(props: {
             data-effort-row
             tabIndex={props.tabStop ? 0 : -1}
             aria-label={`${descriptor.label}: ${current}`}
-            className={cn(OPTION_ROW, "data-popup-open:bg-foreground/[0.09]")}
+            className={cn(
+              props.compact ? cn(COLUMN_ROW, "h-6 text-xs") : OPTION_ROW,
+              "data-popup-open:bg-foreground/[0.09]",
+            )}
             onKeyDown={(event) => {
               if (event.key !== "ArrowRight") return;
               event.preventDefault();
@@ -441,7 +468,16 @@ function OptionMenuRow(props: {
           />
         }
       >
-        <OptionRowText label={descriptor.label} value={current} />
+        {props.compact ? (
+          <>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {descriptor.label}
+            </span>
+            <span className="max-w-1/2 truncate">{current}</span>
+          </>
+        ) : (
+          <OptionRowText label={descriptor.label} value={current} />
+        )}
         <ChevronRightIcon
           aria-hidden="true"
           className="-me-1 size-3.5 shrink-0 text-muted-foreground"

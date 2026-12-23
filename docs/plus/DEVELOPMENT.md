@@ -14,12 +14,15 @@
 - 本机内存有限时全量 `pnpm check` 可能 OOM：定向 check + CI 全量为准，
   不反复重试 OOM 的全量命令。
 
-## 本地 macOS ARM64 测试包
+## 本地测试包（macOS DMG / iOS IPA）
 
-在 Mac 上运行 `pnpm build:local:mac`，也可将这条命令保存为手动触发的项目脚本。
-命令使用当前工作区（含未提交改动）和 `.env.example` 的公开云配置，以最近的
-Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，Finder 会打开
-`~/Downloads` 并选中 DMG。此命令不会创建标签或发布版本。
+- macOS ARM64 DMG：在 Mac 上运行 `pnpm build:local:mac`。
+- iOS ARM64 未签名 IPA：在 Mac 上运行 `pnpm build:local:ios`（若原生工程与 Pods 已就绪，可加 `--skip-prebuild --skip-pod-install` 跳过重新生成）。
+
+两条命令均使用当前工作区（含未提交改动）和 `.env.example` 的公开云配置，并通过
+`scripts/lib/plus-version.ts` 从 `docs/plus/baselines.json` 的 `releaseVersion`
+与可达 `v*-plus.*` Git 标签中取较高者加上本地时间戳，保证 DMG 与 IPA 版本号一致。
+校验通过后，Finder 会打开 `~/Downloads` 并选中产物。这些命令不会创建标签或发布版本。
 
 ## 分支与 PR 纪律
 
@@ -74,7 +77,7 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
   的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
   弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
   特异性以覆盖 E1 主题通用单选规则。
-- E4 的 T4 选择器与上游共用弹窗及组合框。仅增强路径使用 `picker` 样式变体，快捷键和焦点跟随所属窗口，避免独立窗口误操作主窗口。
+- E4 的模型列表和 E5 额度环复用同一环境的用量数据。模型列表只在展开时订阅额度，避免为每个模型重复订阅。
 - E4 的 `+` 使用 `Popover` 和 `useComposerMenuProps`。触发器不要无条件取消
   `pointerdown`，否则依赖 `mousedown` 的菜单可能收不到鼠标事件。回归测试要实际点击、
   选择并核对草稿与焦点。普通附加在草稿更新后恢复编辑器焦点，连续附加保留搜索焦点。

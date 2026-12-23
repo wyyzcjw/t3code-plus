@@ -24410,11 +24410,14 @@
   "2487daf1c9f9d323": "iOS-Schnellfotoauswahl",
   "7075c4933f7b5435": "Öffnet über die +-Taste im iOS-Eingabefeld direkt eine native Ansicht der letzten Fotos mit schnellen Kamera- und Dateiaktionen.",
   "1d32c07064d34e6a": "Geschwindigkeit",
-  "9e4187e9b469a91e": "T4-Modellauswahl und Regler für die Denktiefe",
+  "4786cf258335d7e3": "Thinking-depth slider",
   "c2a64e19923847ba": "Standard, Schnell und Ultraschnell in der Modellauswahl.",
-  "14416558ced4125f": "Modell auswählen und Denktiefe im selben Bereich anpassen.",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b7036ef44db03cc5": "Prompt-Vorschläge für Antigravity",
   "73b3710e2f54c504": "Erfordert „Nächsten Prompt vorschlagen“. Nach jeder Antwort wird der letzte Austausch an eine separate Antigravity-Sitzung gesendet. Das verbraucht zusätzliches Kontingent.",
   "1ef166ebf7929f74": "Weitere Einstellungen",
-  "e2ee633d8dedf277": "Neuer Worktree"
+  "e2ee633d8dedf277": "Neuer Worktree",
+  "d3eac98386b6bf1c": ["Keine Kontingentdaten für ", ["provider"]],
+  "b4143a13f7128a67": "Modell auswählen",
+  "b341c64834ae2470": ["Mehr +", ["count"]]
 }

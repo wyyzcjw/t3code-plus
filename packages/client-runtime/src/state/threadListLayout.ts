@@ -1234,6 +1234,7 @@ export function buildThreadListItems(input: {
     input.workingShelfEnabled === true &&
     (projectFolders === null || workingShelfPosition === "top");
   sortSettledThreadsReusingLast ??= createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
+  const preserveActiveOrder = workingShelfEnabled && workingShelfPosition === "top";
   const partition = partitionThreadList({
     threads: input.threads,
     now,
@@ -1242,6 +1243,7 @@ export function buildThreadListItems(input: {
     delegatedUnderParent: input.delegatedUnderParent,
     queuedThreadKeys: input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined,
     workingShelfEnabled,
+    preserveActiveOrder,
     sortActiveBySend: projectFolders !== null,
     isWorking: input.isWorking,
     inboxReturnAt: input.inboxReturnAt,
@@ -1309,7 +1311,7 @@ export function buildThreadListItems(input: {
     applyPendingThreadOrder(partition.pinnedThreads, "pinned", pending),
   );
   const orderedActive =
-    input.organization && input.organization !== "default"
+    !preserveActiveOrder && input.organization && input.organization !== "default"
       ? organizeActive(partition.activeThreads, input.organization)
       : projectFolders !== null || workingShelfEnabled
         ? partition.activeThreads

@@ -47,25 +47,25 @@
   --plus-diff-hunk-bg: color-mix(in srgb, var(--muted-foreground) 10%, transparent);
 
   /* E4 思考深度胶囊滑块与速度档位（明暗双套，最高档静态蓝紫渐变、无持续重绘动画） */
-  --plus-slider-track-bg: color-mix(in srgb, var(--foreground) 8%, transparent);
-  --plus-slider-tick-bg: color-mix(in srgb, var(--foreground) 22%, transparent);
-  --plus-slider-tick-filled-bg: rgb(255 255 255 / 55%);
+  --plus-slider-track-bg: rgb(0 0 0 / 8%);
+  --plus-slider-tick-bg: rgb(127 127 127 / 45%);
+  --plus-slider-tick-filled-bg: rgb(255 255 255 / 48%);
   --plus-slider-accent: var(--cx-accent, var(--app-theme-accent, var(--ring, var(--primary))));
   --plus-slider-fill: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--plus-slider-accent) 88%, white) 0%,
+    var(--cx-accent-bright, var(--app-theme-accent, var(--ring))) 0%,
     var(--plus-slider-accent) 100%
   );
   --plus-slider-max-fill: linear-gradient(
     90deg,
     #2f6bff 0%,
-    #5b5cf6 42%,
-    #9b5cf6 74%,
+    #5b5cf6 40%,
+    #9b5cf6 72%,
     #c45cf2 100%
   );
-  --plus-slider-max-shadow: 0 0 12px rgb(139 92 246 / 34%);
+  --plus-slider-max-shadow: 0 0 14px rgb(139 92 246 / 45%);
   --plus-slider-thumb-bg: #ffffff;
-  --plus-slider-thumb-shadow: 0 1px 3px rgb(0 0 0 / 16%), 0 0 0 1px rgb(0 0 0 / 8%);
+  --plus-slider-thumb-shadow: 0 1px 3px rgb(0 0 0 / 14%), 0 0 0 1px rgb(0 0 0 / 7%);
   --plus-speed-fast-fg: var(--plus-slider-accent);
   --plus-speed-fast-bg: var(
     --cx-accent-soft,
@@ -118,9 +118,13 @@
   --plus-diff-del-bg: color-mix(in srgb, var(--diff-deletion) 9%, transparent);
   --plus-diff-hunk-bg: color-mix(in srgb, var(--muted-foreground) 8%, transparent);
 
-  --plus-slider-track-bg: color-mix(in srgb, var(--foreground) 12%, transparent);
-  --plus-slider-tick-bg: color-mix(in srgb, var(--foreground) 26%, transparent);
-  --plus-slider-max-shadow: 0 0 14px rgb(167 139 250 / 32%);
+  --plus-slider-track-bg: rgb(255 255 255 / 12%);
+  --plus-slider-accent: var(--cx-accent, var(--primary));
+  --plus-slider-fill: linear-gradient(
+    90deg,
+    var(--plus-slider-accent) 0%,
+    var(--cx-accent-bright, var(--app-theme-accent, var(--ring))) 100%
+  );
   --plus-speed-fast-bg: var(
     --cx-accent-soft,
     color-mix(in srgb, var(--plus-slider-accent) 20%, transparent)
@@ -131,6 +135,75 @@
   --plus-perm-full-fg: #f59e0b;
   --plus-perm-full-hover-bg: rgb(245 158 11 / 14%);
   --plus-speed-dot: var(--plus-slider-accent);
+}
+
+/* E4 统一模型触发器与思考深度标题（1:1 对齐 t3code-enhancer .t3e-model-trigger / .t3e-effort-heading） */
+[data-slot="popover-popup"][data-plus-unified-card],
+[data-slot="popover-popup"][data-plus-unified-card]::before {
+  border-radius: var(--plus-radius-float) !important;
+}
+
+[data-plus-unified-card] {
+  --plus-effort-duration: 150ms;
+  --plus-provider-selected: var(
+    --cx-accent-soft,
+    color-mix(in srgb, var(--plus-slider-accent) 14%, transparent)
+  );
+  --plus-provider-border: var(
+    --cx-accent-border,
+    color-mix(in srgb, var(--plus-slider-accent) 36%, transparent)
+  );
+  @variant dark {
+    --plus-provider-selected: var(
+      --cx-accent-soft,
+      color-mix(in srgb, var(--plus-slider-accent) 18%, transparent)
+    );
+    --plus-provider-border: var(
+      --cx-accent-border,
+      color-mix(in srgb, var(--plus-slider-accent) 42%, transparent)
+    );
+  }
+}
+
+[data-slot="popover-popup"][data-plus-unified-card] svg.lucide[class*="lucide-chevron"] {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+[data-plus-unified-card]
+  :is(
+    [data-plus-harness-grid] button,
+    input,
+    [role="option"],
+    [data-plus-speed-tiers],
+    [data-plus-switch-models],
+    [data-plus-provider-quota]
+  ) {
+  border-radius: 8px;
+}
+
+[data-plus-unified-card] button:has(> svg:only-child) svg path {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-plus-unified-card] [data-plus-speed-tiers] [aria-checked="true"] {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 0 0 1px rgb(0 0 0 / 5%) !important;
+  @variant dark {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 28%) !important;
+  }
+}
+
+[data-plus-unified-model-trigger="true"] {
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+[data-plus-effort-heading="true"] {
+  font-size: 15px;
+  line-height: 20px;
 }
 
 /* Keep E4 speed segmented radios compact when Plus App theme styles generic popover radios. */
@@ -148,6 +221,48 @@
   :root {
     --plus-motion-duration: 0ms;
   }
+  [data-plus-unified-card] {
+    --plus-effort-duration: 0ms;
+  }
+}
+
+/* E4 最高思考深度蓝紫星空填充（静态双层星点，对齐 t3code-enhancer 视觉且零持续重绘） */
+[data-plus-effort-slider] [data-max="true"] [data-plus-slider-fill] {
+  overflow: hidden;
+  background-color: #5b5cf6;
+  background-image: var(--plus-slider-max-fill);
+  background-size: 200% 100%;
+  box-shadow: var(--plus-slider-max-shadow);
+}
+
+[data-plus-effort-slider] [data-max="true"] [data-plus-slider-fill]::before,
+[data-plus-effort-slider] [data-max="true"] [data-plus-slider-fill]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-plus-effort-slider] [data-max="true"] [data-plus-slider-fill]::before {
+  background-image:
+    radial-gradient(circle at 9px 8px, rgb(255 255 255 / 95%) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 31px 21px, rgb(255 255 255 / 70%) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 18px 14px, rgb(255 255 255 / 80%) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 44px 24px, rgb(255 255 255 / 60%) 0 0.7px, transparent 1.3px);
+  background-size:
+    47px 30px,
+    53px 30px,
+    37px 30px,
+    61px 30px;
+}
+
+[data-plus-effort-slider] [data-max="true"] [data-plus-slider-fill]::after {
+  background-image:
+    radial-gradient(circle at 20px 11px, rgb(255 255 255 / 95%) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 60px 20px, rgb(255 255 255 / 85%) 0 1.1px, transparent 1.8px);
+  background-size:
+    89px 30px,
+    79px 30px;
 }
 
 [data-slot="popover-popup"]:has([data-plus-attach-panel]),

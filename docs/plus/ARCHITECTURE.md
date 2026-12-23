@@ -76,13 +76,13 @@
 | composer  | `plus.mobile.mentionPreferences`（T32）           | 开         | 双移动端（Mobile/Nitro）本地存储 `plusMentionMenu`，在设置 → Chat 配置 `@` 分类显隐（文件设 `off` 跳过 RPC 扫描）；关则退回上游全量 `@` 行为。                                                                                              |
 | theme     | `plus.theme.chatgpt`（E1）                        | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                                                                                                          |
 | privacy   | `plus.privacy.noTelemetry`（E2）                  | 开         | 需重启；整组开关，状态明细只读展示                                                                                                                                                                                                          |
-| workspace | `plus.workspace.tray`（E3）                       | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认开                                                                                                                                                                        |
+| workspace | `plus.workspace.tray`（E3）                       | 开         | 仅桌面端；关窗默认隐藏到托盘，首次气泡提示；长任务完成托盘提醒默认关（避免与上游桌面通知重复）                                                                                                                                              |
 | workspace | `plus.workspace.tray.closeToTray`（E3）           | 开         | 关闭窗口后留在系统托盘。                                                                                                                                                                                                                    |
-| workspace | `plus.workspace.tray.notifyOnComplete`（E3）      | 开         | 长任务完成后发送托盘通知。                                                                                                                                                                                                                  |
-| composer  | `plus.composer.enhanced`（E4）                    | 开         | 子开关：圆形+菜单/左下常驻权限/T4 模型选择与强度滑块/速度档默认开；Ultracode 默认关（额度成本提示）                                                                                                                                         |
+| workspace | `plus.workspace.tray.notifyOnComplete`（E3）      | 关         | 长任务完成后发送托盘通知（默认关闭，避免与上游按会话名播报的桌面通知重复）。                                                                                                                                                                |
+| composer  | `plus.composer.enhanced`（E4）                    | 开         | 子开关：圆形+菜单/左下常驻权限/enhancer 模型选择与强度滑块/速度档默认开；Ultracode 默认关（额度成本提示）                                                                                                                                   |
 | composer  | `plus.composer.plusMenu`（E4）                    | 开         | 圆形 + 按钮和可搜索、连续选择的附加面板。                                                                                                                                                                                                   |
 | composer  | `plus.composer.persistentPermissions`（E4）       | 开         | 常驻权限选择器和高权限切换确认。                                                                                                                                                                                                            |
-| composer  | `plus.composer.thinkingSlider`（E4）              | 开         | T4 单面板模型选择与思考强度滑块。                                                                                                                                                                                                           |
+| composer  | `plus.composer.thinkingSlider`（E4）              | 开         | enhancer 双视图模型选择与思考强度滑块。                                                                                                                                                                                                     |
 | composer  | `plus.composer.speedTiers`（E4）                  | 开         | 按模型能力提供速度档位。                                                                                                                                                                                                                    |
 | composer  | `plus.composer.ultracode`（E4）                   | 关         | 启用额外消耗额度的 Ultracode。                                                                                                                                                                                                              |
 | usage     | `plus.usage.dataLayer`（E5）                      | 开         | 关则 E5 用量展示全隐藏且不采集                                                                                                                                                                                                              |
@@ -102,9 +102,9 @@
 
 ### E4 模型选择与思考强度
 
-`plus.composer.enhanced` 与 `plus.composer.thinkingSlider` 同时开启时，单模型弹窗采用 T4 Code 布局，复用上游触发器、会话锁和模型选项。选中多个模型或关闭任一开关时使用上游列表。速度档由 `plus.composer.speedTiers` 单独控制，面板内只展示一次。
+`plus.composer.enhanced` 与 `plus.composer.thinkingSlider` 同时开启时，单模型弹窗由 `PlusUnifiedModelControls` 渲染 enhancer 双视图，复用会话锁和模型选项。选中多个模型或关闭任一开关时使用上游列表。速度档由 `plus.composer.speedTiers` 单独控制，面板内只展示一次。
 
-提供方或收藏页签保存在当前设备的 `localStorage`，键为 `tplus:model-picker-last-tab:v1:<environment>`。锁定提供方的会话不读写此偏好。页签记忆不改变模型选择，也不覆盖 T24、T28 的排序设置。
+提供方拖拽顺序保存在本机 `tplus-code:composer-provider-order`。已配置的 T24 实例顺序优先，T28 收藏顺序用于当前提供方的模型列表。
 
 ### E4 附加面板边界
 

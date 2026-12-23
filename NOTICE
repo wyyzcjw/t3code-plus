@@ -23,8 +23,7 @@ recovery and safe worktree cleanup preflight include code adapted from
 imetn/t4code (https://github.com/imetn/t4code, commit 529e8134), distributed
 under the MIT License with the T3 Tools Inc. notice above.
 
-The web and desktop composer model picker and reasoning slider, standalone
-citation rows, usage filters and environment breakdowns, Antigravity MCP reuse
+Standalone citation rows, usage filters and environment breakdowns, Antigravity MCP reuse
 and helper isolation, custom provider and favorite model ordering, multi-remote
 repository matching, assistant image citations, frosted context menus, pinned
 working threads, iOS quick photo sheet, mobile reasoning slider, and mobile @

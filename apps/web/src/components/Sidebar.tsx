@@ -454,6 +454,7 @@ interface SidebarThreadPartitionInput {
   readonly workingShelfEnabled: boolean;
   /** Boring mode: folders list active threads by the user's latest message. */
   readonly sortActiveBySend: boolean;
+  readonly preserveActiveOrder: boolean;
   // Snooze wakes and the Working shelf's exit grace depend on the clock, so the
   // precise snooze-wake tick and the inbox tracker's expiry version are inputs:
   // a new key repartitions without waking the root on every wall-clock minute.
@@ -468,7 +469,7 @@ function deriveSidebarReorderKeys(input: {
   readonly threads: readonly EnvironmentThreadShell[];
   readonly activeThreads: readonly EnvironmentThreadShell[];
   readonly visibleThreads: readonly EnvironmentThreadShell[];
-  readonly workingShelfEnabled: boolean;
+  readonly sortByReturn: boolean;
   readonly inboxReturnAt: (thread: EnvironmentThreadShell) => number | undefined;
   readonly draggableThreadKeys: ReadonlySet<string>;
   readonly threadByKey: ReadonlyMap<string, EnvironmentThreadShell>;
@@ -489,7 +490,7 @@ function deriveSidebarReorderKeys(input: {
   );
   for (const [thread, key] of activeSortKeys(
     input.activeThreads,
-    input.workingShelfEnabled ? inboxActiveOrder(input.inboxReturnAt) : undefined,
+    input.sortByReturn ? inboxActiveOrder(input.inboxReturnAt) : undefined,
     input.visibleThreads,
   )) {
     activeKeysById.set(threadShellKey(thread), key);
@@ -578,6 +579,7 @@ function useSidebarThreads(input: {
       upstreamWorkingShelfEnabled,
       hasFolderGroups: folderGroups !== null,
     });
+  const preserveActiveOrder = workingShelfEnabled && workingShelfPosition === "top";
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -623,6 +625,7 @@ function useSidebarThreads(input: {
     connectedEnvironmentIds,
     optimisticDrop,
     workingShelfEnabled,
+    preserveActiveOrder,
     sortActiveBySend: folderGroups !== null,
     clockKey: `${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
@@ -663,7 +666,9 @@ function useSidebarThreads(input: {
     visibleWorkingThreads,
   } = shelves;
   const attentionThreads = visits
-    ? activeThreads.filter((thread) => needsAttention(thread, visits[threadShellKey(thread)]))
+    ? activeThreads.filter((thread) =>
+        needsAttention(thread, visits[threadShellKey(thread)], !preserveActiveOrder),
+      )
     : EMPTY_THREADS;
   const attentionSet = new Set(attentionThreads);
   const projectFolders =
@@ -796,6 +801,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     delegatedUnderParent,
     workingShelfEnabled,
     sortActiveBySend,
+    preserveActiveOrder: input.preserveActiveOrder,
     isWorking: inboxObservation.isWorking,
     inboxReturnAt: inboxObservation.returnedAt,
     overrideThread:
@@ -2680,7 +2686,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     threads: listedThreads,
     activeThreads,
     visibleThreads,
-    workingShelfEnabled,
+    sortByReturn: workingShelfEnabled && workingShelfPosition === "bottom",
     inboxReturnAt,
     draggableThreadKeys,
     threadByKey,

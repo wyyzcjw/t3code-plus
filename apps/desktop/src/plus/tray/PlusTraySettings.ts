@@ -16,7 +16,7 @@ export interface PlusTraySettings {
 export const DEFAULT_PLUS_TRAY_SETTINGS: PlusTraySettings = {
   enabled: true,
   closeToTray: true,
-  notifyOnComplete: true,
+  notifyOnComplete: false,
   hintShown: false,
 };
 

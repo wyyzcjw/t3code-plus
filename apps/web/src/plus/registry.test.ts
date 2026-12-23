@@ -13,6 +13,7 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.theme.chatgpt")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.privacy.noTelemetry")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.tray")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.workspace.tray.notifyOnComplete")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.workspace.floatingPanels")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.composer.ultracode")).toBe(false);
     expect(resolvePlusValue(undefined, "plus.usage.topbar")).toBe("rings");

@@ -24030,11 +24030,14 @@
   "2487daf1c9f9d323": "iOS quick photo sheet",
   "7075c4933f7b5435": "Open a native recent-photos sheet directly from the iOS composer + button with quick camera and file actions.",
   "1d32c07064d34e6a": "Speed",
-  "9e4187e9b469a91e": "T4 model picker and reasoning slider",
+  "4786cf258335d7e3": "Thinking-depth slider",
   "c2a64e19923847ba": "Standard, Fast and Ultrafast in the model picker.",
-  "14416558ced4125f": "Choose a model and adjust reasoning in one panel.",
+  "73976a8ac1248933": "A slider over the model's reasoning levels in the model picker.",
   "b7036ef44db03cc5": "Antigravity prompt suggestions",
   "73b3710e2f54c504": "Requires Suggest next prompt. Sends the latest exchange to a separate Antigravity session after each reply. This uses extra quota.",
   "1ef166ebf7929f74": "More settings",
-  "e2ee633d8dedf277": "New worktree"
+  "e2ee633d8dedf277": "New worktree",
+  "d3eac98386b6bf1c": ["No quota stats for ", ["provider"]],
+  "b4143a13f7128a67": "Select model",
+  "b341c64834ae2470": ["More +", ["count"]]
 }

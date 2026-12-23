@@ -130,7 +130,7 @@ describe("parsePlusTraySettings", () => {
         plus: {
           "plus.workspace.tray": false,
           "plus.workspace.tray.closeToTray": "yes",
-          "plus.workspace.tray.notifyOnComplete": false,
+          "plus.workspace.tray.notifyOnComplete": true,
           "plus.workspace.tray.hintShown": true,
         },
       }),
@@ -138,7 +138,7 @@ describe("parsePlusTraySettings", () => {
     expect(settings).toEqual({
       enabled: false,
       closeToTray: true,
-      notifyOnComplete: false,
+      notifyOnComplete: true,
       hintShown: true,
     });
   });
@@ -255,15 +255,28 @@ describe("PlusTrayController", () => {
     expect(quit).toHaveBeenCalledOnce();
   });
 
-  it("notifies on task completion only while unfocused and enabled", () => {
+  it("notifies on task completion only while unfocused and explicitly enabled", () => {
     const window = makeWindow();
+    const defaultHost = makeHost({ getMainWindow: () => window });
+    const defaultController = install(defaultHost.host);
+    expect(defaultController.notifyTaskComplete(1)).toBe(false);
+    expect(defaultHost.notifications).toHaveLength(0);
+
     const { host, notifications } = makeHost({ getMainWindow: () => window });
+    NodeFS.writeFileSync(
+      host.settingsPath,
+      JSON.stringify({ plus: { "plus.workspace.tray.notifyOnComplete": true } }),
+    );
     const controller = install(host);
     expect(controller.notifyTaskComplete(1)).toBe(true);
     expect(notifications[0]?.title).toBe("任务已完成");
 
     const focused = makeWindow({ isFocused: () => true });
     const focusedHost = makeHost({ getMainWindow: () => focused });
+    NodeFS.writeFileSync(
+      focusedHost.host.settingsPath,
+      JSON.stringify({ plus: { "plus.workspace.tray.notifyOnComplete": true } }),
+    );
     const focusedController = install(focusedHost.host);
     expect(focusedController.notifyTaskComplete(1)).toBe(false);
     expect(focusedHost.notifications).toHaveLength(0);

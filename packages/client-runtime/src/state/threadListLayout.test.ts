@@ -31,6 +31,32 @@ it("offers the matching pin action in the title menu only for eligible threads",
   expect(threadTitleActions({ ...thread, archivedAt: NOW }, NOW)).toBeNull();
 });
 
+it.each([false, true])("restores the middle row after Working (folders: %s)", (folders) => {
+  const rows = [1, 2, 3].map((day) => ({
+    ...active!,
+    id: ThreadId.make(String(day)),
+    createdAt: `2026-05-0${day}T00:00:00.000Z`,
+    latestUserAuthoredMessageAt: day === 2 ? NOW : null,
+    latestRun: null,
+    unsettledAt: null,
+    activeOrderKey: null,
+    group: null,
+  }));
+  const list = (running: boolean, top = true) =>
+    partitionThreadList({
+      threads: rows,
+      now: NOW,
+      workingShelfEnabled: true,
+      preserveActiveOrder: top,
+      sortActiveBySend: folders,
+      isWorking: (row) => running && row.id === "2",
+      inboxReturnAt: (row) => (row.id === "2" ? Date.parse(NOW) : undefined),
+    });
+  expect(list(true).workingThreads.map((row) => row.id)).toEqual(["2"]);
+  expect(list(false).activeThreads.map((row) => row.id)).toEqual(["3", "2", "1"]);
+  expect(list(false, false).activeThreads[0]?.id).toBe("2");
+});
+
 it("keeps flat project-folder rows in send order when threads share a hidden group", () => {
   const group = { id: "group-a", name: "Alpha" };
   const at = (minute: number) => `2026-06-01T00:0${minute}:00.000Z`;

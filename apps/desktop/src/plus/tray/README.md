@@ -6,7 +6,7 @@
 | -------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plus.workspace.tray`                  | 开   | 托盘总开关；关 = 无托盘、关窗走上游行为                                                                                                                          |
 | `plus.workspace.tray.closeToTray`      | 开   | 关窗隐藏到托盘；托盘菜单勾选项可切换并写回 settings.json                                                                                                         |
-| `plus.workspace.tray.notifyOnComplete` | 开   | 长任务完成提醒（见下）                                                                                                                                           |
+| `plus.workspace.tray.notifyOnComplete` | 关   | 长任务完成提醒（见下；默认关以避免与上游按会话播报的桌面通知重复）                                                                                               |
 | `plus.workspace.tray.hintShown`        | 关   | 首次隐藏气泡；桌面端实际记录在自有状态文件 `plus-tray-state.json`（stateDir 下），避免与 server 并发写 settings.json；settings.json 里已有 `true` 时同样不再提示 |
 
 行为：

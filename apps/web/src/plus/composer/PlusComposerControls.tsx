@@ -372,7 +372,6 @@ export function PlusPickerFooter(props: {
   readonly onRuntimeModeChange: (mode: RuntimeMode) => void;
   readonly ultracodeSubSwitchEnabled: boolean;
   readonly showSpeedTiers: boolean;
-  readonly inlineSpeed?: boolean;
   readonly disabled: boolean;
 }) {
   const gt = useGT();
@@ -385,16 +384,9 @@ export function PlusPickerFooter(props: {
   const PermissionIcon = currentPermission?.icon;
   const permissionColor = toneColor(props.runtimeMode);
   return (
-    <div
-      className={
-        props.inlineSpeed
-          ? "border-t border-border/35 bg-accent/45 px-2.5 py-1 dark:bg-foreground/4"
-          : "border-t border-border/70 bg-muted/40 px-3 py-2"
-      }
-      data-plus-picker-footer="true"
-    >
+    <div className="border-t border-border/70 bg-muted/40 px-3 py-2" data-plus-picker-footer="true">
       <div className="flex flex-wrap items-center gap-2">
-        {props.traits && !props.inlineSpeed ? (
+        {props.traits ? (
           props.showSpeedTiers ? (
             <PlusSpeedSegment traits={props.traits} disabled={props.disabled} />
           ) : (
@@ -447,7 +439,7 @@ export function PlusPickerFooter(props: {
   );
 }
 
-function speedTierSelectedStyle(tier: SpeedTierId):
+export function speedTierSelectedStyle(tier: SpeedTierId):
   | {
       readonly color: string;
       readonly backgroundColor: string;
