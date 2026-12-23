@@ -1,3 +1,4 @@
+import { PlusDraftSettings } from "~/plus/new-chat/PlusDraftSettings";
 import { PlusLocalMachine } from "~/plus/new-chat/PlusNewChat";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -765,6 +766,7 @@ export const BranchToolbar = memo(function BranchToolbar({
   trailing,
 }: BranchToolbarProps) {
   const m = useMessages();
+  const settingsRef = useRef<{ open: () => void }>(null);
   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);
   const threadRef = scopeThreadRef(environmentId, threadId);
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
@@ -799,7 +801,11 @@ export const BranchToolbar = memo(function BranchToolbar({
   useImperativeHandle(
     ref,
     () => ({
-      openBranchPicker: () => branchSelectorRef.current?.open(),
+      openBranchPicker: () => {
+        if (!showBranchControls) return;
+        settingsRef.current?.open();
+        branchSelectorRef.current?.open();
+      },
       usePreviousWorktree: () => {
         if (!showGitControls || !canUsePreviousWorktree || !previousWorktreeSeed) return;
         onUsePreviousWorktree();
@@ -811,6 +817,7 @@ export const BranchToolbar = memo(function BranchToolbar({
       onComposerFocusRequest,
       onUsePreviousWorktree,
       previousWorktreeSeed,
+      showBranchControls,
       showGitControls,
     ],
   );
@@ -938,6 +945,53 @@ export const BranchToolbar = memo(function BranchToolbar({
     />
   ) : null;
 
+  const gitControls = (
+    <>
+      {offersRepositoryChoice ? (
+        <WorktreeRepositoriesControl
+          project={activeProject}
+          draftTarget={draftId ?? threadRef}
+          offersBaseBranch={!showBranchControls}
+        />
+      ) : null}
+      {!showGitControls ? null : !showBranchControls ? (
+        startsNewWorktree ? (
+          <span
+            className="min-w-0 flex-initial truncate px-1.75 @xl/composer-surface:ml-auto"
+            data-composer-context-control
+          >
+            {plainProjectBaseBranch === ""
+              ? m(msg("Each repository starts from its own default branch"))
+              : m(
+                  msg`Repositories start from ${{ branch: plainProjectBaseBranch }} where they have it`,
+                )}
+          </span>
+        ) : null
+      ) : (
+        <BranchToolbarBranchSelector
+          forceNewWorktree={forceNewWorktree}
+          ref={branchSelectorRef}
+          displayMode={draftProjectPicker ? "draft" : "toolbar"}
+          className={
+            draftProjectPicker
+              ? "w-full"
+              : "min-w-0 flex-initial justify-end @xl/composer-surface:ml-auto"
+          }
+          environmentId={environmentId}
+          threadId={threadId}
+          {...(draftId ? { draftId } : {})}
+          envLocked={envLocked}
+          effectiveEnvModeOverride={effectiveEnvMode}
+          {...(activeThreadBranchOverride !== undefined ? { activeThreadBranchOverride } : {})}
+          {...(onActiveThreadBranchOverrideChange ? { onActiveThreadBranchOverrideChange } : {})}
+          startFromOrigin={startFromOrigin}
+          onStartFromOriginChange={onStartFromOriginChange}
+          {...(onCheckoutPullRequestRequest ? { onCheckoutPullRequestRequest } : {})}
+          {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
+        />
+      )}
+    </>
+  );
   return (
     <ComposerSurface.ContextStrip
       ref={attachStrip}
@@ -952,7 +1006,16 @@ export const BranchToolbar = memo(function BranchToolbar({
         <>
           {machine ?? <PlusLocalMachine />}
           {draftProjectPicker}
-          {workspace && <div className="ml-auto flex min-w-0">{workspace}</div>}
+          {showGitControls && !activeProject.isScratch && (
+            <PlusDraftSettings
+              ref={settingsRef}
+              checked={effectiveEnvMode === "worktree"}
+              disabled={envModeLocked || forceNewWorktree}
+              onChange={(checked) => onEnvModeChange(checked ? "worktree" : "local")}
+            >
+              {gitControls}
+            </PlusDraftSettings>
+          )}
         </>
       ) : (
         <>
@@ -981,44 +1044,7 @@ export const BranchToolbar = memo(function BranchToolbar({
           ) : null}
         </>
       )}
-      {offersRepositoryChoice ? (
-        <WorktreeRepositoriesControl
-          project={activeProject}
-          draftTarget={draftId ?? threadRef}
-          offersBaseBranch={!showBranchControls}
-        />
-      ) : null}
-      {!showGitControls ? null : !showBranchControls ? (
-        startsNewWorktree ? (
-          <span
-            className="min-w-0 flex-initial truncate px-1.75 @xl/composer-surface:ml-auto"
-            data-composer-context-control
-          >
-            {plainProjectBaseBranch === ""
-              ? m(msg("Each repository starts from its own default branch"))
-              : m(
-                  msg`Repositories start from ${{ branch: plainProjectBaseBranch }} where they have it`,
-                )}
-          </span>
-        ) : null
-      ) : (
-        <BranchToolbarBranchSelector
-          forceNewWorktree={forceNewWorktree}
-          ref={branchSelectorRef}
-          className="min-w-0 flex-initial justify-end @xl/composer-surface:ml-auto"
-          environmentId={environmentId}
-          threadId={threadId}
-          {...(draftId ? { draftId } : {})}
-          envLocked={envLocked}
-          effectiveEnvModeOverride={effectiveEnvMode}
-          {...(activeThreadBranchOverride !== undefined ? { activeThreadBranchOverride } : {})}
-          {...(onActiveThreadBranchOverrideChange ? { onActiveThreadBranchOverrideChange } : {})}
-          startFromOrigin={startFromOrigin}
-          onStartFromOriginChange={onStartFromOriginChange}
-          {...(onCheckoutPullRequestRequest ? { onCheckoutPullRequestRequest } : {})}
-          {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
-        />
-      )}
+      {!draftProjectPicker && gitControls}
       {trailing}
     </ComposerSurface.ContextStrip>
   );

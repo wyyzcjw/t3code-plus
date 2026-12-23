@@ -1,3 +1,4 @@
+import { PlusDraftBranch } from "~/plus/new-chat/PlusDraftSettings";
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { ComposerContextLabel } from "./ComposerContextLabel";
@@ -95,7 +96,7 @@ interface BranchToolbarBranchSelectorProps {
   forceNewWorktree?: boolean;
   ref?: Ref<BranchToolbarBranchSelectorHandle>;
   className?: string;
-  displayMode?: "toolbar" | "panel";
+  displayMode?: "toolbar" | "panel" | "draft";
   environmentId: EnvironmentId;
   threadId: ThreadId;
   draftId?: DraftId;
@@ -772,11 +773,17 @@ export function BranchToolbarBranchSelector({
     () => ({
       open: () => {
         if (isInitialBranchesLoadPending || isBranchActionPending || isBranchMenuOpen) return;
-        closeOpenPopups();
+        if (displayMode !== "draft") closeOpenPopups();
         handleOpenChange(true);
       },
     }),
-    [handleOpenChange, isBranchActionPending, isBranchMenuOpen, isInitialBranchesLoadPending],
+    [
+      displayMode,
+      handleOpenChange,
+      isBranchActionPending,
+      isBranchMenuOpen,
+      isInitialBranchesLoadPending,
+    ],
   );
 
   const triggerLabel = resolveBranchTriggerLabel(
@@ -948,7 +955,7 @@ export function BranchToolbarBranchSelector({
           : undefined
       }
       popupProps={{
-        align: displayMode === "panel" ? "start" : "end",
+        align: displayMode === "toolbar" ? "end" : "start",
         side: displayMode === "panel" ? "bottom" : "top",
         className: cn("flex flex-col", displayMode === "panel" ? "w-(--anchor-width)" : "w-80"),
         ...(displayMode === "toolbar" ? composerFloatingLayerProps : {}),
@@ -961,7 +968,7 @@ export function BranchToolbarBranchSelector({
           className,
         )}
       >
-        {displayMode !== "panel" ? (
+        {displayMode === "toolbar" ? (
           <ThreadPullRequestBadgeControl
             render={<ComposerControl size="xs" />}
             badge={prBadge}
@@ -977,7 +984,7 @@ export function BranchToolbarBranchSelector({
             }}
           />
         ) : null}
-        {displayMode !== "panel" && linkedIssues.length > 0 ? (
+        {displayMode === "toolbar" && linkedIssues.length > 0 ? (
           <ThreadLinkedIssueBadgeControl
             render={<ComposerControl size="xs" className="min-w-0 max-w-28 shrink" />}
             environmentId={environmentId}
@@ -987,7 +994,7 @@ export function BranchToolbarBranchSelector({
           />
         ) : null}
         <span
-          className="flex min-w-0"
+          className={displayMode === "draft" ? "flex w-full min-w-0" : "flex min-w-0"}
           onMouseDownCapture={(event) => {
             if (event.button !== 0 || event.ctrlKey) {
               event.stopPropagation();
@@ -995,34 +1002,41 @@ export function BranchToolbarBranchSelector({
           }}
           onContextMenu={(event) => handleBranchContextMenu(event, resolvedActiveBranch)}
         >
-          <ComboboxTrigger
-            render={
-              displayMode === "panel" ? (
-                <ThreadDetailsControl part="select" />
-              ) : (
-                <ComposerControl size="xs" />
-              )
-            }
-            className="min-w-0 max-w-full active:scale-100"
-            disabled={isInitialBranchesLoadPending || isBranchActionPending}
-            // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
-            aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
-          >
-            <GitBranchIcon
-              className={cn(
-                "size-3 shrink-0",
-                displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
-              )}
+          {displayMode === "draft" ? (
+            <PlusDraftBranch
+              label={triggerLabel}
+              disabled={isInitialBranchesLoadPending || isBranchActionPending}
             />
-            <ComposerContextLabel displayMode={displayMode}>
-              <MiddleTruncate
-                value={triggerLabel}
-                variant="cap-aligned"
-                className="w-full"
-                aria-hidden
+          ) : (
+            <ComboboxTrigger
+              render={
+                displayMode === "panel" ? (
+                  <ThreadDetailsControl part="select" />
+                ) : (
+                  <ComposerControl size="xs" />
+                )
+              }
+              className="min-w-0 max-w-full active:scale-100"
+              disabled={isInitialBranchesLoadPending || isBranchActionPending}
+              // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
+              aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
+            >
+              <GitBranchIcon
+                className={cn(
+                  "size-3 shrink-0",
+                  displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
+                )}
               />
-            </ComposerContextLabel>
-          </ComboboxTrigger>
+              <ComposerContextLabel displayMode={displayMode}>
+                <MiddleTruncate
+                  value={triggerLabel}
+                  variant="cap-aligned"
+                  className="w-full"
+                  aria-hidden
+                />
+              </ComposerContextLabel>
+            </ComboboxTrigger>
+          )}
         </span>
         {displayMode === "panel" ? (
           <ThreadDetailsThreadPrRows

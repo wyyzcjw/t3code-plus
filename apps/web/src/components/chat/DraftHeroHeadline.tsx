@@ -216,7 +216,9 @@ export function DraftHeroHeadline({
           : "pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       }
     >
-      {tray && <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />}
+      {tray && (!resolvedProjectTitle || isScratchDraft) && (
+        <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />
+      )}
       <DraftProjectName
         value={
           tray && isScratchDraft ? gt`No project` : (resolvedProjectTitle ?? gt`Add a project`)
@@ -466,7 +468,9 @@ function DraftHeroProjectPicker({
             />
           }
         >
-          {tray && <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />}
+          {tray && (!resolvedProjectTitle || isScratchDraft) && (
+            <FolderIcon className="me-1.5 size-[15px] shrink-0" aria-hidden />
+          )}
           <DraftProjectName value={triggerLabel} singleLine />
         </TooltipTrigger>
         {resolvedProjectTitle && !isScratchDraft ? (
