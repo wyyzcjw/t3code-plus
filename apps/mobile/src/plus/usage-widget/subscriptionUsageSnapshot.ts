@@ -1,0 +1,474 @@
+import { mSource, msg, part, plural } from "gt-react-native";
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
+
+import {
+  collectLimitAccounts,
+  displayLimitWindows,
+  paceRemainingPercent,
+  remainingPercent,
+  type LimitAccount,
+  type LimitPoolWindow,
+  type LimitPresentations,
+} from "@t3tools/shared/usageLimits";
+import {
+  applyCustomOrder,
+  applyPlusLimitPreferences,
+  type PlusUsageDisplayPreferences,
+} from "@t3tools/shared/plus/usageModelPresentation";
+import type { MessageResolver } from "../../i18n/messages";
+
+import { providerColors } from "../../features/usage/providerColors";
+import type { WidgetTheme } from "../../widgets/widgetTheme";
+
+/**
+ * Copy for the widget, which runs without the app's catalogs. `{name}` tokens are filled in by the
+ * widget; `moreInApp` is keyed by count.
+ */
+export interface SubscriptionUsageText {
+  refresh: string;
+  noSessionLimit: string;
+  noWeeklyLimit: string;
+  subscriptionRemaining: string;
+  percentLeft: string;
+  windowPercentLeft: string;
+  left: string;
+  notApplicable: string;
+  openApp: string;
+  noLimits: string;
+  asOf: string;
+  tapToConnect: string;
+  shortWeekly: string;
+  shortSession: string;
+  weeklyLabel: string;
+  sessionLabel: string;
+  weeklyQuotaLabel: string;
+  unitDay: string;
+  unitDayHour: string;
+  paceTitle: string;
+  paceAhead: string;
+  paceOn: string;
+  paceUnder: string;
+  providerAccessibility: string;
+  windowAccessibility: string;
+  moreInApp: Record<string, string>;
+}
+
+export interface WidgetLimitAccount {
+  name: string;
+  color?: string;
+  /** Absent when this account does not report the window. */
+  remaining?: number;
+  refill?: number;
+  resetsAt?: number;
+  reset?: string;
+  durationMs?: number;
+}
+
+export interface SubscriptionUsageSnapshot {
+  enhanced: true;
+  theme?: WidgetTheme;
+  url?: string;
+  text?: SubscriptionUsageText;
+  checkedAt: number;
+  providers: Array<{
+    driver: string;
+    name: string;
+    colors?: { light: string; dark: string };
+    detail: string;
+    windows: Array<{
+      id?: string;
+      kind?: string;
+      label: string;
+      remaining: number;
+      expiresAt?: number;
+      reset: string;
+      shortReset?: string;
+      pace?: "ahead" | "on" | "under";
+      paceTimeLeft?: number;
+      resetsAt?: number;
+      durationMs?: number;
+      accounts?: WidgetLimitAccount[];
+    }>;
+    expiresAt: number;
+    totalWindows: number;
+  }>;
+}
+
+// Core subscription providers prioritized in the widget when the user has not customized order.
+const CORE_WIDGET_DRIVERS = ["codex", "claudeAgent", "antigravity", "cursor"] as const;
+
+const WIDGET_PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  codex: "Codex",
+  claudeAgent: "Claude",
+  antigravity: "Antigravity",
+  cursor: "Cursor",
+  grok: "Grok",
+  opencode: "OpenCode",
+  pi: "Pi",
+  muse: "Muse",
+};
+
+function widgetProviderColorKind(driver: string): keyof ReturnType<typeof providerColors> {
+  switch (driver) {
+    case "claudeAgent":
+      return "claude";
+    case "codex":
+    case "grok":
+    case "cursor":
+    case "opencode":
+    case "antigravity":
+    case "pi":
+    case "muse":
+      return driver;
+    default:
+      return "codex";
+  }
+}
+
+export const SNAPSHOT_MAX_AGE = 4 * 60 * 60_000;
+
+const COUNTDOWN_TICK_INTERVAL = 15 * 60_000;
+const COUNTDOWN_TICK_HORIZON = 2 * 60 * 60_000;
+const MAX_TIMELINE_ENTRIES = 12;
+
+// Widget snapshots must not persist account emails.
+function accountName(account: LimitAccount, resolve: MessageResolver) {
+  if (account.displayName && !account.displayName.includes("@")) return account.displayName;
+  const email = account.email ?? account.displayName;
+  if (!email?.includes("@"))
+    return resolve(msg({ context: "an unnamed provider account" })`Account`);
+  const [local = "", domain = ""] = email.split("@");
+  return `${local[0] ?? ""}${domain[0] ?? ""}`.toUpperCase();
+}
+
+function clockLabel(at: number, from: number) {
+  const time = { hour: "numeric", minute: "2-digit" } as const;
+  if (new Date(at).toDateString() === new Date(from).toDateString())
+    return new Date(at).toLocaleTimeString(undefined, time);
+  return new Date(at).toLocaleString(
+    undefined,
+    at - from < 6 * 86_400_000 ? { weekday: "short", ...time } : { month: "short", day: "numeric" },
+  );
+}
+
+function widgetAccounts(window: LimitPoolWindow, resolve: MessageResolver): WidgetLimitAccount[] {
+  const seen = new Map<string, number>();
+  return window.columns.map((column) => {
+    // Redacted initials can collide, and the widget keys segments by name.
+    const base = accountName(column.account, resolve);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    const color = normalizeProviderAccentColor(column.account.accentColor);
+    // expo-widgets cannot convert an explicit undefined into a Kotlin value.
+    const account = { name: count > 1 ? `${base}${count}` : base, ...(color && { color }) };
+    if (column.window === null) return account;
+    const checkedAt = Date.parse(column.account.limits.checkedAt);
+    const resetsAt = column.window.resetsAt ? Date.parse(column.window.resetsAt) : NaN;
+    // A reset at or before the observation already happened.
+    const reset = resetsAt > checkedAt;
+    return {
+      ...account,
+      remaining: remainingPercent(column.window),
+      refill: reset ? column.refillPercent : 0,
+      ...(reset && {
+        resetsAt,
+        reset: clockLabel(resetsAt, checkedAt),
+      }),
+      ...(column.window.windowDurationMins && {
+        durationMs: column.window.windowDurationMins * 60_000,
+      }),
+    };
+  });
+}
+
+function windowPaceTiming(window: LimitPoolWindow) {
+  const timed = window.members.flatMap((member) => {
+    const checkedAt = Date.parse(member.account.limits.checkedAt);
+    const resetsAt = member.window.resetsAt ? Date.parse(member.window.resetsAt) : NaN;
+    const durationMins = member.window.windowDurationMins;
+    if (!Number.isFinite(checkedAt) || !Number.isFinite(resetsAt) || !durationMins) return [];
+    if (resetsAt <= checkedAt) return [];
+    const paceTimeLeft = paceRemainingPercent(member.window, checkedAt);
+    if (paceTimeLeft === null) return [];
+    return [{ paceTimeLeft, resetsAt, durationMs: durationMins * 60_000 }];
+  });
+  if (timed.length === 0) return {};
+  const paceTimeLeft = Math.round(
+    timed.reduce((sum, entry) => sum + entry.paceTimeLeft, 0) / timed.length,
+  );
+  if (timed.length === 1) {
+    return {
+      paceTimeLeft,
+      resetsAt: timed[0]!.resetsAt,
+      durationMs: timed[0]!.durationMs,
+    };
+  }
+  return { paceTimeLeft };
+}
+
+// A reset at or before its account's observation already happened, so it cannot expire the snapshot.
+const isUpcoming = (reset: LimitPoolWindow["resets"][number]) =>
+  reset.at > Date.parse(reset.member.account.limits.checkedAt);
+
+const resetTime = (at: number) =>
+  new Date(at).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+function subscriptionUsageText(
+  resolve: MessageResolver,
+  maxHiddenWindows: number,
+): SubscriptionUsageText {
+  return {
+    refresh: resolve(msg`Open ${{ app: "TPlus" }} to refresh`),
+    noSessionLimit: resolve(msg("No session limit reported")),
+    noWeeklyLimit: resolve(msg("No weekly limit reported")),
+    subscriptionRemaining: resolve(msg("Subscription remaining")),
+    percentLeft: resolve(msg`${{ remaining: "{remaining}" }}% left`),
+    windowPercentLeft: resolve(
+      msg`${{ window: "{window}" }} · ${{ remaining: "{remaining}" }}% left`,
+    ),
+    left: resolve(msg({ context: "follows a bold percentage, as in 40% left" })`left`),
+    notApplicable: resolve(msg({ context: "no usage limit for the chosen period" })`N/A`),
+    openApp: resolve(msg`Open ${{ app: "TPlus" }}`),
+    noLimits: resolve(msg("No subscription limits available.")),
+    asOf: resolve(msg`As of ${{ time: "{time}" }}`),
+    tapToConnect: resolve(msg`Tap to connect in ${{ app: "TPlus" }}`),
+    shortWeekly: resolve(msg({ context: "ultra-short weekly badge in compact widget row" })`W`),
+    shortSession: resolve(msg({ context: "ultra-short 5-hour badge in compact widget row" })`5h`),
+    weeklyLabel: resolve(msg({ context: "short widget label for weekly quota" })`Weekly`),
+    sessionLabel: resolve(msg({ context: "short widget label for 5-hour quota" })`5-hour`),
+    weeklyQuotaLabel: resolve(
+      msg({ context: "short widget caption for single weekly quota" })`Weekly`,
+    ),
+    unitDay: resolve(msg({ context: "compact countdown day unit, e.g. 6d" })`d`),
+    unitDayHour: resolve(msg({ context: "compact countdown hour unit after days, e.g. 6d 9h" })`h`),
+    paceTitle: resolve(msg({ context: "compact widget footer label for usage pace" })`Pace`),
+    paceAhead: resolve(msg({ context: "short usage pace: ahead of pace" })`Fast`),
+    paceOn: resolve(msg({ context: "short usage pace: on pace" })`Steady`),
+    paceUnder: resolve(msg({ context: "short usage pace: under pace" })`Slow`),
+    providerAccessibility: resolve(
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- placeholders the widget fills in
+      msg`${{ provider: "{provider}" }}. ${{ detail: "{detail}" }}.`,
+    ),
+    windowAccessibility: resolve(
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- placeholders the widget fills in
+      msg`${{ provider: "{provider}" }}, ${{ window: "{window}" }}, ${{ remaining: "{remaining}" }} percent remaining. ${{ reset: "{reset}" }}. ${{ detail: "{detail}" }}.`,
+    ),
+    moreInApp: Object.fromEntries(
+      Array.from({ length: maxHiddenWindows }, (_, index) => [
+        String(index + 1),
+        resolve(
+          msg`${plural({ count: index + 1 }, { one: part`${{ count: index + 1 }} more in ${{ app: "TPlus" }}`, other: part`${{ count: index + 1 }} more in ${{ app: "TPlus" }}` })}`,
+        ),
+      ]),
+    ),
+  };
+}
+
+function resolveWidgetDrivers(
+  accounts: readonly LimitAccount[],
+  configuredDrivers: ReadonlySet<string>,
+  providerOrder: readonly string[] | undefined,
+): readonly string[] {
+  const activeDrivers = new Set<string>();
+  for (const driver of CORE_WIDGET_DRIVERS) {
+    if (configuredDrivers.has(driver) || accounts.some((account) => account.driver === driver)) {
+      activeDrivers.add(driver);
+    }
+  }
+  for (const account of accounts) {
+    activeDrivers.add(String(account.driver));
+  }
+  const ordered = applyCustomOrder(
+    [...activeDrivers].map((driver) => ({ driver })),
+    (entry) => entry.driver,
+    providerOrder && providerOrder.length > 0 ? providerOrder : CORE_WIDGET_DRIVERS,
+  );
+  const driversWithAccounts = new Set(accounts.map((account) => String(account.driver)));
+  // Prioritize providers that actually have live quota pools so empty ones do not evict them from small widgets.
+  return [
+    ...ordered.filter((entry) => driversWithAccounts.has(entry.driver)),
+    ...ordered.filter((entry) => !driversWithAccounts.has(entry.driver)),
+  ].map((entry) => entry.driver);
+}
+
+function subscriptionUsageProps(
+  accounts: readonly LimitAccount[],
+  now: number,
+  configuredDrivers: ReadonlySet<string>,
+  maxWindowsPerProvider: number,
+  resolve: MessageResolver,
+  options: PlusUsageDisplayPreferences,
+): SubscriptionUsageSnapshot {
+  const { visiblePools: pools } = applyPlusLimitPreferences(accounts, now, options, false);
+  const visibleAccounts = pools.flatMap((pool) => pool.accounts);
+  const drivers = resolveWidgetDrivers(visibleAccounts, configuredDrivers, options.providerOrder);
+  const driverSet = new Set(drivers);
+  const checked = visibleAccounts
+    .filter((account) => driverSet.has(String(account.driver)))
+    .map((account) => Date.parse(account.limits.checkedAt));
+
+  return {
+    enhanced: true,
+    checkedAt: checked.length > 0 && checked.every(Number.isFinite) ? Math.min(...checked) : 0,
+    providers: drivers.map((driver) => {
+      const pool = pools.find((candidate) => String(candidate.driver) === driver);
+      const name = WIDGET_PROVIDER_NAMES[driver] ?? driver;
+      const kind = widgetProviderColorKind(driver);
+      const colors = { light: providerColors("light")[kind], dark: providerColors("dark")[kind] };
+      if (!pool)
+        return {
+          driver,
+          name,
+          colors,
+          detail: resolve(msg("No limits available")),
+          windows: [],
+          expiresAt: 0,
+          totalWindows: 0,
+        };
+      const visibleWindows = displayLimitWindows(pool).filter(
+        (window) => driver !== "antigravity" || /^gemini-/i.test(window.id),
+      );
+      const checkedAt = Math.min(...pool.accounts.map((a) => Date.parse(a.limits.checkedAt)));
+      // Preserve displayLimitWindows priority (e.g. primary Gemini before Argon/Carbon) for the
+      // primary session/weekly picks, then order the remaining windows by most constrained first.
+      const preserveModelPriority = driver === "antigravity" || driver === "cursor";
+      const primaryWeekly = visibleWindows.find((window) => window.kind === "weekly");
+      const primarySession = visibleWindows.find((window) => window.kind === "session");
+      const sortedByRemaining = [...visibleWindows].sort(
+        (a, b) => a.remainingPercent - b.remainingPercent,
+      );
+      const selectedWindows = preserveModelPriority
+        ? [...new Set([primaryWeekly, primarySession, ...visibleWindows])]
+            .filter((window) => window !== undefined)
+            .slice(0, maxWindowsPerProvider)
+        : [...new Set([primarySession, primaryWeekly, ...sortedByRemaining])]
+            .filter((window) => window !== undefined)
+            .slice(0, maxWindowsPerProvider)
+            .sort((a, b) => a.remainingPercent - b.remainingPercent);
+      const windows = selectedWindows.map((window) => {
+        const deadline = Math.min(
+          ...window.members.map(
+            (member) => Date.parse(member.account.limits.checkedAt) + SNAPSHOT_MAX_AGE,
+          ),
+          ...window.resets.filter(isUpcoming).map((reset) => reset.at),
+        );
+        const expiresAt = Number.isFinite(deadline) ? deadline : 0;
+        const firstReset = window.resets[0];
+        const upcoming = firstReset !== undefined && isUpcoming(firstReset);
+        const upcomingReset = upcoming ? firstReset : window.resets.find(isUpcoming);
+        const pace = windowPaceTiming(window);
+        return {
+          expiresAt,
+          id: window.id,
+          kind: window.kind,
+          label: window.label,
+          remaining: Math.round(window.remainingPercent),
+          reset: firstReset
+            ? upcoming
+              ? resolve(msg`Next reset ${{ time: resetTime(firstReset.at) }}`)
+              : resolve(msg`Reset ${{ time: resetTime(firstReset.at) }}`)
+            : resolve(msg("Reset time unavailable")),
+          ...(upcomingReset && {
+            shortReset: clockLabel(upcomingReset.at, checkedAt),
+            resetsAt: upcomingReset.at,
+          }),
+          ...(window.pace && { pace: window.pace }),
+          ...pace,
+          accounts: widgetAccounts(window, resolve),
+        };
+      });
+      const expiresAt = Math.max(0, ...windows.map((window) => window.expiresAt));
+      return {
+        driver,
+        name,
+        colors,
+        detail:
+          pool.accounts.length > 1
+            ? resolve(
+                msg`${plural({ count: pool.accounts.length }, { one: part`${{ count: pool.accounts.length }} account · pooled`, other: part`${{ count: pool.accounts.length }} accounts · pooled` })}`,
+              )
+            : resolve(msg("Subscription remaining")),
+        expiresAt,
+        totalWindows: visibleWindows.length,
+        windows,
+      };
+    }),
+  };
+}
+
+export function buildSubscriptionUsageSnapshot(
+  presentations: LimitPresentations,
+  url: string,
+  maxWindowsPerProvider = 6,
+  resolve: MessageResolver = mSource,
+  options: PlusUsageDisplayPreferences = {},
+): SubscriptionUsageSnapshot {
+  const configuredDrivers = new Set(
+    [...presentations.values()].flatMap((presentation) =>
+      (presentation.serverConfig?.providers ?? [])
+        // Servers report default-enabled drivers even when their CLI is missing.
+        .filter(
+          (provider) =>
+            provider.enabled &&
+            provider.installed &&
+            provider.usageLimits?.unavailable?.reason !== "unsupported" &&
+            !options.cards?.[provider.driver]?.hidden,
+        )
+        .map((provider) => String(provider.driver)),
+    ),
+  );
+  const props = subscriptionUsageProps(
+    collectLimitAccounts(presentations),
+    0,
+    configuredDrivers,
+    maxWindowsPerProvider,
+    resolve,
+    options,
+  );
+  return {
+    ...props,
+    url,
+    text: subscriptionUsageText(
+      resolve,
+      props.providers.reduce((sum, p) => sum + Math.max(1, p.totalWindows), 0),
+    ),
+  };
+}
+
+export function subscriptionUsageDeadlines(snapshot: SubscriptionUsageSnapshot) {
+  return [
+    ...new Set(
+      snapshot.providers.flatMap((provider) =>
+        provider.windows.flatMap((window) =>
+          window.resetsAt !== undefined && window.resetsAt > 0 ? [window.resetsAt] : [],
+        ),
+      ),
+    ),
+  ].sort((a, b) => a - b);
+}
+
+export function subscriptionUsageTimeline(snapshot: SubscriptionUsageSnapshot, now: number) {
+  const resets = subscriptionUsageDeadlines(snapshot).filter((at) => at > now);
+  const dates = new Set<number>([now, ...resets]);
+  // Refresh countdowns and pace markers smoothly while a reset within 24h is ticking down,
+  // without ever blanking out known provider balances.
+  const hasActiveShortCountdown = resets.some((at) => at - now <= 24 * 60 * 60_000);
+  if (hasActiveShortCountdown) {
+    const horizon = now + COUNTDOWN_TICK_HORIZON;
+    for (let at = now + COUNTDOWN_TICK_INTERVAL; at <= horizon; at += COUNTDOWN_TICK_INTERVAL) {
+      dates.add(at);
+    }
+  }
+  return [...dates]
+    .sort((a, b) => a - b)
+    .slice(0, MAX_TIMELINE_ENTRIES)
+    .map((date) => ({
+      date: new Date(date),
+      props: snapshot,
+    }));
+}

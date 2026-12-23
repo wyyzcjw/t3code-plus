@@ -96,7 +96,15 @@ export function useMobileEnvironmentPrefs() {
     void savePrefs(Object.keys(nextAliases).length > 0 ? { ...rest, aliases: nextAliases } : rest);
   };
 
-  return { prefs, moveEnvironment, setAlias };
+  const reorderEnvironments = (ids: readonly EnvironmentId[], from: number, to: number) => {
+    const order = [...ids];
+    const id = order[from];
+    if (!id || from === to || to < 0 || to >= order.length) return;
+    order.splice(from, 1);
+    order.splice(to, 0, id);
+    void savePrefs({ ...prefs, order });
+  };
+  return { prefs, moveEnvironment, setAlias, reorderEnvironments };
 }
 
 export function applyMobileEnvironmentSummaryPrefs<

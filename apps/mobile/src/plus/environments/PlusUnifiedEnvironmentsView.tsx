@@ -1,3 +1,7 @@
+import { useNavigation } from "@react-navigation/native";
+import { useMobileFlag } from "../useMobileFlag";
+import { UnifiedEnvironmentList } from "./UnifiedEnvironmentList";
+import { MobileEnvironmentMapView } from "./map/MobileEnvironmentMapView";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react-native";
 import { useState } from "react";
@@ -42,6 +46,8 @@ function phaseLabelText(
 }
 
 export function PlusUnifiedEnvironmentsView(props: {
+  readonly onDraggingChange: (dragging: boolean) => void;
+  readonly onMapChange: (active: boolean) => void;
   readonly localEnvironments: ReadonlyArray<ConnectedEnvironmentSummary>;
   readonly connectedCloudEnvironments: ReadonlyArray<ConnectedEnvironmentSummary>;
   readonly onOpenEnvironment: (environmentId: EnvironmentId) => void;
@@ -55,7 +61,10 @@ export function PlusUnifiedEnvironmentsView(props: {
   const gt = useGT();
   const m = useMessages();
   const [mode, setMode] = useState<ViewMode>("list");
-  const { prefs, moveEnvironment, setAlias } = useMobileEnvironmentPrefs();
+  const navigation = useNavigation();
+  const hig = useMobileFlag("plus.mobile.environmentTelemetry", null);
+  const map = useMobileFlag("plus.mobile.connectionMap", null);
+  const { prefs, moveEnvironment, setAlias, reorderEnvironments } = useMobileEnvironmentPrefs();
   const [renaming, setRenaming] = useState<{
     readonly environmentId: EnvironmentId;
     readonly fallbackName: string;
@@ -122,12 +131,31 @@ export function PlusUnifiedEnvironmentsView(props: {
   return (
     <View className="gap-5">
       <SegmentedControl
+        className="w-full max-w-sm self-center"
         options={VIEW_MODES.map((opt) => ({ value: opt.value, label: m(opt.label) }))}
         selected={mode}
-        onSelect={setMode}
+        onSelect={(next) => {
+          props.onDraggingChange(false);
+          props.onMapChange(next === "topology");
+          setMode(next);
+        }}
       />
 
-      {mode === "list" ? (
+      {mode === "list" && hig ? (
+        <UnifiedEnvironmentList
+          {...props}
+          environments={unified}
+          onReorderEnvironments={reorderEnvironments}
+          onRename={(item) => {
+            const fallbackName = rawNamesById.get(item.environmentId) ?? item.environmentLabel;
+            setRenaming({
+              environmentId: item.environmentId,
+              fallbackName,
+              draft: prefs.aliases?.[item.environmentId] || fallbackName,
+            });
+          }}
+        />
+      ) : mode === "list" ? (
         <>
           {unified.length === 0 ? (
             <View className="items-center gap-3 rounded-[24px] bg-grouped-card px-6 py-8">
@@ -285,6 +313,13 @@ export function PlusUnifiedEnvironmentsView(props: {
           />
           <PullRequestRoutingSettings />
         </>
+      ) : map ? (
+        <MobileEnvironmentMapView
+          onOpenEnvironment={props.onOpenEnvironment}
+          onReconnectEnvironment={props.onReconnectEnvironment}
+          onAddEnvironment={() => navigation.navigate("SettingsEnvironmentNew")}
+          bottomInset={12}
+        />
       ) : (
         <ConnectionTopologyMap environments={unified} onOpenEnvironment={props.onOpenEnvironment} />
       )}
