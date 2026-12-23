@@ -357,14 +357,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               cwd={props.gitCwd}
             />
           ) : null,
+          connectors:
+            visible.connectors && contextInspectorEnabled && !props.draftId ? (
+              <PlusThreadDetailsConnectors
+                environmentId={props.environmentId}
+                projectId={props.projectId}
+              />
+            ) : null,
           context: visible.context ? (
             <>
-              {contextInspectorEnabled && !props.draftId ? (
-                <PlusThreadDetailsConnectors
-                  environmentId={props.environmentId}
-                  projectId={props.projectId}
-                />
-              ) : null}
               {props.usage.contextWindow ? (
                 contextInspectorEnabled ? (
                   <PlusThreadDetailsContext
@@ -426,7 +427,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 align="start"
                 side="bottom"
               >
-                <ThreadDetailsItemsMenuItems />
+                <ThreadDetailsItemsMenuItems environmentId={props.environmentId} />
               </MenuPopup>
             </Menu>
           </>

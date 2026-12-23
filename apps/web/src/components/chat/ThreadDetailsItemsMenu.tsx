@@ -1,4 +1,6 @@
+import type { EnvironmentId } from "@t3tools/contracts";
 import { T, useMessages } from "gt-react";
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import {
   getClientSettings,
   updateClientSettings,
@@ -12,11 +14,18 @@ import {
   resolveThreadDetailsVisibility,
   RESET_THREAD_DETAILS_ITEMS,
   setThreadDetailsItem,
+  PLUS_THREAD_DETAILS_ITEMS,
   THREAD_DETAILS_ITEMS,
 } from "./threadDetailsItems";
 
+export function useThreadDetailsItems(environmentId?: EnvironmentId | null) {
+  const connectors = usePlusFlag(environmentId, PLUS_THREAD_DETAILS_ITEMS.connectors ?? "");
+  return THREAD_DETAILS_ITEMS.filter((item) => item.id !== "connectors" || connectors);
+}
+
 /** Menu body that shows and hides thread details items. The card's context menu and Settings share it. */
-export function ThreadDetailsItemsMenuItems() {
+export function ThreadDetailsItemsMenuItems(props: { environmentId?: EnvironmentId | null }) {
+  const items = useThreadDetailsItems(props.environmentId);
   const visibility = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const m = useMessages();
@@ -26,7 +35,7 @@ export function ThreadDetailsItemsMenuItems() {
         <MenuGroupLabel>
           <T>Show in thread details</T>
         </MenuGroupLabel>
-        {THREAD_DETAILS_ITEMS.map((item) => (
+        {items.map((item) => (
           <MenuCheckboxItem
             key={item.id}
             checked={visibility[item.id]}
