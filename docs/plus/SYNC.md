@@ -20,7 +20,7 @@
 - **基线单一事实源**：[baselines.json](baselines.json) 集中记录上游 stable tag、E 组（`t3code-enhancer`）版本/SHA、T 组（`t4code`）SHA，以及已拒绝模式与延后项。
 - **双仓独立巡检**：随时可运行 `vp run plus:audit-sources`（无需等上游发新版），只读拉取 `t3code`、`t3code-enhancer` 与 `t4code` 自基线以来的增量并过滤已忽略提交；GitHub Actions 定时巡检工作流 [.github/workflows/plus-upstream-watch.yml](../../.github/workflows/plus-upstream-watch.yml) 每日只读巡检并在有变化时更新追踪 Issue（绝不自动合入代码）。
 - **上游同步预检**：合并前执行 `vp run plus:sync-preflight origin/upstream-v0.1.17 v0.1.18`，按实际版本替换两个本地可解析的 stable 引用。命令自动将重叠路径分为 **红区（核心接线）/ 黄区（品牌、图标、CI、i18n）/ 绿区（无重叠）** 三桶输出，不执行合并。
-- **守卫与译文校验**：合并后运行 `vp run plus:check-locks`、`vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性、`.github/workflows/ci.yml` 手动触发保护、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` / `CFBundleLocalizations` 校验与 `baselines.json` 合法性）及 `node scripts/plus-i18n-sync.ts --check`；macOS 本机额外运行 `vp run icons:check`。
+- **守卫与译文校验**：合并后运行 `vp run plus:check-locks`、`vp run plus:check-branding`（含全端 `T+` 字标、`assets/codeplus` 与 `apps/web/public` 及 Nitro `.icon` 图标一致性、`.github/workflows/ci.yml` 手动触发保护、移动端 `com.wyyzcjw.tpluscode` / `tpluscode` / `CFBundleLocalizations` 校验与 `baselines.json` 合法性）及 `node scripts/plus-i18n-sync.ts --check`；运行 `vp run icons:check`，确认开发版、Nightly、正式版及 Nitro 均保留黑色亮面 T+ 图标。
 - 标准同步与双增强仓库（`t3code-enhancer` / `t4code`）巡检流程已沉淀为项目 Skill：[.agents/skills/sync-upstream/SKILL.md](../../.agents/skills/sync-upstream/SKILL.md)。
 - 这些检查只验证关键接线标记、配置与品牌一致性，仍需按下方流程检查 Full、Vanilla 和单开关回退。
 

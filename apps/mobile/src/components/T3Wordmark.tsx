@@ -11,17 +11,17 @@ export function T3Wordmark(props: {
   readonly color?: ColorValue;
   readonly colorClassName?: string;
 }) {
-  const aspectRatio = 96 / 56;
+  const aspectRatio = 725 / 462;
   return (
     <Svg
       // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, not translated
       accessibilityLabel="TPlus Code"
       height={props.height}
       width={props.height * aspectRatio}
-      viewBox="0 0 96 56"
+      viewBox="0 0 725 462"
     >
       <ThemedPath
-        d="M17.5 56V10.5H0V0H48V10.5H30.5V56H17.5ZM66.25 6H77.75V22.25H94V33.75H77.75V50H66.25V33.75H50V22.25H66.25V6Z"
+        d="M0 0H410V95H260V462H155V95H0ZM527 59H610V174H725V259H610V380H527V259H413V174H527Z"
         fill="currentColor"
         color={props.color}
         colorClassName={props.colorClassName}

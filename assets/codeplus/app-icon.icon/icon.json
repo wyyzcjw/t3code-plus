@@ -1,77 +1,14 @@
 {
   "fill": {
-    "automatic-gradient": "display-p3:0.06667,0.09804,0.14510,1.00000"
+    "solid": "display-p3:0.00000,0.00000,0.00000,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
-          "glass": true,
-          "image-name": "glyph.svg",
-          "name": "Glyph",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [0, 0]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.45
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.18
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "card-front.svg",
-          "name": "Front Card",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [0, 0]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.6
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.55
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "card-back.svg",
-          "name": "Back Card",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [0, 0]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "layers": [
-        {
           "glass": false,
-          "image-name": "grid.svg",
-          "name": "Grid",
+          "image-name": "artwork.png",
+          "name": "T+",
           "position": {
             "scale": 1,
             "translation-in-points": [0, 0]

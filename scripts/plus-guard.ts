@@ -15,14 +15,9 @@ import {
 } from "./plus-audit-sources.ts";
 
 const TPLUS_WORDMARK_PATH =
-  "M17.5 56V10.5H0V0H48V10.5H30.5V56H17.5ZM66.25 6H77.75V22.25H94V33.75H77.75V50H66.25V33.75H50V22.25H66.25V6Z";
+  "M0 0H410V95H260V462H155V95H0ZM527 59H610V174H725V259H610V380H527V259H413V174H527Z";
 const UPSTREAM_T3_GLYPH_MARKER = "M33.4509 93";
-const ICON_COMPOSER_LAYER_FILES = [
-  "grid.svg",
-  "card-back.svg",
-  "card-front.svg",
-  "glyph.svg",
-] as const;
+const ICON_COMPOSER_LAYER_FILES = ["artwork.png"] as const;
 
 const wiring: Record<string, readonly string[]> = {
   "apps/web/src/main.tsx": ["./plus/tokens.css"],
@@ -274,8 +269,8 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
     ["apps/desktop/package.json", '"productName": "TPlus Code"'],
     ["NOTICE", "unofficial fork"],
     ["LICENSE", "T3 Tools"],
-    ["apps/web/src/components/T3AppIcon.tsx", "assets/codeplus/apple-touch-180.png"],
-    ["apps/mobile/src/components/brandAssets.ts", "assets/codeplus/apple-touch-180.png"],
+    ["apps/web/src/components/T3AppIcon.tsx", "assets/codeplus/icon-192x192.png"],
+    ["apps/mobile/src/components/brandAssets.ts", "assets/codeplus/icon-192x192.png"],
     ["apps/web/src/components/sidebar/SidebarChrome.tsx", "<T3Wordmark"],
     ["apps/web/src/components/sidebar/SidebarChrome.tsx", '{"Code"}'],
     ["apps/web/src/components/ui/standalone-page.tsx", 'aria-label="TPlus Code"'],
@@ -287,6 +282,15 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
 
   // Wordmark consistency across Web, Mobile, Mobile-Nitro, and standalone logo.svg
   for (const file of [
+    "assets/codeplus/logo.svg",
+    "assets/prod/logo.svg",
+    "apps/docs/public/logo.svg",
+    "apps/mobile/assets/widget/T3Mark.svg",
+    "apps/mobile-nitro/ios/ReactNitroWidgets/Assets.xcassets/T3Mark.imageset/T3Mark.svg",
+    "apps/mobile-nitro/android/app/src/main/res/drawable/ic_t3_wordmark.xml",
+    "apps/mobile-nitro/android/app/src/main/res/drawable/agent_activity_mark.xml",
+    "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
+    "apps/marketing/src/layouts/Layout.astro",
     "apps/web/src/components/T3Wordmark.tsx",
     "apps/mobile/src/components/T3Wordmark.tsx",
     "apps/mobile-nitro/ios/ReactNitro/Assets.xcassets/T3Wordmark.imageset/wordmark.svg",
@@ -296,14 +300,6 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
       errors.push(`${file} missing canonical T+ wordmark path`);
     if (content.includes(UPSTREAM_T3_GLYPH_MARKER))
       errors.push(`${file} still contains upstream T3 glyph path`);
-  }
-
-  const logoSvg = yield* fs.readFileString("assets/codeplus/logo.svg");
-  for (const segment of [
-    "M17.5 56V10.5H0V0H48V10.5H30.5V56H17.5Z",
-    "M66.25 6H77.75V22.25H94V33.75H77.75V50H66.25V33.75H50V22.25H66.25V6Z",
-  ]) {
-    if (!logoSvg.includes(segment)) errors.push("assets/codeplus/logo.svg drifted from T+ glyph");
   }
 
   // Brand asset pointers must stay rooted under assets/codeplus/

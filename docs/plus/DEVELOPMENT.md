@@ -132,7 +132,7 @@ Plus 发布标签加本地时间戳生成未签名测试包。校验通过后，
 | `vp run plus:check-locks`                                  | 校验 `scripts/plus-guard.ts` 全部接线锚点与发送按钮样式守卫                             |
 | `vp run plus:check-branding`                               | 校验全端 `T+` 字标、图标一致性、CI 触发块、移动端配置、译文品牌与 `baselines.json`      |
 | `node scripts/plus-i18n-sync.ts --diff` / `--check`        | 计算增量新增 i18n 键哈希 / 校验全语言键齐性与零 `T3 Code` 漂移                          |
-| `vp run icons:export` / `vp run icons:check`               | macOS 本机从 `assets/codeplus/` 导出/校验 Web 与桌面图标                                |
+| `vp run icons:export` / `vp run icons:check`               | 从 `assets/codeplus/` 导出/校验各端图标与启动图                                         |
 | `vp run check <paths>`                                     | 增量格式、类型、Oxlint 与 Effect 规则一次校验                                           |
 | `vp run check:changed`                                     | 推送前增量门禁（注意上游 `i18n`/`knip` 差异不阻断 `plus-ci.yml`）                       |
 
