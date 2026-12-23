@@ -14,7 +14,6 @@ import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
 import * as TestClock from "effect/testing/TestClock";
 
-import { createLoadHistory } from "../plus/machine-load/history.ts";
 import * as Config from "../config.ts";
 import * as HostResources from "./HostResources.ts";
 import * as NativeTelemetryClient from "./NativeTelemetryClient.ts";
@@ -135,9 +134,10 @@ const unlimitedCgroup = {
 const linuxHost = (
   files: Record<string, ReadonlyArray<string>>,
   probes: ReturnType<typeof makeHostProbes> = makeHostProbes(),
+  layer = HostResources.layer,
 ) => {
   const reads = new Map<string, number>();
-  return HostResources.layer.pipe(
+  return layer.pipe(
     Layer.provide(
       Layer.mergeAll(
         FileSystem.layerNoop({
@@ -179,6 +179,35 @@ const read = Effect.gen(function* () {
 });
 
 describe("HostResources.layer", () => {
+  it.effect("shares two minutes of pressure samples and drops history when disabled", () => {
+    let enabled = true;
+    return Effect.gen(function* () {
+      const host = yield* HostResources.HostResources;
+      const subscription = yield* Effect.forkChild(Stream.runDrain(host.pressure));
+      yield* TestClock.adjust("125 seconds");
+      const snapshot = yield* read;
+      expect(snapshot.cpuHistory).toEqual(Array(24).fill(75));
+      expect(snapshot.memoryHistory).toEqual(Array(24).fill(50));
+      yield* Fiber.interrupt(subscription);
+      enabled = false;
+      expect(yield* host.read).not.toHaveProperty("cpuHistory");
+      expect(yield* host.read).not.toHaveProperty("memoryHistory");
+      expect(yield* host.read).not.toHaveProperty("loadAverage");
+      enabled = true;
+      expect((yield* host.read).cpuHistory).toEqual([75]);
+      yield* TestClock.adjust("120 seconds");
+      expect((yield* read).cpuHistory).toEqual([75]);
+    }).pipe(
+      Effect.provide(
+        linuxHost(
+          unlimitedCgroup,
+          makeHostProbes({ busy: 0.75 }),
+          HostResources.layerWithHistory(Effect.sync(() => enabled)),
+        ),
+      ),
+    );
+  });
+
   it.effect("reports the CPU quota and usage of the server's cgroup", () =>
     Effect.gen(function* () {
       const snapshot = yield* read;
@@ -186,16 +215,6 @@ describe("HostResources.layer", () => {
       // One CPU of quota, 150 ms of it used during the 200 ms sample.
       assert.strictEqual(snapshot.cpuCount, 1);
       assert.strictEqual(snapshot.cpuUtilization, 0.75);
-      const record = createLoadHistory("linux");
-      const sample = { ...snapshot, sampledAt: 0 };
-      record(sample, true);
-      expect(record({ ...sample, sampledAt: 100, cpuUtilization: 0.5 }, true).cpuHistory).toEqual([
-        50,
-      ]);
-      expect(record({ ...sample, sampledAt: 12500 }, true).cpuHistory).toEqual([50, 75]);
-      expect(record({ ...sample, sampledAt: 312500 }, true).cpuHistory).toEqual([75]);
-      expect(record(sample, false)).toBe(sample);
-      expect(record({ ...sample, sampledAt: 325000 }, true).cpuHistory).toEqual([75]);
     }).pipe(
       Effect.provide(
         linuxHost({

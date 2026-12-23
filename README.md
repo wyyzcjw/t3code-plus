@@ -53,7 +53,7 @@ reasoning slider adapted from `imetn/t4code`), **T-group** (adapted from
 | T11 | Mobile thread grouping & sorting                                                       | `plus.mobile.threadGrouping`                                                     |
 | T12 | Host Agent CLI installed & latest versions                                             | `plus.workspace.cliVersions`                                                     |
 | T13 | Remember last visited settings section per device                                      | `plus.workspace.rememberSettings`                                                |
-| T14 | Host CPU, memory & disk load history in thread details                                 | `plus.workspace.machineLoad`                                                     |
+| T14 | Two-minute CPU and memory history and current disk usage in thread details             | `plus.workspace.machineLoad`                                                     |
 | T15 | Context usage breakdown, compact action & MCP connectors                               | `plus.chat.contextInspector`                                                     |
 | T16 | Usage account remarks/ordering/window visibility & model/harness split                 | `plus.usage.accountManagement`                                                   |
 | T17 | Unified mobile environments, topology view & iOS `PingFang SC` CJK font                | `plus.mobile.unifiedEnvironments`                                                |

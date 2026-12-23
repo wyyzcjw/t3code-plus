@@ -61,7 +61,13 @@ const wiring: Record<string, readonly string[]> = {
     "WS_METHODS.plusDraftSave",
     "WS_METHODS.plusDraftSubscribe",
     "WS_METHODS.plusThreadInspectCleanup",
+    "WS_METHODS.serverGetHostResources",
+  ],
+  "apps/server/src/server.ts": ["HostResources.layerWithHistory(", "plus.workspace.machineLoad"],
+  "apps/server/src/resourceTelemetry/HostResources.ts": [
     "createLoadHistory(",
+    "activeHistory.record(",
+    "activeHistory.snapshot(",
   ],
   "apps/web/src/components/chat/ThreadRelationshipsControl.tsx": ["partitionSideChats("],
   "apps/mobile/src/features/threads/ThreadComposer.tsx": ["useDraftSync("],

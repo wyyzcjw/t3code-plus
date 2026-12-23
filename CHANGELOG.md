@@ -5,6 +5,10 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## Unreleased
+
+- **Machine load (T14)**. Thread details on web and desktop now show up to 24 CPU and memory readings from the last two minutes alongside current disk usage.
+
 ## v0.1.17-plus.9 — 2026-12-23
 
 Hardening and bug-fix release addressing security, streaming accuracy, cross-surface parity, and CI/release reliability.
