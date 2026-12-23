@@ -332,8 +332,9 @@ export function useSidebarDrafts(
       for (const [draftKey, session] of Object.entries(store.draftThreadsByThreadKey)) {
         if (session.promotedTo != null || excludedEnvironmentIds?.has(session.environmentId))
           continue;
+        // Unsent drafts stay pinned inside their project scope only, never in the global list.
         if (
-          scopedProjectKeys !== null &&
+          scopedProjectKeys === null ||
           !scopedProjectKeys.has(`${session.environmentId}:${session.projectId}`)
         ) {
           continue;

@@ -11,6 +11,8 @@ import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "./sidebarRowLayout";
 
 const NO_TERMINAL_LABELS: ReadonlyMap<string, string> = new Map();
 
+const ANY_PROJECT_SCOPE = { has: () => true } as unknown as ReadonlySet<string>;
+
 function DraftBlock(props: {
   routeDraftId?: string | null;
   terminalLabels?: ReadonlyMap<string, string>;
@@ -19,7 +21,11 @@ function DraftBlock(props: {
 }) {
   const routeDraftId = props.routeDraftId ?? null;
   const terminalLabels = props.terminalLabels ?? NO_TERMINAL_LABELS;
-  const { draftIds, routeDraftComposer } = useSidebarDrafts(null, routeDraftId, terminalLabels);
+  const { draftIds, routeDraftComposer } = useSidebarDrafts(
+    ANY_PROJECT_SCOPE,
+    routeDraftId,
+    terminalLabels,
+  );
   return (
     <SidebarDraftBlock
       draftIds={draftIds}

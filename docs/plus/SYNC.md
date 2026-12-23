@@ -153,6 +153,7 @@
 - T29 在 Web、桌面与两种移动端分别检查平铺和项目分组视图。启用工作中分区及置顶后，`Working` 应在顶部默认展开，`Snoozed` 和 `Settled` 保持底对齐。拖拽普通会话时不能误入 `Working`。
   - Web 和桌面端在同一项目中保留一条运行中和一条空闲会话，显示机器信息。分别在常规和窄侧栏检查两条会话的标题及机器信息是否左对齐，项目图标和右侧状态不应随文字移动。切到平铺视图检查原有缩进。
   - 切回 Vanilla 后，平铺视图恢复上游底部工作中分区，项目分组视图隐藏该分区。确认置顶时的展开状态没有覆盖上游偏好。
+- 未发送新建草稿仅在项目范围内置顶：复核 `useSidebarDrafts` 在 `scopedProjectKeys === null` 时不列出草稿，`Sidebar.tsx` 空状态判断同口径；该项为未开关化的上游偏离。
 - T30–T32 复核 iOS `T3NativePhotoSheet.swift`、`T3NativeControlsModule.swift` 的 `presentPhotoSheet` 与 `app.config.ts` 中带 TPlus Code 品牌的 `NSPhotoLibraryUsageDescription` 未丢失；复核 `ThreadSettingsSheet` 的静态星点思考深度滑块（无 `Animated.loop`）与双移动端 `@ mention menu` 分类设置，切回 Vanilla 后全部退回原生行为。
 
 ### Plus 自有增强 · Antigravity 下一条提示词建议
