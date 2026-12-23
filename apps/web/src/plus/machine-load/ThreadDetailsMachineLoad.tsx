@@ -713,7 +713,7 @@ export function ThreadDetailsMachineLoad({
           <span className="flex-1" />
           {expanded ? (
             <span className="text-2xs font-normal tabular-nums text-muted-foreground/65">
-              {gt`Last 5m`}
+              {gt`Last 2m`}
             </span>
           ) : (
             <span className="inline-flex items-baseline text-xs font-medium tabular-nums">

@@ -1,29 +1,47 @@
-import * as NodeOS from "node:os";
 import type { HostResourcesSnapshot } from "@t3tools/contracts";
-export function createLoadHistory(platform: string) {
-  const bins = new Map<number, { cpu: number | null; memory: number }>();
-  return (sample: HostResourcesSnapshot, enabled: boolean): HostResourcesSnapshot => {
-    if (!enabled) {
-      bins.clear();
-      return sample;
+
+const WINDOW_MS = 120_000;
+const MAX_POINTS = 24;
+const MIN_GAP_MS = 4_000;
+
+function createSeries() {
+  const points: Array<{ at: number; percent: number }> = [];
+  return (at: number, fraction: number | null) => {
+    while (points.length && points[0]!.at <= at - WINDOW_MS) points.shift();
+    const last = points.at(-1);
+    if (fraction !== null && (!last || at - last.at >= MIN_GAP_MS)) {
+      points.push({ at, percent: Math.round(Math.min(1, Math.max(0, fraction)) * 100) });
+      if (points.length > MAX_POINTS) points.shift();
     }
-    const slot = Math.floor(sample.sampledAt / 12500);
-    for (const key of bins.keys()) if (key <= slot - 24 || key > slot) bins.delete(key);
-    bins.set(slot, {
-      cpu: sample.cpuUtilization,
-      memory: sample.totalMemoryBytes
-        ? Math.max(0, Math.min(1, 1 - sample.availableMemoryBytes / sample.totalMemoryBytes))
-        : 0,
-    });
-    const points = [...bins.values()];
-    const [one, five, fifteen] = NodeOS.loadavg();
-    return {
-      ...sample,
-      ...(platform !== "win32" && one !== undefined && five !== undefined && fifteen !== undefined
-        ? { loadAverage: [one, five, fifteen] as const }
-        : {}),
-      cpuHistory: points.flatMap((p) => (p.cpu === null ? [] : [p.cpu * 100])),
-      memoryHistory: points.map((p) => p.memory * 100),
-    };
+    return points;
+  };
+}
+
+export function createLoadHistory() {
+  const cpu = createSeries();
+  const memory = createSeries();
+  return {
+    record(at: number, utilization: number | null, used: number | null) {
+      cpu(at, utilization);
+      memory(at, used);
+    },
+    snapshot(
+      sample: HostResourcesSnapshot,
+      loadAverage: readonly number[] | null,
+    ): HostResourcesSnapshot {
+      const [one, five, fifteen] = loadAverage ?? [];
+      const used =
+        sample.totalMemoryBytes > 0
+          ? 1 - sample.availableMemoryBytes / sample.totalMemoryBytes
+          : null;
+      return {
+        ...sample,
+        ...(one !== undefined && five !== undefined && fifteen !== undefined
+          ? { loadAverage: [one, five, fifteen] as const }
+          : {}),
+        cpuHistory: cpu(sample.sampledAt, sample.cpuUtilization).map((p) => p.percent),
+        memoryHistory: memory(sample.sampledAt, used).map((p) => p.percent),
+      };
+    },
   };
 }
