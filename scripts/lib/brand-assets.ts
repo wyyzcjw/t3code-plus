@@ -5,7 +5,7 @@ export const BRAND_ASSET_PATHS = {
 
   productionIconComposerProject: "assets/codeplus/app-icon.icon",
   productionIosIconPng: "assets/codeplus/ios-1024.png",
-  productionMacIconPng: "assets/codeplus/icon-1024.png",
+  productionMacIconPng: "assets/codeplus/macos-1024.png",
   productionLinuxIconPng: "assets/codeplus/icon-1024.png",
   productionWindowsIconIco: "assets/codeplus/windows.ico",
   productionWebFaviconIco: "assets/codeplus/favicon.ico",
@@ -17,7 +17,7 @@ export const BRAND_ASSET_PATHS = {
 
   nightlyIconComposerProject: "assets/codeplus/app-icon.icon",
   nightlyIosIconPng: "assets/codeplus/ios-1024.png",
-  nightlyMacIconPng: "assets/codeplus/icon-1024.png",
+  nightlyMacIconPng: "assets/codeplus/macos-1024.png",
   nightlyLinuxIconPng: "assets/codeplus/icon-1024.png",
   nightlyWindowsIconIco: "assets/codeplus/windows.ico",
   nightlyWebFaviconIco: "assets/codeplus/favicon.ico",

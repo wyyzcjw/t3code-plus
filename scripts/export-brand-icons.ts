@@ -211,7 +211,7 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (
       const tile = sharp(source)
         .extract({ left: 125, top: 125, width: 1004, height: 1004 })
         .flatten({ background: "#000" });
-      const ios = await tile.clone().resize(1024).png().toBuffer();
+      const appleTile = await tile.clone().resize(1024).png().toBuffer();
       const renditions = [];
       for (const size of WINDOWS_ICON_SIZES) {
         renditions.push({ size, contents: await png(size) });
@@ -226,7 +226,9 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (
         ["icon-512x512.png", await png(512)],
       ]);
       outputs.set("assets/codeplus/icon-1024.png", desktop);
-      outputs.set("assets/codeplus/ios-1024.png", ios);
+      // Finder adds a second rounded backing when the ICNS already includes transparent padding.
+      outputs.set("assets/codeplus/macos-1024.png", appleTile);
+      outputs.set("assets/codeplus/ios-1024.png", appleTile);
       outputs.set("assets/codeplus/windows.ico", ico);
       for (const [file, data] of web) {
         outputs.set(`assets/codeplus/${file}`, data);
@@ -244,9 +246,9 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (
         ["prod", "black", "t3-black"],
       ] as const) {
         const base = `assets/${channel}/${prefix}`;
-        outputs.set(`${base}-macos-1024.png`, desktop);
+        outputs.set(`${base}-macos-1024.png`, appleTile);
         outputs.set(`${base}-universal-1024.png`, desktop);
-        outputs.set(`${base}-ios-1024.png`, ios);
+        outputs.set(`${base}-ios-1024.png`, appleTile);
         outputs.set(`assets/${channel}/${webPrefix}-windows.ico`, ico);
         for (const [file, data] of web)
           outputs.set(`assets/${channel}/${webPrefix}-web-${file}`, data);
@@ -258,7 +260,7 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (
         "assets/nightly/app-icon.icon",
         "apps/mobile-nitro/ios/ReactNitro/AppIcon.icon",
       ]) {
-        outputs.set(`${root}/Assets/artwork.png`, ios);
+        outputs.set(`${root}/Assets/artwork.png`, appleTile);
       }
       const mark = await sharp(source)
         .resize(420, 324, { fit: "contain", background: clear })
