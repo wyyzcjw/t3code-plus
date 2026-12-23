@@ -35,6 +35,7 @@ import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import * as Config from "../config.ts";
+import { createLoadHistory } from "../plus/machine-load/history.ts";
 import { macAgentUsage } from "./Model.ts";
 import * as NativeTelemetryClient from "./NativeTelemetryClient.ts";
 import { readWindowsFixedDrivesNative, type WindowsFixedDrive } from "./windowsFixedDrives.ts";
@@ -682,7 +683,19 @@ function cgroup2MountPoint(mountInfo: string): string {
   return mounts.includes(CGROUP_ROOT) ? CGROUP_ROOT : (mounts[0] ?? CGROUP_ROOT);
 }
 
-const make = Effect.fn("makeHostResources")(function* () {
+const make = Effect.fn("makeHostResources")(function* (
+  historyEnabled: Effect.Effect<boolean> = Effect.succeed(false),
+) {
+  let history: ReturnType<typeof createLoadHistory> | undefined;
+  let darwinAvailable: number | undefined;
+  const currentHistory = Effect.map(historyEnabled, (enabled) => {
+    if (!enabled) {
+      history = undefined;
+      darwinAvailable = undefined;
+      return undefined;
+    }
+    return (history ??= createLoadHistory());
+  });
   const fs = yield* FileSystem.FileSystem;
   const platform = yield* HostProcess.Platform;
   const hostEnv = yield* HostProcess.Environment;
@@ -1152,6 +1165,18 @@ const make = Effect.fn("makeHostResources")(function* () {
     } satisfies PressureLevels;
     yield* Ref.set(levels, next);
     const now = yield* Clock.currentTimeMillis;
+    const activeHistory = yield* currentHistory;
+    if (activeHistory) {
+      const total = probes.totalmem();
+      const available =
+        sample.memoryAvailableShare ??
+        (total > 0 ? (darwinAvailable ?? probes.freemem()) / total : null);
+      activeHistory.record(
+        now,
+        cpuIdle === null ? null : 1 - cpuIdle,
+        available === null ? null : 1 - available,
+      );
+    }
     const sampledBefore = yield* Ref.getAndSet(lastSampledAt, now);
     const unwatched = sampledBefore === null || now - sampledBefore > EPISODE_GAP_MS;
     const since = yield* Ref.updateAndGet(severeSince, (previous) =>
@@ -1355,7 +1380,17 @@ const make = Effect.fn("makeHostResources")(function* () {
   const readPressure = Stream.runHead(pressure).pipe(
     Effect.map((latest) => (latest._tag === "Some" ? latest.value : CALM_HOST_PRESSURE)),
   );
-  return HostResources.of({ read: Cache.get(cache, "host"), pressure, readPressure });
+  const read = Effect.gen(function* () {
+    const snapshot = yield* Cache.get(cache, "host");
+    const activeHistory = yield* currentHistory;
+    if (!activeHistory) return snapshot;
+    if (platform === "darwin") darwinAvailable = snapshot.availableMemoryBytes;
+    return activeHistory.snapshot(snapshot, platform === "win32" ? null : probes.loadavg());
+  });
+  return HostResources.of({ read, pressure, readPressure });
 });
 
 export const layer = Layer.effect(HostResources, make());
+
+export const layerWithHistory = (enabled: Effect.Effect<boolean>) =>
+  Layer.effect(HostResources, make(enabled));

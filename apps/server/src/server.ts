@@ -372,7 +372,17 @@ const layerUsage = UsageService.layer.pipe(
 );
 
 const layerResourceDiagnostics = Layer.mergeAll(
-  HostResources.layer.pipe(Layer.provide(layerNativeTelemetry)),
+  Layer.unwrap(
+    Effect.gen(function* () {
+      const settings = yield* ServerSettings.ServerSettingsService;
+      return HostResources.layerWithHistory(
+        settings.getSettings.pipe(
+          Effect.map((value) => value.plus["plus.workspace.machineLoad"] !== false),
+          Effect.orElseSucceed(() => false),
+        ),
+      );
+    }),
+  ).pipe(Layer.provide(layerNativeTelemetry), Layer.provide(layerServerSettings)),
   layerResourceTelemetry,
   ProcessDiagnostics.layer.pipe(Layer.provide(layerResourceTelemetry)),
   ProcessResourceMonitor.layer.pipe(Layer.provide(layerResourceTelemetry)),

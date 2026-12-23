@@ -1,5 +1,4 @@
 import { makeInspectThreadCleanup } from "./plus/cleanup/inspectThreadCleanup.ts";
-import { createLoadHistory } from "./plus/machine-load/history.ts";
 import { makeDraftService } from "./plus/drafts/service.ts";
 import {
   AgentToolsListError,
@@ -3324,7 +3323,6 @@ export const layerTerminalWsRpc = TerminalWsRpcGroup.toLayer(
 
 const layerWsRpc = (
   drafts: Effect.Success<ReturnType<typeof makeDraftService>>,
-  loadHistory: ReturnType<typeof createLoadHistory>,
   currentSession: EnvironmentAuth.AuthenticatedSession,
   clientAnalyticsProps: Readonly<Record<string, unknown>>,
   serverBrowser: ServerBrowser.ServerBrowser["Service"],
@@ -4368,13 +4366,7 @@ const layerWsRpc = (
               maxFiles: config.traceMaxFiles,
             }),
           [WS_METHODS.serverGetProcessDiagnostics]: (_input) => processDiagnostics.read,
-          [WS_METHODS.serverGetHostResources]: Effect.fn("PlusHostResources.read")(function* () {
-            const enabled = yield* serverSettings.getSettings.pipe(
-              Effect.map((settings) => settings.plus["plus.workspace.machineLoad"] !== false),
-              Effect.orElseSucceed(() => false),
-            );
-            return loadHistory(yield* hostResources.read, enabled);
-          }),
+          [WS_METHODS.serverGetHostResources]: () => hostResources.read,
           [WS_METHODS.serverGetProcessResourceHistory]: (input) =>
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
@@ -5205,7 +5197,6 @@ export const layer = Layer.unwrap(
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     const drafts = yield* makeDraftService();
-    const loadHistory = createLoadHistory(yield* HostProcess.Platform);
     return makeWsRoute((connection) =>
       RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
@@ -5215,7 +5206,6 @@ export const layer = Layer.unwrap(
               Effect.map(serverBrowser.profileReporter, (reportProfiles) =>
                 layerWsRpc(
                   drafts,
-                  loadHistory,
                   connection.session,
                   connection.clientAnalyticsProps,
                   serverBrowser,
