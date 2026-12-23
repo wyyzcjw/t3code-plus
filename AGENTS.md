@@ -190,6 +190,7 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
   不得暗示官方版。`LICENSE` 与 `NOTICE`（MIT 版权行）不得删除。
 - 同步上游后逐项复核用户可见面品牌；i18n 译文勿被 generate 刷回
   "T3 Code"；`apps/marketing` 未审查，禁止部署为官网。
+- iOS 主屏幕图标（`apps/mobile`）各渠道统一使用纯黑底、无外沿高光的 T+ 专用 PNG。同步上游或更新品牌资源时，按 `docs/plus/SYNC.md` 复核真机启动及上滑收起动画。
 - E1 主题显示名 Plus App（id `chatgpt-app` 仅兼容保留）；
   移动端 bundle id `com.wyyzcjw.tpluscode`、scheme `tpluscode`；
   桌面端未设 `T3CODE_HOME` 时默认数据根目录为 `~/.tplus`（`DesktopStatePaths.ts`），

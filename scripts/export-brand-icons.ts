@@ -229,6 +229,13 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (
       // Finder adds a second rounded backing when the ICNS already includes transparent padding.
       outputs.set("assets/codeplus/macos-1024.png", appleTile);
       outputs.set("assets/codeplus/ios-1024.png", appleTile);
+      // Keep the glossy rim out of the Home Screen transition while preserving the T+ gradient.
+      const iosHomeIcon = await sharp(appleTile)
+        .extract({ left: 112, top: 240, width: 800, height: 544 })
+        .extend({ left: 112, right: 112, top: 240, bottom: 240, background: "#000" })
+        .png()
+        .toBuffer();
+      outputs.set("assets/codeplus/ios-home-1024.png", iosHomeIcon);
       outputs.set("assets/codeplus/windows.ico", ico);
       for (const [file, data] of web) {
         outputs.set(`assets/codeplus/${file}`, data);
