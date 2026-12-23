@@ -1,7 +1,7 @@
 # TPlus Code · 特性注册表
 
 日期：2026-12-23（当前发布 `v0.1.17-plus.9`）｜基线：pingdotgg/t3code `v0.1.17`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
-范围经用户确认：**E 组（E1–E10）+ T 组（T1–T32，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
+范围经用户确认：**E 组（E1–E10）+ T 组（T1–T38，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 > **自动化接手导航**：项目级 Agent 技能位于 [.agents/skills/](../../.agents/skills/)：
 >
@@ -22,9 +22,9 @@
 | 来源      | 功能数 | 注册配置项 | 统计说明                                        |
 | --------- | -----: | ---------: | ----------------------------------------------- |
 | enhancer  |     10 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图     |
-| t4code    |     32 |         33 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关   |
+| t4code    |     38 |         39 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关   |
 | Plus 自有 |      2 |          2 | 任务列表自动展开、Antigravity 下一条提示词建议  |
-| 合计      |     44 |         59 | 共 44 项独立特性，其中 43 项面向用户（不含 T6） |
+| 合计      |     50 |         65 | 共 50 项独立特性，其中 49 项面向用户（不含 T6） |
 
 [开关明细](ARCHITECTURE.md#开关注册表)按 [PLUS_SWITCHES](../../apps/web/src/plus/registry.ts) 的独立 ID 统计，包含子开关和单选项，不含附加参数。Full 使用默认值，Ultracode、负载三环、浮窗、草稿同步、停滞提醒、隐藏来源注记和 Antigravity 预测默认关闭。
 
@@ -46,7 +46,7 @@
 | E9   | 工作区启动台与多浮窗                                               | web 标签/面板系统                 | L    | 高                       | 已确认（浮窗默认关 Beta，2026-12-22 复核）                                        |
 | E10  | 侧栏常驻搜索、新建吸底布局与工作树和分支菜单                       | web Sidebar/新建页                | M    | 中–高                    | 已确认（2026-12-22 实机复核）                                                     |
 
-### T 组 · imetn/t4code（基线 [`5d29efe2`](https://github.com/imetn/t4code/tree/5d29efe2ec8849b7115c81b66d5006e0050c886f)，适配上游 0.1.17）
+### T 组 · imetn/t4code（基线 [`8f8e3699`](https://github.com/imetn/t4code/tree/8f8e36998df88a9332f61eeb2eb3f288c2c0218a)，适配上游 0.1.17）
 
 | 编号 | 特性                                                         | 开关 ID                                                                         | 涉及模块与覆盖端                                                             | 冲突风险 | 状态                     |
 | ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------- | ------------------------ |
@@ -82,6 +82,12 @@
 | T30  | iOS 原生快捷选图半屏面板（多选照片/相机/文件一体）           | `plus.mobile.quickPhotoSheet`                                                   | `T3NativePhotoSheet.swift`、`apps/mobile/src/plus/photo-sheet/`              | 低–中    | 已落地（v0.1.17-plus.8） |
 | T31  | 移动端思考深度手势滑块（静态星点零重绘、触觉反馈）           | `plus.mobile.reasoningSlider`                                                   | `apps/mobile/src/plus/reasoning-slider/`、`ThreadSettingsSheet.tsx`          | 低       | 已落地（v0.1.17-plus.8） |
 | T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件显隐与跳过扫描） | `plus.mobile.mentionPreferences`                                                | `packages/shared/src/plus/mentionMenuPrefs.ts`、双移动端设置与 `@` 菜单      | 低–中    | 已落地（v0.1.17-plus.8） |
+| T33  | 移动端环境卡片与硬件遥测                                     | `plus.mobile.environmentTelemetry`                                              | `plus/environments/UnifiedEnvironmentList.tsx`                               | 中       | 已落地（未发布）         |
+| T34  | 移动端交互式连接地图                                         | `plus.mobile.connectionMap`                                                     | `plus/environments/map/`                                                     | 中       | 已落地（未发布）         |
+| T35  | iOS 原生终端输入与主题                                       | `plus.mobile.nativeTerminal`                                                    | `modules/t3-terminal/ios/`                                                   | 中       | 已落地（未发布）         |
+| T36  | iOS 多提供方用量小组件                                       | `plus.mobile.usageWidget`                                                       | `plus/usage-widget/`                                                         | 中       | 已落地（未发布）         |
+| T37  | 紧凑双列额度与消耗节奏曲线                                   | `plus.usage.compactLimits`                                                      | `apps/web/src/plus/usage-limits/`                                            | 中       | 已落地（未发布）         |
+| T38  | Magpie 额度源                                                | `plus.usage.magpie`                                                             | `apps/server/src/plus/magpie/`                                               | 中       | 已落地（未发布）         |
 
 ### Plus 自有增强
 

@@ -72,6 +72,12 @@ reasoning slider adapted from `imetn/t4code`), **T-group** (adapted from
 | T30 | iOS native quick photo sheet (recent photos, camera & files)                           | `plus.mobile.quickPhotoSheet`                                                    |
 | T31 | Mobile reasoning-depth gesture slider                                                  | `plus.mobile.reasoningSlider`                                                    |
 | T32 | Mobile `@` mention category preferences                                                | `plus.mobile.mentionPreferences`                                                 |
+| T33 | Mobile environment cards and live host resources                                       | `plus.mobile.environmentTelemetry`                                               |
+| T34 | Interactive mobile connection map                                                      | `plus.mobile.connectionMap`                                                      |
+| T35 | iOS terminal input and menu appearance                                                 | `plus.mobile.nativeTerminal`                                                     |
+| T36 | Multi-provider iOS usage widget                                                        | `plus.mobile.usageWidget`                                                        |
+| T37 | Two-column usage limits and pace curves                                                | `plus.usage.compactLimits`                                                       |
+| T38 | Magpie quota sources                                                                   | `plus.usage.magpie`                                                              |
 
 ### Plus
 

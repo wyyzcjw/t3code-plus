@@ -52,9 +52,15 @@
         "T29",
         "T30",
         "T31",
-        "T32"
+        "T32",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T37",
+        "T38"
       ],
-      "commitSha": "5d29efe2ec8849b7115c81b66d5006e0050c886f",
+      "commitSha": "8f8e36998df88a9332f61eeb2eb3f288c2c0218a",
       "ignoredCommits": []
     }
   },
@@ -78,12 +84,6 @@
     }
   ],
   "deferredItems": [
-    {
-      "id": "ios-usage-widgets",
-      "source": "t4code",
-      "title": "iOS Home Screen usage widgets (Nowdex Widgets)",
-      "unblockCondition": "Requires paid Apple Developer Team signing with App Groups entitlement."
-    },
     {
       "id": "proactive-ci-handoff-kernel",
       "source": "t4code",

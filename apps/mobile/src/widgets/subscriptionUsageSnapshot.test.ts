@@ -1,4 +1,8 @@
 import {
+  buildSubscriptionUsageSnapshot as buildEnhancedSnapshot,
+  subscriptionUsageTimeline as enhancedTimeline,
+} from "../plus/usage-widget/subscriptionUsageSnapshot";
+import {
   applyServerProviderCheckStamps,
   applyUsageLimitSourceCheckStamps,
   EnvironmentId,
@@ -178,5 +182,28 @@ describe("subscription widget snapshots", () => {
       tenMinutesLaterMs + 15 * 60_000,
       tenMinutesLaterMs + 15 * 60_000,
     ]);
+  });
+});
+
+describe("Plus iOS usage widget", () => {
+  it("respects hidden providers and provider order without exposing account addresses", () => {
+    const input = presentations(
+      ["codex", "cursor", "grok"].map((driver) =>
+        provider({
+          instanceId: ProviderInstanceId.make(driver),
+          driver: ProviderDriverKind.make(driver),
+          displayName: "private@example.com",
+        }),
+      ),
+    );
+    const snapshot = buildEnhancedSnapshot(input, deepLink, 6, undefined, {
+      providerOrder: ["grok", "cursor", "codex"],
+      cards: { codex: { hidden: true } },
+    });
+    expect(snapshot.providers.map((p) => p.driver)).toEqual(["grok", "cursor"]);
+    expect(JSON.stringify(snapshot)).not.toContain("private@example.com");
+    const dates = enhancedTimeline(snapshot, now).map((entry) => entry.date.getTime());
+    expect(dates).toContain(Date.parse(window.resetsAt));
+    expect(dates.length).toBeLessThanOrEqual(12);
   });
 });

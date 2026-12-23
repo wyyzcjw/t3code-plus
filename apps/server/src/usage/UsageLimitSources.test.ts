@@ -25,6 +25,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
@@ -504,6 +505,7 @@ it.effect("the reset fallback refreshes its hub, and a stalled hub cannot hold t
               UsageLimitSources.UsageLimitSources.of({
                 current: Effect.sync(() => current),
                 refresh: Effect.suspend(() => refresh),
+                refreshFresh: Effect.void,
                 streamChanges: Stream.empty,
                 consumeResetCredit: () => Effect.die("unused"),
               }),
@@ -879,4 +881,140 @@ it.effect(
       );
     });
   },
+);
+
+it.effect(
+  "keeps Magpie reads opt-in per source and separates cached startup from explicit refresh",
+  () =>
+    Effect.gen(function* () {
+      for (const enabled of [false, true]) {
+        const requests: string[] = [];
+        const client = HttpClient.make((request, url) =>
+          Effect.sync(() => {
+            requests.push(url.pathname + url.search);
+            expect(request.headers.authorization).toBe("Bearer test-token");
+            return HttpClientResponse.fromWeb(
+              request,
+              Response.json({
+                data: [
+                  {
+                    provider: "codex",
+                    user: "account@example.com",
+                    windows: [
+                      { name: "5h", remaining: 80 },
+                      { name: "Other", unlimited: true },
+                    ],
+                  },
+                  { provider: "other", windows: [{ name: "7 days", used: 25 }] },
+                  { provider: "prepaid", kind: "balance", balance: "$7" },
+                ],
+              }),
+            );
+          }),
+        );
+        yield* Effect.gen(function* () {
+          const sources = yield* UsageLimitSources.make;
+          if (enabled)
+            yield* sources.streamChanges.pipe(
+              Stream.filter((s) => s.length > 0),
+              Stream.runHead,
+            );
+          yield* sources.refresh;
+          yield* sources.refreshFresh;
+          const current = yield* sources.current;
+          if (!enabled) {
+            expect(current).toEqual([]);
+            expect(requests).toEqual([]);
+            return;
+          }
+          expect(requests).toEqual([
+            "/v1/magpie/quotas?kept=1",
+            "/v1/magpie/quotas?kept=1",
+            "/v1/magpie/quotas",
+          ]);
+          expect(current[0]?.accounts[0]?.usageLimits.windows).toMatchObject([
+            { kind: "session", usedPercent: 20, windowDurationMins: 300 },
+          ]);
+          expect(current[0]?.quotaAccounts).toHaveLength(2);
+          expect(() =>
+            encodeConfigEvent({
+              version: 1,
+              type: "usageLimitSourcesUpdated",
+              payload: { sources: current },
+            }),
+          ).not.toThrow();
+          expect(JSON.stringify(current)).not.toContain("test-token");
+        }).pipe(
+          Effect.provide(
+            layerUsageTestEnv(
+              {
+                plus: { "plus.usage.magpie": enabled },
+                usageLimitSources: {
+                  [UsageLimitSourceId.make("plus-magpie-test")]: {
+                    kind: "http",
+                    url: "https://example.test/v1",
+                    enabled: true,
+                    managementKey: "test-token",
+                  },
+                },
+              },
+              client,
+            ),
+          ),
+        );
+      }
+    }),
+);
+
+it.effect("only reads auto quotas after identifying the local Magpie gateway", () =>
+  Effect.gen(function* () {
+    for (const name of ["other", "Magpie"]) {
+      const requests: string[] = [];
+      const client = HttpClient.make((request, url) =>
+        Effect.sync(() => {
+          requests.push(url.href);
+          expect(request.headers.authorization).toBeUndefined();
+          return HttpClientResponse.fromWeb(
+            request,
+            Response.json(
+              url.pathname === "/api/hello"
+                ? { name }
+                : { data: [{ provider: "xai", windows: [{ name: "Weekly", used: 20 }] }] },
+            ),
+          );
+        }),
+      );
+      yield* Effect.gen(function* () {
+        const sources = yield* UsageLimitSources.make;
+        const result = yield* sources.streamChanges.pipe(
+          Stream.filter((s) => s.length > 0),
+          Stream.runHead,
+          Effect.map(Option.getOrThrow),
+        );
+        expect(requests).toEqual(
+          name === "Magpie"
+            ? ["http://127.0.0.1:3425/api/hello", "http://127.0.0.1:3425/v1/magpie/quotas?kept=1"]
+            : ["http://127.0.0.1:3425/api/hello"],
+        );
+        if (name === "Magpie") expect(result[0]?.accounts[0]?.driver).toBe("cursor");
+        else expect(result[0]?.error).toBeDefined();
+      }).pipe(
+        Effect.provide(
+          layerUsageTestEnv(
+            {
+              usageLimitSources: {
+                [UsageLimitSourceId.make("plus-magpie-auto")]: {
+                  kind: "http",
+                  url: "auto",
+                  managementKey: "",
+                  enabled: true,
+                },
+              },
+            },
+            client,
+          ),
+        ),
+      );
+    }
+  }),
 );

@@ -34,3 +34,14 @@ describe("adding usage limit sources", () => {
     },
   );
 });
+
+it("keeps Magpie and ordinary HTTP sources distinct at the same URL", () => {
+  const url = "https://gateway.test";
+  const http = sourceIdFromUrl(url, {}, "http");
+  const magpie = sourceIdFromUrl(url, {}, "magpie");
+  const config = { url, kind: "http" as const, managementKey: "", enabled: true };
+  const sources = { [http]: config, [magpie]: config };
+  expect(magpie).not.toBe(http);
+  expect(sourceIdFromUrl(url, sources, "http")).toBe(http);
+  expect(sourceIdFromUrl(url, sources, "magpie")).toBe(magpie);
+});

@@ -4,7 +4,7 @@
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/5d29efe2) 确认项（T1–T32）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E10）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T38）。
 Plus 自有增强包括对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -57,6 +57,12 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T30  | iOS 原生快捷选图半屏面板（最近相册多选 + 相机/文件入口）                                                                                     | `plus.mobile.quickPhotoSheet`                                                                       | 开         |
 | T31  | 移动端思考深度手势滑块（静态分档渐变、触觉反馈、零持续重绘）                                                                                 | `plus.mobile.reasoningSlider`                                                                       | 开         |
 | T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件按需展示与跳过扫描）                                                                             | `plus.mobile.mentionPreferences`                                                                    | 开         |
+| T33  | 移动端环境卡片与硬件遥测                                                                                                                     | `plus.mobile.environmentTelemetry`                                                                  | 开         |
+| T34  | 移动端交互式连接地图                                                                                                                         | `plus.mobile.connectionMap`                                                                         | 开         |
+| T35  | iOS 原生终端输入与主题                                                                                                                       | `plus.mobile.nativeTerminal`                                                                        | 开         |
+| T36  | iOS 多提供方用量小组件                                                                                                                       | `plus.mobile.usageWidget`                                                                           | 开         |
+| T37  | 紧凑双列额度与消耗节奏曲线                                                                                                                   | `plus.usage.compactLimits`                                                                          | 开         |
+| T38  | Magpie 额度源                                                                                                                                | `plus.usage.magpie`                                                                                 | 开         |
 | E1   | Plus App 双模主题（明/暗/跟随系统）                                                                                                          | `plus.theme.chatgpt`                                                                                | 开         |
 | E2   | 全链路去遥测（需重启，整组）                                                                                                                 | `plus.privacy.noTelemetry`                                                                          | 开         |
 | E3   | 系统托盘（关窗隐藏、长任务提醒）                                                                                                             | `plus.workspace.tray`（子：`closeToTray` 默认开、`notifyOnComplete` 默认关）                        | 开         |
@@ -82,6 +88,13 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 E6 独立负责时间线折叠去重与整轮改动卡；
 E1 只管配色、布局归 E10；
 E7 点击跳 E8 侧栏、E8 关时降级上游打开；S 组（stardust）不再纳入规划。
+
+### 移动端与额度长期规划（T33–T38，2026-12-23 确认）
+
+- T33、T34 复用 T17 统一机器入口，分别控制环境卡片与硬件遥测、交互式连接地图。关闭 T17 时两项随之停用。
+- T35、T36 分别维护 iOS 原生终端输入与主题、多提供方用量小组件。小组件真机使用需要宿主和扩展共享 App Group，个人团队构建跳过扩展。
+- T37 在 Web 和桌面端保留紧凑、标准两种额度布局。紧凑布局按宽度切换单双列，使用本地采样估算耗尽时间。沿用 T16 的提供方排序、逐窗口过滤和模型拆解，以及 T22 的环境筛选。
+- T38 由用户在目标环境显式添加 Magpie 额度源。自动更新只读缓存，手动刷新才请求最新额度。Antigravity 自动轮询间隔继续由 T19 管理，范围为 15 分钟至 24 小时。
 
 ### 项目分组与草稿（T4、T29）
 
@@ -158,8 +171,9 @@ Theme（仅 E1）/ Vanilla（全关 = 上游原版，一键回退位）。
 - T4 Code（imetn/t4code）未排期参考项包括同步分级流水线和签名分发蓝本。
   不学：46 模块膨胀、无开关硬定制、品牌邻近命名、私有 Relay 默认。
 - 移动端差距：iOS CJK 本地化与 PingFang SC 字体（T17）、统一机器列表与连接拓扑（T17）、
-  多图堆叠与长按块引用（T18）及用量模型/账号管理（T16）已落地；桌面小组件（受未签名 App Groups 限制）与自托管 Relay 继续观望。T3 直接使用已连接的主机，无需另搭服务。
+  多图堆叠与长按块引用（T18）及用量模型/账号管理（T16）已落地；T33–T36 已纳入长期维护。自托管 Relay 继续观望。T3 直接使用已连接的主机，无需另搭服务。
 - 签名公证（Apple Developer 账号）后自动更新才完整；
   Windows/Linux 客户端按需再开。
+- T33–T38 待验证项包括 iOS 真机签名与小组件展示、Magpie 真实网关联调。远端历史回填尚未排期。
 - 已知尾巴：dist AppImage 未验；UI 截图/实机组合验收未全覆盖；
   marketing 整站未清理、禁止部署。

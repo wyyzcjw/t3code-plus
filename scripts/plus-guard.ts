@@ -86,7 +86,13 @@ const wiring: Record<string, readonly string[]> = {
     "<PlusThreadDetailsConnectors",
     "<PlusThreadDetailsContext",
   ],
-  "apps/web/src/components/usage/UsageLimitsPooled.tsx": ["plus.usage.accountManagement"],
+  "apps/web/src/components/usage/UsageLimitsPooled.tsx": [
+    "plus.usage.accountManagement",
+    "plus.usage.compactLimits",
+    "<CompactLimits",
+  ],
+  "apps/web/src/components/settings/UsageProviderSettings.tsx": ["plus.usage.magpie"],
+  "apps/server/src/usage/UsageLimitSources.ts": ["readMagpie", "plus.usage.magpie"],
   "apps/web/src/components/usage/UsagePage.tsx": [
     "plus.usage.accountManagement",
     "plus.usage.overviewEnhancements",
@@ -152,6 +158,15 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile-nitro/src/features/thread/ComposerCommandMenu.tsx": [
     "plus.mobile.mentionPreferences",
   ],
+  "apps/mobile/src/plus/environments/PlusUnifiedEnvironmentsView.tsx": [
+    "<UnifiedEnvironmentList",
+    "<MobileEnvironmentMapView",
+  ],
+  "apps/mobile/src/features/settings/SettingsEnvironmentDetailRouteScreen.tsx": [
+    "<MobileMachineLoadSection",
+  ],
+  "apps/mobile/src/features/terminal/ThreadTerminalRouteScreen.tsx": ["plus.mobile.nativeTerminal"],
+  "apps/mobile/src/widgets/SubscriptionUsageCoordinator.tsx": ["plus.mobile.usageWidget"],
   "apps/mobile/src/features/threads/PendingUserInputCard.tsx": ["plus.mobile.enhancedQuestions"],
   "apps/mobile/src/features/threads/ThreadFeed.tsx": [
     "<UserMessagePhotoDeck",
@@ -189,7 +204,14 @@ const wiring: Record<string, readonly string[]> = {
     "plus.chat.sideChatGrouping",
     "plus.chat.contextInspector",
     "plus.usage.accountManagement",
+    "plus.usage.compactLimits",
+    "plus.usage.magpie",
     "plus.mobile.unifiedEnvironments",
+    "plus.mobile.environmentTelemetry",
+    "plus.mobile.connectionMap",
+    "plus.mobile.nativeTerminal",
+    "plus.mobile.usageWidget",
+
     "plus.mobile.chatEnhancements",
     "plus.mobile.quickPhotoSheet",
     "plus.mobile.reasoningSlider",

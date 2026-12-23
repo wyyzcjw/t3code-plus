@@ -7,6 +7,10 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- **Usage limits (T37–T38)**. Switch between standard and compact cards with local pace curves. Add Magpie under Settings → Providers → Usage providers using `auto` on the server or an explicit gateway URL. Automatic reads use cached quotas. Choose Refresh limits for a fresh reading.
+
+- **Mobile (T33–T36)**. View live CPU, memory and disk usage in Environments and inspect routes and peer links on the connection map. iOS terminal menus follow the theme and switching terminals resets input. The usage widget supports multiple providers, quota periods and appearances. On device, sign the app and extension with a shared App Group.
+
 - **Composer (E4)**. Web and desktop again show the reasoning level next to the model name. Adjust the slider or click the model name in the popup to switch models.
 
 - **New chat (E10)**. On web and desktop, open the ellipsis beside the project name to choose a branch or start a new worktree.
