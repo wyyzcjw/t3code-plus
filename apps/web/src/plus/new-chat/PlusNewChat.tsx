@@ -102,7 +102,6 @@ export function PlusProjectChoice({
           : "flex h-[30px] min-w-0 items-center gap-1.5 rounded-full px-2.5 text-(length:--plus-draft-label-size) text-(--plus-draft-muted) hover:bg-accent hover:text-foreground"
       }
     >
-      {children}
       {onClear && (
         <button
           type="button"
@@ -110,9 +109,10 @@ export function PlusProjectChoice({
           onClick={onClear}
           className="shrink-0 cursor-pointer rounded-full text-muted-foreground hover:text-foreground"
         >
-          <CircleXIcon className="size-4" />
+          <CircleXIcon className="size-[14px] fill-current stroke-background" />
         </button>
       )}
+      {children}
     </div>
   );
 }
