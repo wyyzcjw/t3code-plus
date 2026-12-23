@@ -98,7 +98,7 @@
 | workspace | `plus.workspace.floatingPanels`（E9 浮窗）        | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；宿主负责窄窗和关闭时回停，托盘隐藏仅暂时隐藏                                                                                                                                                                   |
 | workspace | `plus.workspace.sidebarSearch`（E10）             | 开         | 含最近搜索                                                                                                                                                                                                                                  |
 | workspace | `plus.workspace.newChatBottom`（E10）             | 开         | 只控制侧栏底部入口，与侧栏搜索、新建页布局独立                                                                                                                                                                                              |
-| workspace | `plus.workspace.newChatLayout`（E10）             | 开         | 仅空白草稿使用吸底布局，沿用项目、机器和 Git 控件，发送后回到常规会话布局                                                                                                                                                                   |
+| workspace | `plus.workspace.newChatLayout`（E10）             | 开         | 仅空白草稿使用吸底布局，项目后的「…」复用工作树模式和分支选择器，不单独存储 Git 状态                                                                                                                                                        |
 
 ### E4 模型选择与思考强度
 

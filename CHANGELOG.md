@@ -7,6 +7,8 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- **New chat (E10)**. On web and desktop, open the ellipsis beside the project name to choose a branch or start a new worktree.
+
 - **Machine load (T14)**. Thread details on web and desktop now show up to 24 CPU and memory readings from the last two minutes alongside current disk usage.
 
 ## v0.1.17-plus.9 — 2026-12-23

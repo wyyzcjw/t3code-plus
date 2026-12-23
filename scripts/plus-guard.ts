@@ -53,10 +53,13 @@ const wiring: Record<string, readonly string[]> = {
   "apps/web/src/components/Sidebar.drag.ts": ["hasTopWorkingShelf"],
   "apps/web/src/components/ChatView.tsx": [
     "<PlusNewChatHero",
+    "plus.workspace.newChatLayout",
     "<CitationContext",
     "<CommandAlert",
     "usePlusCyberPolicyRecoveryBannerItem(",
   ],
+  "apps/web/src/components/BranchToolbar.tsx": ["<PlusDraftSettings"],
+  "apps/web/src/components/BranchToolbarBranchSelector.tsx": ["<PlusDraftBranch"],
   "apps/server/src/ws.ts": [
     "WS_METHODS.plusDraftSave",
     "WS_METHODS.plusDraftSubscribe",
@@ -177,6 +180,7 @@ const wiring: Record<string, readonly string[]> = {
     "plus.mobile.threadGrouping",
     "plus.workspace.cliVersions",
     "plus.workspace.machineLoad",
+    "plus.workspace.newChatLayout",
     "plus.composer.cjkInput",
     "plus.chat.smartTables",
     "plus.workspace.rememberSettings",

@@ -24034,5 +24034,7 @@
   "c2a64e19923847ba": "Standard, Fast and Ultrafast in the model picker.",
   "14416558ced4125f": "Choose a model and adjust reasoning in one panel.",
   "b7036ef44db03cc5": "Antigravity prompt suggestions",
-  "73b3710e2f54c504": "Requires Suggest next prompt. Sends the latest exchange to a separate Antigravity session after each reply. This uses extra quota."
+  "73b3710e2f54c504": "Requires Suggest next prompt. Sends the latest exchange to a separate Antigravity session after each reply. This uses extra quota.",
+  "1ef166ebf7929f74": "More settings",
+  "e2ee633d8dedf277": "New worktree"
 }
