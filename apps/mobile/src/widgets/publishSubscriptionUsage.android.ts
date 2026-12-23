@@ -8,7 +8,7 @@ let listening = false;
 export async function publishSubscriptionUsage(snapshot: SubscriptionUsageSnapshot) {
   if (!requireOptionalNativeModule("ExpoWidgets")) return;
   const [{ default: widget }, { addUserInteractionListener }] = await Promise.all([
-    import("./SubscriptionUsage"),
+    import("./SubscriptionUsage.android"),
     import("expo-widgets"),
   ]);
   tapUrl = snapshot.url;

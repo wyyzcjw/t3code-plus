@@ -1,3 +1,4 @@
+import { CompactGrid, CompactLimits } from "../../plus/usage-limits/CompactLimits";
 import { usePlusFlag } from "../../plus/usePlusFlag";
 import {
   applyPlusLimitPreferences,
@@ -28,7 +29,6 @@ import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/prov
 import { AlertTriangleIcon, ExternalLinkIcon, InfoIcon, TicketIcon } from "lucide-react";
 import {
   createContext,
-  Fragment,
   type ReactNode,
   type RefObject,
   use,
@@ -335,6 +335,7 @@ function PoolSegment({
   readonly color: string;
   readonly now: number;
   readonly index: number;
+  readonly compact?: boolean;
   readonly showAccountName: boolean;
 }) {
   return account.redeem ? (
@@ -383,11 +384,13 @@ function SegmentTriggers({
   now,
   index,
   showAccountName,
+  compact,
 }: SegmentPayload & {
   readonly refillPercent: number;
   readonly color: string;
   readonly now: number;
   readonly index: number;
+  readonly compact?: boolean;
   readonly showAccountName: boolean;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
@@ -431,6 +434,46 @@ function SegmentTriggers({
     backgroundImage: `repeating-linear-gradient(135deg, transparent 0 1px, ${color} 1px 2px, transparent 2px 50%)`,
     backgroundSize: "7px 7px",
   };
+  if (compact)
+    return (
+      <PopoverTrigger
+        handle={popover}
+        payload={payload}
+        openOnHover
+        render={
+          <button
+            ref={segmentRef}
+            type="button"
+            aria-label={segmentLabel}
+            className="relative h-2 w-full cursor-pointer rounded-full bg-muted outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            style={paceMark?.gappedTrack}
+          />
+        }
+      >
+        <span className="absolute inset-0 overflow-hidden rounded-full" style={paceMark?.gap}>
+          <span
+            className="absolute inset-y-0 left-0 opacity-80"
+            style={{ width: `${displayed}%`, backgroundColor: color }}
+          />
+          {showRefillHatch ? (
+            <span
+              className="absolute inset-y-0 opacity-25"
+              style={{
+                width: `${hatchWidth}%`,
+                right: showUsed ? `${100 - displayed}%` : 0,
+                ...hatchPattern,
+              }}
+            />
+          ) : null}
+        </span>
+        {paceMark ? (
+          <span
+            className="absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+            style={paceMark.tick}
+          />
+        ) : null}
+      </PopoverTrigger>
+    );
   return (
     <>
       <PopoverTrigger
@@ -766,7 +809,9 @@ function PoolSection({
   now,
   links,
   headerControls,
+  compact,
 }: {
+  readonly compact: boolean;
   readonly pool: LimitPool;
   readonly now: number;
   readonly links: readonly ExternalUsageLink[];
@@ -777,7 +822,13 @@ function PoolSection({
   const windows = displayLimitWindows(pool);
   const m = useMessages();
   return (
-    <section className="flex flex-col gap-3">
+    <section
+      className={
+        compact
+          ? "flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card/40 p-3.5"
+          : "flex flex-col gap-3"
+      }
+    >
       <div className="flex items-center gap-1">
         <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <ProviderInstanceIcon
@@ -794,20 +845,44 @@ function PoolSection({
         ))}
         {headerControls}
       </div>
-      {windows.map((window) => {
-        const details =
-          pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
-        return (
-          <PoolWindowCard
-            key={`${window.kind}:${window.id}`}
-            pool={window}
-            color={color}
-            now={now}
-            label={details?.label}
-            description={details?.description}
-          />
-        );
-      })}
+      {compact ? (
+        <CompactLimits
+          pool={pool}
+          color={color}
+          now={now}
+          renderAccountName={(account) => (
+            <AccountName account={account} className="truncate font-medium" />
+          )}
+          renderSegment={(row, member) => (
+            <PoolSegment
+              compact
+              account={member.account}
+              window={member.window}
+              reset={row.resets.find((r) => r.member.account.key === member.account.key)}
+              refillPercent={member.refillPercent}
+              color={normalizeProviderAccentColor(member.account.accentColor) ?? color}
+              now={now}
+              index={1}
+              showAccountName={false}
+            />
+          )}
+        />
+      ) : (
+        windows.map((window) => {
+          const details =
+            pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
+          return (
+            <PoolWindowCard
+              key={`${window.kind}:${window.id}`}
+              pool={window}
+              color={color}
+              now={now}
+              label={details?.label}
+              description={details?.description}
+            />
+          );
+        })
+      )}
     </section>
   );
 }
@@ -824,6 +899,9 @@ export function UsageLimitsPooled({
   const m = useMessages();
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
+  const compactEnabled = usePlusFlag(null, "plus.usage.compactLimits");
+  const [standard, setStandard] = useState(false);
+  const compact = compactEnabled && !standard;
   const plusAccountMgmt = usePlusFlag(null, "plus.usage.accountManagement");
   const { prefs, canWrite, savePrefs } = usePlusUsageDisplayState();
   const [showHidden, setShowHidden] = useState(false);
@@ -848,8 +926,64 @@ export function UsageLimitsPooled({
   const unplacedLinks = externalLinks.filter(
     (link) => !pools.some((pool) => pool.driver === link.driver),
   );
+  const quotaCards = quotaSources.map((source) => (
+    <section
+      key={source.key}
+      className={
+        compact
+          ? "min-w-0 space-y-3 rounded-xl border border-border/60 bg-card/40 p-3.5 wrap-anywhere"
+          : "space-y-3 rounded-xl border p-4"
+      }
+    >
+      <h2 className="text-sm font-medium">{source.label}</h2>
+      {source.quotaAccounts?.map((account) => (
+        <div key={account.id} className="space-y-1">
+          <h3 className="text-sm font-medium">{account.label}</h3>
+          {account.windows.map((window) => {
+            const remaining = remainingPercent(window);
+            const reset = formatResetsIn(window, now, m);
+            return (
+              <div
+                key={window.id}
+                className="flex justify-between gap-3 text-sm text-muted-foreground"
+              >
+                <span>{window.label}</span>
+                <span>
+                  {showUsed
+                    ? gt`${{ used: usageLimitDisplayPercent(remaining, true) }}% used`
+                    : gt`${{ remaining }}% left`}
+                  {reset ? ` · ${reset}` : ""}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </section>
+  ));
+  const cards = pools.map((pool) => (
+    <PoolSection
+      key={pool.driver}
+      compact={compact}
+      pool={pool}
+      now={now}
+      links={externalLinks.filter((link) => link.driver === pool.driver)}
+      headerControls={
+        plusAccountMgmt ? (
+          <PlusUsagePoolHeaderControls
+            pool={pool}
+            poolKeys={allPoolKeys}
+            prefs={prefs}
+            canWrite={canWrite}
+            onSavePrefs={savePrefs}
+            onOpenManage={setManagingDriver}
+          />
+        ) : undefined
+      }
+    />
+  ));
   return (
-    <div className="flex flex-col gap-8">
+    <div className={compact ? "flex flex-col gap-4" : "flex flex-col gap-8"}>
       {plusAccountMgmt ? (
         <PlusUsageHiddenToolbar
           hiddenPoolCount={poolView.hiddenPoolCount}
@@ -871,28 +1005,35 @@ export function UsageLimitsPooled({
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
       ) : null}
+      {compactEnabled && (pools.length > 0 || quotaCards.length > 0) ? (
+        <div className="flex justify-end gap-1">
+          <Button
+            size="xs"
+            variant={compact ? "secondary" : "ghost"}
+            aria-pressed={compact}
+            onClick={() => setStandard(false)}
+          >
+            <T>Compact</T>
+          </Button>
+          <Button
+            size="xs"
+            variant={standard ? "secondary" : "ghost"}
+            aria-pressed={standard}
+            onClick={() => setStandard(true)}
+          >
+            <T>Standard</T>
+          </Button>
+        </div>
+      ) : null}
       <SegmentPopoverContext value={segmentPopover}>
-        {pools.map((pool) => (
-          <Fragment key={pool.driver}>
-            <PoolSection
-              pool={pool}
-              now={now}
-              links={externalLinks.filter((link) => link.driver === pool.driver)}
-              headerControls={
-                plusAccountMgmt ? (
-                  <PlusUsagePoolHeaderControls
-                    pool={pool}
-                    poolKeys={allPoolKeys}
-                    prefs={prefs}
-                    canWrite={canWrite}
-                    onSavePrefs={savePrefs}
-                    onOpenManage={setManagingDriver}
-                  />
-                ) : undefined
-              }
-            />
-          </Fragment>
-        ))}
+        {compact ? (
+          <CompactGrid pools={pools} now={now}>
+            {cards}
+            {quotaCards}
+          </CompactGrid>
+        ) : (
+          cards
+        )}
       </SegmentPopoverContext>
       {plusAccountMgmt ? (
         <UsageAccountManageDialog
@@ -919,34 +1060,7 @@ export function UsageLimitsPooled({
           ) : null
         }
       </Popover>
-      {quotaSources.map((source) => (
-        <section key={source.key} className="space-y-3 rounded-xl border p-4">
-          <h2 className="text-sm font-medium">{source.label}</h2>
-          {source.quotaAccounts?.map((account) => (
-            <div key={account.id} className="space-y-1">
-              <h3 className="text-sm font-medium">{account.label}</h3>
-              {account.windows.map((window) => {
-                const remaining = remainingPercent(window);
-                const reset = formatResetsIn(window, now, m);
-                return (
-                  <div
-                    key={window.id}
-                    className="flex justify-between gap-3 text-sm text-muted-foreground"
-                  >
-                    <span>{window.label}</span>
-                    <span>
-                      {showUsed
-                        ? gt`${{ used: usageLimitDisplayPercent(remaining, true) }}% used`
-                        : gt`${{ remaining }}% left`}
-                      {reset ? ` · ${reset}` : ""}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </section>
-      ))}
+      {compact ? null : quotaCards}
       {unplacedLinks.map((link) => (
         <section
           key={`${link.driver}:${link.url}`}

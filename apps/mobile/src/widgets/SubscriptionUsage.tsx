@@ -318,4 +318,6 @@ function SubscriptionUsage(
   );
 }
 
-export default createWidget("SubscriptionUsage", SubscriptionUsage);
+export default function registerWidget() {
+  return createWidget("SubscriptionUsage", SubscriptionUsage);
+}

@@ -48,6 +48,9 @@ public class T3TerminalModule: Module {
         view.autoFocus = autoFocus
       }
 
+      Prop("enhancedTerminal") { (view: T3TerminalView, enabled: Bool) in
+        view.enhancedTerminal = enabled
+      }
       Prop("appearanceScheme") { (view: T3TerminalView, appearanceScheme: String) in
         view.appearanceScheme = appearanceScheme
       }

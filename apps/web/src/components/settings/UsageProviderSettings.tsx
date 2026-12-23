@@ -1,3 +1,4 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import type { EnvironmentId, UnifiedSettings } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
 import { PlusIcon } from "lucide-react";
@@ -35,8 +36,11 @@ export function UsageProviderSettings({
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const updateSettings = useUpdateEnvironmentSettings(environmentId);
-  const [adding, setAdding] = useState<"cliproxy" | "http" | null>(null);
-  const entries = Object.entries(sources);
+  const magpie = usePlusFlag(environmentId, "plus.usage.magpie");
+  const [adding, setAdding] = useState<"cliproxy" | "http" | "magpie" | null>(null);
+  const entries = Object.entries(sources).filter(
+    ([id]) => magpie || !id.startsWith("plus-magpie-"),
+  );
 
   return (
     <>
@@ -45,6 +49,12 @@ export function UsageProviderSettings({
         headerAction={
           !readOnly ? (
             <div className="flex flex-wrap justify-end gap-2">
+              {magpie ? (
+                <Button size="xs" variant="outline" onClick={() => setAdding("magpie")}>
+                  <PlusIcon className="size-3" aria-hidden />
+                  <T>Connect Magpie</T>
+                </Button>
+              ) : null}
               <Button size="xs" variant="outline" onClick={() => setAdding("cliproxy")}>
                 <PlusIcon className="size-3" aria-hidden />
                 <T>Add hub</T>
@@ -61,7 +71,11 @@ export function UsageProviderSettings({
           <SettingsRow title={gt`No usage sources configured.`} />
         ) : (
           entries.map(([id, source]) => {
-            const kindLabel = source.kind === "http" ? gt`HTTP quota source` : CLI_PROXY_NAME;
+            const kindLabel = id.startsWith("plus-magpie-")
+              ? "Magpie"
+              : source.kind === "http"
+                ? gt`HTTP quota source`
+                : CLI_PROXY_NAME;
             const label = source.label?.trim() || source.url;
             return (
               <SettingsRow
@@ -88,7 +102,7 @@ export function UsageProviderSettings({
           })
         )}
       </SettingsSection>
-      {adding && !readOnly ? (
+      {adding && (adding !== "magpie" || magpie) && !readOnly ? (
         <AddUsageLimitSourceDialog
           open
           kind={adding}

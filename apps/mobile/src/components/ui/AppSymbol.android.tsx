@@ -61,6 +61,7 @@ import IconCursorText from "@tabler/icons-react-native/IconCursorText";
 import IconDatabase from "@tabler/icons-react-native/IconDatabase";
 import IconDeviceDesktop from "@tabler/icons-react-native/IconDeviceDesktop";
 import IconDeviceLaptop from "@tabler/icons-react-native/IconDeviceLaptop";
+import IconDeviceTablet from "@tabler/icons-react-native/IconDeviceTablet";
 import IconDeviceMobile from "@tabler/icons-react-native/IconDeviceMobile";
 import IconDots from "@tabler/icons-react-native/IconDots";
 import IconPlusMinus from "@tabler/icons-react-native/IconPlusMinus";
@@ -250,6 +251,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   house: IconHome,
   "info.circle": IconInfoCircle,
   internaldrive: IconDatabase,
+  ipad: IconDeviceTablet,
   iphone: IconDeviceMobile,
   keyboard: IconKeyboard,
   laptopcomputer: IconDeviceLaptop,

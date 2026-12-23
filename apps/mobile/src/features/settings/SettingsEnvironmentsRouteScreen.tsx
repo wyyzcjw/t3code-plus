@@ -33,6 +33,10 @@ const SHOWCASE_ENABLED = process.env.EXPO_PUBLIC_SHOWCASE === "1";
 
 export function SettingsEnvironmentsRouteScreen() {
   const gt = useGT();
+  const [dragging, setDragging] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const mapEnabled = useMobileFlag("plus.mobile.connectionMap", null);
+  const higEnabled = useMobileFlag("plus.mobile.environmentTelemetry", null);
   const unifiedEnabled = useMobileFlag("plus.mobile.unifiedEnvironments", null);
   const {
     connectedEnvironments,
@@ -131,10 +135,11 @@ export function SettingsEnvironmentsRouteScreen() {
     >
       <ScrollView
         alwaysBounceVertical
+        scrollEnabled={!unifiedEnabled || !higEnabled || !dragging}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         className="flex-1"
-        contentContainerClassName="px-5 pt-4"
+        contentContainerClassName={unifiedEnabled && mapEnabled && showMap ? "pt-3" : "px-5 pt-4"}
         contentContainerStyle={{
           paddingBottom: Math.max(insets.bottom, 18) + 18,
         }}
@@ -149,6 +154,8 @@ export function SettingsEnvironmentsRouteScreen() {
       >
         {unifiedEnabled ? (
           <PlusUnifiedEnvironmentsView
+            onDraggingChange={setDragging}
+            onMapChange={setShowMap}
             localEnvironments={localEnvironments}
             connectedCloudEnvironments={connectedCloudEnvironments}
             onOpenEnvironment={openEnvironment}

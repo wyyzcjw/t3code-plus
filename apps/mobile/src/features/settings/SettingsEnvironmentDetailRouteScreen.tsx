@@ -1,3 +1,5 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
+import { MobileMachineLoadSection } from "../../plus/environments/MobileMachineLoadSection";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
 import { T, useGT, useMessages, Var } from "gt-react-native";
@@ -90,6 +92,8 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
   });
   const release = releaseCheckValue(releaseCheck);
 
+  const unified = useMobileFlag("plus.mobile.unifiedEnvironments", null);
+  const telemetry = useMobileFlag("plus.mobile.environmentTelemetry", null);
   const connected = environment?.isEnabled === true && environment.connectionState === "connected";
   const allowed =
     !AsyncResult.isFailure(sessionResult) && canMaintainEnvironment(session, connected);
@@ -362,6 +366,9 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                     />
                   ) : null}
                 </SettingsSection>
+                {unified && telemetry ? (
+                  <MobileMachineLoadSection environmentId={environmentId} connected={connected} />
+                ) : null}
                 <SettingsSection title={gt`Providers`}>
                   <SettingsActionRow
                     icon="arrow.clockwise"

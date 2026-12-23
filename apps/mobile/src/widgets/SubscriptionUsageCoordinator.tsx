@@ -1,3 +1,5 @@
+import { buildSubscriptionUsageSnapshot as buildEnhancedSnapshot } from "../plus/usage-widget/subscriptionUsageSnapshot";
+import { readPlusUsageDisplayPrefs } from "@t3tools/shared/plus/usageModelPresentation";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { useLocale, useMessages } from "gt-react-native";
@@ -19,14 +21,27 @@ import type { MessageResolver } from "../i18n/messages";
 const snapshotAtoms = new Map<string, ReturnType<typeof makeSnapshotAtom>>();
 
 function makeSnapshotAtom(resolve: MessageResolver) {
-  return Atom.make((get) =>
-    buildSubscriptionUsageSnapshot(
-      get(environmentPresentations.presentationsWithProvidersAtom),
-      Linking.createURL("settings/usage", { queryParams: { tab: "limits" } }),
+  return Atom.make((get) => {
+    const presentations = get(environmentPresentations.presentationsWithProvidersAtom);
+    const plus = [...presentations.values()].find((p) => p.serverConfig)?.serverConfig?.settings
+      .plus;
+    const url = Linking.createURL("settings/usage", { queryParams: { tab: "limits" } });
+    if (Platform.OS === "ios" && plus?.["plus.mobile.usageWidget"] !== false) {
+      return buildEnhancedSnapshot(
+        presentations,
+        url,
+        6,
+        resolve,
+        plus?.["plus.usage.accountManagement"] === false ? {} : readPlusUsageDisplayPrefs(plus),
+      );
+    }
+    return buildSubscriptionUsageSnapshot(
+      presentations,
+      url,
       Platform.OS === "android" ? Infinity : 6,
       resolve,
-    ),
-  ).pipe(Atom.withEquality((a, b) => JSON.stringify(a) === JSON.stringify(b)));
+    );
+  }).pipe(Atom.withEquality((a, b) => JSON.stringify(a) === JSON.stringify(b)));
 }
 
 function snapshotAtom(locale: string, resolve: MessageResolver) {

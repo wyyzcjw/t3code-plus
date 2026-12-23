@@ -221,6 +221,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     didSet {
       accessibilityIdentifier = "t3-terminal-\(terminalKey)"
       if oldValue != terminalKey {
+        if enhancedTerminal { resetInputField() }
         resetSurface()
       }
     }
@@ -291,8 +292,16 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     }
   }
 
-  // Colors arrive through themeConfig and the hex props; the scheme stays for contract parity.
-  var appearanceScheme: String = "dark"
+  var enhancedTerminal = false {
+    didSet { updateMenuAppearance() }
+  }
+  var appearanceScheme: String = "dark" {
+    didSet { updateMenuAppearance() }
+  }
+
+  private func updateMenuAppearance() {
+    overrideUserInterfaceStyle = enhancedTerminal ? (appearanceScheme == "light" ? .light : .dark) : .unspecified
+  }
 
   var themeConfig: String = "" {
     didSet {
@@ -558,6 +567,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     let controller = TerminalTextSelectionViewController(
       text: text, font: terminalMonoFont(family: fontFamily, size: max(fontSize, 14)))
     let navigation = UINavigationController(rootViewController: controller)
+    if enhancedTerminal { navigation.overrideUserInterfaceStyle = overrideUserInterfaceStyle }
     navigation.modalPresentationStyle = .pageSheet
     presenter.present(navigation, animated: !UIAccessibility.isReduceMotionEnabled)
   }

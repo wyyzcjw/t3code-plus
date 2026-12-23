@@ -1,3 +1,4 @@
+import { makeMagpieReader, normalizeMagpieEndpoint } from "../plus/magpie/magpie.ts";
 import {
   DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
   HttpQuotaResponse,
@@ -67,6 +68,7 @@ export class UsageLimitSources extends Context.Service<
     readonly current: Effect.Effect<ReadonlyArray<UsageLimitSourceSnapshot>>;
     readonly streamChanges: Stream.Stream<ReadonlyArray<UsageLimitSourceSnapshot>>;
     readonly refresh: Effect.Effect<void>;
+    readonly refreshFresh: Effect.Effect<void>;
     readonly consumeResetCredit: (
       input: UsageLimitSourceConsumeResetCreditInput,
     ) => Effect.Effect<ProviderConsumeResetCreditResult, UsageLimitSourceError>;
@@ -150,13 +152,16 @@ function samePlainValue(left: unknown, right: unknown): boolean {
 }
 
 function watchedUsageLimitSettings(
-  settings: Pick<ServerSettings, "usageLimitSources" | "secretProviders">,
+  settings: Pick<ServerSettings, "usageLimitSources" | "secretProviders" | "plus">,
 ) {
   const hasEnabledSecretSource = Object.values(settings.usageLimitSources).some(
     (config) => config.enabled && typeof config.managementKey !== "string",
   );
   return {
     usageLimitSources: settings.usageLimitSources,
+    magpieEnabled:
+      Object.keys(settings.usageLimitSources).some((id) => id.startsWith("plus-magpie-")) &&
+      settings.plus?.["plus.usage.magpie"] !== false,
     ...(hasEnabledSecretSource ? { secretProviders: settings.secretProviders } : {}),
   };
 }
@@ -173,6 +178,7 @@ const HUB_AUTOMATIC_READ_INTERVAL_MS = 5 * 60_000;
 /** @public */
 export const make = Effect.gen(function* () {
   const api = yield* makeCliproxyApi;
+  const readMagpie = yield* makeMagpieReader;
   const http = yield* HttpClient.HttpClient;
   const settingsService = yield* Settings.ServerSettingsService;
   const secrets = yield* SecretResolver.SecretResolver;
@@ -192,9 +198,12 @@ export const make = Effect.gen(function* () {
   const readSource = Effect.fn("UsageLimitSources.readSource")(function* (
     id: UsageLimitSourceId,
     config: UsageLimitSourceConfig,
+    fresh = false,
   ) {
     const checkedAt = DateTime.formatIso(yield* DateTime.now);
     const url = URL.parse(config.url);
+    const magpie = config.kind === "http" && id.startsWith("plus-magpie-");
+    const gateway = magpie ? normalizeMagpieEndpoint(config.url) : null;
     const base = {
       id,
       kind: config.kind,
@@ -208,15 +217,25 @@ export const make = Effect.gen(function* () {
       // A token or query can scope the dataset, and neither may reach clients, so only an
       // anonymous bare URL names a source that environments share. Its path is kept as is.
       ...(config.kind === "http" &&
+      !magpie &&
       url &&
       /^https?:$/.test(url.protocol) &&
       !url.search &&
       config.managementKey === ""
         ? { endpoint: `${url.origin}${url.pathname}` }
         : {}),
+      ...(gateway && config.managementKey === ""
+        ? { endpoint: gateway.endpoint + "/v1/magpie/quotas" }
+        : {}),
       checkedAt,
     } as const;
     const managementKey = yield* readManagementKey(config);
+    if (magpie) {
+      if (typeof config.managementKey !== "string" && !managementKey)
+        return { ...base, accounts: [], error: missingManagementKey(config) };
+      const result = yield* readMagpie(config.url, managementKey, fresh);
+      return { ...base, label: config.label ?? "Magpie", ...result };
+    }
     if (config.kind === "http") {
       if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password) {
         return { ...base, accounts: [], error: "Invalid HTTP quota source URL." };
@@ -274,12 +293,14 @@ export const make = Effect.gen(function* () {
   // Serialize refreshes so slow old-settings reads cannot resurrect removed sources after newer refreshes.
   const refreshLock = yield* Semaphore.make(1);
   const refreshSources = Effect.fn("UsageLimitSources.refresh")(
-    function* (automatic: boolean) {
+    function* (automatic: boolean, fresh = false) {
       const settings = yield* settingsService.getSettings.pipe(
         Effect.orElseSucceed((): ServerSettings | null => null),
       );
       const entries = Object.entries(settings?.usageLimitSources ?? {}).filter(
-        ([, config]) => config.enabled,
+        ([id, config]) =>
+          config.enabled &&
+          (!id.startsWith("plus-magpie-") || settings?.plus?.["plus.usage.magpie"] !== false),
       );
       const previous = yield* Ref.get(stateRef);
       const now = DateTime.toEpochMillis(yield* DateTime.now);
@@ -292,7 +313,7 @@ export const make = Effect.gen(function* () {
               : undefined;
           return last && now - Date.parse(last.checkedAt) < HUB_AUTOMATIC_READ_INTERVAL_MS
             ? Effect.succeed(last)
-            : readSource(id as UsageLimitSourceId, config);
+            : readSource(id as UsageLimitSourceId, config, fresh);
         },
         { concurrency: "unbounded" },
       );
@@ -402,6 +423,7 @@ export const make = Effect.gen(function* () {
     current: Ref.get(stateRef),
     consumeResetCredit,
     refresh,
+    refreshFresh: refreshSources(false, true),
     get streamChanges() {
       return Stream.unwrap(
         Effect.gen(function* () {

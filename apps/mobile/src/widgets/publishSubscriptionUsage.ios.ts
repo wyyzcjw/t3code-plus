@@ -1,3 +1,7 @@
+import {
+  subscriptionUsageTimeline as enhancedTimeline,
+  type SubscriptionUsageSnapshot as EnhancedSnapshot,
+} from "../plus/usage-widget/subscriptionUsageSnapshot";
 import { getMessages } from "gt-react-native";
 import { requireOptionalNativeModule } from "expo";
 import {
@@ -5,9 +9,21 @@ import {
   type SubscriptionUsageSnapshot,
 } from "./subscriptionUsageSnapshot";
 
-export async function publishSubscriptionUsage(snapshot: SubscriptionUsageSnapshot) {
-  const m = await getMessages();
+let generation = 0;
+export async function publishSubscriptionUsage(
+  snapshot: SubscriptionUsageSnapshot | EnhancedSnapshot,
+) {
   if (!requireOptionalNativeModule("ExpoWidgets")) return;
-  const { default: widget } = await import("./SubscriptionUsage");
-  widget.updateTimeline(subscriptionUsageTimeline(snapshot, Date.now(), m));
+  const current = ++generation;
+  if ("enhanced" in snapshot && snapshot.enhanced) {
+    const { default: register } = await import("../plus/usage-widget/SubscriptionUsage");
+    if (current === generation) register().updateTimeline(enhancedTimeline(snapshot, Date.now()));
+    return;
+  }
+  const [m, { default: register }] = await Promise.all([
+    getMessages(),
+    import("./SubscriptionUsage"),
+  ]);
+  if (current === generation)
+    register().updateTimeline(subscriptionUsageTimeline(snapshot, Date.now(), m));
 }

@@ -1,3 +1,4 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import * as Dialog from "../../components/ui/Dialog";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import {
@@ -461,6 +462,10 @@ function ThreadTerminal(props: {
     themeVariables,
   } = useAppearancePreferences();
   const fontSize = appearance.terminalFontSize;
+  const enhancedTerminal = useMobileFlag(
+    "plus.mobile.nativeTerminal",
+    selectedThread.environmentId,
+  );
   const terminalKey = `${selectedThread.environmentId}:${selectedThread.id}:${terminalId}`;
   const activeKnownSession =
     knownSessions?.find((session) => session.target.terminalId === terminalId) ?? null;
@@ -1003,6 +1008,7 @@ function ThreadTerminal(props: {
                   }}
                 />
                 <TerminalSurface
+                  {...(Platform.OS === "ios" ? { enhancedTerminal } : {})}
                   ref={surfaceRef}
                   autoFocus={canOperateTerminal && terminalAutoFocus}
                   readOnly={!canOperateTerminal}

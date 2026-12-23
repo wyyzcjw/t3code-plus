@@ -142,8 +142,32 @@ const widgetsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
           configuration: {
             title: "Subscription usage",
             description:
-              "Both shows Session and Weekly when available. The Lock Screen shows the tightest selected limit.",
+              "Choose providers, quota periods and appearance. Individual Codex and Claude periods apply to the classic layout.",
             parameters: {
+              provider: {
+                title: "Providers",
+                type: "enum",
+                default: "all",
+                values: [
+                  { name: "All (in app order)", value: "all" },
+                  { name: "Codex", value: "codex" },
+                  { name: "Claude", value: "claudeAgent" },
+                  { name: "Antigravity", value: "antigravity" },
+                  { name: "Cursor", value: "cursor" },
+                  { name: "Grok", value: "grok" },
+                ],
+              },
+              period: {
+                title: "Limit period",
+                type: "enum",
+                default: "auto",
+                values: [
+                  { name: "Auto", value: "auto" },
+                  { name: "Weekly", value: "weekly" },
+                  { name: "5-hour / Session", value: "session" },
+                  { name: "Weekly & 5-hour", value: "both" },
+                ],
+              },
               codexPeriod: {
                 title: "Codex limits",
                 type: "enum",
@@ -480,7 +504,13 @@ const config: ExpoConfig = {
     // Compile out the unused pedometer to avoid an iOS motion purpose string.
     ["expo-sensors", { motionPermission: false }],
     // Mods run in reverse order; expo-widgets must create and wipe the target before assets are added.
-    ...(!isIosPersonalTeamBuild ? ["./plugins/withWidgetLogoAsset.cjs", widgetsPlugin] : []),
+    ...(!isIosPersonalTeamBuild
+      ? [
+          "./plugins/withWidgetLogoAsset.cjs",
+          "./plugins/withWidgetMultiProviderIntent.cjs",
+          widgetsPlugin,
+        ]
+      : []),
     "./plugins/withAndroidNetworkSecurityConfig.cjs",
     "./plugins/withAndroidGradleHeap.cjs",
     "./plugins/withAndroidInputBackground.cjs",

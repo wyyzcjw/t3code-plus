@@ -50,6 +50,7 @@ export interface TerminalSurfaceHandle {
 
 interface TerminalSurfaceProps extends ViewProps {
   readonly ref?: Ref<TerminalSurfaceHandle>;
+  readonly enhancedTerminal?: boolean;
   readonly terminalKey: string;
   readonly buffer: string | null;
   readonly output: TerminalOutputState | null;
@@ -285,6 +286,9 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
       <View style={props.style}>
         <NativeTerminalSurfaceView
           ref={nativeRef}
+          {...(props.enhancedTerminal !== undefined
+            ? { enhancedTerminal: props.enhancedTerminal }
+            : {})}
           appearanceScheme={themeAppearance}
           autoFocus={!props.readOnly && (props.autoFocus ?? true)}
           readOnly={props.readOnly ?? false}
