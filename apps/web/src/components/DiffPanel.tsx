@@ -1,4 +1,5 @@
-import { useFallbackPatch } from "../plus/inline-diff/useFallbackPatch";
+import { useFallbackPatch, useToolCallCwd } from "../plus/inline-diff/useFallbackPatch";
+import { resolveFallbackWorkspacePath } from "../plus/inline-diff/inlineDiff.logic";
 import { usePlusFlag } from "../plus/usePlusFlag";
 import { useCitations } from "../plus/citations/useSideChatCitations";
 import { PlusDiffSelectionQuote } from "../plus/citations/PlusDiffSelectionQuote";
@@ -493,6 +494,9 @@ export default function DiffPanel({
           environmentId: threadRef.environmentId,
         }
       : null;
+  const toolCallCwd = useToolCallCwd(toolCallTarget);
+  const displayedCwd = toolCallSelection ? toolCallCwd : activeCwd;
+  const crossThreadToolCall = toolCallTarget && toolCallTarget.threadId !== threadRef?.threadId;
   const toolCallScopeKey = toolCallTarget
     ? JSON.stringify([
         toolCallTarget.environmentId,
@@ -729,7 +733,7 @@ export default function DiffPanel({
   const selectedTurnLabel = gt`Turn ${{ count: selectedCheckpointTurnCount ?? "?" }}`;
   const toolCallPreview =
     toolCallSelection && toolCallItem?.type === "file_change"
-      ? toolCallDiff(toolCallItem, activeCwd, messages)
+      ? toolCallDiff(toolCallItem, toolCallCwd, messages)
       : null;
   const inlineDiff = usePlusFlag(threadRef?.environmentId, "plus.chat.inlineDiff");
   const fallback = useFallbackPatch(
@@ -740,7 +744,7 @@ export default function DiffPanel({
       toolCallItem?.type === "file_change" &&
       !toolCallDetail.isPending &&
       !toolCallPreview?.patch?.trim()
-      ? { ...toolCallTarget, item: toolCallItem, cwd: activeCwd ?? undefined }
+      ? { ...toolCallTarget, item: toolCallItem, cwd: toolCallCwd }
       : null,
   );
   const toolScope =
@@ -813,7 +817,7 @@ export default function DiffPanel({
         : checkpointDiffData?.diff
       : gitDiff;
   const isSelectedPatchTruncated =
-    toolCallPreview?.truncated === true ||
+    (fallback.patch ? fallback.truncated : toolCallPreview?.truncated === true) ||
     (isGitSelection && selectedGitSource?.truncated === true) ||
     (!toolCallSelection &&
       selectedTurn !== undefined &&
@@ -1226,14 +1230,21 @@ export default function DiffPanel({
       </div>
     ) : null;
   };
-  const openDiffFile = (filePath: string) => {
+  const displayedFilePath = (filePath: string): string | null =>
+    fallback.patch
+      ? resolveFallbackWorkspacePath(filePath, toolCallCwd, fallback.repositoryRoot)
+      : filePath;
+  const openDiffFile = (patchPath: string) => {
+    if (toolCallSelection && !toolCallCwd) return;
+    const filePath = displayedFilePath(patchPath);
+    if (filePath === null) return;
     const repositoryFile = repositoryFileTarget(filePath);
     openDiffFilePrimaryAction({
       // The file viewer reads below the thread's folder; a repository outside it opens in the editor.
-      threadRef: repositoryFile?.threadPath === null ? null : panelThreadRef,
+      threadRef: crossThreadToolCall || repositoryFile?.threadPath === null ? null : panelThreadRef,
       filePath:
         repositoryFile === null ? filePath : (repositoryFile.threadPath ?? repositoryFile.path),
-      activeCwd: repositoryFile?.threadPath === null ? repositoryFile.cwd : activeCwd,
+      activeCwd: repositoryFile?.threadPath === null ? repositoryFile.cwd : displayedCwd,
       repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
       openInEditor: (targetPath, options) => {
         void (async () => {
@@ -2042,8 +2053,10 @@ export default function DiffPanel({
                       (node): node is HTMLElement =>
                         node instanceof HTMLElement && node.hasAttribute("data-title"),
                     );
-                    const filePath = title?.textContent;
-                    if (!filePath) return;
+                    const patchPath = title?.textContent;
+                    if (!patchPath || (toolCallSelection && !toolCallCwd)) return;
+                    const filePath = displayedFilePath(patchPath);
+                    if (filePath === null) return;
                     event.preventDefault();
                     const repositoryFile = repositoryFileTarget(filePath);
                     onFileContextMenu(
@@ -2051,7 +2064,7 @@ export default function DiffPanel({
                         ? {
                             environmentId: activeThread?.environmentId ?? null,
                             filePath,
-                            workspaceRoot: activeCwd,
+                            workspaceRoot: displayedCwd,
                             repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
                           }
                         : {
@@ -2080,10 +2093,12 @@ export default function DiffPanel({
                     renderHeaderFilenameSuffix={(fileDiff) => {
                       const path = resolveFileDiffPath(fileDiff);
                       const state = fileStates.get(path);
+                      const displayPath = displayedFilePath(path);
+                      if (displayPath === null) return null;
                       return (
                         <DiffFileHeaderSuffix
-                          filePath={path}
-                          workspaceRoot={activeCwd}
+                          filePath={displayPath}
+                          workspaceRoot={displayedCwd}
                           hasStat={fileStats.has(path)}
                           error={state?.error ?? false}
                           truncated={state?.truncated ?? false}

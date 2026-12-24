@@ -35,6 +35,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
+import { makeMagpieReader } from "../plus/magpie/magpie.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as UsageLimitSources from "./UsageLimitSources.ts";
 
@@ -964,6 +965,39 @@ it.effect(
         );
       }
     }),
+);
+
+it.effect("never sends a Magpie token over remote HTTP, including for a scheme-less URL", () =>
+  Effect.gen(function* () {
+    const requests: Array<readonly [string, string | undefined]> = [];
+    const reader = yield* makeMagpieReader.pipe(
+      Effect.provideService(
+        HttpClient.HttpClient,
+        HttpClient.make((request, url) =>
+          Effect.sync(() => {
+            requests.push([url.origin, request.headers.authorization]);
+            return HttpClientResponse.fromWeb(request, Response.json({ data: [] }));
+          }),
+        ),
+      ),
+    );
+    for (const url of ["http://gateway.test", "192.168.1.2:3425", "http://127.0.0.1.example"]) {
+      expect(yield* reader(url, "test-token", false)).toMatchObject({
+        error: expect.stringContaining("HTTPS"),
+      });
+    }
+    expect(requests).toEqual([]);
+    yield* reader("http://gateway.test", "", false);
+    yield* reader("https://gateway.test", "test-token", false);
+    yield* reader("http://127.0.0.2", "test-token", false);
+    yield* reader("http://[::1]", "test-token", false);
+    expect(requests).toEqual([
+      ["http://gateway.test", undefined],
+      ["https://gateway.test", "Bearer test-token"],
+      ["http://127.0.0.2", "Bearer test-token"],
+      ["http://[::1]", "Bearer test-token"],
+    ]);
+  }),
 );
 
 it.effect("only reads auto quotas after identifying the local Magpie gateway", () =>

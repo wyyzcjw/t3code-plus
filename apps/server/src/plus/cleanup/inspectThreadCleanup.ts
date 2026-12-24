@@ -17,15 +17,12 @@ import * as ServerSettings from "../../serverSettings.ts";
 import * as TerminalManager from "../../terminal/Manager.ts";
 import * as TaskFolders from "../../workspace/TaskFolders.ts";
 
-const GIT_OP_MARKERS = [
-  "MERGE_HEAD",
-  "REBASE_HEAD",
-  "rebase-merge",
-  "rebase-apply",
-  "CHERRY_PICK_HEAD",
-  "REVERT_HEAD",
-  "BISECT_LOG",
-] as const;
+import { worktreeGitOperationInProgress } from "../../vcs/worktreeRemoval.ts";
+
+const inspectionUnavailable = () =>
+  new PlusThreadCleanupError({
+    message: "Could not verify worktree safety; the worktree was kept.",
+  });
 
 export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(function* () {
   const fs = yield* FileSystem.FileSystem;
@@ -41,8 +38,8 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
   return Effect.fn("PlusThreadCleanup.inspect")(function* (
     input: PlusThreadCleanupInspectionInput,
   ): Effect.fn.Return<PlusThreadCleanupInspection, PlusThreadCleanupError> {
-    const serverSettings = yield* settings.getSettings.pipe(Effect.orElseSucceed(() => null));
-    if (serverSettings?.plus["plus.workspace.safeThreadCleanup"] === false) {
+    const serverSettings = yield* settings.getSettings.pipe(Effect.mapError(inspectionUnavailable));
+    if (serverSettings.plus["plus.workspace.safeThreadCleanup"] === false) {
       return yield* new PlusThreadCleanupError({
         message: "Thread cleanup inspection is disabled.",
       });
@@ -50,7 +47,7 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
 
     const shell = yield* threadManagement
       .getThreadShell(input.threadId)
-      .pipe(Effect.orElseSucceed(() => null));
+      .pipe(Effect.mapError(inspectionUnavailable));
     if (shell === null || shell.deletedAt !== null) {
       return yield* new PlusThreadCleanupError({
         message: `Thread ${input.threadId} could not be found.`,
@@ -58,14 +55,14 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
     }
 
     const [terminals, records] = yield* Effect.all([
-      terminalManager.listMetadata.pipe(Effect.orElseSucceed(() => [] as const)),
+      terminalManager.listMetadata,
       threadManagement
         .getProjectThreadRecords({ projectId: shell.projectId, threadId: input.threadId }, ["runs"])
-        .pipe(Effect.orElseSucceed(() => null)),
+        .pipe(Effect.mapError(inspectionUnavailable)),
     ]);
     const openTerminalCount = terminals.filter((entry) => entry.threadId === input.threadId).length;
-    const isWorking = Boolean(
-      records?.runs.some((run) => run.status === "running" || run.status === "queued"),
+    const isWorking = records.runs.some(
+      (run) => run.status === "running" || run.status === "queued",
     );
 
     const worktreePath = shell.worktreePath;
@@ -85,7 +82,7 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
       };
     }
 
-    const exists = yield* fs.exists(worktreePath).pipe(Effect.orElseSucceed(() => false));
+    const exists = yield* fs.exists(worktreePath).pipe(Effect.mapError(inspectionUnavailable));
     if (!exists) {
       return {
         threadId: input.threadId,
@@ -104,36 +101,31 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
 
     const projectOpt = yield* projectService
       .getShell(shell.projectId)
-      .pipe(Effect.orElseSucceed(() => Option.none()));
+      .pipe(Effect.mapError(inspectionUnavailable));
     const project = Option.getOrUndefined(projectOpt);
-    const isProjectRoot =
-      project !== undefined && path.resolve(project.workspaceRoot) === path.resolve(worktreePath);
+    if (project === undefined) return yield* inspectionUnavailable();
+    const isProjectRoot = path.resolve(project.workspaceRoot) === path.resolve(worktreePath);
     const isScratch = yield* managedFolders
       .isScratchProject(shell.projectId)
-      .pipe(Effect.orElseSucceed(() => false));
+      .pipe(Effect.mapError(inspectionUnavailable));
 
     const family = yield* Effect.flatten(
       threadManagement.readShellSnapshot({ familyOf: input.threadId }),
-    ).pipe(Effect.orElseSucceed(() => null));
+    ).pipe(Effect.mapError(inspectionUnavailable));
     const cascadedIds = new Set<ThreadId>([input.threadId]);
-    if (family !== null) {
-      const entries = [...family.threads, ...family.archivedThreads];
-      for (const parentId of cascadedIds) {
-        for (const entry of entries) {
-          if (entry.lineage.parentThreadId !== parentId) continue;
-          if (
-            entry.lineage.sideChat === true ||
-            entry.lineage.relationshipToParent === "subagent"
-          ) {
-            cascadedIds.add(entry.id);
-          }
+    const entries = [...family.threads, ...family.archivedThreads];
+    for (const parentId of cascadedIds) {
+      for (const entry of entries) {
+        if (entry.lineage.parentThreadId !== parentId) continue;
+        if (entry.lineage.sideChat === true || entry.lineage.relationshipToParent === "subagent") {
+          cascadedIds.add(entry.id);
         }
       }
     }
 
     const occupantIds = yield* taskFolders
       .worktreeThreadIds(worktreePath)
-      .pipe(Effect.orElseSucceed(() => [] as ReadonlyArray<ThreadId>));
+      .pipe(Effect.mapError(inspectionUnavailable));
     const sharedWithOtherThread = occupantIds.some((id) => !cascadedIds.has(id));
 
     const canRemoveWorktree = !isProjectRoot && !isScratch && !sharedWithOtherThread;
@@ -146,30 +138,25 @@ export const makeInspectThreadCleanup = Effect.fn("PlusThreadCleanup.make")(func
           : null;
 
     const [localStatus, remoteStatus, headFile] = yield* Effect.all([
-      gitWorkflow.localStatus({ cwd: worktreePath }).pipe(Effect.orElseSucceed(() => null)),
-      gitWorkflow.remoteStatus({ cwd: worktreePath }).pipe(Effect.orElseSucceed(() => null)),
+      gitWorkflow.localStatus({ cwd: worktreePath }).pipe(Effect.mapError(inspectionUnavailable)),
+      gitWorkflow.remoteStatus({ cwd: worktreePath }).pipe(Effect.mapError(inspectionUnavailable)),
       gitWorkflow.headPath(worktreePath),
     ]);
 
-    let gitOperationInProgress = false;
-    if (headFile !== null) {
-      const adminDir = path.dirname(headFile);
-      const checks = yield* Effect.all(
-        GIT_OP_MARKERS.map((marker) =>
-          fs.exists(path.join(adminDir, marker)).pipe(Effect.orElseSucceed(() => false)),
-        ),
-      );
-      gitOperationInProgress = checks.some(Boolean);
+    if (!localStatus.isRepo || remoteStatus === null || headFile === null) {
+      return yield* inspectionUnavailable();
     }
-
-    const dirtyFileCount = localStatus
-      ? (localStatus.workingTree.fileCount ?? localStatus.workingTree.files.length)
-      : 0;
-    const detachedHead = Boolean(localStatus?.isRepo && localStatus.refName === null);
-    const branch = localStatus?.refName ?? shell.branch;
-    const unmergedCommitCount = remoteStatus
-      ? (remoteStatus.aheadOfDefaultCount ?? remoteStatus.aheadCount)
-      : 0;
+    const adminDir = path.dirname(headFile);
+    const gitOperationInProgress = yield* worktreeGitOperationInProgress(fs, path, adminDir).pipe(
+      Effect.mapError(inspectionUnavailable),
+    );
+    const dirtyFileCount = Math.max(
+      localStatus.hasWorkingTreeChanges ? 1 : 0,
+      localStatus.workingTree.fileCount ?? localStatus.workingTree.files.length,
+    );
+    const detachedHead = localStatus.refName === null;
+    const branch = localStatus.refName ?? shell.branch;
+    const unmergedCommitCount = remoteStatus.aheadOfDefaultCount ?? remoteStatus.aheadCount;
 
     return {
       threadId: input.threadId,

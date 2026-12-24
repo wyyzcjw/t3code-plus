@@ -1,17 +1,14 @@
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- Stable, case-insensitive filenames for opaque thread IDs.
-import * as NodeCrypto from "node:crypto";
 import { PlusDraft, PlusDraftError, type ThreadId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
-import * as Path from "effect/Path";
 import * as PubSub from "effect/PubSub";
 import * as Schema from "effect/Schema";
-import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
-import { ServerConfig } from "../../config.ts";
 import { ServerSettingsService } from "../../serverSettings.ts";
 import { ThreadManagementService } from "../../orchestration-v2/ThreadManagementService.ts";
 import { subscribeBeforeSnapshot } from "../../utils/subscribeBeforeSnapshot.ts";
+
+import { makeDraftFiles } from "./files.ts";
 
 const unavailable = () => new PlusDraftError({ message: "Draft synchronization unavailable" });
 const encode = Schema.encodeEffect(Schema.fromJsonString(PlusDraft));
@@ -19,14 +16,9 @@ const decode = Schema.decodeUnknownEffect(Schema.fromJsonString(PlusDraft));
 
 export const makeDraftService = Effect.fn("PlusDraftService.make")(function* () {
   const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const config = yield* ServerConfig;
+  const { directory, fileFor, lock } = yield* makeDraftFiles();
   const settings = yield* ServerSettingsService;
   const threads = yield* ThreadManagementService;
-  const directory = path.join(config.stateDir, "plus", "drafts");
-  const fileFor = (id: ThreadId) =>
-    path.join(directory, NodeCrypto.createHash("sha256").update(id).digest("hex") + ".json");
-  const lock = yield* Semaphore.make(1);
   const events = yield* PubSub.unbounded<PlusDraft>();
   const check = Effect.fn("PlusDraftService.check")(function* (threadId: ThreadId) {
     if ((yield* settings.getSettings).plus["plus.workspace.draftSync"] !== true)
@@ -70,8 +62,11 @@ export const makeDraftService = Effect.fn("PlusDraftService.make")(function* () 
   const subscribe = (threadId: ThreadId) =>
     Stream.unwrap(
       Effect.gen(function* () {
-        yield* check(threadId);
-        const { latest, changes } = yield* subscribeBeforeSnapshot(events, read(threadId), lock);
+        const { latest, changes } = yield* subscribeBeforeSnapshot(
+          events,
+          check(threadId).pipe(Effect.andThen(read(threadId))),
+          lock,
+        );
         return Stream.concat(
           Stream.make(latest),
           changes.pipe(Stream.filter((d) => d.threadId === threadId)),

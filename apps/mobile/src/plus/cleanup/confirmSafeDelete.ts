@@ -1,5 +1,8 @@
-import { createPlusSafeCleanupCommands } from "@t3tools/client-runtime/plus/safeCleanup";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import {
+  createPlusSafeCleanupCommands,
+  inspectedThreadWorktreeRemoval,
+} from "@t3tools/client-runtime/plus/safeCleanup";
+import { atomCommandFailureMessage, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { AuthSourceControlWriteScope, type PlusThreadCleanupInspection } from "@t3tools/contracts";
 import { msg, part, plural } from "gt-react-native";
@@ -99,13 +102,10 @@ export async function confirmMobileSafeThreadDeletion(input: {
         candidate.environmentId === thread.environmentId && candidate.id === thread.projectId,
     );
 
-  const willRemoveWorktree = Boolean(
-    inspection?.canRemoveWorktree &&
-    inspection.worktreePath !== null &&
-    canWriteSourceControl &&
-    project !== undefined,
-  );
-
+  const removalInput =
+    canWriteSourceControl && project
+      ? inspectedThreadWorktreeRemoval(thread.id, thread.worktreePath, inspection)
+      : null;
   const details: string[] = [
     m(
       msg`“${{ title: thread.title }}” will be permanently deleted, including its terminal history.`,
@@ -115,11 +115,18 @@ export async function confirmMobileSafeThreadDeletion(input: {
   if (inspection?.worktreePath) {
     details.push("");
     details.push(
-      willRemoveWorktree
+      removalInput
         ? m(msg`Linked worktree will also be removed: ${{ path: inspection.worktreePath }}`)
         : inspection.worktreeKeptReason === "shared"
           ? m(msg("Linked worktree is shared with another thread and will be kept."))
           : m(msg`Linked worktree: ${{ path: inspection.worktreePath }}`),
+    );
+  }
+  if (inspectionResult?._tag === "Failure" && thread.worktreePath) {
+    details.push(
+      "",
+      m(msg`Linked worktree: ${{ path: thread.worktreePath }}`),
+      atomCommandFailureMessage(inspectionResult, m),
     );
   }
   if (hazardLines.length > 0) {
@@ -131,22 +138,25 @@ export async function confirmMobileSafeThreadDeletion(input: {
   Dialog.confirm({
     title: m(msg("Delete thread?")),
     message: details.join("\n"),
-    confirmText: willRemoveWorktree
+    confirmText: removalInput
       ? m(msg("Delete thread & worktree"))
       : m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
     destructive: true,
     onConfirm: () => {
       void (async () => {
         const deleted = await executeDelete();
-        if (deleted && willRemoveWorktree && inspection?.worktreePath && project) {
-          await runAtomCommand(appAtomRegistry, vcsEnvironment.removeWorktree, {
+        if (deleted && removalInput && project) {
+          const removal = await runAtomCommand(appAtomRegistry, vcsEnvironment.removeWorktree, {
             environmentId: thread.environmentId,
             input: {
               cwd: project.workspaceRoot,
-              path: inspection.worktreePath,
-              force: true,
+              ...removalInput,
             },
           });
+          if (removal._tag !== "Success") {
+            Dialog.alert(m(msg("Git action failed")), atomCommandFailureMessage(removal, m));
+            return;
+          }
           await runAtomCommand(appAtomRegistry, vcsEnvironment.refreshStatus, {
             environmentId: thread.environmentId,
             input: { cwd: project.workspaceRoot },

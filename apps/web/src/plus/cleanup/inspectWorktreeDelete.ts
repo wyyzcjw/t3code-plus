@@ -1,5 +1,12 @@
-import { createPlusSafeCleanupCommands } from "@t3tools/client-runtime/plus/safeCleanup";
-import { runAtomCommand, settlePromise } from "@t3tools/client-runtime/state/runtime";
+import {
+  createPlusSafeCleanupCommands,
+  inspectedThreadWorktreeRemoval,
+} from "@t3tools/client-runtime/plus/safeCleanup";
+import {
+  atomCommandFailureMessage,
+  runAtomCommand,
+  settlePromise,
+} from "@t3tools/client-runtime/state/runtime";
 import type {
   EnvironmentId,
   LocalApi,
@@ -8,6 +15,7 @@ import type {
 } from "@t3tools/contracts";
 import { msg, part, plural } from "gt-react";
 
+import { stackedThreadToast, toastManager } from "../../components/ui/toast";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import type { MessageResolver } from "../../i18n/messages";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
@@ -63,6 +71,7 @@ export function formatThreadCleanupHazardLines(
 export async function confirmPlusSafeWorktreeDelete(input: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
+  readonly worktreePath: string;
   readonly displayWorktreePath: string;
   readonly automaticWorktreeCleanup: boolean;
   readonly localApi: LocalApi | undefined;
@@ -72,17 +81,29 @@ export async function confirmPlusSafeWorktreeDelete(input: {
     environmentId: input.environmentId,
     input: { threadId: input.threadId },
   });
-  const inspection = inspectionResult._tag === "Success" ? inspectionResult.value : null;
-  const hazardLines = inspection ? formatThreadCleanupHazardLines(inspection, input.m) : [];
+  if (inspectionResult._tag === "Failure") {
+    toastManager.add(
+      stackedThreadToast({
+        type: "warning",
+        title: input.m(msg("Git status is unavailable.")),
+        description: atomCommandFailureMessage(inspectionResult, input.m),
+      }),
+    );
+    return settlePromise(() => Promise.resolve(false));
+  }
+  const inspection = inspectionResult.value;
+  if (!inspectedThreadWorktreeRemoval(input.threadId, input.worktreePath, inspection))
+    return settlePromise(() => Promise.resolve(false));
+  const hazardLines = formatThreadCleanupHazardLines(inspection, input.m);
 
-  if (input.automaticWorktreeCleanup && inspection !== null && hazardLines.length === 0) {
+  if (input.automaticWorktreeCleanup && hazardLines.length === 0) {
     return settlePromise(() => Promise.resolve(true));
   }
 
   const promptParts = [
     input.m(msg("This thread is the only one linked to this worktree:")),
     input.displayWorktreePath,
-    ...(inspection?.branch ? [input.m(msg`Branch: ${{ branch: inspection.branch }}`)] : []),
+    ...(inspection.branch ? [input.m(msg`Branch: ${{ branch: inspection.branch }}`)] : []),
     ...(hazardLines.length > 0
       ? ["", input.m(msg("Detected before cleanup:")), ...hazardLines]
       : []),

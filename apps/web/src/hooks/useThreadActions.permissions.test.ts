@@ -3,6 +3,7 @@ import {
   AuthSourceControlWriteScope,
   EnvironmentId,
   ProjectId,
+  PlusThreadCleanupError,
   ThreadId,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -22,6 +23,7 @@ import {
 
 const state = vi.hoisted(() => ({
   serverConfig: { shellThreadFamilies: false },
+  inspectionFails: false,
   familyLookupFails: false,
   scopes: new Map<string, Set<string>>(),
   threads: [] as {
@@ -65,6 +67,39 @@ const state = vi.hoisted(() => ({
 vi.mock("gt-react", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react")>();
   return { ...gt, useMessages: () => gt.mSource };
+});
+// Exercise the real confirmation policy without a network connection.
+vi.mock("@t3tools/client-runtime/plus/safeCleanup", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@t3tools/client-runtime/plus/safeCleanup")>();
+  const Effect = await import("effect/Effect");
+  return {
+    ...real,
+    createPlusSafeCleanupCommands: () => ({
+      inspectCleanup: {
+        label: "inspect",
+        run: (_registry: unknown, { input }: { input: { threadId: ThreadId } }) => {
+          const shell = [...state.threads, ...state.archivedThreads].find(
+            (t) => t.id === input.threadId,
+          );
+          return state.inspectionFails || !shell
+            ? Effect.fail(new PlusThreadCleanupError({ message: "Cannot inspect checkout" }))
+            : Effect.succeed({
+                threadId: shell.id,
+                worktreePath: shell.worktreePath,
+                branch: null,
+                canRemoveWorktree: true,
+                worktreeKeptReason: null,
+                isWorking: false,
+                dirtyFileCount: 0,
+                unmergedCommitCount: 0,
+                openTerminalCount: 0,
+                detachedHead: false,
+                gitOperationInProgress: false,
+              });
+        },
+      },
+    }),
+  };
 });
 vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
@@ -338,6 +373,7 @@ function archivedShell(
 
 beforeEach(() => {
   state.serverConfig.shellThreadFamilies = false;
+  state.inspectionFails = false;
   state.familyLookupFails = false;
   state.familyThreads = [];
   state.worktreeThreadIds = [];
@@ -515,6 +551,18 @@ describe("thread action permissions", () => {
       ...(expected === "removed" ? ["removeWorktree", "refreshStatus"] : []),
     ]);
   }
+
+  it("keeps an uninspectable worktree and never sends a forced deletion", async () => {
+    seedWorktreeThread();
+    state.inspectionFails = true;
+    await expectWorktreeDelete("kept");
+    expect(state.toasts).toContain("Git status is unavailable.");
+    state.inspectionFails = false;
+    await expectWorktreeDelete("removed");
+    expect(
+      state.requests.find((request) => request.action === "removeWorktree")?.input,
+    ).toMatchObject({ force: false });
+  });
 
   it("offers to delete the worktree that only its side chats and subagents share", async () => {
     const sideChatId = ThreadId.make("side-chat");

@@ -1047,6 +1047,7 @@ export function UsageLimitsPooled({
         {byAccount && pools.length > 0 ? (
           <AccountLimits
             pools={pools}
+            revealedPreferences={plusAccountMgmt && showHidden ? prefs : undefined}
             multiple={presentations.size > 1}
             now={now}
             barColor={barColor}

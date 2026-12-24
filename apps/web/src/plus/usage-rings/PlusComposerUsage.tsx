@@ -28,6 +28,7 @@ import {
 } from "../../components/chat/ThreadDetailsUsage.logic";
 import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popover";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
+import { openUsageLimits } from "../../components/usage/usagePagePreferences";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
@@ -154,7 +155,7 @@ function QuotaPopoverCard(props: {
   readonly activeQuota: PairedQuotaPool | null;
   readonly providerName: string;
   readonly nowMs: number;
-  readonly onClose: () => void;
+  readonly onOpenUsage: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -225,7 +226,7 @@ function QuotaPopoverCard(props: {
                 <Link
                   key={item.key}
                   to="/usage"
-                  onClick={props.onClose}
+                  onClick={props.onOpenUsage}
                   className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left no-underline transition-colors hover:bg-foreground/[0.06] dark:hover:bg-white/[0.095]"
                 >
                   <PlusRingSvg
@@ -268,7 +269,7 @@ function QuotaPopoverCard(props: {
               <Link
                 key={item.key}
                 to="/usage"
-                onClick={props.onClose}
+                onClick={props.onOpenUsage}
                 className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left no-underline transition-colors hover:bg-foreground/[0.06] dark:hover:bg-white/[0.095]"
               >
                 <span className="inline-flex w-9 shrink-0 items-center justify-center">
@@ -314,7 +315,7 @@ function QuotaPopoverCard(props: {
       <div className="border-t border-border pt-2">
         <Link
           to="/usage"
-          onClick={props.onClose}
+          onClick={props.onOpenUsage}
           className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-xs leading-4 font-medium text-muted-foreground no-underline transition-colors hover:bg-foreground/[0.06] hover:text-foreground dark:hover:bg-white/[0.095]"
         >
           <span>{gt`View full usage`}</span>
@@ -450,7 +451,10 @@ function PlusComposerQuotaRingInner(props: PlusComposerQuotaRingProps) {
             activeQuota={modelQuota}
             providerName={providerName}
             nowMs={nowMs}
-            onClose={() => setOpen(false)}
+            onOpenUsage={() => {
+              openUsageLimits();
+              setOpen(false);
+            }}
           />
         ) : null}
       </PopoverPopup>

@@ -8,7 +8,7 @@ import {
 import { createModelCapabilities } from "@t3tools/shared/model";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
@@ -264,10 +264,16 @@ it.each([false, true])(
       await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
       const track = slider.element();
       const rect = track.getBoundingClientRect();
+      // Synthetic pointers do not enter the browser's active-pointer table.
+      using _capture = vi
+        .spyOn(Element.prototype, "setPointerCapture")
+        .mockImplementation(() => {});
       const fire = async (el: Element, type: string, clientX: number, timeStamp: number) =>
         act(async () => {
           const e = new PointerEvent(type, {
             pointerId: 1,
+            pointerType: "mouse",
+            buttons: type === "pointerup" ? 0 : 1,
             isPrimary: true,
             clientX,
             bubbles: true,
@@ -276,6 +282,14 @@ it.each([false, true])(
           Object.defineProperty(e, "timeStamp", { value: timeStamp });
           el.dispatchEvent(e);
         });
+      await fire(track, "pointerdown", rect.left + 13, 1);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
+      await fire(track, "pointermove", rect.left + rect.width / 2, 2);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+      await fire(track, "pointermove", rect.right + 300, 3);
+      await fire(track, "pointerup", rect.right + 300, 1004);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+      await expect.element(toggle).toHaveAttribute("aria-checked", "false");
       await fire(
         track.querySelector("[data-e4-slider-thumb]")!,
         "pointerdown",

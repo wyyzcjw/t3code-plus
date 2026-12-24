@@ -74,15 +74,15 @@ export const resolveAntigravityGlobalMcpConfigPath = Effect.fn(
 });
 
 /**
- * Links (Unix/macOS) or copies (Windows) the user's global Antigravity MCP config into
+ * Links the user's global Antigravity MCP config on Unix/macOS. Windows resolves both sources
+ * in its single manifest-tracked copy pass. This links the global config into
  * `<profileDirectory>/config/mcp_config.json`, replacing 0-byte or empty `{"mcpServers":{}}`
  * placeholders while preserving any non-empty profile-local override.
  */
-export const syncAntigravityGlobalMcpConfig = Effect.fn("plus.syncAntigravityGlobalMcpConfig")(
+export const linkAntigravityGlobalMcpConfig = Effect.fn("plus.linkAntigravityGlobalMcpConfig")(
   function* (input: {
     readonly profileDirectory: string;
     readonly userHome: string;
-    readonly platform: NodeJS.Platform;
   }): Effect.fn.Return<void, never, FileSystem.FileSystem | Path.Path> {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -121,15 +121,10 @@ export const syncAntigravityGlobalMcpConfig = Effect.fn("plus.syncAntigravityGlo
           .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.void));
       }
 
-      if (input.platform === "win32") {
-        const contents = yield* fs.readFileString(target);
-        yield* fs.writeFileString(destination, contents);
-      } else {
-        yield* Effect.tryPromise({
-          try: () => NodeFSP.symlink(target, destination, "file"),
-          catch: (cause) => new AntigravityMcpLinkError({ link: destination, cause }),
-        });
-      }
+      yield* Effect.tryPromise({
+        try: () => NodeFSP.symlink(target, destination, "file"),
+        catch: (cause) => new AntigravityMcpLinkError({ link: destination, cause }),
+      });
     }).pipe(
       Effect.catch((error) =>
         Effect.logWarning("Plus Antigravity global MCP reuse skipped.", {

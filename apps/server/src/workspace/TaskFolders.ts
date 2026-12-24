@@ -52,6 +52,7 @@ import {
   removeEmptyDirectory,
   type RemoveEmptyDirectoryError,
 } from "../vcs/removeEmptyDirectory.ts";
+import { worktreeGitOperationInProgress } from "../vcs/worktreeRemoval.ts";
 import { resolveWorktreesDirectory } from "../worktreesDirectory.ts";
 import { isWithinRoot } from "./KnownWorkspaces.ts";
 import * as LayoutCommandApprovals from "./LayoutCommandApprovals.ts";
@@ -1024,12 +1025,14 @@ const make = Effect.gen(function* () {
     force: boolean,
     deleteBranch: string | undefined,
     allowUntracked = false,
+    preserveGitState = false,
   ) {
     yield* git.removeWorktree({
       cwd: checkout.repositoryPath,
       path: checkout.worktreePath,
       force,
       allowUntracked,
+      preserveGitState,
     });
     if (deleteBranch !== undefined) {
       yield* git
@@ -1046,6 +1049,7 @@ const make = Effect.gen(function* () {
     taskFolder: TaskFolder,
     input: Omit<Parameters<TaskFolders["Service"]["remove"]>[0], "root"> & {
       readonly checkUnused?: Effect.Effect<void, TaskFolderError>;
+      readonly preserveGitState?: boolean;
     },
     /** Repositories whose `deleteBranch` is not this folder's to delete. */
     keepBranchIn: ReadonlySet<string> = new Set(),
@@ -1120,6 +1124,7 @@ const make = Effect.gen(function* () {
         force,
         keepBranchIn.has(checkout.repositoryPath) ? undefined : input.deleteBranch,
         allowUntracked,
+        input.preserveGitState,
       ).pipe(
         Effect.as(true),
         Effect.tap(() => Effect.sync(() => removed.push(checkout.worktreePath))),
@@ -1883,15 +1888,51 @@ const make = Effect.gen(function* () {
       }
     });
     if (taskFolder === null) {
-      yield* checkUnused;
-      return yield* git.removeWorktree({ cwd: input.cwd, path: input.path, force: input.force });
+      return yield* withWorkspaceLease(
+        target,
+        checkUnused.pipe(
+          Effect.andThen(
+            git.removeWorktree({
+              cwd: input.cwd,
+              path: input.path,
+              force: input.force,
+              preserveGitState: !input.force,
+            }),
+          ),
+        ),
+      );
     }
-    const { kept } = yield* removeLocked(taskFolder, {
-      checkUnused,
-      force: input.force,
-      forget: true,
-      projectCommands: input.projectCommands,
-    });
+
+    // Project teardown can itself change files. Never run it against a checkout
+    // whose current Git state is unsafe or unreadable. The driver repeats the
+    // state check after teardown and immediately before the actual removal.
+    const inspect = Effect.fnUntraced(
+      function* (checkout: TaskFolderCheckout, phase: "teardown" | "remove") {
+        const cwd = checkout.worktreePath;
+        const head = yield* git.headPath(cwd);
+        if (head === null || (yield* git.currentBranch(cwd)) === null)
+          return { keep: "detached or unknown HEAD", force: false };
+        if (yield* worktreeGitOperationInProgress(fileSystem, path, path.dirname(head)))
+          return { keep: "active Git operation", force: false };
+        if (phase === "teardown") {
+          const status = yield* git.localStatus({ cwd }, { includeBranchChanges: false });
+          if (!status.isRepo || status.hasWorkingTreeChanges)
+            return { keep: "modified or unknown checkout", force: false };
+        }
+        return { keep: null, force: false };
+      },
+      Effect.orElseSucceed(() => ({ keep: "could not verify Git state", force: false })),
+    );
+    const { kept } = yield* locked(
+      taskFolder,
+      removeLocked(taskFolder, {
+        checkUnused,
+        force: input.force,
+        forget: true,
+        projectCommands: input.projectCommands,
+        ...(input.force ? {} : { preserveGitState: true, inspect }),
+      }),
+    );
     if (kept.length > 0) {
       return yield* new TaskFolderError({
         operation: "remove",

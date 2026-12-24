@@ -5,8 +5,10 @@ import {
   INLINE_DIFF_MAX_PARSED_ROWS,
   nextVisibleRowCount,
   parseUnifiedDiffRows,
+  selectFallbackFilePatch,
   selectFilePatch,
   resolveInlineDiffOpenAction,
+  resolveFallbackWorkspacePath,
 } from "./inlineDiff.logic";
 
 const PATCH = [
@@ -152,4 +154,54 @@ it("isolates the exact fallback path across directories and renames", () => {
   expect(selectFilePatch(first + second, "src/a.ts")).toBe(second);
   expect(selectFilePatch(first + second, "src/old name.ts")).toBe(second);
   expect(selectFilePatch(first + second, "a.ts")).toBeUndefined();
+});
+
+it("decodes Git octal bytes and C escapes consistently for display and file selection", () => {
+  const before = String.raw`src/\344\270\255.txt`;
+  const after = String.raw`src/\346\226\207\t\"\\.txt`;
+  const patch = [
+    `diff --git "a/${before}" "b/${after}"`,
+    `--- "a/${before}"`,
+    `+++ "b/${after}"`,
+    "@@ -1 +1 @@",
+    "-before",
+    "+after",
+  ].join("\n");
+  const newPath = 'src/文\t"\\.txt';
+  expect(parseUnifiedDiffRows(patch).filePaths).toEqual([newPath]);
+  expect(selectFilePatch(patch, "src/中.txt")).toBe(patch);
+  expect(selectFilePatch(patch, newPath)).toBe(patch);
+});
+
+it("propagates only the selected file's truncation without rendering the checkpoint marker", () => {
+  const second = "diff --git a/second b/second\n@@ -1 +1 @@\n-a\n+partial";
+  const first = PATCH + "\n";
+  const checkpoint = first + second + "\n\n[truncated]";
+  expect(selectFallbackFilePatch(checkpoint, "src/app.ts")).toEqual({
+    patch: first,
+    truncated: false,
+  });
+  expect(selectFallbackFilePatch(checkpoint, "second")).toEqual({ patch: second, truncated: true });
+  expect(selectFallbackFilePatch(second, "second", true)).toEqual({
+    patch: second,
+    truncated: true,
+  });
+  expect(selectFallbackFilePatch(second, "missing", true)).toBeUndefined();
+});
+
+describe("resolveFallbackWorkspacePath", () => {
+  it("strips the root checkout prefix and adds tracked repository prefixes", () => {
+    expect(resolveFallbackWorkspacePath("sub/a.ts", "/repo/sub", "/repo")).toBe("a.ts");
+    expect(resolveFallbackWorkspacePath("a.ts", "/wrapper", "/wrapper/repoA")).toBe("repoA/a.ts");
+    expect(resolveFallbackWorkspacePath("sub/a.ts", "C:\\repo\\sub", "C:\\repo")).toBe("a.ts");
+    expect(resolveFallbackWorkspacePath("a.ts", "C:\\wrapper", "C:\\wrapper\\repoA")).toBe(
+      "repoA/a.ts",
+    );
+  });
+  it("refuses unknown roots, traversal and files outside the source workspace", () => {
+    expect(resolveFallbackWorkspacePath("other/a.ts", "/repo/sub", "/repo")).toBeNull();
+    expect(resolveFallbackWorkspacePath("../a.ts", "/repo", "/repo")).toBeNull();
+    expect(resolveFallbackWorkspacePath("a.ts", undefined, "/repo")).toBeNull();
+    expect(resolveFallbackWorkspacePath("a.ts", "/repo", undefined)).toBeNull();
+  });
 });

@@ -32,6 +32,8 @@ import {
   CheckpointRef,
   CommandId,
   ComposerContextId,
+  GitCommandError,
+  TaskFolderError,
   EnvironmentId,
   EventId,
   MessageId,
@@ -71,6 +73,10 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { createAttachmentId } from "../attachmentStore.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
+import { makeDraftService } from "../plus/drafts/service.ts";
+import { makeInspectThreadCleanup } from "../plus/cleanup/inspectThreadCleanup.ts";
+import * as TaskFolders from "../workspace/TaskFolders.ts";
+import { makeDraftFiles } from "../plus/drafts/files.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
@@ -567,6 +573,203 @@ it.layer(layerProjectDeletionTest)("project deletion during thread commands", (i
         yield* fileSystem.writeFileString(`${filePath}.txt`, "orphaned extraction");
         yield* cleanup.cleanupAttachments([attachmentId]);
         assert.isFalse(yield* fileSystem.exists(`${filePath}.txt`));
+      }),
+  );
+
+  it.effect("does not approve worktree cleanup if ownership or Git inspection is unknown", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const projects = yield* ProjectService.ProjectService;
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const threadId = ThreadId.make("cleanup-probe-thread");
+      const projectId = ProjectId.make("cleanup-probe-project");
+      const worktreePath = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cleanup-inspect-" });
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cleanup-root-" });
+      yield* projects.create({
+        commandId: CommandId.make("cleanup-probe-project-create"),
+        projectId,
+        title: "Probe",
+        workspaceRoot,
+      });
+      yield* orchestrator.dispatch({
+        type: "thread.create",
+        commandId: CommandId.make("cleanup-probe-thread-create"),
+        createdBy: "user",
+        creationSource: "web",
+        threadId,
+        projectId,
+        title: "Probe",
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: "main",
+        worktreePath,
+      });
+      const git = yield* GitWorkflow.GitWorkflowService;
+      const folders = yield* TaskFolders.TaskFolders;
+      for (const failed of ["none", "local", "remote", "occupants", "head"]) {
+        const gitFailure = Effect.fail(
+          new GitCommandError({
+            operation: "inspect",
+            command: "git status",
+            cwd: worktreePath,
+            detail: "unavailable",
+          }),
+        );
+        const inspect = yield* makeInspectThreadCleanup().pipe(
+          Effect.provideService(TaskFolders.TaskFolders, {
+            ...folders,
+            worktreeThreadIds: () =>
+              failed === "occupants"
+                ? Effect.fail(new TaskFolderError({ operation: "read", detail: "unavailable" }))
+                : Effect.succeed([threadId]),
+          }),
+          Effect.provideService(GitWorkflow.GitWorkflowService, {
+            ...git,
+            localStatus: () =>
+              failed === "local"
+                ? gitFailure
+                : Effect.succeed({
+                    isRepo: true,
+                    hasPrimaryRemote: false,
+                    isDefaultRef: true,
+                    refName: "main",
+                    hasWorkingTreeChanges: false,
+                    workingTree: { files: [], insertions: 0, deletions: 0 },
+                  }),
+            remoteStatus: () =>
+              failed === "remote"
+                ? gitFailure
+                : Effect.succeed({
+                    hasUpstream: false,
+                    aheadCount: 0,
+                    behindCount: 0,
+                    aheadOfDefaultCount: 0,
+                    pr: null,
+                  }),
+            headPath: () =>
+              Effect.succeed(failed === "head" ? null : path.join(worktreePath, "HEAD")),
+          }),
+        );
+        const result = yield* Effect.result(inspect({ threadId }));
+        if (failed === "none") {
+          assert.isTrue(Result.isSuccess(result) && result.success.canRemoveWorktree);
+        } else {
+          assert.isTrue(Result.isFailure(result), failed);
+        }
+      }
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          ServerSettings.layerTest(),
+          layerTerminalManagerTest,
+          layerGitWorkflowTest,
+          ManagedProjectFolders.layer.pipe(Layer.provide(layerGitWorkflowTest)),
+        ),
+      ),
+    ),
+  );
+
+  it.effect(
+    "purges synced drafts for a deleted thread and its side chat, including racing saves",
+    () =>
+      Effect.gen(function* () {
+        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const eventSink = yield* EventSink.EventSinkV2;
+        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const threads = yield* ThreadManagementService.ThreadManagementService;
+        const fs = yield* FileSystem.FileSystem;
+        const { fileFor } = yield* makeDraftFiles();
+        const parent = ThreadId.make("draft-purge-parent");
+        const child = ThreadId.make("draft-purge-side-chat");
+        const sibling = ThreadId.make("draft-purge-survivor");
+        for (const id of [parent, sibling]) {
+          yield* orchestrator.dispatch({
+            type: "thread.create",
+            commandId: CommandId.make(`draft-create:${id}`),
+            createdBy: "user",
+            creationSource: "web",
+            threadId: id,
+            projectId: ProjectId.make("draft-purge-project"),
+            title: "Draft owner",
+            modelSelection,
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            branch: null,
+            worktreePath: null,
+          });
+        }
+        const shell = (yield* orchestrator.getThreadProjection(parent)).thread;
+        yield* eventSink.write({
+          events: [
+            {
+              id: EventId.make("draft-side-chat-created"),
+              type: "thread.created",
+              threadId: child,
+              occurredAt: yield* DateTime.now,
+              payload: {
+                ...shell,
+                id: child,
+                lineage: {
+                  parentThreadId: parent,
+                  rootThreadId: parent,
+                  relationshipToParent: "fork",
+                  sideChat: true,
+                },
+              },
+            },
+          ],
+        });
+        const checked = yield* Deferred.make<void>();
+        const resume = yield* Deferred.make<void>();
+        let pause = false;
+        const drafts = yield* makeDraftService().pipe(
+          Effect.provide(ServerSettings.layerTest({ plus: { "plus.workspace.draftSync": true } })),
+          Effect.provideService(ThreadManagementService.ThreadManagementService, {
+            ...threads,
+            getThreadShell: (id) =>
+              threads
+                .getThreadShell(id)
+                .pipe(
+                  Effect.tap(() =>
+                    pause && id === parent
+                      ? Deferred.succeed(checked, undefined).pipe(
+                          Effect.andThen(Deferred.await(resume)),
+                        )
+                      : Effect.void,
+                  ),
+                ),
+          }),
+        );
+        for (const threadId of [parent, child, sibling]) {
+          yield* drafts.save({ threadId, revision: 0, text: "unsent" });
+        }
+        yield* fs.writeFileString(fileFor(child) + ".tmp", "interrupted save");
+        pause = true;
+        const saving = yield* drafts
+          .save({ threadId: parent, revision: 1, text: "in flight" })
+          .pipe(Effect.forkChild({ startImmediately: true }));
+        yield* Deferred.await(checked);
+        yield* orchestrator.dispatch({
+          type: "thread.delete",
+          commandId: CommandId.make("draft-delete-parent"),
+          threadId: parent,
+        });
+        const draining = yield* worker.drain().pipe(Effect.forkChild({ startImmediately: true }));
+        yield* Deferred.succeed(resume, undefined);
+        yield* Fiber.join(saving);
+        yield* Fiber.join(draining);
+        for (const id of [parent, child]) {
+          assert.equal(
+            (yield* drafts.save({ threadId: id, revision: 0, text: "late" }).pipe(Effect.flip))
+              ._tag,
+            "PlusDraftError",
+          );
+          assert.isFalse(yield* fs.exists(fileFor(id)));
+          assert.isFalse(yield* fs.exists(fileFor(id) + ".tmp"));
+        }
+        assert.isTrue(yield* fs.exists(fileFor(sibling)));
       }),
   );
 

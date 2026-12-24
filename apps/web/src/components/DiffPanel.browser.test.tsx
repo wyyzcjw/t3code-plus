@@ -11,6 +11,7 @@ import {
   type AssetResource,
   type ClientSettings,
   type OrchestrationGetTurnDiffResult,
+  type OrchestrationV2TurnItem,
   type ReviewBranchCommitsResult,
   type ReviewDiffPreviewResult,
   type ReviewDiffPreviewSource,
@@ -26,6 +27,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { act, render } from "../../test/render";
 import { makeThreadFixture } from "~/test-fixtures";
+import type { FileContextMenuTarget } from "../fileContextMenu";
+import { InlineDiffCard } from "../plus/inline-diff/InlineDiffCard";
 
 type ResultAtom<A> = Atom.Atom<AsyncResult.AsyncResult<A, Error>>;
 
@@ -41,6 +44,8 @@ const state = vi.hoisted(() => ({
     trackedFolders?: ReadonlyArray<unknown>;
   },
   toolCallItem: null as unknown,
+  childWorktree: null as string | null,
+  fallbackReads: [] as string[],
   config: null as unknown as Atom.Atom<null>,
   status: null as unknown as ResultAtom<VcsStatusResult>,
   statusByCwd: new Map<string, ResultAtom<VcsStatusResult>>(),
@@ -53,6 +58,8 @@ const state = vi.hoisted(() => ({
   checkpointDiffReads: 0,
   turnItemDetailReads: 0,
   editorOpens: [] as string[],
+  fileContextTargets: [] as FileContextMenuTarget[],
+  inlineFileReveals: [] as string[],
 }));
 
 vi.mock("~/state/server", () => ({
@@ -63,8 +70,10 @@ vi.mock("~/state/server", () => ({
 }));
 vi.mock("~/state/review", () => ({
   reviewEnvironment: {
-    diffPreview: ({ input }: { input: { baseRef?: string } }) =>
-      state.previews.get(input.baseRef ?? null)!,
+    diffPreview: ({ input }: { input: { baseRef?: string; cwd: string; file?: unknown } }) => {
+      if (input.file) state.fallbackReads.push(input.cwd);
+      return state.previews.get(input.baseRef ?? null)!;
+    },
     branchCommits: () => state.commits,
     diffFilePatch: () => state.patch,
     diffFileContents: {},
@@ -79,10 +88,15 @@ vi.mock("~/state/vcs", () => ({
   },
 }));
 vi.mock("~/state/entities", () => ({
-  useThreadWorkspace: () =>
-    state.thread === null
-      ? null
-      : { projectId: state.thread.projectId, worktreePath: state.thread.worktreePath },
+  useThreadWorkspace: (source: ScopedThreadRef | null) => {
+    if (!source || !state.thread) return null;
+    if (source.threadId === state.thread.id) {
+      return { projectId: state.thread.projectId, worktreePath: state.thread.worktreePath };
+    }
+    return source.threadId === "child" && state.childWorktree
+      ? { projectId: state.thread.projectId, worktreePath: state.childWorktree }
+      : null;
+  },
   useProject: () => state.project,
   useThreadCheckpointSummaries: () => state.checkpoints,
   useQuietThreadVisibleTurnItems: () => [],
@@ -124,7 +138,10 @@ vi.mock("~/editorPreferences", () => ({
     return { _tag: "Success" };
   },
 }));
-vi.mock("~/fileContextMenu", () => ({ useFileContextMenuHandler: () => () => {} }));
+vi.mock("~/fileContextMenu", () => ({
+  useFileContextMenuHandler: () => (target: FileContextMenuTarget) =>
+    state.fileContextTargets.push(target),
+}));
 vi.mock("~/browser/useOpenLink", () => ({ useOpenLink: () => async () => {} }));
 vi.mock("./diffs/DiffCommentAnnotation", () => ({
   DiffCommentAnnotation: ({
@@ -226,11 +243,15 @@ function setup(failedBaseRef: string | null) {
   state.statusByCwd.clear();
   state.taskFolder = null;
   state.toolCallItem = null;
+  state.childWorktree = null;
+  state.fallbackReads = [];
   state.checkpoints = [];
   state.checkpointDiff = null;
   state.checkpointDiffReads = 0;
   state.turnItemDetailReads = 0;
   state.editorOpens = [];
+  state.fileContextTargets = [];
+  state.inlineFileReveals = [];
   const patch = Atom.make<AsyncResult.AsyncResult<ReviewDiffPreviewSource, Error>>(
     AsyncResult.initial(),
   );
@@ -499,16 +520,48 @@ it("says a turn diff cut off at the server's size limit is incomplete", async ()
     .toBeVisible();
 });
 
-it.each(["turn", "working-tree"])(
-  "uses only the requested file from the %s when a tool omits its patch",
+it.each(["turn", "working-tree", "nested checkpoint", "tracked repository", "unknown workspace"])(
+  "scopes an omitted tool patch to its source thread: %s",
   async (source) => {
     using context = setup("origin/orphan");
-    state.toolCallItem = {
+    const nested = source === "working-tree" || source === "nested checkpoint";
+    const tracked = source === "tracked repository";
+    const childCwd = nested ? "/child-worktree/sub" : "/child-worktree";
+    const workspaceFile = tracked ? "repoA/src/a.ts" : "src/a.ts";
+    const patchFile = nested ? "sub/src/a.ts" : "src/a.ts";
+    if (source !== "unknown workspace") {
+      state.childWorktree = childCwd;
+      const status = AsyncResult.getOrThrow(context.registry.get(state.status));
+      state.statusByCwd.set(
+        childCwd,
+        Atom.make(
+          AsyncResult.success({
+            ...status,
+            isRepo: !tracked,
+            workingTree: { ...status.workingTree, rootPath: nested ? "/child-worktree" : childCwd },
+          }),
+        ),
+      );
+    }
+    const item: Extract<OrchestrationV2TurnItem, { type: "file_change" }> = {
       type: "file_change",
-      fileName: "src/a.ts",
+      fileName: workspaceFile,
       status: "completed",
-      runId: "run",
+      runId: RunId.make("run"),
+      id: TurnItemId.make("edit"),
+      threadId: ThreadId.make("child"),
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      title: null,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: DateTime.makeUnsafe("2026-01-01T00:00:00Z"),
     };
+    state.toolCallItem = item;
     state.checkpoints = [
       {
         runId: "run",
@@ -518,11 +571,27 @@ it.each(["turn", "working-tree"])(
         completedAt: "2026-01-01T00:00:00Z",
       },
     ];
-    const other =
-      "diff --git a/other/a.ts b/other/a.ts\n--- a/other/a.ts\n+++ b/other/a.ts\n@@ -1 +1 @@\n-x\n+unrelated\n";
-    const diff =
-      "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-before\n+after\n";
-    state.checkpointDiff = { diff: source === "turn" ? other + diff : other };
+    const patch = (path: string, content: string) =>
+      `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-before\n+${content}\n`;
+    const other = patch(nested ? workspaceFile : "other/a.ts", "unrelated");
+    const diff = patch(patchFile, "after");
+    const truncated = "\n\n[truncated]";
+    state.checkpointDiff = tracked
+      ? {
+          diff: "",
+          repositories: [
+            {
+              name: "repoA",
+              repositoryPath: "/child-worktree/repoA",
+              relativePath: "repoA",
+              diff: other + diff + truncated,
+            },
+          ],
+        }
+      : {
+          diff:
+            source === "turn" || source === "nested checkpoint" ? other + diff + truncated : other,
+        };
     const metadata = preview();
     state.previews.set(
       null,
@@ -533,20 +602,33 @@ it.each(["turn", "working-tree"])(
             {
               ...metadata.sources[0]!,
               kind: "working-tree" as const,
-              diff: source === "turn" ? "" : diff,
+              truncated: true,
+              diff: source === "working-tree" ? other + diff : "",
             },
           ],
         }),
       ),
     );
     useDiffPanelStore.getState().selectToolCall(context.threadRef, {
-      threadId: context.threadRef.threadId,
-      itemId: TurnItemId.make("edit"),
+      threadId: item.threadId,
+      itemId: item.id,
       revision: "1",
     });
     await using screen = await render(
       <RegistryContext.Provider value={context.registry}>
         <div className="flex h-[600px] flex-col">
+          <InlineDiffCard
+            item={item}
+            detailTarget={{
+              ...context.threadRef,
+              threadId: item.threadId,
+              itemId: item.id,
+              revision: "1",
+            }}
+            workspaceRoot={cwd}
+            filesExplorerEnabled={source !== "unknown workspace"}
+            onRevealInFilesExplorer={(path) => state.inlineFileReveals.push(path)}
+          />
           <DiffPanel
             threadRef={context.threadRef}
             composerDraftTarget={context.threadRef}
@@ -556,11 +638,63 @@ it.each(["turn", "working-tree"])(
         </div>
       </RegistryContext.Provider>,
     );
+    // The test mounts both surfaces together; activate the card independently of the pane overlay.
+    const openInlineCard = () =>
+      act(() => {
+        (
+          screen.getByRole("button", { name: "Show inline diff" }).element() as HTMLButtonElement
+        ).click();
+      });
+    if (source === "unknown workspace") {
+      await expect
+        .element(screen.getByText("No patch available for this selection."))
+        .toBeVisible();
+      await openInlineCard();
+      await expect.element(screen.getByText("No recorded diff for this edit.")).toBeVisible();
+      expect(state.fallbackReads).toEqual([]);
+      return;
+    }
     await expect
-      .element(screen.getByRole("button", { name: "Collapse src/a.ts", exact: true }))
+      .element(
+        screen.getByText("This preview exceeds the size limit. Changes shown are incomplete."),
+      )
+      .toBeVisible();
+    if (source === "working-tree")
+      expect(new Set(state.fallbackReads)).toEqual(new Set([childCwd]));
+    else expect(state.fallbackReads).toEqual([]);
+    await expect
+      .element(screen.getByRole("button", { name: `Collapse ${patchFile}`, exact: true }))
       .toHaveAttribute("aria-expanded", "true");
     await expect.element(screen.getByText("after", { exact: true })).toBeVisible();
     expect(screen.getByText("unrelated", { exact: true }).query()).toBeNull();
+    // The patch header is still repository-relative, but opening and context menus use the real
+    // source-thread path. The header and the inline card may contain the same text.
+    const title = screen.getByText(patchFile, { exact: true }).last().element() as HTMLElement;
+    await act(() => {
+      title.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, composed: true }));
+      title.click();
+    });
+    expect(state.fileContextTargets).toContainEqual({
+      environmentId: context.threadRef.environmentId,
+      filePath: workspaceFile,
+      workspaceRoot: childCwd,
+      repositoryRoot: undefined,
+    });
+    await vi.waitFor(() => expect(state.editorOpens).toEqual([`${childCwd}/${workspaceFile}`]));
+    await openInlineCard();
+    await act(() => {
+      (
+        screen
+          .getByRole("button", { name: `${workspaceFile} Open in files explorer` })
+          .element() as HTMLButtonElement
+      ).click();
+    });
+    expect(state.inlineFileReveals).toEqual([workspaceFile]);
+    await expect
+      .element(screen.getByText("The recorded diff was truncated for transport."))
+      .toBeVisible();
+    if (source === "working-tree")
+      expect(new Set(state.fallbackReads)).toEqual(new Set([childCwd]));
   },
 );
 it("opens a tool call diff expanded and uses the path its agent recorded", async () => {

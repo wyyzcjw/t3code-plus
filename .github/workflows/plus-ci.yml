@@ -49,6 +49,9 @@ jobs:
           pnpm run plus:check-locks
           pnpm run plus:check-branding
 
+      - name: Test Plus guard and audit helpers
+        run: pnpm exec vp test run scripts/plus-guard.test.ts
+
       - name: Check
         run: |
           set -o pipefail

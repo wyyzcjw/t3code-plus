@@ -41,11 +41,11 @@ export function createDraftSync<R, E>(
     const { environmentId, threadId } = ref;
     const key = JSON.stringify([environmentId, threadId]);
     const permission = save.permissionAtom(environmentId);
-    let stop: (() => void) | undefined;
+    let stop: ((flushOnClose?: boolean) => void) | undefined;
     const detach = registry.subscribe(
       permission,
       (allowed) => {
-        stop?.();
+        stop?.(false);
         stop = undefined;
         if (!allowed) return;
         const atom = stream({ environmentId, input: { threadId } });
@@ -111,41 +111,70 @@ export function bindTextDraft(
   let conflict = false;
   let saving: string | null = null;
   let disposed = false;
+  let flushOnClose = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const flush = async () => {
+  let retryDelayMs = 0;
+  const cancelTimer = () => {
     clearTimeout(timer);
+    timer = undefined;
+  };
+  const flush = async () => {
+    cancelTimer();
     if (!pending || saving !== null || !remote || local === null) return;
     const text = local;
     pending = false;
-    if (text === remote.text) return;
-    saving = text;
-    const result = await save({ threadId, text, revision: remote.revision });
-    saving = null;
-    if (!result) {
-      pending = true;
+    if (text === remote.text) {
+      retryDelayMs = 0;
       return;
     }
+    saving = text;
+    let result: PlusDraft | null;
+    try {
+      result = await save({ threadId, text, revision: remote.revision });
+    } catch {
+      result = null;
+    }
+    saving = null;
+    if (!result) {
+      if (!disposed && !conflict && local !== null && local !== remote.text) {
+        pending = true;
+        retryDelayMs = Math.min(retryDelayMs === 0 ? 1_000 : retryDelayMs * 2, 30_000);
+        schedule();
+      }
+      return;
+    }
+    retryDelayMs = 0;
     if (result.text === text) remember?.(result);
     else if (result.revision >= remote.revision) {
       conflict = true;
       pending = false;
     }
     if (result.revision >= remote.revision) remote = result;
-    if (pending) schedule();
+    if (pending) {
+      if (disposed && flushOnClose) void flush();
+      else schedule();
+    }
   };
   function schedule() {
-    clearTimeout(timer);
-    if (disposed || local === "") void flush();
-    // oxlint-disable-next-line effecttsgo/global-timers -- UI debounce cancelled synchronously on editor unmount.
-    else timer = setTimeout(() => void flush(), 350);
+    if (disposed || saving !== null || !remote || (retryDelayMs > 0 && timer !== undefined)) return;
+    cancelTimer();
+    const delayMs = retryDelayMs || (local === "" ? 0 : 350);
+    if (delayMs === 0) void flush();
+    // oxlint-disable-next-line effecttsgo/global-timers -- Editor debounce and transport backoff share one cancellable timer.
+    else timer = setTimeout(() => void flush(), delayMs);
   }
   const detach = port.subscribe(() => {
+    if (disposed) return;
     const next = read();
     if (next === local) return;
     local = next;
     conflict = false;
     pending = next !== null;
     if (pending) schedule();
+    else {
+      retryDelayMs = 0;
+      cancelTimer();
+    }
   });
   const unsubscribe = subscribe((value) => {
     if (disposed || value.threadId !== threadId || (remote && value.revision < remote.revision))
@@ -163,7 +192,8 @@ export function bindTextDraft(
         // A concurrent writer won. Retain this device's edit locally until its next explicit change.
         conflict = local !== value.text;
         pending = false;
-        clearTimeout(timer);
+        retryDelayMs = 0;
+        cancelTimer();
       }
       return;
     }
@@ -185,11 +215,14 @@ export function bindTextDraft(
     remember?.(value);
     port.apply(local);
   });
-  return () => {
+  return (flushPending = true) => {
+    if (disposed) return;
     disposed = true;
+    flushOnClose = flushPending && retryDelayMs === 0;
     detach();
     unsubscribe();
-    clearTimeout(timer);
-    if (pending) void flush();
+    cancelTimer();
+    // Flush a fresh debounced edit once, but never restart a failed write after unmount.
+    if (pending && flushOnClose) void flush();
   };
 }

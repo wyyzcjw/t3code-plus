@@ -1,3 +1,4 @@
+import { openUsageLimits } from "../../components/usage/usagePagePreferences";
 import { Tooltip, TooltipTrigger, TooltipPopup } from "../../components/ui/tooltip";
 import { Popover, PopoverTrigger, PopoverPopup } from "../../components/ui/popover";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
@@ -41,6 +42,7 @@ export function DetailQuotaRings({
                 render={
                   <Link
                     to="/usage"
+                    onClick={openUsageLimits}
                     data-plus-detail-ring=""
                     className="flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-foreground/[0.06]"
                   />

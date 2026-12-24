@@ -9,6 +9,7 @@ import {
   makeUsageLimits,
   makeUnavailableUsageLimits,
 } from "@t3tools/provider-core/server/usageLimits";
+import { supportsBearerTokenTransport } from "@t3tools/shared/url";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -605,6 +606,9 @@ export const makeMagpieReader = Effect.gen(function* () {
     }
     if (!endpoint)
       return { accounts: [], error: "Magpie gateway unavailable. Check its URL and token." };
+    if (token && !supportsBearerTokenTransport(new URL(endpoint))) {
+      return { accounts: [], error: "A remote Magpie gateway requires HTTPS when using a token." };
+    }
     const request = HttpClientRequest.get(
       endpoint + "/v1/magpie/quotas" + (fresh ? "" : "?kept=1"),
     ).pipe(HttpClientRequest.setHeader("Accept", "application/json"));

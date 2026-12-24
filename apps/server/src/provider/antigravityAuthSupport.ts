@@ -1,5 +1,7 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's symlink has no type argument, and Windows needs a junction to link without elevation.
 import * as NodeFSP from "node:fs/promises";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Fingerprint managed copies without retaining MCP secrets in the manifest.
+import * as NodeCrypto from "node:crypto";
 
 import type { AntigravityAuthMethod, ProviderInstanceId } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -24,7 +26,10 @@ import {
   antigravityUserSkillDirectories,
   resolveAntigravityUserHome,
 } from "./Drivers/AntigravitySkills.ts";
-import { syncAntigravityGlobalMcpConfig } from "../plus/antigravity/mcpProfile.ts";
+import {
+  isEmptyMcpConfigPlaceholder,
+  linkAntigravityGlobalMcpConfig,
+} from "../plus/antigravity/mcpProfile.ts";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";
@@ -554,25 +559,40 @@ const linkAntigravityUserConfig = Effect.fn("linkAntigravityUserConfig")(functio
   }
 });
 
+const mcpCopyDigestKey = "config/mcp_config.json#sha256";
+const fingerprintCopy = (contents: string) =>
+  NodeCrypto.createHash("sha256").update(contents).digest("hex");
+
 /** Copies refresh each launch; the recorded copy keeps edited files untouched, and clears the retired skills.json record once handled. */
 const copyAntigravityUserConfigFiles = Effect.fn("copyAntigravityUserConfigFiles")(
   function* (input: {
     readonly profileDirectory: string;
     readonly userHome: string;
     readonly clearLegacySkillsCopy: boolean;
+    readonly reuseFallbackMcp: boolean;
   }): Effect.fn.Return<void, never, FileSystem.FileSystem | Path.Path> {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const manifestPath = path.join(input.profileDirectory, ".t3-rule-copies.json");
     const readOptional = (file: string) =>
-      fs.readFileString(file).pipe(Effect.orElseSucceed((): string | undefined => undefined));
-    const manifestText = yield* readOptional(manifestPath);
+      fs.readFileString(file).pipe(
+        Effect.map((text): string | undefined => text),
+        Effect.catchReason("PlatformError", "NotFound", () => Effect.undefined),
+      );
+    const manifest = yield* readOptional(manifestPath).pipe(Effect.result);
+    if (manifest._tag === "Failure") {
+      return yield* Effect.logWarning("Antigravity rule copy record could not be read.", {
+        error: manifest.failure,
+      });
+    }
+    const manifestText = manifest.success;
     const copies: Record<string, string> = {
       ...Option.getOrElse(decodeRuleCopies(manifestText), () => ({})),
     };
     if (input.clearLegacySkillsCopy) delete copies["config/skills.json"];
     for (const segments of antigravityUserConfigFiles) {
       const key = segments.join("/");
+      const isMcp = key === "config/mcp_config.json";
       const link = path.join(input.profileDirectory, ...segments);
       const target = path.join(input.userHome, ".gemini", ...segments);
       yield* Effect.gen(function* () {
@@ -582,22 +602,60 @@ const copyAntigravityUserConfigFiles = Effect.fn("copyAntigravityUserConfigFiles
           (yield* isSymlink(fs, link))
         ) {
           delete copies[key];
+          if (isMcp) delete copies[mcpCopyDigestKey];
           return;
         }
         const current = yield* readOptional(link);
-        if (current !== undefined && current !== "" && current !== copies[key]) {
+        if (isMcp && current !== undefined) {
+          const previous = copies[mcpCopyDigestKey];
+          const managed =
+            previous !== undefined
+              ? previous === fingerprintCopy(current)
+              : current === copies[key];
+          const placeholder =
+            previous === undefined &&
+            copies[key] === undefined &&
+            (current === "" || (input.reuseFallbackMcp && isEmptyMcpConfigPlaceholder(current)));
+          if (!managed && !placeholder) {
+            // This also protects intentional local edits to an empty configuration on later launches.
+            copies[mcpCopyDigestKey] = "profile-owned";
+            delete copies[key];
+            return;
+          }
+        } else if (current !== undefined && current !== "" && current !== copies[key]) {
           delete copies[key];
           return;
         }
-        const source = yield* readOptional(target);
+        let source = yield* readOptional(target);
+        if (source === undefined && isMcp && input.reuseFallbackMcp) {
+          source = yield* readOptional(
+            path.join(input.userHome, ".gemini", "antigravity", "mcp_config.json"),
+          );
+        }
         if (source === undefined) {
-          if (current !== undefined) yield* fs.remove(link);
+          // An unclaimed JSON placeholder isn't our copy; leave it alone if there's no replacement.
+          if (
+            current !== undefined &&
+            (!isMcp ||
+              current === "" ||
+              copies[key] !== undefined ||
+              copies[mcpCopyDigestKey] !== undefined)
+          ) {
+            yield* fs.remove(link);
+          }
           delete copies[key];
+          if (isMcp) delete copies[mcpCopyDigestKey];
           return;
         }
-        yield* fs.makeDirectory(parentDir, { recursive: true });
-        yield* fs.writeFileString(link, source);
-        copies[key] = source;
+        if (current !== source) {
+          yield* writeFileStringAtomically({ filePath: link, contents: source });
+        }
+        if (isMcp) {
+          copies[mcpCopyDigestKey] = fingerprintCopy(source);
+          delete copies[key]; // Discard the old manifest format's verbatim config (may contain credentials).
+        } else {
+          copies[key] = source;
+        }
       }).pipe(
         Effect.catch((error) =>
           Effect.logWarning("Antigravity user configuration is not copied into the profile.", {
@@ -608,13 +666,13 @@ const copyAntigravityUserConfigFiles = Effect.fn("copyAntigravityUserConfigFiles
         ),
       );
     }
-    yield* fs
-      .writeFileString(manifestPath, encodeRuleCopies(copies))
-      .pipe(
-        Effect.catch((error) =>
-          Effect.logWarning("Antigravity rule copy record could not be written.", { error }),
-        ),
-      );
+    const contents = encodeRuleCopies(copies);
+    if (contents === manifestText) return;
+    yield* writeFileStringAtomically({ filePath: manifestPath, contents }).pipe(
+      Effect.catch((error) =>
+        Effect.logWarning("Antigravity rule copy record could not be written.", { error }),
+      ),
+    );
   },
 );
 
@@ -759,13 +817,12 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
         profileDirectory: geminiHome,
         userHome,
         clearLegacySkillsCopy: skillsSync !== "failed",
+        reuseFallbackMcp: input.plusMcpReuse === true,
       });
-    }
-    if (input.plusMcpReuse) {
-      yield* syncAntigravityGlobalMcpConfig({
+    } else if (input.plusMcpReuse) {
+      yield* linkAntigravityGlobalMcpConfig({
         profileDirectory: geminiHome,
         userHome,
-        platform,
       });
     }
   }
