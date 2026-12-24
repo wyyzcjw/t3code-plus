@@ -4,7 +4,7 @@ import type { ServerProviderUsageWindow } from "@t3tools/contracts";
 import {
   aggregateCompletedTurns,
   createSpeedTracker,
-  estimateOutputTokens,
+  collectLiveTurnOutput,
   formatCacheHitRate,
   formatComposerContextPercent,
   formatComposerCost,
@@ -69,7 +69,7 @@ describe("composerUsage.logic", () => {
     expect(picked?.title).toBe("Gemini Neon");
   });
 
-  it("merges overlapping active output ranges and estimates CJK/ASCII tokens", () => {
+  it("merges overlapping wait ranges", () => {
     expect(
       mergeDurationMs([
         [100, 400],
@@ -77,8 +77,6 @@ describe("composerUsage.logic", () => {
         [900, 1000],
       ]),
     ).toBe(700);
-    expect(estimateOutputTokens("hello world!")).toBeCloseTo(3, 5);
-    expect(estimateOutputTokens("你好世界")).toBeCloseTo(3, 5);
   });
 
   it("parses DateTime.Utc-like epochMilliseconds objects and ISO strings", () => {
@@ -88,74 +86,61 @@ describe("composerUsage.logic", () => {
     );
   });
 
-  it("computes active output speed excluding tool waits and completed turn rate", () => {
-    const tracker = createSpeedTracker();
-    const first = updateSpeedTracker(
-      tracker,
-      {
-        turnKey: "turn-1",
-        totalTokens: 50,
-        activeMs: 1000,
-        timedMs: 1000,
-        hasReasoningItem: false,
-        latestUpdatedAt: 10_000,
-        latestActivityAt: 10_000,
-        anyStreaming: true,
-        fallbackRate: 50,
+  it("includes first-token time and deducts overlapping waits without subtracting otherUsage twice", () => {
+    const turn = {
+      id: "a",
+      startedAt: 0,
+      completedAt: 6000,
+      status: "completed",
+      turnTokenUsage: {
+        usageStatus: "complete",
+        outputTokens: 120,
+        otherUsage: { outputTokens: 10 },
       },
-      10_000,
-    );
-    expect(first?.value).toBeCloseTo(50, 1);
-    expect(first?.idle).toBe(false);
-
-    // 5s tool wait then more tokens should not drag the average down by 5s.
-    const resumed = updateSpeedTracker(
-      tracker,
-      {
-        turnKey: "turn-1",
-        totalTokens: 75,
-        activeMs: 1250,
-        timedMs: 1250,
-        hasReasoningItem: false,
-        latestUpdatedAt: 15_000,
-        latestActivityAt: 15_000,
-        anyStreaming: true,
-        fallbackRate: 60,
-      },
-      15_000,
-    );
-    expect(resumed?.value).toBeCloseTo(60, 1);
-
-    const completed = lastTurnOutputRate(
-      [
-        {
-          id: "t1",
-          status: "completed",
-          startedAt: 0,
-          completedAt: 10_000,
-          turnTokenUsage: { usageStatus: "complete", outputTokens: 207 },
-        },
-      ],
+    };
+    const items = [
+      { providerTurnId: "a", type: "command_execution", startedAt: 1000, completedAt: 5000 },
+      { providerTurnId: "a", type: "approval_request", startedAt: 1200, completedAt: 2500 },
+      { providerTurnId: "a", type: "assistant_message", startedAt: 3000 },
+    ];
+    expect(lastTurnOutputRate([turn], null, items)).toBe(30);
+    for (const usage of [
       null,
-      [
-        {
-          type: "assistant_message",
-          providerTurnId: "t1",
-          text: "hello",
-          startedAt: 2_000,
-          completedAt: 7_000,
-        },
-      ],
-      [],
-    );
-    expect(completed).toBeCloseTo(41.4, 2);
+      { ...turn.turnTokenUsage, hasSubagents: true },
+      { ...turn.turnTokenUsage, usageStatus: "partial" },
+    ]) {
+      expect(
+        lastTurnOutputRate(
+          [turn, { ...turn, completedAt: 7000, turnTokenUsage: usage }],
+          null,
+          items,
+        ),
+      ).toBeNull();
+    }
+  });
+
+  it("counts each live usage report once and resets across turns", () => {
+    const tracker = createSpeedTracker();
+    const read = (id: string, outputTokens: number, updatedAt: number) =>
+      updateSpeedTracker(
+        tracker,
+        collectLiveTurnOutput(
+          [{ id, status: "running", startedAt: 0, tokenUsage: { outputTokens, updatedAt } }],
+          null,
+          [],
+        ),
+      );
+    expect(read("a", 60, 2000)?.value).toBe(30);
+    read("a", 60, 2000);
+    expect(read("a", 20, 4000)?.value).toBe(20);
+    expect(read("b", 10, 500)).toBeNull();
   });
 
   it("formats context percent, speed, cost, cache rate, and completed turn totals", () => {
     expect(formatComposerContextPercent(3.54)).toBe("3.5%");
     expect(formatComposerContextPercent(41.2)).toBe("41%");
-    expect(formatSpeedValue(41.42, "en-US", false)).toBe("41.4");
-    expect(formatSpeedValue(41.42, "en-US", true)).toBe("41");
+    expect(formatSpeedValue(41.42, "en-US", false)).toBe("≈ 41.4");
+    expect(formatSpeedValue(41.42, "en-US", true)).toBe("≈ 41");
     expect(formatComposerCost({ amount: 0.042, currency: "USD" })).toBe("$0.042");
     expect(formatCacheHitRate(800, 1000)).toBe("80.0%");
 
@@ -185,88 +170,5 @@ describe("composerUsage.logic", () => {
     expect(agg?.totalTokens).toBe(1800);
     expect(agg?.cacheInput).toBe(1500);
     expect(agg?.cacheRead).toBe(900);
-  });
-
-  it("preserves smooth 50ms streaming speed while capping block bursts live and after completion", () => {
-    const smooth = createSpeedTracker();
-    let reading = null;
-    for (let i = 1; i <= 20; i += 1) {
-      const now = 10_000 + i * 50;
-      reading = updateSpeedTracker(
-        smooth,
-        {
-          turnKey: "turn-smooth",
-          totalTokens: i * 4,
-          activeMs: i * 50,
-          timedMs: i * 50,
-          hasReasoningItem: false,
-          latestUpdatedAt: now,
-          latestActivityAt: now,
-          anyStreaming: true,
-          fallbackRate: 80,
-        },
-        now,
-      );
-    }
-    expect(reading?.value).toBeGreaterThan(60);
-    expect(reading?.value).toBeLessThanOrEqual(85);
-
-    const burst = createSpeedTracker();
-    const burstFirst = updateSpeedTracker(
-      burst,
-      {
-        turnKey: "turn-burst",
-        totalTokens: 10,
-        activeMs: 250,
-        timedMs: 0,
-        hasReasoningItem: false,
-        latestUpdatedAt: 20_000,
-        latestActivityAt: 20_000,
-        anyStreaming: true,
-        fallbackRate: 40,
-      },
-      20_000,
-    );
-    expect(burstFirst?.value).toBeLessThanOrEqual(500);
-    const burstSameMs = updateSpeedTracker(
-      burst,
-      {
-        turnKey: "turn-burst",
-        totalTokens: 1010,
-        activeMs: 250,
-        timedMs: 5,
-        hasReasoningItem: false,
-        latestUpdatedAt: 20_000,
-        latestActivityAt: 20_000,
-        anyStreaming: true,
-        fallbackRate: 500,
-      },
-      20_000,
-    );
-    expect(burstSameMs?.value).toBeLessThanOrEqual(500);
-
-    const completedBurst = lastTurnOutputRate(
-      [
-        {
-          id: "t-burst",
-          status: "completed",
-          startedAt: 0,
-          completedAt: 10,
-          turnTokenUsage: { usageStatus: "complete", outputTokens: 1000 },
-        },
-      ],
-      null,
-      [
-        {
-          type: "assistant_message",
-          providerTurnId: "t-burst",
-          text: "block",
-          startedAt: 0,
-          completedAt: 10,
-        },
-      ],
-      [],
-    );
-    expect(completedBurst).toBeLessThanOrEqual(500);
   });
 });

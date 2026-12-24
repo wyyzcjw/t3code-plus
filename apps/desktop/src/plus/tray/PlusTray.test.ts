@@ -172,6 +172,10 @@ describe("resolveTrayIcon", () => {
 describe("plusTrayMessages", () => {
   it("uses Chinese for zh locales, English otherwise", () => {
     expect(plusTrayMessages("zh-Hans").quit).toBe("退出");
+    for (const locale of ["zh-Hant", "zh_TW", "zh-HK", "zh-MO"]) {
+      expect(plusTrayMessages(locale).openMainWindow).toBe("開啟主視窗");
+      expect(plusTrayMessages(locale).taskCompleteBody(2)).toContain("個對話");
+    }
     expect(plusTrayMessages("en-US").quit).toBe("Quit");
     expect(plusTrayMessages(undefined).quit).toBe("Quit");
   });

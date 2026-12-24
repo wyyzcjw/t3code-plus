@@ -6,13 +6,13 @@
 
 上游没有面向第三方的 UI 插件 API。可用扩展面只有官方机制，能走扩展点的绝不改源码：
 
-| 扩展点             | 用途                | 约束                                                                                               |
-| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------- |
-| 官方主题文件       | E1 双模主题         | CSS 上限 100,000 字符，E1 已约 91.9K；Plus 新增 UI 样式禁止再塞主题文件，走源码组件样式 + CSS 变量 |
-| 设置系统           | `plus.*` 开关注册表 | 新开关统一挂 Plus 分区，见下                                                                       |
-| keybindings        | E9 Alt+S 等新快捷键 | 必须可在设置中改，与上游无冲突                                                                     |
-| i18n               | Plus 设置页中文文案 | 不做全站双语；特性名保留英文副标                                                                   |
-| ACP provider / MCP | 外部 agent / 工具   | 非 UI 扩展，不承载 Plus UI 特性                                                                    |
+| 扩展点             | 用途                | 约束                                                                                                             |
+| ------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 官方主题文件       | E1 双模主题         | CSS 上限 100,000 字符，E1 在解析前剥离伴生层并压缩；Plus 新增 UI 样式禁止再塞主题文件，走源码组件样式 + CSS 变量 |
+| 设置系统           | `plus.*` 开关注册表 | 新开关统一挂 Plus 分区，见下                                                                                     |
+| keybindings        | E9 Alt+S 等新快捷键 | 必须可在设置中改，与上游无冲突                                                                                   |
+| i18n               | Plus 设置页中文文案 | 不做全站双语；特性名保留英文副标                                                                                 |
+| ACP provider / MCP | 外部 agent / 工具   | 非 UI 扩展，不承载 Plus UI 特性                                                                                  |
 
 ## 代码组织
 
@@ -78,6 +78,7 @@
 | workspace | `plus.mobile.connectionMap`（T34）                | 开         | 依赖 T17。复用连接目录和机器互联权限，关闭后恢复 T17 拓扑。                                                                                                                                                                                 |
 | workspace | `plus.mobile.nativeTerminal`（T35）               | 开         | 沿用 libghostty-vt，按会话环境控制输入重置和菜单主题。                                                                                                                                                                                      |
 | workspace | `plus.mobile.usageWidget`（T36）                  | 开         | 沿用 SubscriptionUsage 和 App Group。关闭后按原布局发布，个人团队构建不含扩展。                                                                                                                                                             |
+| usage     | `plus.usage.byAccount`（E11）                     | 开         | 复用已筛选的环境、账号和服务端额度快照。只在按账号视图计算，不发请求、不写偏好。                                                                                                                                                            |
 | usage     | `plus.usage.compactLimits`（T37）                 | 开         | 按账号组合和窗口隔离本地采样，关闭后不读写历史。                                                                                                                                                                                            |
 | usage     | `plus.usage.magpie`（T38）                        | 开         | 复用 HTTP 额度源、密钥与快照。仅用户配置后读取，自动读取缓存，手动刷新请求最新额度。                                                                                                                                                        |
 | theme     | `plus.theme.chatgpt`（E1）                        | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                                                                                                          |
@@ -92,13 +93,13 @@
 | composer  | `plus.composer.speedTiers`（E4）                  | 开         | 按模型能力提供速度档位。                                                                                                                                                                                                                    |
 | composer  | `plus.composer.ultracode`（E4）                   | 关         | 启用额外消耗额度的 Ultracode。                                                                                                                                                                                                              |
 | usage     | `plus.usage.dataLayer`（E5）                      | 开         | 关则 E5 用量展示全隐藏且不采集                                                                                                                                                                                                              |
-| usage     | `plus.usage.topbar`（E5）                         | 双环       | 底栏双环+上下文/tok/s（E5，顶栏去重）/ 关闭（旧存 `capsule` 自动回退 `rings`）                                                                                                                                                              |
+| usage     | `plus.usage.topbar`（E5）                         | 双环       | 底栏双环+上下文/tok/s、详情额度与上下文环（E5，顶栏去重）/ 关闭（旧存 `capsule` 自动回退 `rings`）                                                                                                                                          |
 | usage     | `plus.usage.tokPerSecond`（E5）                   | 开         | 依赖用量数据层，在上下文环处显示流式生成速度。                                                                                                                                                                                              |
-| usage     | `plus.usage.loadRings`（E5）                      | 关         | 用量环开启时在顶栏显示 CPU、内存和磁盘负载。                                                                                                                                                                                                |
+| usage     | `plus.usage.loadRings`（E5）                      | 关         | 用量环开启时在顶栏和详情面板显示 CPU、内存和磁盘负载，复用 liveHostResources。                                                                                                                                                              |
 | usage     | `plus.usage.multiAccountBadges`（E5）             | 开         | 依赖用量数据层，用字母区分同一提供方的不同账号。                                                                                                                                                                                            |
 | chat      | `plus.chat.timelineFold`（E6）                    | 开         | 同时控制时间线折叠与整轮文件改动卡                                                                                                                                                                                                          |
 | chat      | `plus.chat.expandTasks`（Plus）                   | 开         | 对话中的任务列表更新自动展开                                                                                                                                                                                                                |
-| chat      | `plus.chat.inlineDiff`（E7）                      | 开         | 折叠时不补取详情，展开沿用原始线程和条目来源；E8 关闭时回退上游 Diff                                                                                                                                                                        |
+| chat      | `plus.chat.inlineDiff`（E7）                      | 开         | 折叠时不补取详情。行内和右栏沿用原线程与轮次，工作区回退受文件读取权限约束。访客自定义详情源不访问主机工作区。                                                                                                                              |
 | workspace | `plus.workspace.filesExplorer`（E8）              | 开         | 单击默认临时预览、双击保留固定                                                                                                                                                                                                              |
 | workspace | `plus.workspace.launcher`（E9 启动台）            | 开         | 新标签搜索 + 单键启动                                                                                                                                                                                                                       |
 | workspace | `plus.workspace.floatingPanels`（E9 浮窗）        | 关（Beta） | 拖出浮窗/Alt+S/全屏胶囊整组；宿主负责窄窗和关闭时回停，托盘隐藏仅暂时隐藏                                                                                                                                                                   |

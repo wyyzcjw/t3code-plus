@@ -20,9 +20,8 @@ describe("chatgpt theme file", () => {
   });
 
   it("keeps the shipped CSS well under the host limit", () => {
-    // Source CSS is 99,885 chars; stripping the companion layer and
-    // compacting lands near 62k, leaving real headroom for upstream syncs.
-    expect(chatgptAppThemeFile.css.length).toBe(99_885);
+    expect(chatgptAppThemeFile.css.length).toBe(101_185);
+    expect(CHATGPT_THEME_CSS).toContain(".ps-4:has(> [data-tool-group-scroll])");
     expect(CHATGPT_THEME_CSS.length).toBeLessThanOrEqual(THEME_CSS_MAX_LENGTH);
     expect(CHATGPT_THEME_CSS.length).toBeLessThan(70_000);
   });

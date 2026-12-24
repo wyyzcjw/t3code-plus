@@ -1,3 +1,5 @@
+import { useFallbackPatch } from "../plus/inline-diff/useFallbackPatch";
+import { usePlusFlag } from "../plus/usePlusFlag";
 import { useCitations } from "../plus/citations/useSideChatCitations";
 import { PlusDiffSelectionQuote } from "../plus/citations/PlusDiffSelectionQuote";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
@@ -725,8 +727,30 @@ export default function DiffPanel({
         ? gt`Uncommitted`
         : gt`Changes`;
   const selectedTurnLabel = gt`Turn ${{ count: selectedCheckpointTurnCount ?? "?" }}`;
+  const toolCallPreview =
+    toolCallSelection && toolCallItem?.type === "file_change"
+      ? toolCallDiff(toolCallItem, activeCwd, messages)
+      : null;
+  const inlineDiff = usePlusFlag(threadRef?.environmentId, "plus.chat.inlineDiff");
+  const fallback = useFallbackPatch(
+    visible &&
+      inlineDiff &&
+      toolCallTarget &&
+      !toolCallRolledBack &&
+      toolCallItem?.type === "file_change" &&
+      !toolCallDetail.isPending &&
+      !toolCallPreview?.patch?.trim()
+      ? { ...toolCallTarget, item: toolCallItem, cwd: activeCwd ?? undefined }
+      : null,
+  );
+  const toolScope =
+    fallback.source === "working"
+      ? gt`Uncommitted changes`
+      : fallback.source === "turn"
+        ? gt`Turn diff`
+        : gt`Tool call`;
   const selectedScopeLabel = toolCallSelection
-    ? gt`Tool call`
+    ? toolScope
     : selectedRunId === null
       ? selectedCommitSha !== null
         ? (selectedCommitSubject ?? gt({ context: "a git commit" })`Commit`)
@@ -735,7 +759,7 @@ export default function DiffPanel({
         ? gt`Latest turn`
         : selectedTurnLabel;
   const reviewSectionTitle = toolCallSelection
-    ? gt`Tool call`
+    ? toolScope
     : selectedTurn
       ? selectedTurnLabel
       : selectedGitScopeLabel;
@@ -768,10 +792,6 @@ export default function DiffPanel({
   const threadFolderName = activeProject?.title ?? gt`Project folder`;
   const gitDiff = selectedGitSource?.diff;
 
-  const toolCallPreview =
-    toolCallSelection && toolCallItem?.type === "file_change"
-      ? toolCallDiff(toolCallItem, activeCwd, messages)
-      : null;
   const turnSections =
     selectedTurn && checkpointDiffData
       ? turnDiffSections(checkpointDiffData, threadFolderName)
@@ -786,7 +806,7 @@ export default function DiffPanel({
     repositorySections.find((section) => section.key === repositoryFilter) ?? null;
   const shownSections = selectedSection ? [selectedSection] : repositorySections;
   const selectedPatch = toolCallSelection
-    ? toolCallPreview?.patch
+    ? (fallback.patch ?? toolCallPreview?.patch)
     : selectedTurn
       ? shownSections.length > 0
         ? shownSections.map((section) => section.diff).join("\n")
@@ -809,9 +829,12 @@ export default function DiffPanel({
       ? checkpointDiffData
       : preview;
   const isLoadingSelectedPatch =
-    selectedPatchQuery.isPending &&
-    (selectedPatchData === null ||
-      (isGitSelection && preview?.incomplete === true && selectedGitSource?.files?.length === 0));
+    fallback.pending ||
+    (selectedPatchQuery.isPending &&
+      (selectedPatchData === null ||
+        (isGitSelection &&
+          preview?.incomplete === true &&
+          selectedGitSource?.files?.length === 0)));
   const selectedPatchError = toolCallSelection
     ? toolCallDetail.error
     : selectedTurn

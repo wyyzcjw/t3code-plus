@@ -26068,5 +26068,22 @@
   "1af5d8d99326a242": "Zwarty widok limitów",
   "67f5e61d8c63cc18": "Wyświetl dwie kolumny i krzywe zużycia dla limitów okresowych.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Zezwól na źródła limitów Magpie w tym środowisku."
+  "e793611833dab8f2": "Zezwól na źródła limitów Magpie w tym środowisku.",
+  "96a46c232b096579": "Według konta",
+  "10f0f132cb901f37": "Pozostało w ciągu 5 godz.",
+  "87dd9d83fc337a6f": "Limit prawie wyczerpany",
+  "091b047ad615ebc4": "Brak rekomendacji",
+  "327bdefbaf148999": "Pozostało w ciągu 7 dni",
+  "2a17effd04eddea0": "Polecane konta",
+  "7208d713b6c9ccd1": "Porównaj pozostałe limity i zasugeruj konto na podstawie terminu odnowienia limitu tygodniowego.",
+  "491d011d19709157": "Średnia prędkość generowania w bieżącej turze (z opóźnieniem pierwszego tokenu, bez oczekiwania)",
+  "33ed759f4ca2cb45": "Średnia prędkość generowania w ostatniej zakończonej turze (z opóźnieniem pierwszego tokenu, bez oczekiwania)",
+  "6fbe3421e2527dd8": "Nieznany czas odnowienia",
+  "c3906059adf01770": "Szybciej zużywa limit",
+  "0a7b286a2981669c": "W użyciu",
+  "50a6510a93526f56": ["Min. pozostało: ", ["lowest"], "%"],
+  "213a4227347c598c": "Zmiany w turze",
+  "e6db6c5228ac0bff": ["Szybkość: ", ["speed"], " (kliknij, aby zmienić)"],
+  "c94fccd228f9a589": "Zmień dostawcę i model",
+  "8cdc1cf5ee8d66a0": "Wróć do poziomu rozumowania"
 }

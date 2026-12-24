@@ -1,3 +1,4 @@
+import { useFallbackPatch } from "./useFallbackPatch";
 /**
  * E7 inline diff card, adapted from t3code-enhancer's inline-diff module
  * (`inline-diff-ui.mjs`) as a source React component instead of DOM injection.
@@ -209,11 +210,11 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
     expanded && !wire.diffStr && wire.oldStr === undefined && wire.newStr === undefined;
   const detail = useTurnItemDetail(needsDetail ? props.detailTarget : null, props.detailSource);
   const item = detail.data?.item?.type === "file_change" ? detail.data.item : wire;
-  const pending = props.pending || (needsDetail && detail.isPending);
+  const loadingDetail = props.pending || (needsDetail && detail.isPending);
 
   // Parse only after the user expands: a collapsed card costs the timeline
   // nothing beyond the header, however large the recorded patch is.
-  const parsed = expanded
+  const recorded = expanded
     ? (() => {
         const diff = toolCallDiff(item, props.workspaceRoot);
         return {
@@ -225,6 +226,16 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
       })()
     : null;
 
+  const fallback = useFallbackPatch(
+    recorded && !recorded.rowCount && !recorded.isBinary && !loadingDetail && !props.detailSource
+      ? { ...props.detailTarget, item, cwd: props.workspaceRoot }
+      : null,
+  );
+  const pending = loadingDetail || fallback.pending;
+  const parsed =
+    recorded && fallback.patch
+      ? { ...recorded, ...parseUnifiedDiffRows(fallback.patch), patch: fallback.patch }
+      : recorded;
   const rawPath = item.changes?.length === 1 ? item.changes[0]!.path : item.fileName;
   const displayPath = workspaceRelativeFilePath(rawPath, props.workspaceRoot) ?? rawPath;
   const additions = item.additions ?? (parsed?.rows.length ? parsed.additions : undefined);
@@ -313,6 +324,11 @@ export const InlineDiffCard = memo(function InlineDiffCard(props: InlineDiffCard
 
       {expanded && parsed ? (
         <div className="border-t border-border/60">
+          {fallback.source && (
+            <div className="px-2 py-1 text-2xs text-muted-foreground">
+              {fallback.source === "turn" ? gt`Turn diff` : gt`Uncommitted changes`}
+            </div>
+          )}
           {pending && parsed.rows.length === 0 ? (
             <div className="px-2 py-1.5 text-xs text-muted-foreground italic">
               <T>Loading output…</T>

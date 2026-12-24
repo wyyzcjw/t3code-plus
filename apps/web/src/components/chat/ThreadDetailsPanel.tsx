@@ -1,3 +1,4 @@
+import { MachineLoadRings, useDetailRings } from "../../plus/usage-rings/PlusUsageTopbar";
 import { usePlusFlag } from "../../plus/usePlusFlag";
 import { PlusThreadDetailsConnectors } from "../../plus/context-inspector/PlusThreadDetailsConnectors";
 import { PlusThreadDetailsContext } from "../../plus/context-inspector/PlusThreadDetailsContext";
@@ -118,9 +119,8 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 );
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
-  const MachineLoad = usePlusFlag(props.environmentId, "plus.workspace.machineLoad")
-    ? PlusMachineLoad
-    : ThreadDetailsMachineLoad;
+  const history = usePlusFlag(props.environmentId, "plus.workspace.machineLoad");
+  const { rings, load } = useDetailRings(props.environmentId);
   const contextInspectorEnabled = usePlusFlag(props.environmentId, "plus.chat.contextInspector");
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
@@ -352,6 +352,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             ) : null,
           usage: visible.usage ? (
             <ThreadDetailsUsage
+              rings={rings}
               {...props.usage}
               environmentId={props.environmentId}
               cwd={props.gitCwd}
@@ -369,6 +370,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               {props.usage.contextWindow ? (
                 contextInspectorEnabled ? (
                   <PlusThreadDetailsContext
+                    rings={rings}
                     environmentId={props.environmentId}
                     threadId={props.threadId}
                     providerInstanceId={props.usage.providerInstanceId}
@@ -377,13 +379,20 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                     isServerThread={props.isServerThread}
                   />
                 ) : (
-                  <ThreadDetailsContext usage={props.usage.contextWindow} />
+                  <ThreadDetailsContext rings={rings} usage={props.usage.contextWindow} />
                 )
               ) : null}
             </>
           ) : null,
           machineLoad: visible.machineLoad ? (
-            <MachineLoad environmentId={props.environmentId} />
+            <>
+              {load && <MachineLoadRings details environmentId={props.environmentId} />}
+              {history ? (
+                <PlusMachineLoad rings={load} environmentId={props.environmentId} />
+              ) : (
+                !load && <ThreadDetailsMachineLoad environmentId={props.environmentId} />
+              )}
+            </>
           ) : null,
         };
         return (

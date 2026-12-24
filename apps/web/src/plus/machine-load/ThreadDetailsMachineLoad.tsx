@@ -581,7 +581,9 @@ function LoadDetailRow({
  */
 export function ThreadDetailsMachineLoad({
   environmentId,
+  rings,
 }: {
+  rings?: boolean;
   readonly environmentId: EnvironmentId;
 }) {
   const gt = useGT();
@@ -715,6 +717,8 @@ export function ThreadDetailsMachineLoad({
             <span className="text-2xs font-normal tabular-nums text-muted-foreground/65">
               {gt`Last 2m`}
             </span>
+          ) : rings ? (
+            <span className="text-2xs text-muted-foreground">{gt`Last 2m`}</span>
           ) : (
             <span className="inline-flex items-baseline text-xs font-medium tabular-nums">
               <span className={toneValueClass(cpuTone)}>

@@ -1,3 +1,4 @@
+import { DetailQuotaRings, DetailContextPopover } from "../../plus/usage-rings/DetailRings";
 import { useAtomValue } from "@effect/atom-react";
 import {
   AuthProvidersManageScope,
@@ -87,12 +88,14 @@ function openUsageLimits() {
 }
 
 export function ThreadDetailsUsage({
+  rings,
   environmentId,
   providerInstanceId,
   model,
   sources,
   cwd,
 }: Omit<ThreadDetailsUsageInput, "contextWindow"> & {
+  rings?: boolean;
   readonly environmentId: EnvironmentId;
   readonly cwd: string | null;
 }) {
@@ -157,6 +160,17 @@ export function ThreadDetailsUsage({
   const collapsed = collapsedGroups(saved);
   if (!resolved && quotas.length === 0) return null;
 
+  if (rings && rows.length > 0 && !limits?.needsUsageAccess)
+    return (
+      <ThreadDetailsSection
+        headingId="thread-details-usage-heading"
+        title={gt`Usage limits`}
+        showHeading={false}
+        data-thread-details-compact-rows
+      >
+        <DetailQuotaRings now={now} rows={rows} />
+      </ThreadDetailsSection>
+    );
   return (
     <ThreadDetailsSection
       headingId="thread-details-usage-heading"
@@ -346,7 +360,13 @@ function UsageAccessRow({
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
+export function ThreadDetailsContext({
+  usage,
+  rings,
+}: {
+  rings?: boolean;
+  readonly usage: ContextWindowSnapshot;
+}) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -362,6 +382,21 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
   const m = useMessages();
   const locale = useFormattingLocale();
   const usedTokens = formatContextWindowTokens(usage.usedTokens, locale);
+  if (rings && used !== null && maxTokens !== null)
+    return (
+      <ThreadDetailsSection
+        headingId="thread-details-context-heading"
+        title={gt`Context window`}
+        showHeading={false}
+        data-thread-details-compact-rows
+      >
+        <DetailContextPopover
+          usage={usage}
+          used={used}
+          tokens={usedTokens + " / " + formatContextWindowTokens(maxTokens, locale)}
+        />
+      </ThreadDetailsSection>
+    );
   return (
     <ThreadDetailsSection
       headingId="thread-details-context-heading"

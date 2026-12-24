@@ -1,7 +1,4 @@
-// Tray copy is intentionally not routed through the GT catalogs: Plus UI is
-// Chinese/English only (see docs/plus/ARCHITECTURE.md), and the tray must be
-// able to render before/without a catalog load. The active UI locale decides.
-
+// The tray can render before the app catalogs load.
 export interface PlusTrayMessages {
   readonly openMainWindow: string;
   readonly hideToTray: string;
@@ -39,7 +36,20 @@ const CHINESE: PlusTrayMessages = {
   taskCompleteBody: (count) => (count > 1 ? `${count} 个会话有新动态。` : "有会话完成了任务。"),
 };
 
-/** Chinese for any `zh*` locale (zh, zh-CN, zh-Hans, ...), English otherwise. */
+const TRADITIONAL: PlusTrayMessages = {
+  openMainWindow: "開啟主視窗",
+  hideToTray: "隱藏到系統匣",
+  closeToTray: "關閉視窗時隱藏到系統匣",
+  settings: "設定…",
+  quit: "退出",
+  hiddenHintTitle: "已最小化到系統匣",
+  hiddenHintBody: "視窗已隱藏到系統匣，點擊系統匣圖示即可重新開啟。",
+  taskCompleteTitle: "任務已完成",
+  taskCompleteBody: (count) => (count > 1 ? `${count} 個對話有新動態。` : "有對話完成了任務。"),
+};
+
 export function plusTrayMessages(locale: string | null | undefined): PlusTrayMessages {
-  return locale?.toLowerCase().startsWith("zh") ? CHINESE : ENGLISH;
+  const tag = locale?.toLowerCase().replaceAll("_", "-");
+  if (!tag || !/^zh(?:-|$)/.test(tag)) return ENGLISH;
+  return /^zh[-_](?:tw|hk|mo|hant)(?:[-_]|$)/i.test(tag) ? TRADITIONAL : CHINESE;
 }

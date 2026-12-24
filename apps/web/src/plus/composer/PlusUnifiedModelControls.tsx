@@ -1,6 +1,8 @@
 // E4 unified model/effort/speed popover aligned 1:1 with t3code-enhancer's
-// `T3UnifiedModelControls` (288px dual-view card, 30px capsule slider,
+// `T3UnifiedModelControls` (288px dual-view card, 24px track,
 // colored Fast/Ultrafast bolts, 2x2 harness grid, one-click reset).
+import { EffortSlider } from "./EffortSlider";
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
 import {
   useComposerQuota,
@@ -48,13 +50,7 @@ import {
   Settings2Icon,
   WorkflowIcon,
 } from "lucide-react";
-import {
-  type ReactNode,
-  type PointerEvent as ReactPointerEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popover";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
@@ -182,142 +178,26 @@ export interface PlusUnifiedModelControlsProps {
   readonly ultracodeSubSwitchEnabled: boolean;
 }
 
-function PlusCapsuleTrack(props: {
-  readonly label: string;
-  readonly steps: ReadonlyArray<EffortSliderStep>;
-  readonly index: number;
-  readonly disabled: boolean;
-  readonly onCommitIndex: (nextIndex: number) => void;
-}) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const draggingRef = useRef(false);
-  const [dragging, setDragging] = useState(false);
-
-  const count = props.steps.length;
-  const clamped = Math.max(0, Math.min(count - 1, props.index));
-  const current = props.steps[clamped] ?? props.steps[0]!;
-  const isMax = count > 1 && clamped === count - 1;
-  const ratio = count <= 1 ? 1 : clamped / (count - 1);
-  const thumbLeft = count <= 1 ? "calc(100% - 15px)" : `calc(15px + (100% - 30px) * ${ratio})`;
-  const fillWidth = count <= 1 || isMax ? "100%" : `calc(30px + (100% - 30px) * ${ratio})`;
-
-  const pickFromClientX = (clientX: number) => {
-    if (props.disabled || !trackRef.current || count <= 1) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    if (!rect.width) return;
-    const usable = Math.max(1, rect.width - 30);
-    const rel = Math.max(0, Math.min(1, (clientX - rect.left - 15) / usable));
-    props.onCommitIndex(Math.round(rel * (count - 1)));
-  };
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (props.disabled || event.button !== 0) return;
-    event.preventDefault();
-    draggingRef.current = true;
-    setDragging(true);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    pickFromClientX(event.clientX);
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (props.disabled || !draggingRef.current) return;
-    pickFromClientX(event.clientX);
-  };
-
-  const endDrag = () => {
-    if (!draggingRef.current) return;
-    draggingRef.current = false;
-    setDragging(false);
-  };
-
+function EffortLabel({ text }: { text: string }) {
+  const [pair, setPair] = useState({ current: text, previous: "", sequence: 0 });
+  if (pair.current !== text)
+    setPair({ current: text, previous: pair.current, sequence: pair.sequence + 1 });
   return (
-    <div className="mx-2" data-plus-effort-slider="true">
-      <div
-        ref={trackRef}
-        role="slider"
-        tabIndex={props.disabled ? -1 : 0}
-        aria-disabled={props.disabled || undefined}
-        aria-label={props.label}
-        aria-valuemin={0}
-        aria-valuemax={Math.max(0, count - 1)}
-        aria-valuenow={clamped}
-        aria-valuetext={current.label}
-        data-max={isMax ? "true" : undefined}
-        className={cn(
-          "relative h-7.5 w-full select-none touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-          props.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-        )}
-        style={{ backgroundColor: "var(--plus-slider-track-bg)" }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag}
-        onKeyDown={(event) => {
-          if (props.disabled || count <= 1) return;
-          if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onCommitIndex(Math.max(0, clamped - 1));
-          } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onCommitIndex(Math.min(count - 1, clamped + 1));
-          } else if (event.key === "Home") {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onCommitIndex(0);
-          } else if (event.key === "End") {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onCommitIndex(count - 1);
-          }
-        }}
-      >
-        <div
+    <span className="inline-grid items-center">
+      {pair.previous ? (
+        <span
+          key={"out" + pair.sequence}
+          data-e4-eff-out=""
           aria-hidden="true"
-          data-plus-slider-fill="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-[1] rounded-full"
-          style={{
-            width: fillWidth,
-            backgroundImage: isMax ? "var(--plus-slider-max-fill)" : "var(--plus-slider-fill)",
-            boxShadow: isMax ? "var(--plus-slider-max-shadow)" : undefined,
-            transition: dragging
-              ? "none"
-              : "width var(--plus-effort-duration) cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-        />
-        {count > 1
-          ? props.steps.map((step, stepIndex) => (
-              <span
-                key={step.id}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 z-[2] size-1 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                style={{
-                  left: `calc(15px + (100% - 30px) * ${stepIndex / (count - 1)})`,
-                  backgroundColor:
-                    stepIndex <= clamped
-                      ? "var(--plus-slider-tick-filled-bg)"
-                      : "var(--plus-slider-tick-bg)",
-                }}
-              />
-            ))
-          : null}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 z-[3] size-7 rounded-full"
-          style={{
-            left: thumbLeft,
-            backgroundColor: "var(--plus-slider-thumb-bg)",
-            boxShadow: "var(--plus-slider-thumb-shadow)",
-            transform: dragging ? "translate(-50%, -50%) scale(1.04)" : "translate(-50%, -50%)",
-            transition: dragging
-              ? "transform 110ms ease"
-              : "left var(--plus-effort-duration) cubic-bezier(0.22, 1, 0.36, 1), transform 110ms ease",
-          }}
-        />
-      </div>
-    </div>
+          onAnimationEnd={() => setPair((prev) => ({ ...prev, previous: "" }))}
+        >
+          {pair.previous}
+        </span>
+      ) : null}
+      <span key={pair.sequence} data-e4-eff-in={pair.sequence > 0}>
+        {pair.current}
+      </span>
+    </span>
   );
 }
 
@@ -339,6 +219,8 @@ function PlusUnifiedModelControlsView(
   const [viewedInstanceId, setViewedInstanceId] = useState<ProviderInstanceId>(
     props.activeInstanceId,
   );
+  const [resetSeq, setResetSeq] = useState(0);
+  const [boltSeq, setBoltSeq] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [harnessesExpanded, setHarnessesExpanded] = useState(false);
   const [providerOrder, setProviderOrder] = useState<ReadonlyArray<string>>(readSavedProviderOrder);
@@ -346,7 +228,7 @@ function PlusUnifiedModelControlsView(
     readonly from: string | null;
     readonly over: string | null;
   }>({ from: null, over: null });
-  const pendingSpeedResetRef = useRef(false);
+  const pendingReset = useRef<{ key: string; timer: number } | null>(null);
 
   const traitsReady =
     props.traitsSelection && !props.traitsSelection.modelIsUnavailable
@@ -393,6 +275,19 @@ function PlusUnifiedModelControlsView(
   const effortIndex = effortSteps.length > 0 ? effortSliderIndex(effortSteps, currentEffortId) : 0;
   const defaultEffortIndex = effortSteps.length > 0 ? resolveDefaultEffortIndex(effortSteps) : 0;
   const activeEffortStep = effortSteps[effortIndex] ?? null;
+  const persistent =
+    selectEffort?.id === "reasoningEffort" && effortSteps.length > 1
+      ? effortSteps.find((step) => step.id === "persistent")
+      : undefined;
+  const ordinary = persistent ? effortSteps.filter((step) => step !== persistent) : effortSteps;
+  const locked = !!persistent && activeEffortStep === persistent;
+  const [restore, setRestore] = useState<{ model: string; id: string } | null>(null);
+  const modelKey = JSON.stringify([props.environmentId, props.activeInstanceId, props.model]);
+  const savedId = restore?.model === modelKey ? restore.id : null;
+  const index = ordinary.findIndex((step) => step.id === (locked ? savedId : activeEffortStep?.id));
+  const ordinaryIndex = index < 0 ? ordinary.length - 1 : index;
+  const maxEffort = ordinary.length >= 3 && ordinaryIndex === ordinary.length - 1;
+  const effortTier = locked ? "cosmic" : maxEffort ? "max" : "normal";
   const activeEffortLabel = activeEffortStep?.label ?? "";
   const effortLocked =
     selectEffort !== null &&
@@ -500,14 +395,31 @@ function PlusUnifiedModelControlsView(
     canShowSpeed && defaultSpeedTier !== null && activeSpeedTier?.value !== defaultSpeedTier.value;
   const canReset = !props.disabled && (effortNeedsReset || speedNeedsReset);
 
+  const clearReset = () => {
+    if (pendingReset.current) window.clearTimeout(pendingReset.current.timer);
+    pendingReset.current = null;
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clear the provider acknowledgement timeout on unmount
+  useEffect(
+    () => () => {
+      if (pendingReset.current) window.clearTimeout(pendingReset.current.timer);
+    },
+    [],
+  );
   const handleReset = () => {
     if (!canReset) return;
+    clearReset();
     if (effortNeedsReset) {
-      pendingSpeedResetRef.current = speedNeedsReset;
+      if (speedNeedsReset)
+        pendingReset.current = {
+          key: modelKey,
+          timer: window.setTimeout(() => {
+            pendingReset.current = null;
+          }, 2000),
+        };
       commitEffortIndex(defaultEffortIndex);
       return;
     }
-    pendingSpeedResetRef.current = false;
     if (speedNeedsReset && defaultSpeedTier) {
       selectSpeedTier(defaultSpeedTier);
     }
@@ -515,13 +427,17 @@ function PlusUnifiedModelControlsView(
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- useTraitsSelection closes over render-time options, so resetting speed waits for the effort reset commit
   useEffect(() => {
-    if (!pendingSpeedResetRef.current || effortNeedsReset) return;
-    pendingSpeedResetRef.current = false;
-    if (panelOpen && !props.disabled && speedNeedsReset && defaultSpeedTier) {
-      selectSpeedTier(defaultSpeedTier);
+    if (!pendingReset.current) return;
+    if (!panelOpen || props.disabled || pendingReset.current.key !== modelKey || !speedNeedsReset) {
+      clearReset();
+      return;
     }
+    if (effortNeedsReset) return;
+    clearReset();
+    if (defaultSpeedTier) selectSpeedTier(defaultSpeedTier);
   }, [
-    pendingSpeedResetRef,
+    clearReset,
+    modelKey,
     panelOpen,
     props.disabled,
     effortNeedsReset,
@@ -698,9 +614,10 @@ function PlusUnifiedModelControlsView(
         {activeEffortLabel ? (
           <span
             data-composer-control-label
+            data-plus-tier={effortTier}
             className="inline-flex shrink-0 items-center text-(length:--plus-label-size) leading-4.5 font-normal text-muted-foreground @max-[426px]/composer-surface:hidden"
           >
-            {activeEffortLabel}
+            <EffortLabel text={activeEffortLabel} />
           </span>
         ) : null}
       </PopoverTrigger>
@@ -715,9 +632,9 @@ function PlusUnifiedModelControlsView(
         data-plus-unified-card={isEffortView ? "effort" : "models"}
         {...composerMenuProps}
       >
-        <div className="w-[min(288px,calc(100vw-32px))] p-2 text-(length:--plus-label-size) leading-4.5">
+        <div className="w-[min(288px,calc(100vw-32px))] p-2.5 text-(length:--plus-label-size) leading-4.5">
           {isEffortView ? (
-            <div className="flex flex-col gap-2">
+            <div key="effort" data-plus-tier={effortTier} className="flex flex-col gap-3.5 pb-0.5">
               <div className="flex items-start justify-between gap-1">
                 {canShowSpeed ? (
                   <SharedTooltipTrigger
@@ -728,31 +645,45 @@ function PlusUnifiedModelControlsView(
                         data-active={fastActive ? "true" : "false"}
                         data-speed-tier={speedTierId}
                         aria-label={gt`Speed`}
-                        onClick={cycleSpeedTier}
+                        onClick={() => {
+                          setBoltSeq((v) => v + 1);
+                          cycleSpeedTier();
+                        }}
                         style={{
                           color: fastActive ? speedTierTextColor(speedTierId) : undefined,
                         }}
                         className="inline-flex size-7.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40"
                       />
                     }
-                    label={activeSpeedLabel}
+                    label={[
+                      gt`Speed: ${{ speed: activeSpeedLabel }} (click to cycle)`,
+                      activeSpeedTier?.description,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   >
-                    <PlusFastBoltIcon tier={speedTierId} size={18} />
+                    <span key={boltSeq} data-e4-bolt-pop={boltSeq > 0}>
+                      <PlusFastBoltIcon tier={speedTierId} size={18} />
+                    </span>
                   </SharedTooltipTrigger>
                 ) : (
                   <span aria-hidden="true" className="size-7.5 shrink-0" />
                 )}
 
-                <button
-                  type="button"
-                  data-plus-switch-models="true"
-                  onClick={() => setView("models")}
-                  className="group flex min-w-29 max-w-42 cursor-pointer flex-col items-center justify-center gap-px rounded-lg px-3 pt-0.5 pb-1 outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                <SharedTooltipTrigger
+                  label={gt`Switch provider & model`}
+                  render={
+                    <button
+                      type="button"
+                      data-plus-switch-models="true"
+                      onClick={() => setView("models")}
+                      className="group flex min-w-29 max-w-42 cursor-pointer flex-col items-center justify-center gap-px rounded-lg px-3 pt-0.5 pb-1 outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    />
+                  }
                 >
                   <span
                     data-plus-effort-heading="true"
                     className="max-w-full truncate text-base leading-5 font-semibold"
-                    style={{ color: "var(--plus-slider-accent)" }}
                   >
                     {activeEffortLabel || (hasSpeed ? gt`Speed` : gt`Select model`)}
                   </span>
@@ -760,7 +691,7 @@ function PlusUnifiedModelControlsView(
                     <span className="truncate">{modelTitle}</span>
                     <ChevronRightIcon aria-hidden="true" className="size-3 shrink-0 opacity-70" />
                   </span>
-                </button>
+                </SharedTooltipTrigger>
 
                 <SharedTooltipTrigger
                   render={
@@ -770,23 +701,43 @@ function PlusUnifiedModelControlsView(
                         props.disabled || (!canShowSpeed && (!canShowSlider || effortLocked))
                       }
                       aria-label={gt`Reset to default`}
-                      onClick={handleReset}
+                      data-dirty={canReset}
+                      onClick={() => {
+                        setResetSeq((v) => v + 1);
+                        handleReset();
+                      }}
                       className="inline-flex size-7.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-35"
                     />
                   }
                   label={gt`Reset to default`}
                 >
-                  <PlusResetArcIcon size={18} />
+                  <span key={resetSeq} data-e4-reset-spin={resetSeq > 0}>
+                    <PlusResetArcIcon size={18} />
+                  </span>
                 </SharedTooltipTrigger>
               </div>
 
+              {ordinary.length >= 3 || persistent ? (
+                <div data-e4-effort-warn-wrap="" data-open={maxEffort || locked}>
+                  <span data-e4-effort-warn="">{gt`Uses quota faster`}</span>
+                </div>
+              ) : null}
               {canShowSlider ? (
-                <PlusCapsuleTrack
+                <EffortSlider
                   label={effortDescriptor?.label ?? gt`Reasoning effort`}
-                  steps={effortSteps}
-                  index={effortIndex}
+                  key={JSON.stringify([modelKey, ordinary.length, !!persistent])}
+                  speedTier={canShowSpeed ? speedTierId : "standard"}
+                  steps={ordinary}
+                  index={ordinaryIndex}
+                  persistent={persistent}
+                  locked={locked}
                   disabled={props.disabled || effortLocked}
-                  onCommitIndex={commitEffortIndex}
+                  onSelectIndex={(next, lock) => {
+                    const step = ordinary[next];
+                    if (!step || effortLocked || props.disabled) return;
+                    if (lock && persistent) setRestore({ model: modelKey, id: step.id });
+                    commitEffortIndex(effortSteps.indexOf(lock && persistent ? persistent : step));
+                  }}
                 />
               ) : null}
 
@@ -801,7 +752,7 @@ function PlusUnifiedModelControlsView(
                   role="radiogroup"
                   aria-label={speedSelect?.label ?? fastToggle?.label ?? gt`Speed`}
                   data-plus-speed-tiers="true"
-                  className="mx-2 flex items-center gap-0.5 rounded-lg bg-black/[0.055] p-0.5 dark:bg-white/[0.08]"
+                  className="mx-2 flex items-center gap-0.5 rounded-lg bg-black/[0.055] p-0.75 dark:bg-white/[0.08]"
                 >
                   {speedTiers.map((tier) => {
                     const label = tier.label ?? fallbackSpeedLabels[tier.id];
@@ -879,18 +830,23 @@ function PlusUnifiedModelControlsView(
               ) : null}
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div key="models" data-plus-picker="" className="flex flex-col gap-2.5">
               <div className="flex min-h-6 items-center justify-between gap-2 px-2">
                 <div className="flex items-center gap-1">
                   {showEffortView ? (
-                    <button
-                      type="button"
-                      aria-label={gt`Back`}
-                      onClick={() => setView("effort")}
-                      className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    <SharedTooltipTrigger
+                      label={gt`Back to effort`}
+                      render={
+                        <button
+                          type="button"
+                          aria-label={gt`Back`}
+                          onClick={() => setView("effort")}
+                          className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        />
+                      }
                     >
                       <ChevronLeftIcon aria-hidden="true" className="size-3 opacity-70" />
-                    </button>
+                    </SharedTooltipTrigger>
                   ) : null}
                   <span className="text-(length:--plus-label-size) font-semibold text-foreground">
                     {gt`Select model`}
@@ -918,99 +874,6 @@ function PlusUnifiedModelControlsView(
                 ) : null}
               </div>
 
-              {enabledEntries.length > 1 ? (
-                <div className="grid grid-cols-2 gap-1.5" data-plus-harness-grid="true">
-                  {visibleHarnesses.map((entry) => {
-                    const isViewed = entry.instanceId === effectiveViewedId;
-                    const lockedOut = isLockedOut(entry);
-                    const entryShowBadge = shouldShowInstanceBadge(entry, props.instanceEntries);
-                    const entryBadgeText = entryShowBadge
-                      ? resolveProviderInstanceInitials(entry, props.instanceEntries)
-                      : undefined;
-                    return (
-                      <button
-                        key={entry.instanceId}
-                        type="button"
-                        disabled={props.disabled || lockedOut}
-                        aria-pressed={isViewed}
-                        data-selected={isViewed ? "true" : "false"}
-                        draggable={!props.disabled}
-                        onDragStart={(event) => {
-                          event.stopPropagation();
-                          event.dataTransfer.effectAllowed = "move";
-                          event.dataTransfer.setData(
-                            "application/x-t3e-provider",
-                            entry.instanceId,
-                          );
-                          setProviderDrag({ from: entry.instanceId, over: null });
-                        }}
-                        onDragOver={(event) => {
-                          event.stopPropagation();
-                          if (!providerDrag.from || providerDrag.from === entry.instanceId) return;
-                          event.preventDefault();
-                          if (providerDrag.over !== entry.instanceId) {
-                            setProviderDrag({ from: providerDrag.from, over: entry.instanceId });
-                          }
-                        }}
-                        onDrop={(event) => {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          if (providerDrag.from) moveProvider(providerDrag.from, entry.instanceId);
-                          setProviderDrag({ from: null, over: null });
-                        }}
-                        onDragEnd={() => setProviderDrag({ from: null, over: null })}
-                        onKeyDown={(event) => {
-                          const delta =
-                            event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-                          if (!event.altKey || delta === 0) return;
-                          event.preventDefault();
-                          event.stopPropagation();
-                          const neighbor =
-                            visibleHarnesses[visibleHarnesses.indexOf(entry) + delta];
-                          if (neighbor) moveProvider(entry.instanceId, neighbor.instanceId);
-                        }}
-                        onClick={() => {
-                          if (lockedOut) return;
-                          setViewedInstanceId(entry.instanceId);
-                          setSearchQuery("");
-                        }}
-                        style={
-                          isViewed
-                            ? {
-                                backgroundColor: "var(--plus-provider-selected)",
-                                borderColor: "var(--plus-provider-border)",
-                              }
-                            : undefined
-                        }
-                        className={cn(
-                          "inline-flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg border border-black/[0.06] bg-black/[0.02] dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-white/[0.14] px-2 text-(length:--plus-label-size) font-medium text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-45",
-                          isViewed && "text-foreground",
-                          providerDrag.from === entry.instanceId && "opacity-45",
-                          providerDrag.over === entry.instanceId && "border-dashed",
-                        )}
-                      >
-                        <ProviderInstanceIcon
-                          driverKind={entry.driverKind}
-                          displayName={entry.displayName}
-                          accentColor={entry.accentColor}
-                          acpRegistryAgentId={entry.acpRegistryAgentId}
-                          acpRegistryIconUrl={entry.acpRegistryIconUrl}
-                          showBadge={entryShowBadge}
-                          badgeText={entryBadgeText}
-                          size="compact"
-                          className="h-4"
-                          iconClassName="size-4"
-                          indicatorBackground="var(--popover)"
-                        />
-                        <span className="min-w-0 flex-1 truncate text-left">
-                          {entry.displayName}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
               <ModelQuota
                 enabled={quotaEnabled && panelOpen && Boolean(viewedEntry)}
                 environmentId={props.environmentId}
@@ -1019,8 +882,146 @@ function PlusUnifiedModelControlsView(
                 providers={props.instanceEntries.map((entry) => entry.snapshot)}
                 cwd={props.cwd}
               >
-                {(quota, percentFor) => (
+                {(quota, percentFor, lowestRemaining) => (
                   <>
+                    {enabledEntries.length > 1 ? (
+                      <div className="grid grid-cols-2 gap-1.5" data-plus-harness-grid="true">
+                        {visibleHarnesses.map((entry) => {
+                          const isViewed = entry.instanceId === effectiveViewedId;
+                          const lockedOut = isLockedOut(entry);
+                          const current = entry.instanceId === props.activeInstanceId;
+                          const lowest = current ? null : lowestRemaining(entry.instanceId);
+                          const tint =
+                            normalizeProviderAccentColor(entry.accentColor) ??
+                            (entry.driverKind === "codex"
+                              ? "var(--plus-codex-tint)"
+                              : entry.driverKind === "antigravity"
+                                ? "var(--plus-antigravity-tint)"
+                                : entry.driverKind === "claudeAgent"
+                                  ? "var(--plus-claude-tint)"
+                                  : "var(--plus-picker-accent)");
+
+                          const entryShowBadge = shouldShowInstanceBadge(
+                            entry,
+                            props.instanceEntries,
+                          );
+                          const entryBadgeText = entryShowBadge
+                            ? resolveProviderInstanceInitials(entry, props.instanceEntries)
+                            : undefined;
+                          return (
+                            <button
+                              key={entry.instanceId}
+                              type="button"
+                              disabled={props.disabled || lockedOut}
+                              aria-pressed={isViewed}
+                              data-selected={isViewed ? "true" : "false"}
+                              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+                              draggable={!props.disabled}
+                              onDragStart={(event) => {
+                                event.stopPropagation();
+                                event.dataTransfer.effectAllowed = "move";
+                                event.dataTransfer.setData(
+                                  "application/x-t3e-provider",
+                                  entry.instanceId,
+                                );
+                                setProviderDrag({ from: entry.instanceId, over: null });
+                              }}
+                              onDragOver={(event) => {
+                                event.stopPropagation();
+                                if (!providerDrag.from || providerDrag.from === entry.instanceId)
+                                  return;
+                                event.preventDefault();
+                                if (providerDrag.over !== entry.instanceId) {
+                                  setProviderDrag({
+                                    from: providerDrag.from,
+                                    over: entry.instanceId,
+                                  });
+                                }
+                              }}
+                              onDrop={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                if (providerDrag.from)
+                                  moveProvider(providerDrag.from, entry.instanceId);
+                                setProviderDrag({ from: null, over: null });
+                              }}
+                              onDragEnd={() => setProviderDrag({ from: null, over: null })}
+                              onKeyDown={(event) => {
+                                const delta =
+                                  event.key === "ArrowLeft"
+                                    ? -1
+                                    : event.key === "ArrowRight"
+                                      ? 1
+                                      : 0;
+                                if (!event.altKey || delta === 0) return;
+                                event.preventDefault();
+                                event.stopPropagation();
+                                const neighbor =
+                                  visibleHarnesses[visibleHarnesses.indexOf(entry) + delta];
+                                if (neighbor) moveProvider(entry.instanceId, neighbor.instanceId);
+                              }}
+                              onClick={() => {
+                                if (lockedOut) return;
+                                setViewedInstanceId(entry.instanceId);
+                                setSearchQuery("");
+                              }}
+                              style={
+                                isViewed
+                                  ? {
+                                      backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)`,
+                                      borderColor: `color-mix(in srgb, ${tint} 60%, transparent)`,
+                                    }
+                                  : undefined
+                              }
+                              className={cn(
+                                "inline-flex h-11.5 min-w-0 w-full cursor-pointer items-center gap-2 rounded-lg border border-black/[0.06] bg-black/[0.02] dark:border-white/[0.07] dark:bg-white/[0.03] dark:hover:border-white/[0.14] ps-2 pe-1.5 text-(length:--plus-label-size) font-medium text-muted-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-45",
+                                isViewed && "text-foreground",
+                                providerDrag.from === entry.instanceId && "opacity-45",
+                                providerDrag.over === entry.instanceId && "border-dashed",
+                              )}
+                            >
+                              <ProviderInstanceIcon
+                                driverKind={entry.driverKind}
+                                displayName={entry.displayName}
+                                accentColor={entry.accentColor}
+                                acpRegistryAgentId={entry.acpRegistryAgentId}
+                                acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                                showBadge={entryShowBadge}
+                                badgeText={entryBadgeText}
+                                size="compact"
+                                className="h-4"
+                                iconClassName="size-4"
+                                indicatorBackground="var(--popover)"
+                              />
+                              <span className="flex min-w-0 flex-1 flex-col text-left">
+                                <span className="truncate text-xs leading-4.25 text-foreground">
+                                  {entry.displayName}
+                                </span>
+                                {current ? (
+                                  <span className="inline-flex items-center gap-1 truncate text-2xs leading-3.5 font-semibold text-foreground">
+                                    <span
+                                      className="size-1.5 shrink-0 rounded-full"
+                                      style={{ backgroundColor: tint }}
+                                    />
+                                    {gt({ context: "active model account" })`In use`}
+                                  </span>
+                                ) : lowest !== null ? (
+                                  <span
+                                    className={cn(
+                                      "truncate text-2xs leading-3.5 font-normal tabular-nums",
+                                      lowest < 15 ? "text-destructive" : "text-muted-foreground",
+                                    )}
+                                  >{gt({
+                                    context: "lowest remaining quota",
+                                  })`${{ lowest }}% left`}</span>
+                                ) : null}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
                     {quota}
                     {rawViewedModels.length > 6 ? (
                       <input
@@ -1070,7 +1071,7 @@ function PlusUnifiedModelControlsView(
                               }}
                               className={cn(
                                 "flex h-8 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-(length:--plus-label-size) leading-4.5 text-foreground outline-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.095] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-45",
-                                isSelected && "bg-black/[0.055] font-medium dark:bg-white/[0.09]",
+                                isSelected && "font-medium",
                               )}
                             >
                               <span className="min-w-0 flex-1 truncate">
@@ -1090,9 +1091,9 @@ function PlusUnifiedModelControlsView(
                               ) : null}
                               {isSelected ? (
                                 <CheckIcon
+                                  data-e4-check=""
                                   aria-hidden="true"
-                                  className="size-3.75 shrink-0"
-                                  style={{ color: "var(--plus-slider-accent)" }}
+                                  className="size-3.75 shrink-0 text-(--plus-picker-accent)"
                                 />
                               ) : null}
                             </button>
@@ -1173,16 +1174,28 @@ export function PlusUnifiedModelControls(props: PlusUnifiedModelControlsProps) {
 }
 
 type ModelQuotaProps = PlusComposerQuotaRingProps & {
-  children: (summary: ReactNode, percentFor: (slug: string) => number | null) => ReactNode;
+  children: (
+    summary: ReactNode,
+    percentFor: (slug: string) => number | null,
+    lowestRemaining: (id: ProviderInstanceId) => number | null,
+  ) => ReactNode;
 };
 
 function ModelQuota(props: ModelQuotaProps & { enabled: boolean }) {
-  return props.enabled ? <ModelQuotaContent {...props} /> : props.children(null, () => null);
+  return props.enabled ? (
+    <ModelQuotaContent {...props} />
+  ) : (
+    props.children(
+      null,
+      () => null,
+      () => null,
+    )
+  );
 }
 
 function ModelQuotaContent(props: ModelQuotaProps) {
   const gt = useGT();
-  const { paired, windows, unavailable, fallbackTitle } = useComposerQuota(props);
+  const { paired, windows, unavailable, fallbackTitle, lowestRemaining } = useComposerQuota(props);
   const labels = { session: gt`Session`, short: gt`Short`, long: gt`Long` };
   const provider = props.providers.find(
     (entry) => entry.instanceId === props.providerInstanceId,
@@ -1190,12 +1203,12 @@ function ModelQuotaContent(props: ModelQuotaProps) {
   return props.children(
     <div
       data-plus-provider-quota
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-black/[0.06] bg-black/[0.035] px-2 py-1.5 text-xs tabular-nums dark:border-white/[0.08] dark:bg-white/[0.045]"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-black/[0.06] bg-black/[0.035] px-2 py-1.5 text-xs leading-4 tabular-nums dark:border-white/[0.08] dark:bg-white/[0.045]"
     >
       {paired.length ? (
         paired.map((pool) => (
           <span key={pool.key} className="inline-flex min-w-0 items-center gap-1">
-            {paired.length > 1 || pool.kind !== "dual" ? (
+            {paired.length > 1 || provider || pool.kind !== "dual" ? (
               <span className="truncate text-muted-foreground">
                 {paired.length > 1 ? pool.title : provider || pool.title}
               </span>
@@ -1236,5 +1249,6 @@ function ModelQuotaContent(props: ModelQuotaProps) {
       const pool = selectPrimaryQuotaForModel(windows, slug, fallbackTitle);
       return pool ? remainingPercent(pool.kind === "dual" ? pool.shortWindow : pool.window) : null;
     },
+    lowestRemaining,
   );
 }

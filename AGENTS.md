@@ -173,7 +173,7 @@ Read the matching doc before changing code in that area; code review enforces th
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork based on
 the T3 Code source code, not affiliated with or endorsed by T3 Tools,
 Inc.），基线锁上游 stable（当前 v0.1.17，不跟 nightly），吸收
-t3code-enhancer（E1–E10）、Plus 自有增强及 imetn/t4code 首批确认项（T1 中文输入、T2 智能表格、
+t3code-enhancer（E1–E11）、Plus 自有增强及 imetn/t4code 首批确认项（T1 中文输入、T2 智能表格、
 T13 设置栏目记忆、T6 同步保护）、第二批（T3 纯文本草稿同步、T4 机器筛选、
 T5 选区引用、T9 旁聊分组）、第三批（T7 停滞提醒、T8 移动问答、T10 iOS 低电量、T11 移动会话组织、T12 CLI 版本、T14 近两分钟主机负载）、第四批（T15 右栏上下文与连接器、T16 用量账号管理与模型拆分、T17 移动统一机器与中文字体、T18 移动多图堆叠与长按块引用、T19 策略误拦恢复与安全轮询、T20 安全删除预检与待决策筛选）、第五批（T21 独立行引用与行内评论预览、T22 用量筛选与环境总览、T23 Antigravity 全局 MCP 复用与辅助隔离、T24 跨端提供方顺序自定义、T25 多 Remote 仓库匹配与隐藏官网提示词外链）、第六批（T26 助手图片引用闭环、T27 移动端按环境用量拆分与桌面毛玻璃右键菜单/快捷独立窗口、T28 跨提供方收藏模型顺序同步）、T29（跨端工作中会话置顶提取）以及移动端三项增强（T30 iOS 原生快捷选图半屏面板、T31 移动端思考深度手势滑块、T32 移动端 `@` 提及分类偏好），以及 T33 环境卡片与硬件遥测、T34 交互式连接地图（均依赖 T17）、T35 iOS 原生终端增强和 T36 iOS 用量小组件（真机需要 App Groups 签名）。T37 提供紧凑双列额度与本地消耗节奏曲线，T38 支持显式添加 Magpie 额度源。自动刷新只读 Magpie 缓存。
 Plus 自有增强含对话任务列表自动展开和 Antigravity 下一条提示词建议。后者默认关闭，须与「建议下一条提示词」同时启用，仅允许同实例、无工具的独立预测，不写入主会话。优先 Hydrogen Low，回退到 Flash 或当前模型，过滤纯客套回复。
@@ -216,7 +216,7 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
   容器形态、落位顺序、控件质感、语义配色与交互闭环**（不得降级成简陋替代或与
   上游控件重复堆叠）；同时遵守独立模块 + 最小接线 + 开关零残留回退 + 令牌明暗双套
   - 禁持续重绘动画 + 流式统计隔离订阅（不拖累 `quietThreadAtom`）。已落盘标杆：
-    E4（Web/桌面模型选择与强度滑块按 t3code-enhancer 双视图还原，触发器显示强度文字，禁止替换为竖条或 T4 单面板，
+    E4（Web/桌面模型选择与强度滑块以锁定版本 t3code-enhancer 的 lib/runtime/usage-rings-ui.mjs 源码为准，按双视图还原，触发器显示强度文字，禁止替换为竖条或 T4 单面板，
     复用 `plus.composer.thinkingSlider` + 左下 `PlusResidentPermissions`
     胶囊/288px 审批卡 + 30px 圆形 `+`）与 E5（左下 5h/7d 同心双环
     `PlusComposerQuotaRing` + 右下上下文占比/隔离订阅 `tok/s`
@@ -224,6 +224,8 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
     后续按 `docs/plus/DESIGN.md` 和 `docs/plus/SYNC.md` 复核展开、联动和开关回退。
     交付必附原项目效果核对及本机实时运行态
     明/暗双模截图（含局部特写与窄窗收折）。
+- **enhancer v0.2.8 长期约定**：E4 仅在模型原生提供普通档和 Persistent 时拆出 ∞，保留 Ultracode 独立开关，禁止常驻重绘。E5 仅用上报输出量与模型活跃时间显示近似速度，禁止正文估算。E11 按账号推荐与 T37 紧凑布局独立，推荐只读，禁止自动切换账号。
+- **enhancer 补齐项（2026-12-24）**：E3 托盘保留简中、繁中和英文。E4 重置仅在同环境、账号与模型内延续，最多等待 2 秒。E5 详情环与 T14 历史曲线、T15 上下文分析共存。E7 工具补丁缺失时仅回退至本轮同路径文件，再尝试有读取权限的工作区文件，必须标明来源，禁止按文件名猜测。
 - **E4 附加面板（已确认）**：圆形 `+` 与展开后的 `PlusComposerAttachMenu` 一起验收。
   以用户实机截图和 enhancer 的 `T3ComposerPlusMenu` 为准，保留面板内搜索、分组结果、
   直接附加和连续选择。禁止退回固定分类菜单或仅插入 `@`、`#`、`$` 让用户二次搜索。

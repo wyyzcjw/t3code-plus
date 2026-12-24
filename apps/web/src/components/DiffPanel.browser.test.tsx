@@ -56,7 +56,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("~/state/server", () => ({
-  serverEnvironment: { configValueAtom: () => state.config },
+  serverEnvironment: {
+    configValueAtom: () => state.config,
+    settingsValueAtom: () => Atom.make({ plus: { "plus.chat.inlineDiff": true } }),
+  },
 }));
 vi.mock("~/state/review", () => ({
   reviewEnvironment: {
@@ -496,6 +499,70 @@ it("says a turn diff cut off at the server's size limit is incomplete", async ()
     .toBeVisible();
 });
 
+it.each(["turn", "working-tree"])(
+  "uses only the requested file from the %s when a tool omits its patch",
+  async (source) => {
+    using context = setup("origin/orphan");
+    state.toolCallItem = {
+      type: "file_change",
+      fileName: "src/a.ts",
+      status: "completed",
+      runId: "run",
+    };
+    state.checkpoints = [
+      {
+        runId: "run",
+        checkpointTurnCount: 1,
+        status: "ready",
+        files: [],
+        completedAt: "2026-01-01T00:00:00Z",
+      },
+    ];
+    const other =
+      "diff --git a/other/a.ts b/other/a.ts\n--- a/other/a.ts\n+++ b/other/a.ts\n@@ -1 +1 @@\n-x\n+unrelated\n";
+    const diff =
+      "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-before\n+after\n";
+    state.checkpointDiff = { diff: source === "turn" ? other + diff : other };
+    const metadata = preview();
+    state.previews.set(
+      null,
+      Atom.make(
+        AsyncResult.success({
+          ...metadata,
+          sources: [
+            {
+              ...metadata.sources[0]!,
+              kind: "working-tree" as const,
+              diff: source === "turn" ? "" : diff,
+            },
+          ],
+        }),
+      ),
+    );
+    useDiffPanelStore.getState().selectToolCall(context.threadRef, {
+      threadId: context.threadRef.threadId,
+      itemId: TurnItemId.make("edit"),
+      revision: "1",
+    });
+    await using screen = await render(
+      <RegistryContext.Provider value={context.registry}>
+        <div className="flex h-[600px] flex-col">
+          <DiffPanel
+            threadRef={context.threadRef}
+            composerDraftTarget={context.threadRef}
+            workspaceMutationId={null}
+            visible
+          />
+        </div>
+      </RegistryContext.Provider>,
+    );
+    await expect
+      .element(screen.getByRole("button", { name: "Collapse src/a.ts", exact: true }))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect.element(screen.getByText("after", { exact: true })).toBeVisible();
+    expect(screen.getByText("unrelated", { exact: true }).query()).toBeNull();
+  },
+);
 it("opens a tool call diff expanded and uses the path its agent recorded", async () => {
   using context = setup("origin/orphan");
   state.diffFilesCollapsed = true;

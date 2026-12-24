@@ -115,3 +115,58 @@ it("keeps balance-only Magpie sources visible in both layouts", async () => {
   await screen.getByRole("button", { name: "Standard", exact: true }).click();
   await expect.element(screen.getByText("Prepaid · $7")).toBeVisible();
 });
+
+it("recommends the earliest eligible weekly reset and drops expired accounts", async () => {
+  function entry(name: string, usedPercent: number, hour: number): ServerProvider {
+    return {
+      ...provider(name, name),
+      usageLimits: {
+        checkedAt,
+        windows: [
+          {
+            id: "session",
+            kind: "session",
+            label: "Session",
+            usedPercent: name === "Work" ? 87 : 20,
+            windowDurationMins: 300,
+          },
+          {
+            id: "weekly",
+            kind: "weekly",
+            label: "Weekly",
+            usedPercent,
+            windowDurationMins: 10080,
+            resetsAt: "2026-10-25T" + hour + ":00:00Z",
+          },
+        ],
+      },
+    };
+  }
+  const presentations = new Map([
+    [
+      EnvironmentId.make("desk"),
+      {
+        entry: { target: { label: "Desk" } },
+        serverConfig: {
+          providers: [
+            entry("Personal", 20, 19),
+            entry("Reserve", 90, 17),
+            entry("Office", 60, 18),
+            entry("Work", 40, 18),
+          ],
+        },
+      },
+    ],
+  ]);
+  const view = (now: number) => <UsageLimitsPooled presentations={presentations} now={now} />;
+  await using screen = await render(view(Date.parse(checkedAt)));
+  await screen.getByRole("button", { name: "By account" }).click();
+  await expect.element(screen.getByText("Recommended")).toBeVisible();
+  expect(screen.getByText("Recommended").element().parentElement?.textContent).toContain("Work");
+  await screen.rerender(view(Date.parse("2026-10-25T18:00:00Z")));
+  expect(screen.getByText("Recommended").element().parentElement?.textContent).toContain(
+    "Personal",
+  );
+  await screen.getByRole("button", { name: "Standard" }).click();
+  await expect.element(screen.getByText("Recommended")).not.toBeInTheDocument();
+});

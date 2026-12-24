@@ -24371,5 +24371,22 @@
   "1af5d8d99326a242": "Límites de uso compactos",
   "67f5e61d8c63cc18": "Mostrar dos columnas y curvas de consumo para cuotas periódicas.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Permitir fuentes de cuotas de Magpie en este entorno."
+  "e793611833dab8f2": "Permitir fuentes de cuotas de Magpie en este entorno.",
+  "96a46c232b096579": "Por cuenta",
+  "10f0f132cb901f37": "Restante en 5 h",
+  "87dd9d83fc337a6f": "Casi agotado",
+  "091b047ad615ebc4": "Sin recomendación",
+  "327bdefbaf148999": "Restante en 7 días",
+  "2a17effd04eddea0": "Recomendaciones de cuentas",
+  "7208d713b6c9ccd1": "Compara las cuotas restantes y recomienda una cuenta según el reinicio semanal.",
+  "491d011d19709157": "Velocidad media de salida del turno actual (incluye la latencia del primer token y excluye las esperas)",
+  "33ed759f4ca2cb45": "Velocidad media de salida del último turno completado (incluye la latencia del primer token y excluye las esperas)",
+  "6fbe3421e2527dd8": "Hora de reinicio desconocida",
+  "c3906059adf01770": "Consume la cuota más rápido",
+  "0a7b286a2981669c": "En uso",
+  "50a6510a93526f56": ["Mín. restante: ", ["lowest"], "%"],
+  "213a4227347c598c": "Cambios del turno",
+  "e6db6c5228ac0bff": ["Velocidad: ", ["speed"], " (clic para cambiar)"],
+  "c94fccd228f9a589": "Cambiar proveedor y modelo",
+  "8cdc1cf5ee8d66a0": "Volver al esfuerzo"
 }

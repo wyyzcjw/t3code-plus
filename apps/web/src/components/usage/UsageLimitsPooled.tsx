@@ -1,3 +1,4 @@
+import { AccountLimits, accountPresentations } from "../../plus/usage-limits/AccountLimits";
 import { CompactGrid, CompactLimits } from "../../plus/usage-limits/CompactLimits";
 import { usePlusFlag } from "../../plus/usePlusFlag";
 import {
@@ -900,13 +901,17 @@ export function UsageLimitsPooled({
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
   const compactEnabled = usePlusFlag(null, "plus.usage.compactLimits");
-  const [standard, setStandard] = useState(false);
-  const compact = compactEnabled && !standard;
+  const accountEnabled = usePlusFlag(null, "plus.usage.byAccount");
+  const [view, setView] = useState<"standard" | "compact" | "account">("compact");
+  const byAccount = accountEnabled && view === "account";
+  const compact = compactEnabled && !byAccount && view !== "standard";
   const plusAccountMgmt = usePlusFlag(null, "plus.usage.accountManagement");
   const { prefs, canWrite, savePrefs } = usePlusUsageDisplayState();
   const [showHidden, setShowHidden] = useState(false);
   const [managingDriver, setManagingDriver] = useState<string | null>(null);
-  const accounts = collectLimitAccounts(presentations);
+  const accounts = collectLimitAccounts(
+    byAccount ? accountPresentations(presentations) : presentations,
+  );
   const poolView = plusAccountMgmt
     ? applyPlusLimitPreferences(accounts, now, prefs, showHidden)
     : {
@@ -915,6 +920,7 @@ export function UsageLimitsPooled({
         hiddenPoolCount: 0,
       };
   const pools = poolView.visiblePools;
+  const canCompare = accountEnabled && (byAccount || pools.length > 0);
   const allPoolKeys = poolView.allOrderedPools.map((pool) => pool.driver);
   const managingPool =
     managingDriver !== null
@@ -1005,28 +1011,48 @@ export function UsageLimitsPooled({
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
       ) : null}
-      {compactEnabled && (pools.length > 0 || quotaCards.length > 0) ? (
-        <div className="flex justify-end gap-1">
+      {canCompare || (compactEnabled && (pools.length > 0 || quotaCards.length > 0)) ? (
+        <div className="flex flex-wrap justify-end gap-1">
+          {canCompare ? (
+            <Button
+              size="xs"
+              variant={byAccount ? "secondary" : "ghost"}
+              aria-pressed={byAccount}
+              onClick={() => setView("account")}
+            >
+              <T>By account</T>
+            </Button>
+          ) : null}
+          {compactEnabled ? (
+            <Button
+              size="xs"
+              variant={compact ? "secondary" : "ghost"}
+              aria-pressed={compact}
+              onClick={() => setView("compact")}
+            >
+              <T>Compact</T>
+            </Button>
+          ) : null}
           <Button
             size="xs"
-            variant={compact ? "secondary" : "ghost"}
-            aria-pressed={compact}
-            onClick={() => setStandard(false)}
-          >
-            <T>Compact</T>
-          </Button>
-          <Button
-            size="xs"
-            variant={standard ? "secondary" : "ghost"}
-            aria-pressed={standard}
-            onClick={() => setStandard(true)}
+            variant={!compact && !byAccount ? "secondary" : "ghost"}
+            aria-pressed={!compact && !byAccount}
+            onClick={() => setView("standard")}
           >
             <T>Standard</T>
           </Button>
         </div>
       ) : null}
       <SegmentPopoverContext value={segmentPopover}>
-        {compact ? (
+        {byAccount && pools.length > 0 ? (
+          <AccountLimits
+            pools={pools}
+            multiple={presentations.size > 1}
+            now={now}
+            barColor={barColor}
+            renderName={(account) => <AccountName account={account} className="truncate" />}
+          />
+        ) : compact ? (
           <CompactGrid pools={pools} now={now}>
             {cards}
             {quotaCards}

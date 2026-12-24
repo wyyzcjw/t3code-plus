@@ -24441,5 +24441,22 @@
   "1af5d8d99326a242": "Kompakte Nutzungslimits",
   "67f5e61d8c63cc18": "Zwei Spalten und Verbrauchskurven für zeitlich begrenzte Kontingente anzeigen.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Magpie als Kontingentquelle in dieser Umgebung zulassen."
+  "e793611833dab8f2": "Magpie als Kontingentquelle in dieser Umgebung zulassen.",
+  "96a46c232b096579": "Nach Konto",
+  "10f0f132cb901f37": "5 Std. übrig",
+  "87dd9d83fc337a6f": "Fast aufgebraucht",
+  "091b047ad615ebc4": "Keine Empfehlung",
+  "327bdefbaf148999": "7 Tage übrig",
+  "2a17effd04eddea0": "Kontoempfehlungen",
+  "7208d713b6c9ccd1": "Restkontingente vergleichen und ein Konto nach dem wöchentlichen Rücksetzzeitpunkt empfehlen.",
+  "491d011d19709157": "Mittlere Ausgabegeschwindigkeit der aktuellen Runde (inkl. Zeit bis zum ersten Token, ohne Wartezeiten)",
+  "33ed759f4ca2cb45": "Mittlere Ausgabegeschwindigkeit der letzten abgeschlossenen Runde (inkl. Zeit bis zum ersten Token, ohne Wartezeiten)",
+  "6fbe3421e2527dd8": "Rücksetzzeit unbekannt",
+  "c3906059adf01770": "Verbraucht das Kontingent schneller",
+  "0a7b286a2981669c": "Aktiv",
+  "50a6510a93526f56": ["Min. übrig: ", ["lowest"], "%"],
+  "213a4227347c598c": "Änderungen der Runde",
+  "e6db6c5228ac0bff": ["Tempo: ", ["speed"], " (zum Wechseln klicken)"],
+  "c94fccd228f9a589": "Anbieter und Modell wechseln",
+  "8cdc1cf5ee8d66a0": "Zurück zum Denkaufwand"
 }

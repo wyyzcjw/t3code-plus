@@ -22,7 +22,7 @@ export interface PlusSwitch {
   readonly dependsOn?: string;
   /** Sub-switch, indented and disabled while the parent is off. */
   readonly parentId?: string;
-  /** Feature id (E1-E10 / Plus). */
+  /** Feature id (E1-E11 / Plus). */
   readonly feature: string;
 }
 
@@ -192,6 +192,14 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     defaultValue: true,
     dependsOn: "plus.usage.dataLayer",
     feature: "E5",
+  },
+  {
+    id: "plus.usage.byAccount",
+    pack: "usage",
+    label: msg("Account recommendations"),
+    description: msg("Compare remaining limits and recommend an account by weekly reset time."),
+    defaultValue: true,
+    feature: "E11",
   },
   {
     id: "plus.usage.compactLimits",

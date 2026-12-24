@@ -77,6 +77,7 @@
   的自定义图标避免带 `svg.lucide` 类（会被 E1 主题强行锁 `15px / 1.35px`）；
   弹层内紧凑 `[role="radio"]` 须以 `[data-slot="popover-popup"]` 前缀提高
   特异性以覆盖 E1 主题通用单选规则。
+- E7 的检查点按会话工作区定位，Git 单文件查询却以仓库根为准。子目录项目必须转换路径。仅在工具详情结算后回退，不能用同名文件替代，不能把工作区现状标为工具的原始改动。
 - E4 的模型列表和 E5 额度环复用同一环境的用量数据。模型列表只在展开时订阅额度，避免为每个模型重复订阅。
 - E4 的 `+` 使用 `Popover` 和 `useComposerMenuProps`。触发器不要无条件取消
   `pointerdown`，否则依赖 `mousedown` 的菜单可能收不到鼠标事件。回归测试要实际点击、
@@ -98,6 +99,7 @@
 - 跨端共享代码（`packages/shared/`、`packages/client-runtime/`、`apps/mobile*`）禁止使用 Hermes 不支持的 ES2023 数组 API（如 `.toSorted()`，受 `t3code/no-hermes-unsupported-apis` 约束），改用 `[...arr].sort(...)`。
 - 本仓静态检查必须走 `vp run check <paths>`（不可用裸 `vp check` 或 `vp lint`，它们不加载 `effecttsgo` 插件）；单测统一从 `"vite-plus/test"` 导入，禁止从 `"vitest"` 导入。
 - 本机实机联调 `vp run dev` 时必须显式覆盖 `T3CODE_HOME="$PWD/.t3/<isolated-dir>"`，因为父终端环境可能已继承宿主真实运行的 `T3CODE_HOME`；严禁读写 `~/.t3/userdata`。桌面端未显式设置 `T3CODE_HOME` 时默认使用 `~/.tplus`（`~/.tplus/userdata`）与 Electron `userData` `tplus-code-v2` / `tplus-code-dev`，以与上游 `T3 Code` / `T4 Code` 彻底隔离并避免高版本迁移号冲突。
+- E5 的 `≈ tok/s` 含首字延迟，扣除工具、交互等待与压缩区间的并集。完成轮次的 `turnTokenUsage.outputTokens` 已是主代理输出，`otherUsage` 单列，不能重复扣除。流式只累计观察到的调用上报。
 - 流式速率（E5 `PlusComposerContextRing`）必须在自身组件内用
   `appAtomRegistry.subscribe(environmentThreadDetails.threadAtom(ref))` 隔离订阅并做节流，
   严禁把 `ChatView` 主视图从 `quietThreadAtom` 改成 `threadAtom`（否则流式期间触发整页高频重渲染）。

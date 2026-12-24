@@ -5,6 +5,7 @@ import {
   INLINE_DIFF_MAX_PARSED_ROWS,
   nextVisibleRowCount,
   parseUnifiedDiffRows,
+  selectFilePatch,
   resolveInlineDiffOpenAction,
 } from "./inlineDiff.logic";
 
@@ -142,4 +143,13 @@ describe("resolveInlineDiffOpenAction", () => {
       }),
     ).toBe("none");
   });
+});
+
+it("isolates the exact fallback path across directories and renames", () => {
+  const first = "diff --git a/other/a.ts b/other/a.ts\n@@ -1 +1 @@\n-x\n+y\n";
+  const second =
+    'diff --git "a/src/old name.ts" "b/src/a.ts"\nrename from src/old name.ts\nrename to src/a.ts\n';
+  expect(selectFilePatch(first + second, "src/a.ts")).toBe(second);
+  expect(selectFilePatch(first + second, "src/old name.ts")).toBe(second);
+  expect(selectFilePatch(first + second, "a.ts")).toBeUndefined();
 });

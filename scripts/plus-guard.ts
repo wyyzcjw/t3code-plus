@@ -34,7 +34,8 @@ const wiring: Record<string, readonly string[]> = {
     "plusComposer.thinkingSlider",
   ],
   "apps/web/src/plus/composer/PlusUnifiedModelControls.tsx": [
-    "<PlusCapsuleTrack",
+    "<EffortSlider",
+    "data-plus-harness-grid",
     "data-plus-switch-models",
   ],
   "apps/web/src/components/chat/ComposerPrimaryActions.tsx": [
@@ -83,12 +84,22 @@ const wiring: Record<string, readonly string[]> = {
   "apps/web/src/routes/_chat.settings.tsx": ["redirectSettingsEntry(args, settingsEntry)"],
   "apps/web/src/components/chat/ThreadDetailsPanel.tsx": [
     "PlusMachineLoad",
+    "<MachineLoadRings",
+    "useDetailRings(",
     "<PlusThreadDetailsConnectors",
     "<PlusThreadDetailsContext",
   ],
+  "apps/web/src/components/chat/ThreadDetailsUsage.tsx": [
+    "<DetailQuotaRings",
+    "<DetailContextPopover",
+  ],
+  "apps/web/src/components/DiffPanel.tsx": ["useFallbackPatch("],
+  "apps/web/src/plus/inline-diff/InlineDiffCard.tsx": ["useFallbackPatch("],
   "apps/web/src/components/usage/UsageLimitsPooled.tsx": [
     "plus.usage.accountManagement",
+    "plus.usage.byAccount",
     "plus.usage.compactLimits",
+    "<AccountLimits",
     "<CompactLimits",
   ],
   "apps/web/src/components/settings/UsageProviderSettings.tsx": ["plus.usage.magpie"],
@@ -204,6 +215,7 @@ const wiring: Record<string, readonly string[]> = {
     "plus.chat.sideChatGrouping",
     "plus.chat.contextInspector",
     "plus.usage.accountManagement",
+    "plus.usage.byAccount",
     "plus.usage.compactLimits",
     "plus.usage.magpie",
     "plus.mobile.unifiedEnvironments",

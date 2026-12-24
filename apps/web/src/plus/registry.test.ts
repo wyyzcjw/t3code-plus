@@ -18,6 +18,8 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.composer.ultracode")).toBe(false);
     expect(resolvePlusValue(undefined, "plus.usage.topbar")).toBe("rings");
     expect(isPlusEnabled(undefined, "plus.chat.contextInspector")).toBe(true);
+    expect(isPlusEnabled(undefined, "plus.usage.byAccount")).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), "plus.usage.byAccount")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.usage.accountManagement")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.mobile.unifiedEnvironments")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.mobile.chatEnhancements")).toBe(true);

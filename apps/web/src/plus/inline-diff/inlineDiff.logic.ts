@@ -220,3 +220,20 @@ export function resolveInlineDiffOpenAction(input: {
   if (input.hasUpstreamOpen) return "upstream-diff";
   return "none";
 }
+
+/** A turn may edit many files. Never substitute a basename match from a different directory. */
+export function selectFilePatch(diff: string, path: string): string | undefined {
+  for (const part of diff.split(/^(?=diff --git |Index: )/m)) {
+    const first = part.split("\n", 1)[0] ?? "";
+    const names = gitHeaderPaths(first);
+    if (names) {
+      if (names.newPath === path || names.oldPath === path) return part;
+    } else if (first.startsWith("Index: ")) {
+      if (headerPath(first.slice(7)) === path) return part;
+    } else if (first.startsWith("--- ")) {
+      const paths = parseUnifiedDiffRows(part).filePaths;
+      if (paths.length === 1 && paths[0] === path) return part;
+    }
+  }
+  return undefined;
+}

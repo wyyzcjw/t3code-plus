@@ -24061,5 +24061,22 @@
   "1af5d8d99326a242": "Compact usage limits",
   "67f5e61d8c63cc18": "Show two columns and pace curves for timed quotas.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Allow Magpie quota sources on this environment."
+  "e793611833dab8f2": "Allow Magpie quota sources on this environment.",
+  "96a46c232b096579": "By account",
+  "10f0f132cb901f37": "5h remaining",
+  "87dd9d83fc337a6f": "Running low",
+  "091b047ad615ebc4": "No recommendation",
+  "327bdefbaf148999": "7d remaining",
+  "2a17effd04eddea0": "Account recommendations",
+  "7208d713b6c9ccd1": "Compare remaining limits and recommend an account by weekly reset time.",
+  "491d011d19709157": "Average model output speed for the active turn (includes first-token latency, excludes waits)",
+  "33ed759f4ca2cb45": "Average model output speed for the latest completed turn (includes first-token latency, excludes waits)",
+  "6fbe3421e2527dd8": "Reset time unknown",
+  "c3906059adf01770": "Uses quota faster",
+  "0a7b286a2981669c": "In use",
+  "50a6510a93526f56": [["lowest"], "% left"],
+  "213a4227347c598c": "Turn diff",
+  "e6db6c5228ac0bff": ["Speed: ", ["speed"], " (click to cycle)"],
+  "c94fccd228f9a589": "Switch provider & model",
+  "8cdc1cf5ee8d66a0": "Back to effort"
 }

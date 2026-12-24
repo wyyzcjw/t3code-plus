@@ -19,7 +19,7 @@ import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 import { ArrowRightIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   nextPoolReset,
@@ -39,8 +39,6 @@ import { serverEnvironment } from "../../state/server";
 import { environmentThreadDetails } from "../../state/threads";
 import { isPlusEnabled, resolvePlusValue } from "../registry";
 import {
-  SPEED_IDLE_THRESHOLD_MS,
-  SPEED_STAT_INTERVAL_MS,
   aggregateCompletedTurns,
   baseQuotaWindowName,
   collectLiveTurnOutput,
@@ -61,7 +59,6 @@ import {
   updateSpeedTracker,
   type ComposerQuotaWindow,
   type LiveSpeedReading,
-  type LiveTurnOutputSnapshot,
   type PairedQuotaPool,
   type SpeedMessageLike,
   type SpeedProviderTurnLike,
@@ -71,7 +68,7 @@ import { resolveTopbarMode } from "./usageRings.logic";
 
 const EMPTY_SOURCES: UsageLimitSourceSnapshots = [];
 
-function PlusRingSvg(props: {
+export function PlusRingSvg(props: {
   readonly size: number;
   readonly outerPct: number | null;
   readonly innerPct?: number | null;
@@ -139,7 +136,7 @@ function PlusRingSvg(props: {
   );
 }
 
-function formatResetDuration(
+export function formatResetDuration(
   window: ComposerQuotaWindow,
   nowMs: number,
   resolveMessage: ReturnType<typeof useMessages>,
@@ -345,30 +342,33 @@ export function useComposerQuota(props: PlusComposerQuotaRingProps) {
   const sources = serverConfig?.usageLimitSources ?? EMPTY_SOURCES;
   const scopedProviders = resolveProvidersForCwd(props.providers, props.cwd);
 
-  const resolved = resolveThreadDetailsLimits(
-    props.providerInstanceId,
-    props.activeModel,
-    scopedProviders,
-    sources,
-    nowMs,
-  );
-  const httpQuotas = resolveThreadHttpQuotas(props.providerInstanceId, sources);
-  const instanceLimits = resolved?.kind === "instance" ? resolved.limits : undefined;
-  const unavailable = instanceLimits ? limitsNotice(instanceLimits, m) : null;
-  const baseWindows: ReadonlyArray<ComposerQuotaWindow> =
-    resolved?.kind === "pool"
-      ? resolved.windows
-      : unavailable !== null
-        ? []
-        : (instanceLimits?.windows ?? []);
-  const windows: ReadonlyArray<ComposerQuotaWindow> = [
-    ...baseWindows,
-    ...httpQuotas.map((entry) => entry.window),
-  ];
+  const readQuota = (id: ProviderInstanceId | null, model: string | null) => {
+    const resolved = resolveThreadDetailsLimits(id, model, scopedProviders, sources, nowMs);
+    const httpQuotas = resolveThreadHttpQuotas(id, sources);
+    const instanceLimits = resolved?.kind === "instance" ? resolved.limits : undefined;
+    const unavailable = instanceLimits ? limitsNotice(instanceLimits, m) : null;
+    const baseWindows: ReadonlyArray<ComposerQuotaWindow> =
+      resolved?.kind === "pool"
+        ? resolved.windows
+        : unavailable !== null
+          ? []
+          : (instanceLimits?.windows ?? []);
+    const windows: ReadonlyArray<ComposerQuotaWindow> = [
+      ...baseWindows,
+      ...httpQuotas.map((entry) => entry.window),
+    ];
 
+    return { windows, unavailable };
+  };
+  const { windows, unavailable } = readQuota(props.providerInstanceId, props.activeModel);
+  const lowestRemaining = (id: ProviderInstanceId) => {
+    const quotaWindows = id === props.providerInstanceId ? windows : readQuota(id, null).windows;
+    const values = quotaWindows.map(remainingPercent).filter(Number.isFinite);
+    return values.length ? Math.min(...values) : null;
+  };
   const fallbackTitle = gt`Quota`;
   const paired = pairUsageWindows(windows, { fallbackTitle });
-  return { paired, windows, unavailable, nowMs, scopedProviders, fallbackTitle };
+  return { paired, windows, unavailable, nowMs, scopedProviders, fallbackTitle, lowestRemaining };
 }
 
 function PlusComposerQuotaRingInner(props: PlusComposerQuotaRingProps) {
@@ -514,7 +514,7 @@ function readLiveThreadProjection(threadRef: ScopedThreadRef | null): ThreadStat
   };
 }
 
-function ContextPopoverCard(props: {
+export function ContextPopoverCard(props: {
   readonly usage: ContextWindowSnapshot | null;
   readonly stats: ThreadStatsProjection | null;
   readonly liveSpeed: LiveSpeedReading | null;
@@ -621,7 +621,7 @@ function ContextPopoverCard(props: {
   const isLive = liveRate !== null;
   const lastTurnRate =
     props.tokPerSecondEnabled && !isLive
-      ? lastTurnOutputRate(stats?.providerTurns, stats?.activeProviderThreadId, turnItems, messages)
+      ? lastTurnOutputRate(stats?.providerTurns, stats?.activeProviderThreadId, turnItems)
       : null;
   const displayRate = isLive ? liveRate : lastTurnRate;
   const speedValue = formatSpeedValue(displayRate, locale, isLive);
@@ -631,8 +631,8 @@ function ContextPopoverCard(props: {
     speedValue === null
       ? missingHint
       : isLive
-        ? gt`Average model output speed for the active turn (excludes TTFT and tool waits)`
-        : gt`Average model output speed for the latest completed turn (excludes TTFT and tool waits)`;
+        ? gt`Average model output speed for the active turn (includes first-token latency, excludes waits)`
+        : gt`Average model output speed for the latest completed turn (includes first-token latency, excludes waits)`;
 
   const activityParts: string[] = [];
   if (runs) {
@@ -727,6 +727,7 @@ function ContextPopoverCard(props: {
 
       <div className="grid grid-cols-2 gap-1.5">
         {metrics.map((metric) => {
+          if (metric.key === "speed" && metric.value === null) return null;
           const cell = (
             <div
               data-metric={metric.key}
@@ -828,6 +829,50 @@ function ContextPopoverCard(props: {
   );
 }
 
+function subscribeLiveSpeed(
+  threadRef: ScopedThreadRef,
+  emit: (speed: LiveSpeedReading | null) => void,
+) {
+  const tracker = createSpeedTracker();
+  let previous: LiveSpeedReading | null | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastEmit = -Infinity;
+  const flush = () => {
+    timer = undefined;
+    lastEmit = performance.now();
+    emit(previous ?? null);
+  };
+  const unsubscribe = appAtomRegistry.subscribe(
+    environmentThreadDetails.threadAtom(threadRef),
+    (value) => {
+      const proj = value?.projection;
+      const next = updateSpeedTracker(
+        tracker,
+        proj
+          ? collectLiveTurnOutput(
+              proj.providerTurns,
+              proj.thread.activeProviderThreadId ?? null,
+              proj.turnItems,
+            )
+          : null,
+      );
+      if (previous !== undefined && sameSpeedReading(previous, next)) return;
+      const immediate = !next || !previous || previous.idle !== next.idle;
+      previous = next;
+      const delay = 1000 - (performance.now() - lastEmit);
+      if (immediate || delay <= 0) {
+        clearTimeout(timer);
+        flush();
+      } else timer ??= setTimeout(flush, delay);
+    },
+    { immediate: true },
+  );
+  return () => {
+    clearTimeout(timer);
+    unsubscribe();
+  };
+}
+
 /**
  * Isolated subscription to the unstripped `threadAtom(ref)` so live streaming
  * tok/s updates only this indicator without re-rendering ChatView or composer.
@@ -842,142 +887,13 @@ function useIsolatedLiveSpeed(
     readonly key: string;
     readonly speed: LiveSpeedReading;
   } | null>(null);
-  const ctrlRef = useRef<{
-    tracker: ReturnType<typeof createSpeedTracker>;
-    lastSnapshot: LiveTurnOutputSnapshot | null;
-    lastEmitted: LiveSpeedReading | null;
-    lastEmitAt: number;
-    throttleTimer: ReturnType<typeof setTimeout> | null;
-    idleTimer: ReturnType<typeof setTimeout> | null;
-  } | null>(null);
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to external Effect-Atom live thread stream outside quietThreadAtom
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- isolate provider reports from the quiet composer projection
   useEffect(() => {
-    if (!enabled || !threadRef || !threadKey) return undefined;
-    if (!ctrlRef.current) {
-      ctrlRef.current = {
-        tracker: createSpeedTracker(),
-        lastSnapshot: null,
-        lastEmitted: null,
-        lastEmitAt: 0,
-        throttleTimer: null,
-        idleTimer: null,
-      };
-    }
-    const ctrl = ctrlRef.current;
-    let active = true;
-
-    const clearTimers = () => {
-      if (ctrl.throttleTimer !== null) {
-        clearTimeout(ctrl.throttleTimer);
-        ctrl.throttleTimer = null;
-      }
-      if (ctrl.idleTimer !== null) {
-        clearTimeout(ctrl.idleTimer);
-        ctrl.idleTimer = null;
-      }
-    };
-    const resetTracker = () => {
-      ctrl.tracker.turnKey = null;
-      ctrl.tracker.measuredActiveMs = 0;
-      ctrl.tracker.lastTokens = 0;
-      ctrl.tracker.lastGrowthAt = 0;
-      ctrl.lastSnapshot = null;
-    };
-    const commitSpeed = (nextSpeed: LiveSpeedReading | null, nowMs: number) => {
-      if (!active) return;
-      if (!nextSpeed) {
-        clearTimers();
-        ctrl.lastEmitted = null;
-        ctrl.lastEmitAt = nowMs;
-        setState((prev) => (prev === null ? prev : null));
-        return;
-      }
-      if (!sameSpeedReading(ctrl.lastEmitted, nextSpeed)) {
-        ctrl.lastEmitted = nextSpeed;
-        ctrl.lastEmitAt = nowMs;
-        setState({ key: threadKey, speed: nextSpeed });
-      }
-    };
-    const scheduleIdleCheck = () => {
-      if (!active || ctrl.idleTimer !== null) return;
-      ctrl.idleTimer = setTimeout(() => {
-        ctrl.idleTimer = null;
-        if (!active || !ctrl.lastSnapshot) return;
-        const tickNow = Date.now();
-        const checked = updateSpeedTracker(ctrl.tracker, ctrl.lastSnapshot, tickNow);
-        if (checked && checked.idle !== ctrl.lastEmitted?.idle) {
-          commitSpeed(checked, tickNow);
-        }
-      }, SPEED_IDLE_THRESHOLD_MS + 100);
-    };
-    const emitSpeed = (nextSpeed: LiveSpeedReading | null, nowMs: number) => {
-      if (!active) return;
-      if (!nextSpeed) {
-        commitSpeed(null, nowMs);
-        return;
-      }
-      const prev = ctrl.lastEmitted;
-      const transition = prev === null || prev.idle !== nextSpeed.idle;
-      const elapsed = nowMs - ctrl.lastEmitAt;
-      if (transition || elapsed >= SPEED_STAT_INTERVAL_MS) {
-        if (ctrl.throttleTimer !== null) {
-          clearTimeout(ctrl.throttleTimer);
-          ctrl.throttleTimer = null;
-        }
-        commitSpeed(nextSpeed, nowMs);
-      } else if (ctrl.throttleTimer === null) {
-        const waitMs = Math.max(50, SPEED_STAT_INTERVAL_MS - elapsed);
-        ctrl.throttleTimer = setTimeout(() => {
-          ctrl.throttleTimer = null;
-          if (!active) return;
-          const flushNow = Date.now();
-          const latest = updateSpeedTracker(ctrl.tracker, ctrl.lastSnapshot, flushNow);
-          commitSpeed(latest, flushNow);
-        }, waitMs);
-      }
-      if (!nextSpeed.idle) {
-        if (ctrl.idleTimer !== null) {
-          clearTimeout(ctrl.idleTimer);
-          ctrl.idleTimer = null;
-        }
-        scheduleIdleCheck();
-      }
-    };
-
-    resetTracker();
-    ctrl.lastEmitted = null;
-    ctrl.lastEmitAt = 0;
-
-    const unsubscribe = appAtomRegistry.subscribe(
-      environmentThreadDetails.threadAtom(threadRef),
-      (atomValue) => {
-        if (!active) return;
-        const proj = atomValue?.projection ?? null;
-        const snapshot = proj
-          ? collectLiveTurnOutput(
-              proj.providerTurns,
-              proj.thread.activeProviderThreadId ?? null,
-              proj.turnItems,
-              proj.messages,
-            )
-          : null;
-        ctrl.lastSnapshot = snapshot;
-        const nowMs = Date.now();
-        emitSpeed(updateSpeedTracker(ctrl.tracker, snapshot, nowMs), nowMs);
-      },
-      { immediate: true },
+    if (!enabled || !threadRef || !threadKey) return;
+    return subscribeLiveSpeed(threadRef, (speed) =>
+      setState(speed ? { key: threadKey, speed } : null),
     );
-
-    return () => {
-      active = false;
-      clearTimers();
-      unsubscribe();
-      resetTracker();
-      ctrl.lastEmitted = null;
-    };
   }, [enabled, threadRef, threadKey]);
-
   return threadKey !== null && state?.key === threadKey ? state.speed : null;
 }
 
@@ -1020,12 +936,7 @@ function PlusComposerContextRingInner(
   const liveIdle = liveSpeed ? liveSpeed.idle : false;
   const lastTurnRate =
     props.tokPerSecondEnabled && !isLive
-      ? lastTurnOutputRate(
-          stats?.providerTurns,
-          stats?.activeProviderThreadId,
-          stats?.turnItems,
-          stats?.messages,
-        )
+      ? lastTurnOutputRate(stats?.providerTurns, stats?.activeProviderThreadId, stats?.turnItems)
       : null;
   const displayRate = isLive ? liveRate : lastTurnRate;
   const speedText =

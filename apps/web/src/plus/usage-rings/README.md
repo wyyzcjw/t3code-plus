@@ -13,7 +13,9 @@ components instead of DOM injection.
     popover) in the composer footer right slot before the model picker. The
     header `PlusUsageTopbar` deduplicates itself and only renders opt-in
     `MachineLoadRings` when `plus.usage.loadRings` is on.
-  - `off`: renders nothing in either location.
+    Thread details share the same quota and context rings. Optional load
+    cards share the live resources query with the header and T14 history.
+  - `off` restores the native detail rows or the separately enabled T14/T15 views.
 - `plus.usage.dataLayer` off hides all E5 surfaces and issues no request or
   live subscription.
 - `plus.usage.tokPerSecond` (default on): live streaming speed via an isolated

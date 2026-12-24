@@ -2,7 +2,7 @@
 
 ## 来源
 
-`chatgpt-app.json` 原样复制自 **Barometer-2002/t3code-enhancer v0.2.7**
+`chatgpt-app.json` 保留 Plus App 显示名，样式取自 **Barometer-2002/t3code-enhancer v0.2.8**
 的 `themes/chatgpt-app.json`（改写自 enhancer 源码）。`compactThemeCss` 改写自
 enhancer `lib/theme-manager.cjs` 的同名函数。
 
@@ -18,10 +18,9 @@ enhancer `lib/theme-manager.cjs` 的同名函数。
 1. **剥离 Layer 3 伴生层（3.1–3.6）**：这部分是 enhancer 注入 DOM
    （`.t3e-*`）的伴生样式，含 3.2 侧栏搜索/新建按钮（E10 归属）。
    Plus 特性自带组件样式，主题只管配色与上游 DOM 样式
-   （Layer 1 + Layer 2 + 0.1.14 适配层）。原始 CSS 99,885 字符，
-   剥离后 66,773 字符。
+   （Layer 1 + Layer 2 + 0.1.14 适配层）。原始 CSS 超过宿主上限，必须先剥离再解析。
 2. **压缩**：去注释（保留 LAYER 边界注释）+ 折叠空白，
-   最终 62,178 字符，远低于宿主上限 `THEME_CSS_MAX_LENGTH = 100_000`。
+   压缩后低于 70,000 字符，远低于宿主上限 `THEME_CSS_MAX_LENGTH = 100_000`。
 
 视觉影响：被剥离的规则在 Plus 里没有对应 DOM（enhancer 的注入组件
 不存在），剥离前后上游界面渲染一致；E4/E7/E8/E9/E10 落地时各自

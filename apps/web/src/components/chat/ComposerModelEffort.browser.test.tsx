@@ -12,6 +12,7 @@ import { expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
+import "~/plus/tokens.css";
 
 import { act, render } from "../../../test/render";
 import { PlusUnifiedModelControls } from "../../plus/composer/PlusUnifiedModelControls";
@@ -182,73 +183,132 @@ it("moves between effort and option rows with arrow keys in a thread pop-out", a
   expect(popoutWindow.document.activeElement?.textContent).toContain("High");
 });
 
-it("keeps the enhancer slider on reasoning when the agent reports session mode first", async () => {
-  const instanceEntries = deriveProviderInstanceEntries(
-    [
-      { id: "devin", name: "Devin", enabled: true },
-      { id: "enabled-agent", name: "Enabled agent", enabled: true },
-      { id: "disabled-agent", name: "Disabled agent", enabled: false },
-    ].map(({ id, name, enabled }) => ({
-      instanceId: ProviderInstanceId.make(id),
-      driver: ProviderDriverKind.make("acpRegistry"),
-      displayName: name,
-      enabled,
-      installed: true,
-      status: "ready",
-      version: null,
-      checkedAt: "2026-01-01T00:00:00.000Z",
-      auth: { status: "authenticated" },
-      models,
-      slashCommands: [],
-      skills: [],
-    })),
-  );
-  function Slider() {
-    const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
-    return (
-      <PlusUnifiedModelControls
-        environmentId={EnvironmentId.make("test")}
-        cwd={null}
-        activeInstanceId={ProviderInstanceId.make("devin")}
-        model="fusion"
-        instanceEntries={instanceEntries}
-        modelOptionsByInstance={new Map([[ProviderInstanceId.make("devin"), models]])}
-        lockedProvider={null}
-        size="sm"
-        disabled={false}
-        onSelectProviderModel={() => {}}
-        showSpeedTiers
-        ultracodeSubSwitchEnabled={false}
-        traits={traitsInput(options, (next) => setOptions(next ?? []))}
-      />
+it.each([false, true])(
+  "keeps the enhancer slider on reasoning with session mode first (persistent: %s)",
+  async (persistent) => {
+    const choices = persistent
+      ? [
+          {
+            ...models[0]!,
+            capabilities: createModelCapabilities({
+              optionDescriptors: models[0]!.capabilities!.optionDescriptors!.map((d) =>
+                d.id === "thought_level" && d.type === "select"
+                  ? {
+                      ...d,
+                      id: "reasoningEffort",
+                      options: [...d.options, { id: "persistent", label: "Persistent" }],
+                    }
+                  : d,
+              ),
+            }),
+          },
+        ]
+      : models;
+    const instanceEntries = deriveProviderInstanceEntries(
+      [
+        { id: "devin", name: "Devin", enabled: true },
+        { id: "enabled-agent", name: "Enabled agent", enabled: true },
+        { id: "disabled-agent", name: "Disabled agent", enabled: false },
+      ].map(({ id, name, enabled }) => ({
+        instanceId: ProviderInstanceId.make(id),
+        driver: ProviderDriverKind.make("acpRegistry"),
+        displayName: name,
+        enabled,
+        installed: true,
+        status: "ready",
+        version: null,
+        checkedAt: "2026-01-01T00:00:00.000Z",
+        auth: { status: "authenticated" },
+        models: choices,
+        slashCommands: [],
+        skills: [],
+      })),
     );
-  }
-  await using screen = await render(<Slider />, { router: false });
-  const trigger = screen.getByRole("button", { name: /^Fusion/ });
-  await userEvent.click(trigger);
-  const slider = page.getByRole("slider", { name: "Thinking" });
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
-  slider.element().focus();
-  await userEvent.keyboard("{ArrowRight}");
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
-  expect(trigger.element().textContent).toMatch(/High$/);
-  const sessionMode = page.getByRole("button", { name: "Session Mode: Bypass Permissions" });
-  await expect.element(sessionMode).toBeVisible();
-  const cyberAccess = page.getByRole("button", { name: "Cyber Access: Standard" });
-  await expect.element(cyberAccess).toBeVisible();
-  const cyberAccessBounds = cyberAccess.element().getBoundingClientRect();
-  const sessionModeBounds = sessionMode.element().getBoundingClientRect();
-  expect(cyberAccessBounds.width).toBe(sessionModeBounds.width);
-  expect(cyberAccessBounds.height).toBeLessThan(sessionModeBounds.height);
-  await userEvent.click(cyberAccess);
-  await userEvent.click(page.getByRole("menuitemradio", { name: "Preview" }));
-  await expect.element(page.getByRole("button", { name: "Cyber Access: Preview" })).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: /^High.*Fusion/ }));
-  await expect.element(page.getByRole("option", { name: /Fusion/ })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Enabled agent" })).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "Disabled agent" }))
-    .not.toBeInTheDocument();
-  await userEvent.click(page.getByRole("button", { name: "Back" }));
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
-});
+    function Slider() {
+      const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
+      return (
+        <PlusUnifiedModelControls
+          environmentId={EnvironmentId.make("test")}
+          cwd={null}
+          activeInstanceId={ProviderInstanceId.make("devin")}
+          model="fusion"
+          instanceEntries={instanceEntries}
+          modelOptionsByInstance={new Map([[ProviderInstanceId.make("devin"), choices]])}
+          lockedProvider={null}
+          size="sm"
+          disabled={false}
+          onSelectProviderModel={() => {}}
+          showSpeedTiers
+          ultracodeSubSwitchEnabled={false}
+          traits={{ ...traitsInput(options, (next) => setOptions(next ?? [])), models: choices }}
+        />
+      );
+    }
+    await using screen = await render(<Slider />, { router: false });
+    const trigger = screen.getByRole("button", { name: /^Fusion/ });
+    await userEvent.click(trigger);
+    const slider = page.getByRole("slider", { name: "Thinking" });
+    await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+    slider.element().focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+    expect(trigger.element().textContent).toMatch(/High$/);
+    if (persistent) {
+      const toggle = page.getByRole("switch", { name: "Persistent", exact: true });
+      await userEvent.click(toggle);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "Persistent");
+      await userEvent.click(toggle);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+      await userEvent.click(toggle);
+      await userEvent.click(page.getByRole("button", { name: "Reset to default" }));
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+      const track = slider.element();
+      const rect = track.getBoundingClientRect();
+      const fire = async (el: Element, type: string, clientX: number, timeStamp: number) =>
+        act(async () => {
+          const e = new PointerEvent(type, {
+            pointerId: 1,
+            isPrimary: true,
+            clientX,
+            bubbles: true,
+            cancelable: true,
+          });
+          Object.defineProperty(e, "timeStamp", { value: timeStamp });
+          el.dispatchEvent(e);
+        });
+      await fire(
+        track.querySelector("[data-e4-slider-thumb]")!,
+        "pointerdown",
+        rect.left + rect.width / 2,
+        1,
+      );
+      await fire(track, "pointermove", rect.right + 300, 2);
+      await fire(track, "pointerup", rect.right + 300, 1003);
+      await expect.element(toggle).toHaveAttribute("aria-checked", "true");
+      await fire(toggle.element(), "pointerdown", rect.right + 24, 1004);
+      await fire(toggle.element(), "pointermove", rect.right + 4, 1005);
+      await fire(toggle.element(), "pointerup", rect.right + 4, 1005);
+      await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+      return;
+    }
+    const sessionMode = page.getByRole("button", { name: "Session Mode: Bypass Permissions" });
+    await expect.element(sessionMode).toBeVisible();
+    const cyberAccess = page.getByRole("button", { name: "Cyber Access: Standard" });
+    await expect.element(cyberAccess).toBeVisible();
+    const cyberAccessBounds = cyberAccess.element().getBoundingClientRect();
+    const sessionModeBounds = sessionMode.element().getBoundingClientRect();
+    expect(cyberAccessBounds.width).toBe(sessionModeBounds.width);
+    expect(cyberAccessBounds.height).toBeLessThan(sessionModeBounds.height);
+    await userEvent.click(cyberAccess);
+    await userEvent.click(page.getByRole("menuitemradio", { name: "Preview" }));
+    await expect.element(page.getByRole("button", { name: "Cyber Access: Preview" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: /^High.*Fusion/ }));
+    await expect.element(page.getByRole("option", { name: /Fusion/ })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Enabled agent" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Disabled agent" }))
+      .not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Back" }));
+    await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+  },
+);

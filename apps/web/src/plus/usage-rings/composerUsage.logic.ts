@@ -294,13 +294,11 @@ export function formatSpeedValue(
   isLive = false,
 ): string | null {
   if (rate === null || rate === undefined || !Number.isFinite(rate)) return null;
-  if (rate <= 0) return "0";
-  if (isLive) {
-    return rate >= 10
-      ? Math.round(rate).toLocaleString(locale)
-      : Number(rate.toFixed(1)).toLocaleString(locale);
-  }
-  return rate.toLocaleString(locale, { maximumSignificantDigits: 3 });
+  if (rate <= 0) return null;
+  const formatted = isLive
+    ? rate.toLocaleString(locale, { maximumFractionDigits: rate >= 10 ? 0 : 1 })
+    : rate.toLocaleString(locale, { maximumSignificantDigits: 3 });
+  return "≈ " + formatted;
 }
 
 /**
@@ -337,16 +335,6 @@ export function parseTimestampMs(value: unknown): number {
   return Number.NaN;
 }
 
-function maxTimestampMs(...values: ReadonlyArray<unknown>): number {
-  let best = Number.NEGATIVE_INFINITY;
-  for (const value of values) {
-    if (value === null || value === undefined) continue;
-    const ms = parseTimestampMs(value);
-    if (Number.isFinite(ms) && ms > best) best = ms;
-  }
-  return best > Number.NEGATIVE_INFINITY ? best : Number.NaN;
-}
-
 function isRunningStatus(status: unknown): boolean {
   if (typeof status !== "string") return false;
   const normalized = status.toLowerCase();
@@ -357,37 +345,6 @@ function isRunningStatus(status: unknown): boolean {
     normalized === "streaming" ||
     normalized === "pending"
   );
-}
-
-/** Lightweight monotonic token estimator for live streaming tok/s across providers. */
-export function estimateOutputTokens(text: string): number {
-  if (!text) return 0;
-  let tokens = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.charCodeAt(i);
-    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
-      const low = text.charCodeAt(i + 1);
-      if (low >= 0xdc00 && low <= 0xdfff) {
-        tokens += 1.5;
-        i += 1;
-        continue;
-      }
-    }
-    if (
-      (code >= 0x3000 && code <= 0x30ff) ||
-      (code >= 0x3400 && code <= 0x9fff) ||
-      (code >= 0xac00 && code <= 0xd7af) ||
-      (code >= 0xf900 && code <= 0xfaff) ||
-      (code >= 0xff01 && code <= 0xff60)
-    ) {
-      tokens += 0.75;
-    } else if (code <= 0x7f) {
-      tokens += 0.25;
-    } else {
-      tokens += 0.6;
-    }
-  }
-  return tokens;
 }
 
 export function mergeDurationMs(ranges: Array<readonly [number, number]>): number {
@@ -441,6 +398,8 @@ export interface SpeedProviderTurnLike {
   readonly completedAt?: unknown;
   readonly turnTokenUsage?:
     | {
+        readonly hasSubagents?: boolean;
+        readonly localCommand?: boolean | undefined;
         readonly usageStatus?: string | null | undefined;
         readonly inputTokens?: number | null | undefined;
         readonly outputTokens?: number | null | undefined;
@@ -451,6 +410,8 @@ export interface SpeedProviderTurnLike {
     | undefined;
   readonly tokenUsage?:
     | {
+        readonly updatedAt?: unknown;
+        readonly reasoningOutputTokens?: number | null | undefined;
         readonly usageStatus?: string | null | undefined;
         readonly inputTokens?: number | null | undefined;
         readonly outputTokens?: number | null | undefined;
@@ -461,52 +422,20 @@ export interface SpeedProviderTurnLike {
     | undefined;
 }
 
-export const SPEED_STAT_INTERVAL_MS = 1000;
-const SPEED_PAUSE_GAP_MS = 2500;
-export const SPEED_IDLE_THRESHOLD_MS = 1800;
-const SPEED_FIRST_FRAME_MS = 250;
-// Providers that deliver whole blocks at once (ACP) would otherwise read as
-// thousands of tok/s; a burst is charged at least the time this rate needs.
-const SPEED_MAX_BURST_TOKENS_PER_SEC = 500;
-
-function burstFloorMs(tokens: number): number {
-  return (tokens * 1000) / SPEED_MAX_BURST_TOKENS_PER_SEC;
-}
-
-function firstFrameFloorMs(tokens: number): number {
-  return Math.max(SPEED_FIRST_FRAME_MS, burstFloorMs(tokens));
-}
-
-export interface OutputItemStats {
-  readonly totalTokens: number;
-  readonly activeMs: number;
-  readonly timedMs: number;
-  readonly hasReasoningItem: boolean;
-  readonly latestUpdatedAt: number;
-  readonly anyStreaming: boolean;
-  readonly fallbackRate: number | null;
-}
-
-export interface LiveTurnOutputSnapshot extends OutputItemStats {
-  readonly turnKey: string;
-  readonly latestActivityAt: number;
-}
-
-export interface SpeedTracker {
-  turnKey: string | null;
-  measuredActiveMs: number;
-  lastTokens: number;
-  lastGrowthAt: number;
-}
-
 export interface LiveSpeedReading {
   readonly value: number;
   readonly active: boolean;
   readonly idle: boolean;
 }
 
-export function createSpeedTracker(): SpeedTracker {
-  return { turnKey: null, measuredActiveMs: 0, lastTokens: 0, lastGrowthAt: 0 };
+export function createSpeedTracker() {
+  return {
+    turnKey: null as string | null,
+    lastAt: null as number | null,
+    lastUsage: "",
+    tokens: 0,
+    ms: 0,
+  };
 }
 
 export function sameSpeedReading(
@@ -522,310 +451,152 @@ export function sameSpeedReading(
   );
 }
 
-function collectOutputItemStats(
-  turnItems: ReadonlyArray<SpeedTurnItemLike> | null | undefined,
-  messages: ReadonlyArray<SpeedMessageLike> | null | undefined,
-  matchFn: (item: SpeedTurnItemLike) => boolean,
-  minFirstFrameMs = 0,
-): OutputItemStats {
-  if (!turnItems || turnItems.length === 0) {
-    return {
-      totalTokens: 0,
-      activeMs: 0,
-      timedMs: 0,
-      hasReasoningItem: false,
-      latestUpdatedAt: Number.NaN,
-      anyStreaming: false,
-      fallbackRate: null,
-    };
+const tools = [
+  "command_execution",
+  "dynamic_tool",
+  "file_change",
+  "web_search",
+  "file_search",
+  "subagent",
+];
+const blocking = new Set([
+  ...tools,
+  "approval_request",
+  "user_input_request",
+  "secret_request",
+  "compaction",
+]);
+const model = new Set([...tools, "reasoning", "assistant_message", "proposed_plan", "todo_list"]);
+
+function activeMs(items: readonly SpeedTurnItemLike[], start: number, end: number) {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
+  const starts = items
+    .filter((item) => model.has(item.type))
+    .map((item) => parseTimestampMs(item.startedAt))
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+  const waits: Array<readonly [number, number]> = [];
+  let cursor = 0;
+  for (const item of items) {
+    if (!blocking.has(item.type)) continue;
+    const from = parseTimestampMs(item.startedAt);
+    const done = parseTimestampMs(item.completedAt);
+    if (!Number.isFinite(from) || from >= end || done <= start) continue;
+    // A later model action ends a background wait. Parallel calls in the same 500 ms batch do not.
+    if (cursor > 0 && starts[cursor - 1]! > from + 500) cursor = 0;
+    while (cursor < starts.length && starts[cursor]! <= from + 500) cursor++;
+    const a = Math.max(start, from);
+    const b = Math.min(end, Number.isFinite(done) ? done : end, starts[cursor] ?? end);
+    if (b > a) waits.push([a, b]);
   }
-  const isOutputItem = (item: SpeedTurnItemLike) =>
-    (item.type === "assistant_message" ||
-      item.type === "reasoning" ||
-      item.type === "proposed_plan") &&
-    matchFn(item);
-
-  let messagesById: Map<string, SpeedMessageLike> | null = null;
-  if (messages && messages.length > 0) {
-    let needed: Set<string> | null = null;
-    for (const item of turnItems) {
-      if (item.messageId && isOutputItem(item)) {
-        if (!needed) needed = new Set();
-        needed.add(item.messageId);
-      }
-    }
-    if (needed) {
-      messagesById = new Map();
-      for (const msg of messages) {
-        if (needed.has(msg.id)) messagesById.set(msg.id, msg);
-      }
-    }
-  }
-
-  const ranges: Array<readonly [number, number]> = [];
-  let totalTokens = 0;
-  let latestUpdatedAt = Number.NEGATIVE_INFINITY;
-  let anyStreaming = false;
-  let hasReasoningItem = false;
-
-  for (const item of turnItems) {
-    if (!isOutputItem(item)) continue;
-    let text = "";
-    let msg: SpeedMessageLike | undefined;
-    if (item.type === "proposed_plan") {
-      text =
-        typeof item.markdown === "string" && item.markdown.length > 0
-          ? item.markdown
-          : typeof item.text === "string"
-            ? item.text
-            : "";
-    } else {
-      msg = item.messageId && messagesById ? messagesById.get(item.messageId) : undefined;
-      const itemText = typeof item.text === "string" ? item.text : "";
-      const msgText = typeof msg?.text === "string" ? msg.text : "";
-      text = item.textOmitted
-        ? msgText || itemText
-        : msgText.length > itemText.length
-          ? msgText
-          : itemText;
-    }
-    if (!text) continue;
-    if (item.type === "reasoning") hasReasoningItem = true;
-    totalTokens += estimateOutputTokens(text);
-    if (item.streaming === true || msg?.streaming === true || isRunningStatus(item.status)) {
-      anyStreaming = true;
-    }
-    const endMs = maxTimestampMs(msg?.updatedAt, item.completedAt, item.updatedAt);
-    const startMs = parseTimestampMs(item.startedAt);
-    if (Number.isFinite(endMs)) {
-      if (endMs > latestUpdatedAt) latestUpdatedAt = endMs;
-      if (Number.isFinite(startMs) && endMs >= startMs) {
-        ranges.push([startMs, endMs]);
-      }
-    }
-  }
-
-  const timedMs = mergeDurationMs(ranges);
-  const activeMs =
-    totalTokens > 0 && timedMs <= 0 && minFirstFrameMs > 0 ? minFirstFrameMs : timedMs;
-  const fallbackRate =
-    totalTokens > 0 && activeMs > 0
-      ? (totalTokens * 1000) / Math.max(activeMs, burstFloorMs(totalTokens))
-      : null;
-  return {
-    totalTokens,
-    activeMs,
-    timedMs,
-    hasReasoningItem,
-    latestUpdatedAt: latestUpdatedAt > Number.NEGATIVE_INFINITY ? latestUpdatedAt : Number.NaN,
-    anyStreaming,
-    fallbackRate,
-  };
+  return end - start - mergeDurationMs(waits);
 }
 
 export function collectLiveTurnOutput(
-  providerTurns: ReadonlyArray<SpeedProviderTurnLike> | null | undefined,
-  activeProviderThreadId: string | null | undefined,
-  turnItems: ReadonlyArray<SpeedTurnItemLike> | null | undefined,
-  messages: ReadonlyArray<SpeedMessageLike> | null | undefined,
-): LiveTurnOutputSnapshot | null {
-  if (!providerTurns || providerTurns.length === 0) return null;
-  let runningTurn: SpeedProviderTurnLike | undefined;
-  for (let i = providerTurns.length - 1; i >= 0; i -= 1) {
-    const candidate = providerTurns[i];
-    if (
-      candidate &&
-      !candidate.promptDropped &&
-      isRunningStatus(candidate.status) &&
-      (activeProviderThreadId == null || candidate.providerThreadId === activeProviderThreadId)
-    ) {
-      runningTurn = candidate;
-      break;
-    }
-  }
-  if (!runningTurn) {
-    for (let i = providerTurns.length - 1; i >= 0; i -= 1) {
-      const candidate = providerTurns[i];
-      if (candidate && !candidate.promptDropped && isRunningStatus(candidate.status)) {
-        runningTurn = candidate;
-        break;
-      }
-    }
-  }
-  if (!runningTurn) return null;
-
-  const turnId = runningTurn.id ?? null;
-  const turnThreadId = runningTurn.providerThreadId ?? activeProviderThreadId ?? null;
-  const hasTurnIdItems =
-    Boolean(turnId) && Boolean(turnItems?.some((item) => item.providerTurnId === turnId));
-  const matchFn = hasTurnIdItems
-    ? (item: SpeedTurnItemLike) => item.providerTurnId === turnId
-    : (item: SpeedTurnItemLike) =>
-        (item.providerTurnId == null || (turnId !== null && item.providerTurnId === turnId)) &&
-        (turnThreadId === null || !item.providerThreadId || item.providerThreadId === turnThreadId);
-
-  let latestActivityAt = Number.NEGATIVE_INFINITY;
-  for (const item of turnItems ?? []) {
-    if (!matchFn(item)) continue;
-    const t = maxTimestampMs(item.completedAt, item.updatedAt, item.startedAt);
-    if (Number.isFinite(t) && t > latestActivityAt) latestActivityAt = t;
-  }
-
-  const stats = collectOutputItemStats(turnItems, messages, matchFn, SPEED_FIRST_FRAME_MS);
-  const startStamp = parseTimestampMs(runningTurn.startedAt);
-  return {
-    turnKey:
-      turnId ||
-      `${runningTurn.providerThreadId ?? ""}:${Number.isFinite(startStamp) ? startStamp : ""}`,
-    latestActivityAt: latestActivityAt > Number.NEGATIVE_INFINITY ? latestActivityAt : Number.NaN,
-    ...stats,
-  };
+  turns: readonly SpeedProviderTurnLike[],
+  threadId: string | null,
+  items: readonly SpeedTurnItemLike[],
+) {
+  const turn = turns.findLast(
+    (t) =>
+      !t.promptDropped &&
+      isRunningStatus(t.status) &&
+      (!threadId || !t.providerThreadId || t.providerThreadId === threadId),
+  );
+  return turn?.id ? { turn, items: items.filter((item) => item.providerTurnId === turn.id) } : null;
 }
 
-/**
- * Cumulative active output speed (tok/s) for a running turn, excluding TTFT
- * and tool waits. Preserves the running average during tool pauses without
- * dropping to 0.
- */
 export function updateSpeedTracker(
-  tracker: SpeedTracker,
-  liveSnapshot: LiveTurnOutputSnapshot | null,
-  nowMs: number,
+  tracker: ReturnType<typeof createSpeedTracker>,
+  snapshot: ReturnType<typeof collectLiveTurnOutput>,
 ): LiveSpeedReading | null {
-  if (!liveSnapshot || liveSnapshot.totalTokens <= 0) {
-    tracker.turnKey = null;
-    tracker.measuredActiveMs = 0;
-    tracker.lastTokens = 0;
-    tracker.lastGrowthAt = 0;
+  const key = snapshot?.turn.id ?? null;
+  if (tracker.turnKey !== key) Object.assign(tracker, createSpeedTracker(), { turnKey: key });
+  if (!snapshot) return null;
+  const { turn, items } = snapshot;
+  const usage = turn.tokenUsage;
+  const total = turn.turnTokenUsage;
+  if (
+    total?.hasSubagents ||
+    (total?.usageStatus && total.usageStatus !== "complete") ||
+    items.some((item) => item.type === "subagent")
+  )
     return null;
-  }
-  const serverTextAt = liveSnapshot.latestUpdatedAt;
-  const serverClock =
-    Number.isFinite(liveSnapshot.latestActivityAt) &&
-    !(liveSnapshot.latestActivityAt <= serverTextAt)
-      ? liveSnapshot.latestActivityAt
-      : serverTextAt;
-  const useWallClock = !(Number.isFinite(serverClock) && Math.abs(nowMs - serverClock) > 60_000);
-  const clockNow = useWallClock ? nowMs : serverClock;
-
-  if (tracker.turnKey !== liveSnapshot.turnKey || liveSnapshot.totalTokens < tracker.lastTokens) {
-    const stalePaused =
-      Number.isFinite(serverTextAt) &&
-      clockNow - serverTextAt >= SPEED_IDLE_THRESHOLD_MS &&
-      !liveSnapshot.anyStreaming;
-    tracker.turnKey = liveSnapshot.turnKey;
-    tracker.measuredActiveMs = Math.max(
-      firstFrameFloorMs(liveSnapshot.totalTokens),
-      liveSnapshot.activeMs || 0,
-    );
-    tracker.lastTokens = liveSnapshot.totalTokens;
-    tracker.lastGrowthAt = stalePaused ? serverTextAt : clockNow;
-  } else if (liveSnapshot.totalTokens > tracker.lastTokens) {
-    const dt = clockNow - tracker.lastGrowthAt;
-    const deltaTokens = liveSnapshot.totalTokens - tracker.lastTokens;
-    if (dt > SPEED_PAUSE_GAP_MS) {
-      tracker.measuredActiveMs += firstFrameFloorMs(deltaTokens);
-    } else {
-      tracker.measuredActiveMs += Math.max(Math.max(0, dt), burstFloorMs(deltaTokens));
+  const at = parseTimestampMs(usage?.updatedAt);
+  const start = parseTimestampMs(turn.startedAt);
+  if (
+    !usage ||
+    typeof usage.outputTokens !== "number" ||
+    !Number.isFinite(usage.outputTokens) ||
+    !(at >= start)
+  )
+    return null;
+  const signature = [
+    usage.inputTokens,
+    usage.cachedInputTokens,
+    usage.outputTokens,
+    usage.reasoningOutputTokens,
+  ].join("|");
+  if (signature !== tracker.lastUsage && (tracker.lastAt === null || at > tracker.lastAt)) {
+    // When subscribing mid-turn the first observed report can only establish a baseline.
+    const from =
+      tracker.lastAt ??
+      (items.some((item) => blocking.has(item.type) && parseTimestampMs(item.completedAt) < at)
+        ? null
+        : start);
+    if (from !== null && usage.outputTokens > 0) {
+      const ms = activeMs(items, from, at);
+      if (ms >= 300) {
+        tracker.ms += ms;
+        tracker.tokens += usage.outputTokens;
+      }
     }
-    tracker.lastTokens = liveSnapshot.totalTokens;
-    tracker.lastGrowthAt = clockNow;
+    tracker.lastAt = at;
+    tracker.lastUsage = signature;
   }
-
-  const activeMs = Math.max(
-    SPEED_FIRST_FRAME_MS,
-    liveSnapshot.timedMs > 0 ? liveSnapshot.timedMs : 0,
-    tracker.measuredActiveMs,
+  if (tracker.ms < 1000) return null;
+  const active = items.some(
+    (item) => (item.type === "assistant_message" || item.type === "reasoning") && item.streaming,
   );
-  const value = Math.max(0, (tracker.lastTokens * 1000) / activeMs);
-  const idle =
-    !liveSnapshot.anyStreaming && clockNow - tracker.lastGrowthAt >= SPEED_IDLE_THRESHOLD_MS;
-  return { value, active: !idle && value > 0, idle };
+  return { value: (tracker.tokens * 1000) / tracker.ms, active, idle: !active };
 }
 
 export function lastTurnOutputRate(
-  providerTurns: ReadonlyArray<SpeedProviderTurnLike> | null | undefined,
-  activeProviderThreadId: string | null | undefined,
-  turnItems: ReadonlyArray<SpeedTurnItemLike> | null | undefined,
-  messages: ReadonlyArray<SpeedMessageLike> | null | undefined,
+  turns: readonly SpeedProviderTurnLike[] | null | undefined,
+  threadId: string | null | undefined,
+  items: readonly SpeedTurnItemLike[] | null | undefined,
 ): number | null {
-  if (!providerTurns || providerTurns.length === 0) return null;
-  let latestRate: number | null = null;
-  let completedAt = Number.NEGATIVE_INFINITY;
-  let latestFinished: SpeedProviderTurnLike | null = null;
-  let latestFinishedAt = Number.NEGATIVE_INFINITY;
-
-  for (const turn of providerTurns) {
+  if (!turns || !items) return null;
+  let latest: SpeedProviderTurnLike | undefined;
+  let end = -Infinity;
+  for (const turn of turns) {
     if (
       turn.promptDropped ||
-      isRunningStatus(turn.status) ||
-      (activeProviderThreadId &&
-        turn.providerThreadId &&
-        turn.providerThreadId !== activeProviderThreadId)
-    ) {
+      (threadId && turn.providerThreadId && turn.providerThreadId !== threadId)
+    )
       continue;
-    }
-    const end = parseTimestampMs(turn.completedAt);
-    if (Number.isFinite(end) && end > latestFinishedAt) {
-      latestFinished = turn;
-      latestFinishedAt = end;
-    }
-    const start = parseTimestampMs(turn.startedAt);
-    const elapsedSeconds =
-      Number.isFinite(end) && Number.isFinite(start) ? (end - start) / 1000 : Number.NaN;
-    const output = turn.turnTokenUsage;
-    if (
-      output?.usageStatus !== "complete" ||
-      typeof output.outputTokens !== "number" ||
-      !Number.isFinite(output.outputTokens) ||
-      output.outputTokens < 0 ||
-      !Number.isFinite(elapsedSeconds) ||
-      elapsedSeconds <= 0
-    ) {
-      continue;
-    }
-    if (end > completedAt) {
-      const turnFloorSeconds = burstFloorMs(output.outputTokens) / 1000;
-      let rate = output.outputTokens / Math.max(elapsedSeconds, turnFloorSeconds);
-      if (turn.id && turnItems) {
-        const itemStats = collectOutputItemStats(
-          turnItems,
-          messages,
-          (item) => item.providerTurnId === turn.id,
-          0,
-        );
-        if (itemStats.timedMs > 0) {
-          const untimedReasoning =
-            !itemStats.hasReasoningItem &&
-            typeof output.reasoningTokens === "number" &&
-            Number.isFinite(output.reasoningTokens) &&
-            output.reasoningTokens > 0 &&
-            output.outputTokens > output.reasoningTokens
-              ? output.reasoningTokens
-              : 0;
-          const effectiveTokens = output.outputTokens - untimedReasoning;
-          if (effectiveTokens > 0) {
-            const effectiveMs = Math.max(itemStats.timedMs, burstFloorMs(effectiveTokens));
-            rate = (effectiveTokens * 1000) / effectiveMs;
-          }
-        }
-      }
-      latestRate = rate;
-      completedAt = end;
+    if (isRunningStatus(turn.status)) return null;
+    const at = parseTimestampMs(turn.completedAt);
+    if (at > end) {
+      latest = turn;
+      end = at;
     }
   }
-
-  if (latestRate !== null) return latestRate;
-  if (latestFinished?.id && turnItems) {
-    const textStats = collectOutputItemStats(
-      turnItems,
-      messages,
-      (item) => item.providerTurnId === latestFinished.id,
-      0,
-    );
-    if (textStats.fallbackRate !== null) return textStats.fallbackRate;
-  }
-  return null;
+  const usage = latest?.turnTokenUsage;
+  if (
+    !latest?.id ||
+    usage?.usageStatus !== "complete" ||
+    usage.hasSubagents ||
+    typeof usage.outputTokens !== "number"
+  )
+    return null;
+  // The server reports main-agent output separately from otherUsage.
+  if (usage.localCommand) return null;
+  const tokens = usage.outputTokens;
+  const matching = items.filter((item) => item.providerTurnId === latest.id);
+  if (!matching.length || matching.some((item) => item.type === "subagent")) return null;
+  const ms = activeMs(matching, parseTimestampMs(latest.startedAt), end);
+  return Number.isFinite(tokens) && tokens > 0 && ms >= 1000 ? (tokens * 1000) / ms : null;
 }
 
 export interface CompletedTurnAggregate {

@@ -61,7 +61,9 @@ export const plusTrayElectronHost = {
   },
   getLocale: (): string => {
     try {
-      return getLocale();
+      const locale = getLocale();
+      const system = Electron.app.getPreferredSystemLanguages()[0];
+      return locale === "zh" && system?.toLowerCase().startsWith("zh") ? system : locale;
     } catch {
       return Electron.app.getPreferredSystemLanguages()[0] ?? "en";
     }

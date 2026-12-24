@@ -1,3 +1,4 @@
+import { DetailContextRing } from "../usage-rings/DetailRings";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
@@ -60,7 +61,9 @@ export function PlusThreadDetailsContext({
   cwd,
   usage,
   isServerThread,
+  rings,
 }: {
+  rings?: boolean;
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly providerInstanceId: ProviderInstanceId | null;
@@ -218,35 +221,47 @@ export function PlusThreadDetailsContext({
                   variant="ghost"
                   size="sm"
                   part="row"
+                  className={rings ? "min-h-11" : undefined}
                   aria-expanded={expanded}
                   onClick={() => setExpanded(!expanded)}
                 />
               ) : (
                 <div
                   tabIndex={0}
-                  className="grid h-6 grid-cols-[auto_minmax(3rem,1fr)_auto] items-center gap-x-3 rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/[0.08]"
+                  className={
+                    rings
+                      ? "flex min-h-11 items-center px-2.5"
+                      : "grid h-6 grid-cols-[auto_minmax(3rem,1fr)_auto] items-center gap-x-3 rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/[0.08]"
+                  }
                 />
               )
             }
           >
-            <span
-              className={cn("truncate text-muted-foreground", THREAD_DETAILS_PANEL_LABEL_CLASS)}
-            >
-              {gt({ context: "context window row label" })`Context`}
-            </span>
-            <span className="min-w-12 flex-1">{progressBar}</span>
-            <span
-              className={cn(
-                "shrink-0 font-medium whitespace-nowrap tabular-nums",
-                tone === "error"
-                  ? "text-error-foreground"
-                  : tone === "warning"
-                    ? "text-warning-foreground"
-                    : "text-foreground/80",
-              )}
-            >
-              {valueText}
-            </span>
+            {rings && view.usedPercent !== null ? (
+              <DetailContextRing used={view.usedPercent} tokens={valueText} />
+            ) : (
+              <>
+                {" "}
+                <span
+                  className={cn("truncate text-muted-foreground", THREAD_DETAILS_PANEL_LABEL_CLASS)}
+                >
+                  {gt({ context: "context window row label" })`Context`}
+                </span>
+                <span className="min-w-12 flex-1">{progressBar}</span>
+                <span
+                  className={cn(
+                    "shrink-0 font-medium whitespace-nowrap tabular-nums",
+                    tone === "error"
+                      ? "text-error-foreground"
+                      : tone === "warning"
+                        ? "text-warning-foreground"
+                        : "text-foreground/80",
+                  )}
+                >
+                  {valueText}
+                </span>
+              </>
+            )}
             {canExpand ? (
               <ChevronDownIcon
                 aria-hidden

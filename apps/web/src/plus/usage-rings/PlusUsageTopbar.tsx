@@ -110,7 +110,10 @@ const readServerDocumentVisible = () => true;
  * CPU / memory / disk rings over the details panel's live host-resources
  * source; subscribed only while loadRings is on, hidden while disconnected.
  */
-function MachineLoadRings(props: { readonly environmentId: EnvironmentId }) {
+export function MachineLoadRings(props: {
+  readonly environmentId: EnvironmentId;
+  details?: boolean;
+}) {
   const gt = useGT();
   const documentVisible = useSyncExternalStore(
     subscribeDocumentVisibility,
@@ -132,7 +135,7 @@ function MachineLoadRings(props: { readonly environmentId: EnvironmentId }) {
   const sample = result._tag === "Success" ? result.value : null;
   if (!connected || sample === null) return null;
 
-  const usedMemory = sample.totalMemoryBytes - sample.availableMemoryBytes;
+  const usedMemory = Math.max(0, sample.totalMemoryBytes - sample.availableMemoryBytes);
   const storage = summarizeHostStorage(sample);
   const rings = [
     {
@@ -167,13 +170,78 @@ function MachineLoadRings(props: { readonly environmentId: EnvironmentId }) {
             label: gt({ context: "machine load row label" })`Disk`,
             percent: storage.primary.usedPercent,
             tone: loadTone(pressure?.disk),
-            detail: gt`${{ used: formatBytes(storage.primary.usedBytes) }} / ${{
-              total: formatBytes(storage.primary.totalBytes),
-            }}`,
+            detail: props.details
+              ? gt`${{ available: formatBytes(storage.primary.freeBytes) }} available`
+              : gt`${{ used: formatBytes(storage.primary.usedBytes) }} / ${{
+                  total: formatBytes(storage.primary.totalBytes),
+                }}`,
           },
         ]
       : []),
   ];
+  if (props.details) {
+    const cards = rings.map((ring) => ({
+      ...ring,
+      tone:
+        ring.tone !== "normal" || ring.percent === null
+          ? ring.tone
+          : ring.percent >= 90
+            ? ("exceeded" as const)
+            : ring.percent >= 80
+              ? ("warning" as const)
+              : ring.tone,
+    }));
+    return (
+      <div className="flex flex-col gap-2 px-2 py-1">
+        {cards.map((ring) => (
+          <Tooltip key={ring.key}>
+            <TooltipTrigger
+              render={
+                <div
+                  tabIndex={0}
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, " + toneStroke(ring.tone) + " 10%, transparent)",
+                  }}
+                  className="flex min-h-14 items-center gap-2.5 rounded-xl px-3 py-2.5"
+                />
+              }
+            >
+              <svg className="shrink-0" width={32} height={32} aria-hidden>
+                <RingCircle
+                  center={16}
+                  size={32}
+                  strokeWidth={3.2}
+                  percent={ring.percent}
+                  tone={ring.tone}
+                />
+              </svg>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2 text-(length:--plus-label-size)">
+                  {ring.label}
+                  <span
+                    className={cn("text-base font-medium tabular-nums", toneTextClass(ring.tone))}
+                  >
+                    {formatPercent(ring.percent)}
+                  </span>
+                </div>
+                <div className="truncate text-xs text-muted-foreground">{ring.detail}</div>
+              </div>
+            </TooltipTrigger>
+            <TooltipPopup side="left">
+              {ring.key === "memory"
+                ? ring.tone === "normal"
+                  ? gt`${{ available: formatBytes(sample.availableMemoryBytes) }} available`
+                  : gt`Agents keep waiting while the system frees up memory.`
+                : ring.key === "cpu" && ring.tone !== "normal"
+                  ? gt`Some tasks are waiting for a free CPU.`
+                  : ring.detail}
+            </TooltipPopup>
+          </Tooltip>
+        ))}
+      </div>
+    );
+  }
   return (
     <Tooltip>
       <TooltipTrigger
@@ -226,14 +294,18 @@ function MachineLoadRings(props: { readonly environmentId: EnvironmentId }) {
   );
 }
 
-export function PlusUsageTopbar(props: PlusUsageTopbarProps) {
-  const switches = useEnvironmentSettings(props.environmentId, (settings) => ({
+export function useDetailRings(environmentId: EnvironmentId) {
+  const switches = useEnvironmentSettings(environmentId, (settings) => ({
     dataLayer: isPlusEnabled(settings.plus, "plus.usage.dataLayer"),
     topbar: resolvePlusValue(settings.plus, "plus.usage.topbar"),
     loadRings: isPlusEnabled(settings.plus, "plus.usage.loadRings"),
   }));
   const mode = resolveTopbarMode(switches);
-  if (mode === "off" || !switches.loadRings) return null;
+  return { rings: mode === "rings", load: mode === "rings" && switches.loadRings };
+}
+export function PlusUsageTopbar(props: PlusUsageTopbarProps) {
+  const { load } = useDetailRings(props.environmentId);
+  if (!load) return null;
   return (
     <div className="flex shrink-0 items-center gap-2" data-plus-usage-topbar="rings">
       <MachineLoadRings environmentId={props.environmentId} />

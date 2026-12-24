@@ -24475,5 +24475,22 @@
   "1af5d8d99326a242": "Limites d’utilisation compactes",
   "67f5e61d8c63cc18": "Afficher deux colonnes et les courbes de consommation des quotas périodiques.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Autoriser les sources de quotas Magpie dans cet environnement."
+  "e793611833dab8f2": "Autoriser les sources de quotas Magpie dans cet environnement.",
+  "96a46c232b096579": "Par compte",
+  "10f0f132cb901f37": "Reste sur 5 h",
+  "87dd9d83fc337a6f": "Presque épuisé",
+  "091b047ad615ebc4": "Aucune recommandation",
+  "327bdefbaf148999": "Reste sur 7 jours",
+  "2a17effd04eddea0": "Comptes recommandés",
+  "7208d713b6c9ccd1": "Comparer les quotas restants et recommander un compte selon la date de réinitialisation hebdomadaire.",
+  "491d011d19709157": "Vitesse moyenne de sortie du tour en cours (latence du premier jeton comprise, hors attentes)",
+  "33ed759f4ca2cb45": "Vitesse moyenne de sortie du dernier tour terminé (latence du premier jeton comprise, hors attentes)",
+  "6fbe3421e2527dd8": "Heure de réinitialisation inconnue",
+  "c3906059adf01770": "Consomme le quota plus vite",
+  "0a7b286a2981669c": "Actif",
+  "50a6510a93526f56": ["Min. restant : ", ["lowest"], "%"],
+  "213a4227347c598c": "Diff du tour",
+  "e6db6c5228ac0bff": ["Vitesse : ", ["speed"], " (cliquer pour changer)"],
+  "c94fccd228f9a589": "Changer de fournisseur et de modèle",
+  "8cdc1cf5ee8d66a0": "Retour à l’effort"
 }

@@ -1,4 +1,4 @@
-// E1 ChatGPT App theme, copied from Barometer-2002/t3code-enhancer v0.2.7
+// E1 ChatGPT App theme, copied from Barometer-2002/t3code-enhancer v0.2.8
 // with the user's confirmation; provenance and transforms in README.md.
 // Ships through the official theme mechanism (parseThemeFile); at load the
 // companion layer is stripped and the CSS compacted under the host limit.

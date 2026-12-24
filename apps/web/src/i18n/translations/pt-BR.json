@@ -24380,5 +24380,22 @@
   "1af5d8d99326a242": "Limites de uso compactos",
   "67f5e61d8c63cc18": "Mostrar duas colunas e curvas de consumo para cotas periódicas.",
   "05b22a8b1bcd1b72": "Magpie",
-  "e793611833dab8f2": "Permitir fontes de cotas do Magpie neste ambiente."
+  "e793611833dab8f2": "Permitir fontes de cotas do Magpie neste ambiente.",
+  "96a46c232b096579": "Por conta",
+  "10f0f132cb901f37": "Restante em 5 h",
+  "87dd9d83fc337a6f": "Quase esgotado",
+  "091b047ad615ebc4": "Sem recomendação",
+  "327bdefbaf148999": "Restante em 7 dias",
+  "2a17effd04eddea0": "Recomendações de contas",
+  "7208d713b6c9ccd1": "Compare as cotas restantes e recomende uma conta pelo horário de renovação semanal.",
+  "491d011d19709157": "Velocidade média de saída no turno atual (inclui a latência do primeiro token e exclui esperas)",
+  "33ed759f4ca2cb45": "Velocidade média de saída no último turno concluído (inclui a latência do primeiro token e exclui esperas)",
+  "6fbe3421e2527dd8": "Horário de renovação desconhecido",
+  "c3906059adf01770": "Consome a cota mais rápido",
+  "0a7b286a2981669c": "Em uso",
+  "50a6510a93526f56": ["Mín. restante: ", ["lowest"], "%"],
+  "213a4227347c598c": "Diferenças do turno",
+  "e6db6c5228ac0bff": ["Velocidade: ", ["speed"], " (clique para alternar)"],
+  "c94fccd228f9a589": "Trocar provedor e modelo",
+  "8cdc1cf5ee8d66a0": "Voltar ao esforço"
 }
