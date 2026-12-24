@@ -224,7 +224,11 @@ export function PlusUsageManageModal({
                     const trimmed = draft.trim();
                     if (trimmed !== (accPref.alias ?? ""))
                       commitAccount({ alias: trimmed || null });
-                    setAliases(({ [account.key]: _committed, ...rest }) => rest);
+                    setAliases((prev) => {
+                      const rest = { ...prev };
+                      delete rest[account.key];
+                      return rest;
+                    });
                   }}
                   className="min-h-11 rounded-xl border border-border-subtle bg-background px-3 text-base text-foreground"
                   accessibilityLabel={gt`Account remark`}
