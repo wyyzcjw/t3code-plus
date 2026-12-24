@@ -5,7 +5,9 @@ import {
   moveOrderKey,
   PLUS_USAGE_DISPLAY_PREFS_KEY,
   readPlusUsageDisplayPrefs,
-  type PlusUsageAccountPreference,
+  type PlusUsageAccountPatch,
+  type PlusUsageCardPatch,
+  type PlusUsageDisplayPatch,
   type PlusUsageCardPreference,
   type PlusUsageDisplayPreferences,
 } from "@t3tools/shared/plus/usageModelPresentation";
@@ -31,15 +33,14 @@ export function useMobilePlusUsagePrefs() {
     "plus usage display preferences",
   );
 
-  const savePrefs = async (next: PlusUsageDisplayPreferences) => {
+  const savePrefs = async (patch: PlusUsageDisplayPatch) => {
     if (!environmentId) return;
     await updateSettings({
       environmentId,
       input: {
         patch: {
           plus: {
-            ...plusRecord,
-            [PLUS_USAGE_DISPLAY_PREFS_KEY]: next,
+            [PLUS_USAGE_DISPLAY_PREFS_KEY]: patch,
           },
         },
       },
@@ -64,7 +65,7 @@ export function PlusUsageManageModal({
   readonly prefs: PlusUsageDisplayPreferences;
   readonly visible: boolean;
   readonly onClose: () => void;
-  readonly onSavePrefs: (next: PlusUsageDisplayPreferences) => Promise<void>;
+  readonly onSavePrefs: (patch: PlusUsageDisplayPatch) => Promise<void>;
 }) {
   const gt = useGT();
   const [aliases, setAliases] = useState<Record<string, string>>({});
@@ -89,20 +90,13 @@ export function PlusUsageManageModal({
   );
   const accountKeys = orderedAccounts.map((acc) => acc.key);
 
-  const commitCard = (nextCard: PlusUsageCardPreference | null) => {
-    const nextCards = { ...prefs.cards };
-    if (!nextCard || Object.keys(nextCard).length === 0) {
-      delete nextCards[pool.driver];
-    } else {
-      nextCards[pool.driver] = nextCard;
-    }
-    void onSavePrefs({ ...prefs, cards: nextCards });
-  };
+  const commitCard = (patch: PlusUsageCardPatch | null) =>
+    void onSavePrefs({ cards: { [pool.driver]: patch } });
 
   const moveProvider = (delta: -1 | 1) => {
     const nextOrder = moveOrderKey(poolKeys, pool.driver, delta);
     if (!nextOrder) return;
-    void onSavePrefs({ ...prefs, providerOrder: nextOrder });
+    void onSavePrefs({ providerOrder: nextOrder });
   };
 
   return (
@@ -135,8 +129,7 @@ export function PlusUsageManageModal({
             <Switch
               value={cardPref.hidden !== true}
               onValueChange={(checked) => {
-                const { hidden: _hidden, ...rest } = cardPref;
-                commitCard(!checked ? { ...rest, hidden: true } : rest);
+                commitCard({ hidden: checked ? null : true });
               }}
             />
           </View>
@@ -175,20 +168,8 @@ export function PlusUsageManageModal({
             const aliasValue = aliases[account.key] ?? accPref.alias ?? "";
             const hiddenWindows = new Set(accPref.hiddenWindows ?? []);
 
-            const commitAccount = (nextAcc: PlusUsageAccountPreference) => {
-              const nextAccounts = { ...cardPref.accounts };
-              if (Object.keys(nextAcc).length === 0) {
-                delete nextAccounts[account.key];
-              } else {
-                nextAccounts[account.key] = nextAcc;
-              }
-              const { accounts: _accounts, ...restCard } = cardPref;
-              commitCard(
-                Object.keys(nextAccounts).length > 0
-                  ? { ...restCard, accounts: nextAccounts }
-                  : restCard,
-              );
-            };
+            const commitAccount = (patch: PlusUsageAccountPatch) =>
+              commitCard({ accounts: { [account.key]: patch } });
 
             return (
               <View key={account.key} className="gap-3 rounded-2xl bg-grouped-card p-4">
@@ -205,7 +186,7 @@ export function PlusUsageManageModal({
                         className="size-9 items-center justify-center rounded-full bg-background disabled:opacity-40"
                         onPress={() => {
                           const nextOrder = moveOrderKey(accountKeys, account.key, -1);
-                          if (nextOrder) commitCard({ ...cardPref, accountOrder: nextOrder });
+                          if (nextOrder) commitCard({ accountOrder: nextOrder });
                         }}
                       >
                         <SymbolView name="arrow.up" size={13} tintColorClassName="accent-icon" />
@@ -217,7 +198,7 @@ export function PlusUsageManageModal({
                         className="size-9 items-center justify-center rounded-full bg-background disabled:opacity-40"
                         onPress={() => {
                           const nextOrder = moveOrderKey(accountKeys, account.key, 1);
-                          if (nextOrder) commitCard({ ...cardPref, accountOrder: nextOrder });
+                          if (nextOrder) commitCard({ accountOrder: nextOrder });
                         }}
                       >
                         <SymbolView name="arrow.down" size={13} tintColorClassName="accent-icon" />
@@ -227,8 +208,7 @@ export function PlusUsageManageModal({
                   <Switch
                     value={accPref.hidden !== true}
                     onValueChange={(checked) => {
-                      const { hidden: _hidden, ...rest } = accPref;
-                      commitAccount(!checked ? { ...rest, hidden: true } : rest);
+                      commitAccount({ hidden: checked ? null : true });
                     }}
                   />
                 </View>
@@ -239,9 +219,12 @@ export function PlusUsageManageModal({
                   maxLength={80}
                   onChangeText={(text) => setAliases((prev) => ({ ...prev, [account.key]: text }))}
                   onEndEditing={() => {
-                    const trimmed = aliasValue.trim();
-                    const { alias: _alias, ...rest } = accPref;
-                    commitAccount(trimmed ? { ...rest, alias: trimmed } : rest);
+                    const draft = aliases[account.key];
+                    if (draft === undefined) return;
+                    const trimmed = draft.trim();
+                    if (trimmed !== (accPref.alias ?? ""))
+                      commitAccount({ alias: trimmed || null });
+                    setAliases(({ [account.key]: _committed, ...rest }) => rest);
                   }}
                   className="min-h-11 rounded-xl border border-border-subtle bg-background px-3 text-base text-foreground"
                   accessibilityLabel={gt`Account remark`}
@@ -259,10 +242,7 @@ export function PlusUsageManageModal({
                           const nextSet = new Set(hiddenWindows);
                           if (checked) nextSet.delete(winKey);
                           else nextSet.add(winKey);
-                          const { hiddenWindows: _hw, ...rest } = accPref;
-                          commitAccount(
-                            nextSet.size > 0 ? { ...rest, hiddenWindows: [...nextSet] } : rest,
-                          );
+                          commitAccount({ hiddenWindows: nextSet.size ? [...nextSet] : null });
                         }}
                       />
                     </View>

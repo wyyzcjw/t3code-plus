@@ -234,8 +234,8 @@ const boxProjects: ReadonlyArray<Project> = [
   },
 ];
 
-const serveBox = (thread: BoxThread) => {
-  return servePeer(box, boxToolkitLayer(thread));
+const serveBox = (thread: BoxThread, projects = boxProjects) => {
+  return servePeer(box, boxToolkitLayer(thread, projects));
 };
 
 const boxRunId = RunId.make("run:box");
@@ -244,7 +244,7 @@ const boxQueuedRunId = RunId.make("run:box-queued");
 const boxWakeRunId = RunId.make("run:box-wake");
 const continuationOf = (runId: RunId) => RunId.make(`${runId}:restarted`);
 
-const boxToolkitLayer = (thread: BoxThread) => {
+const boxToolkitLayer = (thread: BoxThread, projects: ReadonlyArray<Project>) => {
   const runId = boxRunId;
   const interrupts = new Set<string>();
   const shellOf = (threadId: ThreadId) =>
@@ -775,14 +775,12 @@ const boxToolkitLayer = (thread: BoxThread) => {
           ProjectService.ProjectService.of({
             ...real,
             getById: (id) =>
-              Effect.succeed(
-                Option.fromNullishOr(boxProjects.find((project) => project.id === id)),
-              ),
+              Effect.succeed(Option.fromNullishOr(projects.find((project) => project.id === id))),
             // More than a page, so finding the project with this repository pages.
             listPage: ({ cursor, limit }) =>
               Effect.succeed({
-                projects: boxProjects.slice(cursor, cursor + limit),
-                nextCursor: cursor + limit < boxProjects.length ? cursor + limit : null,
+                projects: projects.slice(cursor, cursor + limit),
+                nextCursor: cursor + limit < projects.length ? cursor + limit : null,
               }),
           }),
         ),
@@ -1172,10 +1170,11 @@ const setupDelegation = (options?: {
   readonly access?: AuthMcpClientAccess;
   readonly parentModelSelection?: ModelSelection;
   readonly startRemote?: boolean;
+  readonly projects?: ReadonlyArray<Project>;
 }) =>
   Effect.gen(function* () {
     const thread = yield* makeBoxThread;
-    const b = yield* serveBox(thread);
+    const b = yield* serveBox(thread, options?.projects);
     const offers = yield* SubscriptionRef.make<
       ReadonlyArray<ProviderContinuationRequests.ProviderContinuationRequest>
     >([]);
@@ -1186,6 +1185,38 @@ const setupDelegation = (options?: {
     yield* seedParent(a, options?.parentModelSelection);
     return { thread, b, offers, database, a };
   });
+
+it.effect("requires an explicit target for a project that only shares a remote", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const fork = {
+        ...boxProjects.at(-1)!,
+        repositoryIdentity: {
+          canonicalKey: "github.com/bob/app",
+          locator: {
+            source: "git-remote" as const,
+            remoteName: "origin",
+            remoteUrl: "git@github.com:bob/app.git",
+          },
+          remoteKeys: ["github.com/acme/app"],
+        },
+      };
+      const { thread, a } = yield* setupDelegation({ projects: [fork] });
+      const result = yield* a.call("delegate_task", {
+        task: "Review the changes.",
+        target: { environmentId: box.environmentId },
+      });
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toContain(`${fork.title} (${fork.id})`);
+      expect(yield* Ref.get(thread.launched)).toBeNull();
+      const explicit = yield* a.call("delegate_task", {
+        task: "Review the changes.",
+        target: { environmentId: box.environmentId, projectId: fork.id },
+      });
+      expect(explicit.isError, JSON.stringify(explicit.content)).toBe(false);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
 
 it.effect("a task delegated to the box wakes the laptop's parent when it ends there", () =>
   Effect.scoped(

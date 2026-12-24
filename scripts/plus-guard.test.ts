@@ -5,6 +5,7 @@ import {
   filterIgnoredCommits,
   isStableReleaseTag,
   pickLatestStableTag,
+  readLatestStableRelease,
 } from "./plus-audit-sources.ts";
 import { classifySyncPaths, validateCiManualDispatchOnly } from "./plus-guard.ts";
 
@@ -57,6 +58,36 @@ describe("plus-audit-sources semver and ignored-commit filtering", () => {
     expect(pickLatestStableTag(["v0.1.17", "v0.1.19-nightly.1", "v0.1.18", "v0.2.0-rc.1"])).toBe(
       "v0.1.18",
     );
+  });
+
+  it("finds the highest published stable across nightly-only pages and later backports", async () => {
+    const release = (tag_name: string, prerelease = false, draft = false) => ({
+      tag_name,
+      prerelease,
+      draft,
+    });
+    const latest = await readLatestStableRelease(async (page, perPage) => {
+      const nightly = release("v0.2.0-nightly.1", true);
+      if (page === 1) return Array.from({ length: perPage }, () => nightly);
+      if (page === 2) {
+        return [release("v0.1.9"), ...Array.from({ length: perPage - 1 }, () => nightly)];
+      }
+      return [release("v0.1.18"), release("v0.3.0", true), release("v0.4.0", false, true)];
+    });
+    expect(latest).toBe("v0.1.18");
+  });
+
+  it("reports missing stable releases and incomplete scans instead of returning no update", async () => {
+    await expect(readLatestStableRelease(async () => [])).rejects.toThrow("No published stable");
+    await expect(
+      readLatestStableRelease(async (_page, perPage) =>
+        Array.from({ length: perPage }, () => ({
+          tag_name: "v0.1.17",
+          prerelease: false,
+          draft: false,
+        })),
+      ),
+    ).rejects.toThrow("page limit");
   });
 
   it("filters commits listed in ignoredCommits by short or full SHA prefix", () => {

@@ -1,10 +1,13 @@
 import type { ProviderDriverKind } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
+import { applyPlusSettingsPatch } from "./usageDisplayPatch.ts";
 import type { LimitAccount } from "../usageLimits.ts";
 import {
   applyPlusLimitPreferences,
-  clearHiddenPlusUsagePrefs,
+  restoreHiddenPlusUsagePatch,
+  PLUS_USAGE_DISPLAY_PREFS_KEY,
+  readPlusUsageDisplayPrefs,
   parseUsageModelDisplay,
 } from "./usageModelPresentation.ts";
 
@@ -83,7 +86,19 @@ describe("usageModelPresentation", () => {
     );
     expect(shownResult.visiblePools[0]?.accounts[0]?.displayName).toBe("Team Max");
 
-    const cleared = clearHiddenPlusUsagePrefs(prefs);
-    expect(cleared.cards?.claudeAgent?.accounts?.["acc-1"]).toEqual({ alias: "Team Max" });
+    const patch = restoreHiddenPlusUsagePatch(prefs);
+    expect(patch).toEqual({
+      cards: { claudeAgent: { accounts: { "acc-1": { hiddenWindows: null } } } },
+    });
+    const current = { [PLUS_USAGE_DISPLAY_PREFS_KEY]: prefs };
+    const concurrent = applyPlusSettingsPatch(current, {
+      [PLUS_USAGE_DISPLAY_PREFS_KEY]: {
+        cards: { claudeAgent: { accounts: { "acc-1": { alias: "updated elsewhere" } } } },
+      },
+    });
+    const cleared = readPlusUsageDisplayPrefs(
+      applyPlusSettingsPatch(concurrent, { [PLUS_USAGE_DISPLAY_PREFS_KEY]: patch }),
+    );
+    expect(cleared.cards?.claudeAgent?.accounts?.["acc-1"]).toEqual({ alias: "updated elsewhere" });
   });
 });

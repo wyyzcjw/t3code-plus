@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  isPlusEnabled,
-  matchingPreset,
-  mergePlusValues,
-  presetValues,
-  resolvePlusValue,
-} from "./registry";
+import { isPlusEnabled, matchingPreset, presetValues, resolvePlusValue } from "./registry";
 
 describe("plus registry", () => {
   it("defaults follow pixel D1-D8 decisions", () => {
@@ -47,11 +41,5 @@ describe("plus registry", () => {
     expect(matchingPreset(presetValues("vanilla"))).toBe("vanilla");
     expect(matchingPreset(presetValues("privacy"))).toBe("privacy");
     expect(matchingPreset({ "plus.theme.chatgpt": false })).toBeNull();
-  });
-
-  it("merge keeps unknown keys for forward compatibility", () => {
-    const merged = mergePlusValues({ "plus.future.thing": true }, { "plus.theme.chatgpt": false });
-    expect(merged["plus.future.thing"]).toBe(true);
-    expect(merged["plus.theme.chatgpt"]).toBe(false);
   });
 });

@@ -11,6 +11,7 @@ import {
   isEmptyMcpConfigPlaceholder,
   prepareAntigravityHelperProfile,
   resolveAntigravityGlobalMcpConfigPath,
+  readAntigravityMcpReuse,
   linkAntigravityGlobalMcpConfig,
 } from "./mcpProfile.ts";
 
@@ -25,6 +26,18 @@ describe("T23 Antigravity global MCP reuse & helper isolation", () => {
     ).toBe(false);
     expect(isEmptyMcpConfigPlaceholder("not-json")).toBe(false);
   });
+
+  it.effect("keeps the configured default but never enables reuse on a settings read failure", () =>
+    Effect.gen(function* () {
+      expect(yield* readAntigravityMcpReuse(Effect.succeed({ plus: {} }))).toBe(true);
+      expect(
+        yield* readAntigravityMcpReuse(
+          Effect.succeed({ plus: { "plus.agent.antigravityMcpReuse": false } }),
+        ),
+      ).toBe(false);
+      expect(yield* readAntigravityMcpReuse(Effect.fail("settings unavailable"))).toBe(false);
+    }),
+  );
 
   it.effect(
     "falls back to ~/.gemini/antigravity/mcp_config.json and replaces empty placeholders",
@@ -53,8 +66,7 @@ describe("T23 Antigravity global MCP reuse & helper isolation", () => {
           profileDirectory: profileDir,
           userHome,
         });
-        const linkTarget = yield* fs.readLink(profileMcp);
-        expect(linkTarget).toBe(fallbackMcp);
+        expect(yield* fs.realPath(profileMcp)).toBe(yield* fs.realPath(fallbackMcp));
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 

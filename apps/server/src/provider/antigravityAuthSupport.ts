@@ -29,6 +29,7 @@ import {
 import {
   isEmptyMcpConfigPlaceholder,
   linkAntigravityGlobalMcpConfig,
+  retireAntigravityFallbackMcp,
 } from "../plus/antigravity/mcpProfile.ts";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
@@ -802,6 +803,24 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
       ),
     );
   if (!input.skipUserConfigSync) {
+    if (platform !== "win32" && input.plusMcpReuse === false) {
+      const link = path.join(geminiHome, "config", "mcp_config.json");
+      const retired = yield* retireAntigravityFallbackMcp({
+        profileDirectory: geminiHome,
+        userHome,
+      }).pipe(
+        Effect.mapError(() =>
+          authSupportError(
+            `Could not verify or retire the disabled Antigravity MCP link at ${link}. Check its ownership and permissions before retrying.`,
+          ),
+        ),
+      );
+      if (retired === "ambiguous") {
+        return yield* authSupportError(
+          `Antigravity MCP reuse is off, but ${link} is an unverified global fallback link. Inspect it and move the profile link aside (not the global config), or explicitly enable reuse before retrying.`,
+        );
+      }
+    }
     const skillsSync = yield* syncAntigravityUserSkillsConfig({
       profileDirectory: geminiHome,
       userHome,

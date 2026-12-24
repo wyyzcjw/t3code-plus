@@ -1602,7 +1602,13 @@ describe("UsageService", () => {
         "antigravity-acp",
         "conversations",
       );
-      yield* Effect.promise(() => writeAntigravityStep(conversations));
+      yield* Effect.promise(async () => {
+        await writeAntigravityStep(conversations);
+        const acp = NodePath.dirname(conversations);
+        const helper = `${NodePath.dirname(acp)}-helper`;
+        await NodeFSP.mkdir(helper);
+        await NodeFSP.symlink(acp, NodePath.join(helper, "antigravity-acp"), "junction");
+      });
       yield* Effect.gen(function* () {
         assert.strictEqual((yield* ServerConfig.ServerConfig).stateDir, stateDir);
         const service = yield* UsageService.make;
@@ -1629,7 +1635,7 @@ describe("UsageService", () => {
   );
 
   it.effect(
-    "does not count a denied Antigravity instance's T3-managed profile beside an allowed one",
+    "does not count denied Antigravity history through the profile, helper, or an alias beside an allowed instance",
     () =>
       Effect.gen(function* () {
         const { settings, home } = yield* setup;
@@ -1646,6 +1652,24 @@ describe("UsageService", () => {
           "conversations",
         );
         yield* Effect.promise(() => writeAntigravityStep(conversations));
+        // T23 helpers alias the ACP tree; also exercise an alias with an unrelated name
+        // and a nested conversations link. Filtering just the profile name is insufficient.
+        yield* Effect.promise(async () => {
+          const acp = NodePath.dirname(conversations);
+          const profile = NodePath.dirname(acp);
+          const profiles = NodePath.dirname(profile);
+          for (const alias of [`${profile}-helper`, NodePath.join(profiles, "renamed-profile")]) {
+            await NodeFSP.mkdir(alias);
+            await NodeFSP.symlink(acp, NodePath.join(alias, "antigravity-acp"), "junction");
+          }
+          const aliasAcp = NodePath.join(profiles, "other-profile", "antigravity-acp");
+          await NodeFSP.mkdir(aliasAcp, { recursive: true });
+          await NodeFSP.symlink(
+            conversations,
+            NodePath.join(aliasAcp, "conversations"),
+            "junction",
+          );
+        });
         const denied = {
           ...settings,
           providerInstances: {
@@ -1667,7 +1691,23 @@ describe("UsageService", () => {
             summary.sources.map((source) => source.fingerprint.resolvedHomePath),
             conversations,
           );
-        }).pipe(Effect.provide(layerService({ prefix, home, settings: denied })));
+        }).pipe(
+          Effect.provide(
+            layerService({
+              prefix,
+              home,
+              settings: denied,
+              environment: {
+                // An allowed instance may also point its data dir directly into a denied profile
+                // or supply a broad recursive root that contains it.
+                ANTIGRAVITY_DATA_DIR: [
+                  conversations,
+                  NodePath.dirname(NodePath.dirname(NodePath.dirname(conversations))),
+                ].join(","),
+              },
+            }),
+          ),
+        );
       }),
   );
 

@@ -99,6 +99,35 @@ export function pickLatestStableTag(tags: ReadonlyArray<string>): string | null 
   return [...stable].sort((left, right) => compareSemverTag(right, left))[0] ?? null;
 }
 
+interface GitHubRelease {
+  readonly tag_name: string;
+  readonly prerelease: boolean;
+  readonly draft: boolean;
+}
+
+export async function readLatestStableRelease(
+  readPage: (page: number, perPage: number) => Promise<ReadonlyArray<GitHubRelease>>,
+): Promise<string> {
+  const perPage = 100;
+  const maxPages = 100;
+  let best: string | null = null;
+  // Releases are ordered by creation, not semver: a backport can precede a newer stable.
+  for (let page = 1; page <= maxPages; page += 1) {
+    const releases = await readPage(page, perPage);
+    const pageBest = pickLatestStableTag(
+      releases.filter((release) => !release.draft && !release.prerelease).map((r) => r.tag_name),
+    );
+    if (pageBest !== null && (best === null || compareSemverTag(pageBest, best) > 0)) {
+      best = pageBest;
+    }
+    if (releases.length < perPage) {
+      if (best === null) throw new Error("No published stable vX.Y.Z release found");
+      return best;
+    }
+  }
+  throw new Error(`Stable-release scan hit the ${maxPages}-page limit before reaching the end`);
+}
+
 export function filterIgnoredCommits(
   commits: ReadonlyArray<AuditCommitSummary>,
   ignoredCommits: ReadonlyArray<string>,
@@ -197,17 +226,12 @@ export async function runDualSourceAudit(
   let latestStableTag: string | null = null;
   let upstreamError: string | undefined;
   try {
-    const releases = await fetchGitHubJson<
-      ReadonlyArray<{
-        readonly tag_name: string;
-        readonly prerelease?: boolean;
-        readonly draft?: boolean;
-      }>
-    >(`https://api.github.com/repos/${baselines.upstream.repo}/releases?per_page=25`, token);
-    const candidateTags = releases
-      .filter((release) => !release.draft && !release.prerelease)
-      .map((release) => release.tag_name);
-    latestStableTag = pickLatestStableTag(candidateTags);
+    latestStableTag = await readLatestStableRelease((page, perPage) =>
+      fetchGitHubJson<ReadonlyArray<GitHubRelease>>(
+        `https://api.github.com/repos/${baselines.upstream.repo}/releases?per_page=${perPage}&page=${page}`,
+        token,
+      ),
+    );
   } catch (error) {
     upstreamError = error instanceof Error ? error.message : String(error);
   }
@@ -284,6 +308,11 @@ export async function runDualSourceAudit(
 }
 
 export function formatAuditMarkdown(report: AuditReport): string {
+  const upstreamConclusion = report.upstream.error
+    ? "无法判断"
+    : report.upstream.hasNewStable
+      ? "发现新 stable，可启动 `sync-upstream`"
+      : "无新 stable";
   const lines: string[] = [
     "## 上游与双增强仓库增量巡检表",
     "",
@@ -293,7 +322,7 @@ export function formatAuditMarkdown(report: AuditReport): string {
       report.upstream.error
         ? `查询失败: ${report.upstream.error}`
         : `\`${report.upstream.latestStableTag ?? "unknown"}\``
-    } | ${report.upstream.hasNewStable ? "发现新 stable，可启动 `sync-upstream`" : "无新 stable"} |`,
+    } | ${upstreamConclusion} |`,
     `| \`${report.enhancer.repo}\` | \`${report.enhancer.baselineTag ?? "-"}\` (\`${report.enhancer.baselineSha}\`) | ${
       report.enhancer.error
         ? `查询失败: ${report.enhancer.error}`

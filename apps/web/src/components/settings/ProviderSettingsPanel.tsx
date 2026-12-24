@@ -148,7 +148,7 @@ import {
   readProviderInstanceOrder,
   sortByProviderInstanceOrder,
 } from "@t3tools/shared/plus/providerOrder";
-import { isPlusEnabled, mergePlusValues } from "~/plus/registry";
+import { isPlusEnabled } from "~/plus/registry";
 import { PlusProviderOrderControls } from "~/plus/settings/PlusProviderOrderControls";
 import { PlusFavoriteModelsSection } from "~/plus/settings/PlusFavoriteModelsSection";
 import {
@@ -866,7 +866,7 @@ export function EnvironmentProviderSettings({
       direction,
     );
     updateSettings({
-      plus: mergePlusValues(settings.plus, { [PLUS_PROVIDER_ORDER_STORAGE_KEY]: nextOrder }),
+      plus: { [PLUS_PROVIDER_ORDER_STORAGE_KEY]: nextOrder },
     });
   };
 
@@ -1230,16 +1230,12 @@ export function EnvironmentProviderSettings({
           readOnly={readOnly}
           onReorder={(nextOrder) =>
             updateSettings({
-              plus: mergePlusValues(settings.plus, {
-                [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: nextOrder,
-              }),
+              plus: { [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: nextOrder },
             })
           }
           onResetOrder={() =>
             updateSettings({
-              plus: mergePlusValues(settings.plus, {
-                [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: [],
-              }),
+              plus: { [PLUS_FAVORITE_MODEL_ORDER_STORAGE_KEY]: [] },
             })
           }
           onToggleFavorite={(provider, model) => void toggleModelFavorite(provider, model)}

@@ -732,6 +732,62 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       }),
   );
 
+  it.effect.skipIf(!symlinksSupported || HostProcess.Platform.defaultValue() === "win32")(
+    "turning T23 off retires only the Plus fallback link, then restores upstream primary behavior",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const root = yield* fs.makeTempDirectoryScoped();
+        const userHome = path.join(root, "home");
+        const profileDirectory = path.join(root, "profile");
+        const opts = { userHome, profileDirectory, platform: "linux" } as const;
+        const fallback = path.join(userHome, ".gemini", "antigravity", "mcp_config.json");
+        const primary = path.join(userHome, ".gemini", "config", "mcp_config.json");
+        const local = path.join(profileDirectory, "config", "mcp_config.json");
+        for (const file of [fallback, primary])
+          yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+        yield* fs.writeFileString(fallback, '{"mcpServers":{"fallback":{}}}');
+        yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: true });
+        expect(yield* fs.realPath(local)).toBe(yield* fs.realPath(fallback));
+        const disable = prepareAntigravityProfile({ ...opts, plusMcpReuse: false });
+        yield* Effect.all([disable, disable], { concurrency: "unbounded" });
+        expect(yield* fs.exists(local)).toBe(false);
+        expect(yield* fs.exists(fallback)).toBe(true);
+        yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: true });
+        yield* fs.writeFileString(primary, '{"mcpServers":{"primary":{}}}');
+        yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: false });
+        expect(yield* fs.realPath(local)).toBe(yield* fs.realPath(primary));
+        // A profile-owned link and regular override must survive both settings.
+        yield* fs.remove(local);
+        const custom = path.join(root, "custom.json");
+        yield* fs.writeFileString(custom, '{"mcpServers":{"custom":{}}}');
+        yield* fs.symlink(custom, local);
+        for (const plusMcpReuse of [true, false]) {
+          yield* prepareAntigravityProfile({ ...opts, plusMcpReuse });
+          expect(yield* fs.readLink(local)).toBe(custom);
+        }
+        yield* fs.remove(local);
+        yield* fs.writeFileString(local, '{"mcpServers":{"local":{}}}');
+        yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: false });
+        expect(yield* fs.readFileString(local)).toBe('{"mcpServers":{"local":{}}}');
+        // Old unmarked absolute links are indistinguishable from user-owned links. Do not
+        // remove them or start the ACP child with fallback servers after an explicit opt-out.
+        yield* fs.remove(local);
+        yield* fs.symlink(fallback, local);
+        const result = yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: false }).pipe(
+          Effect.result,
+        );
+        expect(Result.isFailure(result) && result.failure.detail).toContain(
+          "unverified global fallback link",
+        );
+        expect(yield* fs.readLink(local)).toBe(fallback);
+        yield* fs.remove(fallback);
+        yield* disable;
+        expect(yield* fs.readLink(local)).toBe(fallback);
+      }),
+  );
+
   it.effect("tracks Windows fallback MCP copies, but not local overrides", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

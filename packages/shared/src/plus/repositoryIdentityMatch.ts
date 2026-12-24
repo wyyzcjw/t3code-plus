@@ -1,22 +1,11 @@
 import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts";
 
-function normalizeKey(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 export function repositoryIdentityKeysOf(identity: RepositoryIdentity): ReadonlySet<string> {
-  const keys = new Set<string>();
-  keys.add(normalizeKey(identity.canonicalKey));
-  if (identity.origin?.canonicalKey) {
-    keys.add(normalizeKey(identity.origin.canonicalKey));
-  }
-  if (identity.remoteKeys) {
-    for (const key of identity.remoteKeys) {
-      const normalized = normalizeKey(key);
-      if (normalized) keys.add(normalized);
-    }
-  }
-  return keys;
+  return new Set([
+    identity.canonicalKey,
+    repositoryGroupingKeyOf(identity),
+    ...(identity.remoteKeys ?? []),
+  ]);
 }
 
 export function matchProjectsByRepositoryIdentity<
@@ -25,24 +14,28 @@ export function matchProjectsByRepositoryIdentity<
   projects: ReadonlyArray<T>,
   target: RepositoryIdentity,
   options?: { readonly multiRemote?: boolean },
-): ReadonlyArray<T> {
-  const targetGroupingKey = normalizeKey(repositoryGroupingKeyOf(target));
-  const exactMatches = projects.filter(
-    (project) =>
-      project.repositoryIdentity != null &&
-      normalizeKey(repositoryGroupingKeyOf(project.repositoryIdentity)) === targetGroupingKey,
+): { readonly kind: "exact" | "related" | "none"; readonly projects: ReadonlyArray<T> } {
+  const multiRemote = options?.multiRemote !== false;
+  const primaryKey = (identity: RepositoryIdentity) =>
+    multiRemote ? repositoryGroupingKeyOf(identity) : identity.canonicalKey;
+  const targetKey = primaryKey(target);
+  const exact = projects.filter(
+    ({ repositoryIdentity }) =>
+      repositoryIdentity != null && primaryKey(repositoryIdentity) === targetKey,
   );
-  if (exactMatches.length > 0 || options?.multiRemote === false) {
-    return exactMatches;
-  }
+  if (exact.length > 0) return { kind: "exact", projects: exact };
 
-  const targetKeys = repositoryIdentityKeysOf(target);
-  return projects.filter((project) => {
-    if (project.repositoryIdentity == null) return false;
-    const candidateKeys = repositoryIdentityKeysOf(project.repositoryIdentity);
-    for (const key of targetKeys) {
-      if (candidateKeys.has(key)) return true;
-    }
-    return false;
-  });
+  if (multiRemote) {
+    // A shared upstream can identify two different forks. Offer related checkouts; never pick one.
+    const targetKeys = repositoryIdentityKeysOf(target);
+    const related = projects.filter(({ repositoryIdentity }) => {
+      if (repositoryIdentity == null) return false;
+      for (const key of repositoryIdentityKeysOf(repositoryIdentity)) {
+        if (targetKeys.has(key)) return true;
+      }
+      return false;
+    });
+    if (related.length > 0) return { kind: "related", projects: related };
+  }
+  return { kind: "none", projects: [] };
 }

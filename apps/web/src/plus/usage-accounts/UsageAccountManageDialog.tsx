@@ -3,11 +3,13 @@ import { Atom } from "effect/reactivity";
 import {
   applyCustomOrder,
   applyPlusLimitPreferences,
-  clearHiddenPlusUsagePrefs,
+  restoreHiddenPlusUsagePatch,
   moveOrderKey,
   PLUS_USAGE_DISPLAY_PREFS_KEY,
   readPlusUsageDisplayPrefs,
-  type PlusUsageAccountPreference,
+  type PlusUsageAccountPatch,
+  type PlusUsageCardPatch,
+  type PlusUsageDisplayPatch,
   type PlusUsageCardPreference,
   type PlusUsageDisplayPreferences,
 } from "@t3tools/shared/plus/usageModelPresentation";
@@ -53,15 +55,14 @@ export function usePlusUsageDisplayState() {
   const updateSettings = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
   const prefs = readPlusUsageDisplayPrefs(settings?.plus);
 
-  const savePrefs = async (next: PlusUsageDisplayPreferences) => {
+  const savePrefs = async (patch: PlusUsageDisplayPatch) => {
     if (environmentId === null || !canWrite) return;
     await updateSettings({
       environmentId,
       input: {
         patch: {
           plus: {
-            ...settings?.plus,
-            [PLUS_USAGE_DISPLAY_PREFS_KEY]: next,
+            [PLUS_USAGE_DISPLAY_PREFS_KEY]: patch,
           },
         },
       },
@@ -71,7 +72,7 @@ export function usePlusUsageDisplayState() {
   return { prefs, canWrite: Boolean(environmentId !== null && canWrite), savePrefs };
 }
 
-export { applyPlusLimitPreferences, clearHiddenPlusUsagePrefs };
+export { applyPlusLimitPreferences, restoreHiddenPlusUsagePatch };
 
 function AliasInput({
   accountKey,
@@ -126,16 +127,14 @@ function AliasInput({
 export function PlusUsagePoolHeaderControls({
   pool,
   poolKeys,
-  prefs,
   canWrite,
   onSavePrefs,
   onOpenManage,
 }: {
   readonly pool: LimitPool;
   readonly poolKeys: ReadonlyArray<string>;
-  readonly prefs: PlusUsageDisplayPreferences;
   readonly canWrite: boolean;
-  readonly onSavePrefs: (next: PlusUsageDisplayPreferences) => Promise<void>;
+  readonly onSavePrefs: (patch: PlusUsageDisplayPatch) => Promise<void>;
   readonly onOpenManage: (driver: string) => void;
 }) {
   const gt = useGT();
@@ -145,7 +144,7 @@ export function PlusUsagePoolHeaderControls({
   const movePool = (delta: -1 | 1) => {
     const nextOrder = moveOrderKey(poolKeys, pool.driver, delta);
     if (!nextOrder) return;
-    void onSavePrefs({ ...prefs, providerOrder: nextOrder });
+    void onSavePrefs({ providerOrder: nextOrder });
   };
 
   return (
@@ -237,7 +236,7 @@ export function UsageAccountManageDialog({
   readonly canWrite: boolean;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly onSavePrefs: (next: PlusUsageDisplayPreferences) => Promise<void>;
+  readonly onSavePrefs: (patch: PlusUsageDisplayPatch) => Promise<void>;
 }) {
   const gt = useGT();
   if (!pool) return null;
@@ -260,23 +259,13 @@ export function UsageAccountManageDialog({
   );
   const accountKeys = orderedAccounts.map((acc) => acc.key);
 
-  const commitCard = (nextCard: PlusUsageCardPreference | null) => {
-    const nextCards = { ...prefs.cards };
-    if (!nextCard || Object.keys(nextCard).length === 0) {
-      delete nextCards[pool.driver];
-    } else {
-      nextCards[pool.driver] = nextCard;
-    }
-    void onSavePrefs({
-      ...prefs,
-      cards: nextCards,
-    });
-  };
+  const commitCard = (patch: PlusUsageCardPatch | null) =>
+    void onSavePrefs({ cards: { [pool.driver]: patch } });
 
   const moveAccount = (accKey: string, delta: -1 | 1) => {
     const nextOrder = moveOrderKey(accountKeys, accKey, delta);
     if (!nextOrder) return;
-    commitCard({ ...cardPref, accountOrder: nextOrder });
+    commitCard({ accountOrder: nextOrder });
   };
 
   return (
@@ -314,8 +303,7 @@ export function UsageAccountManageDialog({
                 disabled={!canWrite}
                 aria-label={gt`Show ${{ provider: label }} card`}
                 onCheckedChange={(checked) => {
-                  const { hidden: _hidden, ...rest } = cardPref;
-                  commitCard(!checked ? { ...rest, hidden: true } : rest);
+                  commitCard({ hidden: checked ? null : true });
                 }}
               />
             </div>
@@ -325,20 +313,8 @@ export function UsageAccountManageDialog({
               const defaultName = account.displayName ?? account.email ?? label;
               const hiddenWindows = new Set(accPref.hiddenWindows ?? []);
 
-              const commitAcc = (nextAcc: PlusUsageAccountPreference) => {
-                const nextAccounts = { ...cardPref.accounts };
-                if (Object.keys(nextAcc).length === 0) {
-                  delete nextAccounts[account.key];
-                } else {
-                  nextAccounts[account.key] = nextAcc;
-                }
-                const { accounts: _accounts, ...restCard } = cardPref;
-                commitCard(
-                  Object.keys(nextAccounts).length > 0
-                    ? { ...restCard, accounts: nextAccounts }
-                    : restCard,
-                );
-              };
+              const commitAcc = (patch: PlusUsageAccountPatch) =>
+                commitCard({ accounts: { [account.key]: patch } });
 
               return (
                 <div
@@ -385,8 +361,7 @@ export function UsageAccountManageDialog({
                         disabled={!canWrite}
                         aria-label={gt`Show account ${{ name: defaultName }}`}
                         onCheckedChange={(checked) => {
-                          const { hidden: _hidden, ...rest } = accPref;
-                          commitAcc(!checked ? { ...rest, hidden: true } : rest);
+                          commitAcc({ hidden: checked ? null : true });
                         }}
                       />
                     </div>
@@ -398,8 +373,7 @@ export function UsageAccountManageDialog({
                     placeholder={defaultName}
                     disabled={!canWrite}
                     onCommit={(alias) => {
-                      const { alias: _alias, ...rest } = accPref;
-                      commitAcc(alias ? { ...rest, alias } : rest);
+                      commitAcc({ alias: alias || null });
                     }}
                   />
 
@@ -426,12 +400,7 @@ export function UsageAccountManageDialog({
                                 const nextSet = new Set(hiddenWindows);
                                 if (checked) nextSet.delete(winKey);
                                 else nextSet.add(winKey);
-                                const { hiddenWindows: _hw, ...rest } = accPref;
-                                commitAcc(
-                                  nextSet.size > 0
-                                    ? { ...rest, hiddenWindows: [...nextSet] }
-                                    : rest,
-                                );
+                                commitAcc({ hiddenWindows: nextSet.size ? [...nextSet] : null });
                               }}
                             />
                           </div>
