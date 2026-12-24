@@ -12,6 +12,7 @@ import {
   scopeProjectRef,
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
+import { getProjectOrderKey } from "@t3tools/client-runtime/state/project-grouping";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import * as shelfHooks from "../state/olderSettledShelf";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -171,9 +172,20 @@ it("hides and restores an environment's threads and drafts from the project pick
   const drafts = useComposerDraftStore.getState();
   stack.defer(() => useUiStateStore.setState(ui, true));
   stack.defer(() => useComposerDraftStore.setState(drafts, true));
-  useUiStateStore.setState({ sidebarProjectScopeKeys: [], sidebarExcludedEnvironmentIds: [] });
-  const local = project("web");
-  const remote = { ...project("api"), environmentId: EnvironmentId.make("remote") };
+  const repositoryIdentity = {
+    canonicalKey: "github.com/example/web",
+    locator: {
+      source: "git-remote" as const,
+      remoteName: "origin",
+      remoteUrl: "https://github.com/example/web.git",
+    },
+  };
+  const local = { ...project("web"), repositoryIdentity };
+  const remote = { ...local, environmentId: EnvironmentId.make("remote") };
+  useUiStateStore.setState({
+    sidebarProjectScopeKeys: [repositoryIdentity.canonicalKey],
+    sidebarExcludedEnvironmentIds: [],
+  });
   vi.mocked(useEnvironmentIdentities).mockReturnValue([
     { environmentId: local.environmentId, label: "Laptop" },
     { environmentId: remote.environmentId, label: "Studio" },
@@ -201,7 +213,7 @@ it("hides and restores an environment's threads and drafts from the project pick
   const remoteThread = screen.getByText("Thread 1").first();
   await expect.element(draft).toBeInTheDocument();
   await expect.element(remoteThread).toBeInTheDocument();
-  await screen.getByRole("combobox", { name: "Projects", exact: true }).click();
+  await screen.getByRole("combobox", { name: "Projects: web", exact: true }).click();
   await page.getByRole("button", { name: "All environments" }).click();
   await page.getByRole("checkbox", { name: "Studio" }).click();
   await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
@@ -214,7 +226,7 @@ it("hides and restores an environment's threads and drafts from the project pick
 
 // regression: #38623 unsent drafts are listed above threads but mod+1..9 skipped them
 describe("sidebar numbered jumps", () => {
-  it("numbers the unsent draft at the top before the threads below it", async () => {
+  it("numbers a project's unsent draft before its threads, but omits it from all projects", async () => {
     const initial = useComposerDraftStore.getState();
     using stack = new DisposableStack();
     stack.defer(() => useComposerDraftStore.setState(initial, true));
@@ -222,6 +234,9 @@ describe("sidebar numbered jumps", () => {
     stack.defer(() => __setClientSettingsForTests(previousSettings));
     __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+    const ui = useUiStateStore.getState();
+    stack.defer(() => useUiStateStore.setState(ui, true));
+    ui.setSidebarProjectScopeKeys([]);
     const web = project("web");
     vi.mocked(useProjects).mockReturnValue([web]);
     const thread = threadShell(web.id, 0);
@@ -250,8 +265,10 @@ describe("sidebar numbered jumps", () => {
       </SidebarProvider>,
     );
     const draftRow = screen.getByTestId("sidebar-draft-row");
-    await expect.element(draftRow).toBeInTheDocument();
     await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
+    await expect.element(draftRow).not.toBeInTheDocument();
+    await act(() => ui.setSidebarProjectScopeKeys([getProjectOrderKey(web)]));
+    await expect.element(draftRow).toBeInTheDocument();
     await userEvent.keyboard("{Control>}");
     await expect.element(screen.getByText("Ctrl+1")).toBeVisible();
     await expect.element(draftRow.getByText("Ctrl+1")).toBeVisible();

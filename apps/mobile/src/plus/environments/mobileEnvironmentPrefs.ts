@@ -7,20 +7,23 @@ import {
   type MobileEnvironmentPrefs as PlusMobileEnvironmentPrefs,
 } from "@t3tools/shared/plus/mobileEnvironmentPrefs";
 import { applyCustomOrder, moveOrderKey } from "@t3tools/shared/plus/usageModelPresentation";
-import { File, Paths } from "expo-file-system";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { writeFileAtomically } from "../../lib/atomic-file";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { useMobileFlag } from "../useMobileFlag";
 
-const prefsFile = () => new File(Paths.document, ENVIRONMENT_PREFS_FILE);
+async function prefsFile() {
+  const { File, Paths } = await import("expo-file-system");
+  return new File(Paths.document, ENVIRONMENT_PREFS_FILE);
+}
+
 const store = createMobileEnvironmentPrefsStore({
   read: async () => {
-    const file = prefsFile();
+    const file = await prefsFile();
     return file.exists ? file.text() : null;
   },
-  write: (json) => writeFileAtomically(prefsFile(), json),
+  write: async (json) => writeFileAtomically(await prefsFile(), json),
 });
 
 export function useMobileEnvironmentPrefs() {
