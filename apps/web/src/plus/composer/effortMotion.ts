@@ -13,7 +13,8 @@ interface Drag {
   start: number;
   zoom: number;
   fromLock: boolean;
-  grab: number | null;
+  grab: number;
+  onThumb: boolean;
   since: number | null;
   pulling: boolean;
   index: number | null;
@@ -653,7 +654,8 @@ export function mountEffortSlider(row: HTMLDivElement, props: SliderSelection) {
       start: ev.clientX,
       zoom,
       fromLock: locked && onThumb,
-      grab: isButton ? pixel(limit) : onThumb ? pixel(position.value) : button ? null : local,
+      grab: isButton ? pixel(limit) : onThumb ? pixel(position.value) : local,
+      onThumb,
       since: null,
       pulling: false,
       index: onThumb ? position.value : null,
@@ -665,7 +667,7 @@ export function mountEffortSlider(row: HTMLDivElement, props: SliderSelection) {
   }
 
   function move(ev: PointerEvent) {
-    if (!drag || ev.pointerId !== drag.id || drag.grab == null) return;
+    if (!drag || ev.pointerId !== drag.id) return;
     if (ev.pointerType === "mouse" && !(ev.buttons & 1)) return cancel();
     const dx = ev.clientX - drag.start;
     animateUntil = window.performance.now() + 1100;
@@ -677,7 +679,7 @@ export function mountEffortSlider(row: HTMLDivElement, props: SliderSelection) {
       const raw = drag.grab + dx / drag.zoom;
       // 触发距离用指针的屏幕坐标，拉伸位移用轨道的布局坐标。
       const extra = dx + (drag.grab - end) * drag.zoom;
-      const pull = button && !locked ? t3Clamp01(extra / distance) : 0;
+      const pull = button && drag.onThumb && !locked ? t3Clamp01(extra / distance) : 0;
       if (drag.pulling && !pull) lensUntil = window.performance.now() + 280;
       drag.pulling = pull > 0;
       if (!pull || extra <= distance - retreat) drag.since = null;

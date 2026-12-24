@@ -68,14 +68,84 @@ describe("text draft synchronization", () => {
     expect(f.save).toHaveBeenCalledWith(snapshot(3, ""));
     f.stop();
   });
-  it("retries a disconnected edit when the original revision is still current", async () => {
+  it("backs off without a snapshot, coalesces edits, and retries the newest text", async () => {
+    vi.useFakeTimers();
     const f = fixture();
-    f.receive(snapshot(2, "old"));
-    f.save.mockResolvedValueOnce(null);
-    f.edit("");
-    await Promise.resolve();
-    f.receive(snapshot(2, "old"));
-    expect(f.save).toHaveBeenCalledTimes(2);
-    f.stop();
+    try {
+      f.receive(snapshot(2, "old"));
+      f.save.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("offline"));
+      f.edit("");
+      await vi.advanceTimersByTimeAsync(999);
+      f.edit("newest");
+      f.receive(snapshot(2, "old"));
+      expect(f.save).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(f.save).toHaveBeenLastCalledWith(snapshot(2, "newest"));
+      await vi.advanceTimersByTimeAsync(1_999);
+      expect(f.save).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(f.save).toHaveBeenCalledTimes(3);
+      await vi.runAllTimersAsync();
+      expect(f.save).toHaveBeenCalledTimes(3);
+    } finally {
+      f.stop();
+      vi.useRealTimers();
+    }
+  });
+  it("cancels retries when another device wins or the editor unmounts", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    try {
+      f.receive(snapshot(2, "old"));
+      f.save.mockResolvedValue(null);
+      f.edit("");
+      await vi.advanceTimersByTimeAsync(0);
+      f.receive(snapshot(3, "other device"));
+      await vi.runAllTimersAsync();
+      expect(f.read()).toBe("");
+      expect(f.save).toHaveBeenCalledTimes(1);
+      f.edit("fresh edit");
+      await vi.advanceTimersByTimeAsync(350);
+      expect(f.save).toHaveBeenLastCalledWith(snapshot(3, "fresh edit"));
+      f.stop();
+      await vi.runAllTimersAsync();
+      expect(f.save).toHaveBeenCalledTimes(2);
+    } finally {
+      f.stop();
+      vi.useRealTimers();
+    }
+  });
+  it("drains a newer edit on normal close, but not after permission is revoked", async () => {
+    for (const flushOnClose of [false, true]) {
+      const f = fixture();
+      const request = Promise.withResolvers<PlusDraft | null>();
+      f.save.mockReturnValueOnce(request.promise);
+      f.receive(snapshot(1, "old"));
+      f.edit("");
+      f.edit("latest");
+      f.stop(flushOnClose);
+      request.resolve(snapshot(2, ""));
+      await request.promise;
+      expect(f.save.mock.calls.map(([draft]) => draft)).toEqual(
+        flushOnClose ? [snapshot(1, ""), snapshot(2, "latest")] : [snapshot(1, "")],
+      );
+    }
+  });
+  it("does not retry a late transport failure after teardown", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    try {
+      const request = Promise.withResolvers<PlusDraft | null>();
+      f.save.mockReturnValueOnce(request.promise);
+      f.receive(snapshot(1, "old"));
+      f.edit("");
+      f.stop();
+      request.resolve(null);
+      await vi.runAllTimersAsync();
+      expect(f.save).toHaveBeenCalledTimes(1);
+    } finally {
+      f.stop();
+      vi.useRealTimers();
+    }
   });
 });

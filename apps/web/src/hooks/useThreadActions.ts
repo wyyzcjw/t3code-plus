@@ -736,6 +736,7 @@ export function useThreadActions() {
       const confirmationResult = await confirmPlusSafeWorktreeDelete({
         environmentId: threadRef.environmentId,
         threadId: threadRef.threadId,
+        worktreePath: orphanedWorktreePath,
         displayWorktreePath: displayWorktreePath ?? orphanedWorktreePath,
         automaticWorktreeCleanup,
         localApi,
@@ -761,8 +762,6 @@ export function useThreadActions() {
         return confirmationResult;
       }
       shouldDeleteWorktree = confirmationResult.value;
-    } else if (canDeleteWorktree && automaticWorktreeCleanup) {
-      shouldDeleteWorktree = true;
     }
 
     if (thread.runtime !== null) {
@@ -868,7 +867,7 @@ export function useThreadActions() {
           input: {
             cwd: threadProject.workspaceRoot,
             path: orphanedWorktreePath,
-            force: true,
+            force: false,
           },
         })
       : AsyncResult.failure(

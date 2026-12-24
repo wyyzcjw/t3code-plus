@@ -1,99 +1,61 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts";
+import {
+  createMobileEnvironmentPrefsStore,
+  ENVIRONMENT_PREFS_FILE,
+  legacyEnvironmentPrefs,
+  type MobileEnvironmentPrefs as PlusMobileEnvironmentPrefs,
+} from "@t3tools/shared/plus/mobileEnvironmentPrefs";
 import { applyCustomOrder, moveOrderKey } from "@t3tools/shared/plus/usageModelPresentation";
-import { Atom } from "effect/reactivity";
+import { File, Paths } from "expo-file-system";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { appAtomRegistry } from "../../state/atom-registry";
-import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
-import { useAtomCommand } from "../../state/use-atom-command";
+import { writeFileAtomically } from "../../lib/atomic-file";
+import { environmentServerConfigsAtom } from "../../state/server";
+import { useMobileFlag } from "../useMobileFlag";
 
-export const PLUS_MOBILE_ENV_PREFS_KEY = "plus.mobile.environmentPrefs";
-
-export interface PlusMobileEnvironmentPrefs {
-  readonly order?: ReadonlyArray<string>;
-  readonly aliases?: Readonly<Record<string, string>>;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function readPlusMobileEnvironmentPrefs(
-  plusRecord: Readonly<Record<string, unknown>> | null | undefined,
-): PlusMobileEnvironmentPrefs {
-  const raw = plusRecord?.[PLUS_MOBILE_ENV_PREFS_KEY];
-  if (!isRecord(raw)) return {};
-  const order = Array.isArray(raw.order)
-    ? raw.order.filter((item): item is string => typeof item === "string" && item.length > 0)
-    : undefined;
-  const aliases: Record<string, string> = {};
-  if (isRecord(raw.aliases)) {
-    for (const [key, value] of Object.entries(raw.aliases)) {
-      if (typeof value === "string" && value.trim().length > 0) {
-        aliases[key] = value.trim().slice(0, 64);
-      }
-    }
-  }
-  return {
-    ...(order && order.length > 0 ? { order } : {}),
-    ...(Object.keys(aliases).length > 0 ? { aliases } : {}),
-  };
-}
-
-const localOverrideAtom = Atom.make<PlusMobileEnvironmentPrefs | null>(null).pipe(
-  Atom.keepAlive,
-  Atom.withLabel("plus:mobile:environment-prefs-override"),
-);
+const prefsFile = () => new File(Paths.document, ENVIRONMENT_PREFS_FILE);
+const store = createMobileEnvironmentPrefsStore({
+  read: async () => {
+    const file = prefsFile();
+    return file.exists ? file.text() : null;
+  },
+  write: (json) => writeFileAtomically(prefsFile(), json),
+});
 
 export function useMobileEnvironmentPrefs() {
+  const enabled = useMobileFlag("plus.mobile.unifiedEnvironments", null);
   const configs = useAtomValue(environmentServerConfigsAtom);
-  const localOverride = useAtomValue(localOverrideAtom);
-  const firstEntry = configs.entries().next().value;
-  const hostEnvironmentId = firstEntry ? firstEntry[0] : null;
-  const plusRecord = firstEntry ? firstEntry[1]?.settings.plus : undefined;
-  const serverPrefs = readPlusMobileEnvironmentPrefs(plusRecord);
-  const prefs: PlusMobileEnvironmentPrefs = localOverride ?? serverPrefs;
-  const updateSettings = useAtomCommand(
-    serverEnvironment.updateSettings,
-    "plus mobile environment preferences",
+  const local = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const legacy = useMemo(
+    () =>
+      !enabled || local !== undefined
+        ? undefined
+        : legacyEnvironmentPrefs(Array.from(configs, ([id, config]) => [id, config.settings.plus])),
+    [enabled, local, configs],
   );
-
-  const savePrefs = (next: PlusMobileEnvironmentPrefs) => {
-    appAtomRegistry.set(localOverrideAtom, next);
-    if (!hostEnvironmentId) return Promise.resolve();
-    return updateSettings({
-      environmentId: hostEnvironmentId,
-      input: {
-        patch: {
-          plus: {
-            ...plusRecord,
-            [PLUS_MOBILE_ENV_PREFS_KEY]: next,
-          },
-        },
-      },
-    }).finally(() => {
-      if (appAtomRegistry.get(localOverrideAtom) === next) {
-        appAtomRegistry.set(localOverrideAtom, null);
-      }
-    });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Hydrate device storage and import a legacy host record only when enabled.
+  useEffect(() => {
+    if (enabled) void store.sync(legacy);
+  }, [enabled, legacy]);
+  const prefs: PlusMobileEnvironmentPrefs = local ?? {};
+  const savePrefs = (edit: (current: PlusMobileEnvironmentPrefs) => PlusMobileEnvironmentPrefs) => {
+    if (enabled) void store.sync(legacy, edit);
   };
 
   const moveEnvironment = (currentIds: ReadonlyArray<string>, targetId: string, delta: -1 | 1) => {
-    const nextOrder = moveOrderKey(currentIds, targetId, delta);
-    if (!nextOrder) return;
-    void savePrefs({ ...prefs, order: nextOrder });
+    const order = moveOrderKey(currentIds, targetId, delta);
+    if (order) savePrefs((current) => ({ ...current, order }));
   };
 
   const setAlias = (environmentId: EnvironmentId, rawAlias: string) => {
     const trimmed = rawAlias.trim().slice(0, 64);
-    const nextAliases = { ...prefs.aliases };
-    if (trimmed.length === 0) {
-      delete nextAliases[environmentId];
-    } else {
-      nextAliases[environmentId] = trimmed;
-    }
-    const { aliases: _prev, ...rest } = prefs;
-    void savePrefs(Object.keys(nextAliases).length > 0 ? { ...rest, aliases: nextAliases } : rest);
+    savePrefs(({ aliases, ...rest }) => {
+      const nextAliases = { ...aliases };
+      if (trimmed) nextAliases[environmentId] = trimmed;
+      else delete nextAliases[environmentId];
+      return Object.keys(nextAliases).length ? { ...rest, aliases: nextAliases } : rest;
+    });
   };
 
   const reorderEnvironments = (ids: readonly EnvironmentId[], from: number, to: number) => {
@@ -102,7 +64,7 @@ export function useMobileEnvironmentPrefs() {
     if (!id || from === to || to < 0 || to >= order.length) return;
     order.splice(from, 1);
     order.splice(to, 0, id);
-    void savePrefs({ ...prefs, order });
+    savePrefs((current) => ({ ...current, order }));
   };
   return { prefs, moveEnvironment, setAlias, reorderEnvironments };
 }

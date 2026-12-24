@@ -1,11 +1,22 @@
 import { useAtomValue } from "@effect/atom-react";
 import { hasRelayRoute } from "@t3tools/client-runtime/connection";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import {
+  createMobileEnvironmentPrefsStore,
+  ENVIRONMENT_PREFS_FILE,
+  legacyEnvironmentPrefs,
+  type MobileEnvironmentPrefs as PlusMobileEnvironmentPrefs,
+} from "@t3tools/shared/plus/mobileEnvironmentPrefs";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { applyCustomOrder, moveOrderKey } from "@t3tools/shared/plus/usageModelPresentation";
-import { Atom } from "effect/reactivity";
 import { msg, part, plural } from "gt-i18n";
-import { Fragment, useState, type ComponentProps } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from "react";
 import { Text, View } from "nitro-ui-renderer";
 
 import {
@@ -14,90 +25,42 @@ import {
 } from "../../features/settings/EnvironmentRows.tsx";
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
-import { appAtomRegistry } from "../../state/registry.ts";
-import { serverEnvironment } from "../../state/server.ts";
+import { t3Platform } from "../../platform/native.ts";
+import { useAnyNitroPlusFlag } from "../useNitroPlusFlag.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 
 type EnvironmentPresentation = ComponentProps<typeof ConnectionEnvironmentRow>["presentation"];
 
-export const PLUS_MOBILE_ENV_PREFS_KEY = "plus.mobile.environmentPrefs";
-
-export interface PlusMobileEnvironmentPrefs {
-  readonly order?: ReadonlyArray<string>;
-  readonly aliases?: Readonly<Record<string, string>>;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function readPlusMobileEnvironmentPrefs(
-  plusRecord: Readonly<Record<string, unknown>> | null | undefined,
-): PlusMobileEnvironmentPrefs {
-  const raw = plusRecord?.[PLUS_MOBILE_ENV_PREFS_KEY];
-  if (!isRecord(raw)) return {};
-  const order = Array.isArray(raw.order)
-    ? raw.order.filter((item): item is string => typeof item === "string" && item.length > 0)
-    : undefined;
-  const aliases: Record<string, string> = {};
-  if (isRecord(raw.aliases)) {
-    for (const [key, value] of Object.entries(raw.aliases)) {
-      if (typeof value === "string" && value.trim().length > 0) {
-        aliases[key] = value.trim().slice(0, 64);
-      }
-    }
-  }
-  return {
-    ...(order && order.length > 0 ? { order } : {}),
-    ...(Object.keys(aliases).length > 0 ? { aliases } : {}),
-  };
-}
-
-const localOverrideAtom = Atom.make<PlusMobileEnvironmentPrefs | null>(null).pipe(
-  Atom.keepAlive,
-  Atom.withLabel("nitro:plus:environment-prefs-override"),
-);
+const PREFS_STORAGE_KEY = "tplus.mobile.environmentPrefs.v1";
+const store = createMobileEnvironmentPrefsStore({
+  read: async () => t3Platform().getSecureItem(PREFS_STORAGE_KEY),
+  readLegacyCache: () => t3Platform().readCacheFile(ENVIRONMENT_PREFS_FILE),
+  write: async (json) => t3Platform().setSecureItem(PREFS_STORAGE_KEY, json),
+});
 
 export function useNitroEnvironmentPrefs() {
+  const enabled = useAnyNitroPlusFlag("plus.mobile.unifiedEnvironments");
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
-  const localOverride = useAtomValue(localOverrideAtom);
-  let hostEnvironmentId: EnvironmentId | null = null;
-  let plusRecord: Readonly<Record<string, unknown>> | undefined;
-  for (const [envId, presentation] of presentations) {
-    if (presentation.serverConfig) {
-      hostEnvironmentId = envId;
-      plusRecord = presentation.serverConfig.settings.plus;
-      break;
-    }
-  }
-  const prefs = localOverride ?? readPlusMobileEnvironmentPrefs(plusRecord);
-
-  const savePrefs = (next: PlusMobileEnvironmentPrefs) => {
-    appAtomRegistry.set(localOverrideAtom, next);
-    if (!hostEnvironmentId) return Promise.resolve();
-    return runAtomCommand(appAtomRegistry, serverEnvironment.updateSettings, {
-      environmentId: hostEnvironmentId,
-      input: {
-        patch: {
-          plus: {
-            ...plusRecord,
-            [PLUS_MOBILE_ENV_PREFS_KEY]: next,
-          },
-        },
-      },
-    }).finally(() => {
-      if (appAtomRegistry.get(localOverrideAtom) === next) {
-        appAtomRegistry.set(localOverrideAtom, null);
-      }
-    });
-  };
-
+  const local = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const legacy = useMemo(
+    () =>
+      !enabled || local !== undefined
+        ? undefined
+        : legacyEnvironmentPrefs(
+            Array.from(presentations, ([id, item]) => [id, item.serverConfig?.settings.plus]),
+          ),
+    [enabled, local, presentations],
+  );
+  // Hydrate device storage and import a legacy host record only when enabled.
+  useEffect(() => {
+    if (enabled) void store.sync(legacy);
+  }, [enabled, legacy]);
+  const prefs: PlusMobileEnvironmentPrefs = local ?? {};
   const moveEnvironment = (currentIds: ReadonlyArray<string>, targetId: string, delta: -1 | 1) => {
-    const nextOrder = moveOrderKey(currentIds, targetId, delta);
-    if (!nextOrder) return;
-    void savePrefs({ ...prefs, order: nextOrder });
+    const order = moveOrderKey(currentIds, targetId, delta);
+    if (enabled && order) void store.sync(legacy, (current) => ({ ...current, order }));
   };
 
   return { prefs, moveEnvironment };

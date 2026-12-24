@@ -1,15 +1,22 @@
+import { RegistryContext } from "@effect/atom-react";
 import {
+  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   UsageLimitSourceId,
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
 } from "@t3tools/contracts";
+import { Atom, AtomRegistry } from "effect/reactivity";
+import { PLUS_USAGE_DISPLAY_PREFS_KEY } from "@t3tools/shared/plus/usageModelPresentation";
 import { describe, expect, it } from "vite-plus/test";
 
 import "~/index.css";
 
 import { render } from "../../../test/render";
+import { primaryServerSettingsAtom } from "../../state/server";
+import { DetailQuotaRings } from "../../plus/usage-rings/DetailRings";
+import { readUsagePagePreferences, saveUsagePagePreferences } from "./usagePagePreferences";
 import { UsageLimitsPooled } from "./UsageLimitsPooled";
 
 const checkedAt = "2026-10-25T16:00:00.000Z";
@@ -74,7 +81,7 @@ describe("UsageLimitsPooled account-first grouping", () => {
     await expect.element(screen.getByText("40%", { exact: true })).toBeVisible();
     await expect.element(screen.getByText("↻ in 30m")).toBeVisible();
 
-    await expect.element(screen.getByText("Pace curve", { exact: true })).toBeVisible();
+    await expect.element(screen.getByText("Pace curve", { exact: true })).not.toBeInTheDocument();
     await screen.getByRole("button", { name: "Standard", exact: true }).click();
     await expect.element(screen.getByText("Pace curve", { exact: true })).not.toBeInTheDocument();
     await screen.getByRole("button", { name: "Compact", exact: true }).click();
@@ -153,15 +160,44 @@ it("recommends the earliest eligible weekly reset and drops expired accounts", a
             entry("Reserve", 90, 17),
             entry("Office", 60, 18),
             entry("Work", 40, 18),
+            entry("Hidden", 10, 17),
+            entry("HiddenWeekly", 10, 17),
           ],
         },
       },
     ],
   ]);
-  const view = (now: number) => <UsageLimitsPooled presentations={presentations} now={now} />;
+  const registry = AtomRegistry.make({
+    initialValues: [
+      Atom.initialValue(primaryServerSettingsAtom, {
+        ...DEFAULT_SERVER_SETTINGS,
+        plus: {
+          [PLUS_USAGE_DISPLAY_PREFS_KEY]: {
+            cards: {
+              codex: {
+                accounts: {
+                  "desk:Hidden": { hidden: true },
+                  "desk:HiddenWeekly": { hiddenWindows: ["weekly:weekly"] },
+                },
+              },
+            },
+          },
+        },
+      }),
+    ],
+  });
+  using _registry = { [Symbol.dispose]: () => registry.dispose() };
+  const view = (now: number) => (
+    <RegistryContext value={registry}>
+      <UsageLimitsPooled presentations={presentations} now={now} />
+    </RegistryContext>
+  );
   await using screen = await render(view(Date.parse(checkedAt)));
   await screen.getByRole("button", { name: "By account" }).click();
   await expect.element(screen.getByText("Recommended")).toBeVisible();
+  expect(screen.getByText("Recommended").element().parentElement?.textContent).toContain("Work");
+  await screen.getByRole("button", { name: /Show hidden/ }).click();
+  await expect.element(screen.getByText("Hidden", { exact: true })).toBeVisible();
   expect(screen.getByText("Recommended").element().parentElement?.textContent).toContain("Work");
   await screen.rerender(view(Date.parse("2026-10-25T18:00:00Z")));
   expect(screen.getByText("Recommended").element().parentElement?.textContent).toContain(
@@ -169,4 +205,24 @@ it("recommends the earliest eligible weekly reset and drops expired accounts", a
   );
   await screen.getByRole("button", { name: "Standard" }).click();
   await expect.element(screen.getByText("Recommended")).not.toBeInTheDocument();
+});
+
+it("opens the limits metric from a detail ring without clearing other usage preferences", async () => {
+  const previous = readUsagePagePreferences();
+  using _restore = { [Symbol.dispose]: () => saveUsagePagePreferences(previous) };
+  saveUsagePagePreferences({ metric: "cost", windowDays: 7 });
+  await using screen = await render(
+    <DetailQuotaRings
+      now={Date.parse(checkedAt)}
+      rows={[
+        {
+          accountLabel: "Work",
+          window: { id: "session", kind: "session", label: "Session", usedPercent: 20 },
+        },
+      ]}
+    />,
+  );
+  await screen.getByRole("link").click();
+  expect(screen.router?.state.location.pathname).toBe("/usage");
+  expect(readUsagePagePreferences()).toEqual({ metric: "limits", windowDays: 7 });
 });

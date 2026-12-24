@@ -122,30 +122,23 @@ function resolveWindowTiming(
   readonly durationMs: number;
   readonly paceRemaining: number;
 } | null {
-  const timed = window.members.flatMap((member) => {
-    const durationMins = member.window.windowDurationMins;
-    const resetsAtMs = member.window.resetsAt ? Date.parse(member.window.resetsAt) : NaN;
-    if (!durationMins || durationMins <= 0 || !Number.isFinite(resetsAtMs) || resetsAtMs <= now) {
-      return [];
-    }
-    const paceRemaining = paceRemainingPercent(member.window, now);
-    if (paceRemaining === null) return [];
-    const durationMs = durationMins * 60_000;
-    const windowStartMs = resetsAtMs - durationMs;
-    if (now < windowStartMs) return [];
-    return [{ windowStartMs, resetsAtMs, durationMs, paceRemaining }];
-  });
-  if (timed.length === 0) return null;
-  const primary = timed[0]!;
-  const avgPace = Math.round(
-    timed.reduce((sum, entry) => sum + entry.paceRemaining, 0) / timed.length,
-  );
-  return {
-    windowStartMs: primary.windowStartMs,
-    resetsAtMs: primary.resetsAtMs,
-    durationMs: primary.durationMs,
-    paceRemaining: avgPace,
-  };
+  // A pooled percentage has a single burn-rate clock only if every contributing window aligns.
+  const first = window.members[0]?.window;
+  if (!first?.resetsAt || !first.windowDurationMins || first.windowDurationMins <= 0) return null;
+  const resetsAtMs = Date.parse(first.resetsAt);
+  const durationMs = first.windowDurationMins * 60_000;
+  const windowStartMs = resetsAtMs - durationMs;
+  if (!Number.isFinite(resetsAtMs) || now < windowStartMs || now >= resetsAtMs) return null;
+  if (
+    !window.members.every(
+      ({ window: member }) =>
+        member.windowDurationMins === first.windowDurationMins &&
+        Date.parse(member.resetsAt ?? "") === resetsAtMs,
+    )
+  )
+    return null;
+  const paceRemaining = paceRemainingPercent(first, now);
+  return paceRemaining === null ? null : { windowStartMs, resetsAtMs, durationMs, paceRemaining };
 }
 
 export function buildPaceCurveModel(

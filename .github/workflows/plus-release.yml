@@ -5,7 +5,7 @@ name: Plus Release
 # publishes the GitHub Release once every artifact is ready. After the new
 # release is published and verified, older v*-plus.* releases and tags are
 # removed so only the latest release remains. workflow_dispatch with a tag
-# input rebuilds and updates clients for that tag.
+# input can retry a build, but never replaces a published release's files.
 on:
   push:
     tags:
@@ -236,6 +236,11 @@ jobs:
   publish:
     name: Publish release with all assets
     needs: [clients, ios]
+    # Latest and pruning are repository-wide; a per-tag lock is insufficient.
+    concurrency:
+      group: plus-release-publish
+      queue: max
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -297,95 +302,67 @@ jobs:
           endorsed by T3 Tools, Inc.
           EOF
 
-      - name: Publish GitHub Release with all files atomically
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; replacing assets and publishing."
-            for a in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E 'windows|linux|macos-x64' || true); do
-              gh release delete-asset "$TAG" "$a" --yes || true
-            done
-            gh release upload "$TAG" release-assets/* --clobber
-            gh release edit "$TAG" --draft=false --title "TPlus Code $TAG" --notes-file /tmp/notes.md
-          else
-            gh release create "$TAG" release-assets/* \
-              --title "TPlus Code $TAG" \
-              --notes-file /tmp/notes.md \
-              --latest
-          fi
-
-      - name: Delete previous v*-plus.* releases and tags
+      - name: Publish only a new Plus version, then verify before pruning
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 - <<'PYEOF'
           import json, os, re, subprocess
+          from pathlib import Path
 
-          current_tag = os.environ["TAG"]
-          pattern = re.compile(r"^v(\d+)\.(\d+)\.(\d+)-plus\.(\d+)$")
+          tag = os.environ["TAG"]
+          tag_pattern = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)-plus\.([0-9]+)")
 
-          def parse_ver(tag: str):
-              m = pattern.match(tag)
-              if not m:
-                  return None
-              return tuple(int(part) for part in m.groups())
+          def version(name):
+              match = tag_pattern.fullmatch(name)
+              return tuple(map(int, match.groups())) if match else None
 
-          current_ver = parse_ver(current_tag)
-          if current_ver is None:
-              print(f"Skipping cleanup: {current_tag} is not a vX.Y.Z-plus.N tag.")
+          def gh(*args):
+              return subprocess.check_output(["gh", *args], text=True)
+
+          def releases():
+              # Read every page (including drafts). API failures must not mean "no release".
+              lines = gh("api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100",
+                         "--jq", ".[] | [.tag_name, .draft] | @tsv").splitlines()
+              return [line.split("\t") for line in lines]
+
+          current = version(tag)
+          if current is None:
+              raise SystemExit("Expected a vX.Y.Z-plus.N tag.")
+
+          def is_newer(name):
+              parsed = version(name)
+              return parsed is not None and parsed > current
+
+          before = releases()
+          if any(is_newer(name) and draft == "false" for name, draft in before):
+              print(f"Skipping {tag}: a newer Plus release is already public.")
               raise SystemExit(0)
+          if any(name == tag and draft == "true" for name, draft in before):
+              raise SystemExit(f"Draft {tag} already exists. Inspect it before retrying; no assets changed.")
 
-          # Confirm the new release actually has DMG, IPA, and SHA256SUMS before removing older ones.
-          current_info = json.loads(
-              subprocess.check_output(
-                  ["gh", "release", "view", current_tag, "--json", "assets,isDraft"],
-                  text=True,
-              )
-          )
-          asset_names = [a["name"] for a in current_info.get("assets", [])]
-          has_dmg = any(name.endswith(".dmg") for name in asset_names)
-          has_ipa = any(name.endswith(".ipa") for name in asset_names)
-          has_sums = "SHA256SUMS" in asset_names
-          if current_info.get("isDraft") or not (has_dmg and has_ipa and has_sums):
-              print(
-                  f"Skipping cleanup: {current_tag} is incomplete "
-                  f"(draft={current_info.get('isDraft')}, dmg={has_dmg}, ipa={has_ipa}, sums={has_sums})."
-              )
+          if not any(name == tag for name, _ in before):
+              assets = sorted(str(path) for path in Path("release-assets").iterdir() if path.is_file())
+              gh("release", "create", tag, *assets, "--verify-tag", "--latest",
+                 "--title", f"TPlus Code {tag}", "--notes-file", "/tmp/notes.md")
+          else:
+              print(f"{tag} is already public: leaving its assets and release metadata untouched.")
+
+          # A rerun can finish interrupted cleanup without rebuilding public assets.
+          info = json.loads(gh("release", "view", tag, "--json", "assets,isDraft"))
+          names = {asset["name"] for asset in info["assets"]}
+          if (info["isDraft"] or not {"SHA256SUMS", "latest-mac.yml"} <= names
+                  or not all(any(name.endswith(ext) for name in names) for ext in (".dmg", ".zip", ".ipa"))):
+              raise SystemExit(f"Release {tag} is incomplete; refusing to prune older releases.")
+
+          after = releases()
+          if any(is_newer(name) and draft == "false" for name, draft in after):
+              print(f"Skipping cleanup: a release newer than {tag} is now public.")
               raise SystemExit(0)
-
-          releases = json.loads(
-              subprocess.check_output(
-                  ["gh", "release", "list", "--limit", "100", "--json", "tagName,isDraft"],
-                  text=True,
-              )
-          )
-          plus_releases = [
-              (parse_ver(r["tagName"]), r["tagName"])
-              for r in releases
-              if not r.get("isDraft") and parse_ver(r["tagName"]) is not None
-          ]
-          newest_ver = max((ver for ver, _ in plus_releases), default=current_ver)
-          if current_ver < newest_ver:
-              print(
-                  f"Skipping cleanup: {current_tag} is older than newest release {newest_ver}."
-              )
-              raise SystemExit(0)
-
-          to_delete = [
-              tag for ver, tag in plus_releases if tag != current_tag and ver < current_ver
-          ]
-          if not to_delete:
-              print(f"No older v*-plus.* releases to delete (keeping {current_tag}).")
-              raise SystemExit(0)
-
-          for old_tag in to_delete:
-              print(f"Deleting old release and tag: {old_tag}")
-              subprocess.run(
-                  ["gh", "release", "delete", old_tag, "--cleanup-tag", "--yes"],
-                  check=True,
-              )
-          print(f"Cleanup complete: kept only {current_tag}, deleted {len(to_delete)} older release(s).")
+          for name, draft in after:
+              old = version(name)
+              if draft == "false" and old is not None and old < current:
+                  print(f"Deleting older Plus release and tag: {name}")
+                  gh("release", "delete", name, "--cleanup-tag", "--yes")
           PYEOF

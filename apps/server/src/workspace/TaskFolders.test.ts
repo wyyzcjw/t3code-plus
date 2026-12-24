@@ -614,6 +614,69 @@ it.live("refuses a forced retry after another thread takes the worktree", () =>
   ),
 );
 
+it.live.each(["detached", "merge"] as const)(
+  "non-forced cleanup keeps a clean checkout that became %s after confirmation",
+  (stateChange) =>
+    withState((state) =>
+      Effect.gen(function* () {
+        const { fileSystem, path, tmp, run, repository, worktreeCount } = yield* fixture;
+        const cwd = yield* repository("shop");
+        state.workspaceRoot = cwd;
+        const worktreePath = path.join(tmp, "feature");
+        yield* run(cwd, "worktree", "add", "-q", "-b", "feature", worktreePath);
+        const taskFolders = yield* TaskFolders.TaskFolders;
+
+        // The user initially saw a clean, ordinary branch in the inspection.
+        assert.equal(yield* run(worktreePath, "symbolic-ref", "--short", "HEAD"), "feature");
+        assert.equal(yield* run(worktreePath, "status", "--porcelain"), "");
+        if (stateChange === "detached") {
+          yield* run(worktreePath, "checkout", "--detach");
+          yield* run(worktreePath, "commit", "--allow-empty", "-m", "unreferenced user commit");
+        } else {
+          yield* run(cwd, "commit", "--allow-empty", "-m", "incoming empty commit");
+          yield* run(worktreePath, "merge", "--no-commit", "--no-ff", "main");
+        }
+        const head = yield* run(worktreePath, "rev-parse", "HEAD");
+        assert.equal(yield* run(worktreePath, "status", "--porcelain"), "");
+        const removal = yield* taskFolders
+          .removeWorktree({
+            cwd,
+            path: worktreePath,
+            force: false,
+            projectCommands: "permitted",
+          })
+          .pipe(Effect.flip);
+        assert.include(
+          removal.message,
+          stateChange === "detached" ? "detached" : "active Git operation",
+        );
+        assert.equal(yield* run(worktreePath, "rev-parse", "HEAD"), head);
+        assert.equal(
+          yield* fileSystem.readFileString(path.join(worktreePath, "README.md")),
+          "shop\n",
+        );
+        assert.equal(yield* worktreeCount(cwd), 2);
+        if (stateChange === "merge") {
+          const mergeHead = yield* run(worktreePath, "rev-parse", "MERGE_HEAD");
+          assert.equal(mergeHead, yield* run(cwd, "rev-parse", "HEAD"));
+          yield* run(worktreePath, "merge", "--abort");
+        } else {
+          // Retain the otherwise unreachable commit before deleting the disposable fixture.
+          yield* run(worktreePath, "checkout", "-b", "rescued");
+        }
+
+        // Once the same checkout is safe, ordinary cleanup may proceed.
+        yield* taskFolders.removeWorktree({
+          cwd,
+          path: worktreePath,
+          force: false,
+          projectCommands: "permitted",
+        });
+        assert.isFalse(yield* fileSystem.exists(worktreePath));
+      }),
+    ),
+);
+
 it.live("keeps a nested checkout until the thread using its task folder is deleted", () =>
   withState((state) =>
     Effect.gen(function* () {

@@ -1,3 +1,7 @@
+import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@t3tools/contracts";
+import { unquoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
+import { joinDiffFilePath, resolveDiffPathForWorkspace } from "../../diffFileActions";
+
 /**
  * E7 inline diff pure logic, adapted from t3code-enhancer
  * `lib/runtime/inline-diff-ui.mjs` (`t3ParseUnifiedDiff`) as source TypeScript.
@@ -63,14 +67,8 @@ function splitNormalizedLines(value: string): string[] {
 
 /** Strip a leading a/ or b/ and surrounding quotes from a patch header path. */
 function headerPath(raw: string): string {
-  let path = raw.trim();
-  if (path.startsWith('"') && path.endsWith('"') && path.length >= 2) {
-    try {
-      path = JSON.parse(path) as string;
-    } catch {
-      path = path.slice(1, -1);
-    }
-  }
+  const token = raw.trim();
+  const path = token.startsWith('"') && token.endsWith('"') ? unquoteGitPatchPath(token) : token;
   if (path === "/dev/null") return path;
   return path.replace(/^[ab]\//, "");
 }
@@ -236,4 +234,35 @@ export function selectFilePatch(diff: string, path: string): string | undefined 
     }
   }
   return undefined;
+}
+
+/** Select first so a later, cut-off file does not mark this file incomplete. */
+export function selectFallbackFilePatch(diff: string, path: string, sourceTruncated = false) {
+  const selected = selectFilePatch(diff, path);
+  if (!selected) return undefined;
+  const hasMarker = selected.endsWith(CHECKPOINT_DIFF_TRUNCATED_MARKER);
+  return {
+    patch: hasMarker ? selected.slice(0, -CHECKPOINT_DIFF_TRUNCATED_MARKER.length) : selected,
+    truncated: hasMarker || sourceTruncated,
+  };
+}
+
+/** Convert a patch's repository-relative header to a safe path in its source thread. */
+export function resolveFallbackWorkspacePath(
+  filePath: string,
+  workspaceRoot: string | undefined,
+  repositoryRoot: string | undefined,
+): string | null {
+  if (!workspaceRoot || !repositoryRoot) return null;
+  const repositoryPath = resolveDiffPathForWorkspace({
+    filePath,
+    workspaceRoot: repositoryRoot,
+    repositoryRoot: undefined,
+  });
+  if (repositoryPath === null) return null;
+  return resolveDiffPathForWorkspace({
+    filePath: joinDiffFilePath(repositoryRoot, repositoryPath),
+    workspaceRoot,
+    repositoryRoot: undefined,
+  });
 }

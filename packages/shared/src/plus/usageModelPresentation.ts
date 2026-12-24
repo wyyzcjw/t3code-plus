@@ -325,6 +325,22 @@ export function clearHiddenPlusUsagePrefs(
   };
 }
 
+export function unhiddenLimitAccount(
+  account: LimitAccount,
+  card: PlusUsageCardPreference | undefined,
+): LimitAccount | undefined {
+  const preference = card?.accounts?.[account.key];
+  if (card?.hidden || preference?.hidden) return undefined;
+  const hiddenWindows = preference?.hiddenWindows;
+  if (!hiddenWindows?.length) return account;
+  const windows = account.limits.windows.filter(
+    (w) => !hiddenWindows.includes(`${w.kind}:${w.id}`),
+  );
+  return windows.length === account.limits.windows.length
+    ? account
+    : { ...account, limits: { ...account.limits, windows } };
+}
+
 export function applyPlusLimitPreferences(
   accounts: ReadonlyArray<LimitAccount>,
   now: number,
@@ -345,32 +361,12 @@ export function applyPlusLimitPreferences(
 
   for (const account of accounts) {
     const cardPref = prefs.cards?.[account.driver];
-    if (cardPref?.hidden) {
-      hiddenDrivers.add(account.driver);
-      if (!showHidden) continue;
-    }
-    const accPref = cardPref?.accounts?.[account.key];
-    if (accPref?.hidden) {
-      hiddenDrivers.add(account.driver);
-      if (!showHidden) continue;
-    }
-    const alias = accPref?.alias?.trim();
-    const hiddenWindows = new Set(accPref?.hiddenWindows ?? []);
-    let windows = account.limits.windows;
-    if (hiddenWindows.size > 0) {
-      const remainingWindows = account.limits.windows.filter(
-        (win) => !hiddenWindows.has(`${win.kind}:${win.id}`),
-      );
-      if (remainingWindows.length < account.limits.windows.length) {
-        hiddenDrivers.add(account.driver);
-      }
-      if (!showHidden) windows = remainingWindows;
-    }
-    filteredAccounts.push({
-      ...account,
-      ...(alias ? { displayName: alias } : {}),
-      limits: windows === account.limits.windows ? account.limits : { ...account.limits, windows },
-    });
+    const unhidden = unhiddenLimitAccount(account, cardPref);
+    if (unhidden !== account) hiddenDrivers.add(account.driver);
+    const visible = showHidden ? account : unhidden;
+    if (!visible) continue;
+    const alias = cardPref?.accounts?.[account.key]?.alias?.trim();
+    filteredAccounts.push(alias ? { ...visible, displayName: alias } : visible);
   }
 
   const rawVisiblePools = applyCustomOrder(

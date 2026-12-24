@@ -1,5 +1,5 @@
 import type { EnvironmentId, SecretReference, UnifiedSettings } from "@t3tools/contracts";
-import { parseUrl } from "@t3tools/shared/url";
+import { parseUrl, supportsBearerTokenTransport } from "@t3tools/shared/url";
 import { T, useGT, Var } from "gt-react";
 import { useId, useState } from "react";
 
@@ -48,8 +48,15 @@ export function AddUsageLimitSourceDialog({
   const trimmedUrl = url.trim();
   const http = kind === "http" || magpie;
   const endpoint = parseUrl(trimmedUrl);
+  const insecureToken =
+    magpie && managementKey !== "" && endpoint !== null && !supportsBearerTokenTransport(endpoint);
+  const httpsSuggestion =
+    insecureToken && endpoint.protocol === "http:" && !endpoint.username && !endpoint.password
+      ? `https://${endpoint.host}${endpoint.pathname}`
+      : undefined;
   const canSave =
     keyValid &&
+    !insecureToken &&
     (magpie && trimmedUrl === "auto"
       ? managementKey === ""
       : http
@@ -62,7 +69,7 @@ export function AddUsageLimitSourceDialog({
 
   const reset = () => {
     setLabel("");
-    setUrl("");
+    setUrl(magpie ? "auto" : "");
     setKeyDraft("");
     setKeyValid(true);
   };
@@ -135,10 +142,20 @@ export function AddUsageLimitSourceDialog({
               <Input
                 id="usage-source-url"
                 placeholder={magpie ? "http://127.0.0.1:3425" : "https://hub.example.ts.net:8318"}
+                aria-invalid={insecureToken || undefined}
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
                 autoFocus
               />
+              {httpsSuggestion && (
+                <button
+                  type="button"
+                  className="w-fit text-left text-xs text-primary underline"
+                  onClick={() => setUrl(httpsSuggestion)}
+                >
+                  {httpsSuggestion}
+                </button>
+              )}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="usage-source-key">

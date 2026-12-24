@@ -16,6 +16,35 @@ const STDERR_TAIL_CHARS = 2000;
 // Git's own removal and the checks that mirror it share one bound.
 export const WORKTREE_REMOVE_TIMEOUT_MS = 5 * 60_000;
 
+// Per-worktree state which may hold the user's only copy of pending Git edits,
+// even when git status reports a clean checkout.
+const GIT_OPERATION_MARKERS = [
+  "MERGE_HEAD",
+  "MERGE_AUTOSTASH",
+  "REBASE_HEAD",
+  "rebase-merge",
+  "rebase-apply",
+  "CHERRY_PICK_HEAD",
+  "REVERT_HEAD",
+  "sequencer",
+  "BISECT_LOG",
+  "index.lock",
+  "HEAD.lock",
+] as const;
+
+export const worktreeGitOperationInProgress = Effect.fn("WorktreeRemoval.gitOperationInProgress")(
+  function* (fs: FileSystem.FileSystem, path: Path.Path, adminDir: string) {
+    for (const marker of GIT_OPERATION_MARKERS) {
+      const present = yield* fs.stat(path.join(adminDir, marker)).pipe(
+        Effect.as(true),
+        Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(false)),
+      );
+      if (present) return true;
+    }
+    return false;
+  },
+);
+
 /**
  * git-annex replaces a linked worktree's `.git` file with a symlink to its admin
  * directory, so its symlinks into `.git/annex` resolve. Git then refuses to remove it.
@@ -107,6 +136,8 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
   readonly worktreePath: string;
   readonly force: boolean;
   readonly allowUntracked?: boolean;
+  /** A regular user-initiated removal does not approve losing detached commits or Git state. */
+  readonly preserveGitState?: boolean;
   readonly execute: GitVcsDriver.GitVcsDriver["Service"]["execute"];
   readonly run: (args: ReadonlyArray<string>, cwd: string) => Effect.Effect<A, E, R>;
 }) {
@@ -155,6 +186,8 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
     Effect.orElseSucceed(() => false),
   );
   if (!linked) {
+    if (input.preserveGitState)
+      return yield* refuse(`cannot verify the Git state of '${worktreePath}'`);
     return yield* input.run(
       [
         // Git's own check honors status.showUntrackedFiles=no and would delete untracked files.
@@ -290,6 +323,33 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
       return yield* refuse(
         `'${worktreePath}' contains modified or untracked files, use --force to delete it`,
       );
+  }
+
+  // Run after the potentially slow status and submodule reads, immediately before
+  // deleting. A previous confirmation/inspection is not approval of new Git state.
+  if (input.preserveGitState) {
+    const boundEnv = { GIT_DIR: gitFile, GIT_WORK_TREE: worktreePath };
+    const head = yield* input.execute({
+      operation: input.operation,
+      cwd: worktreePath,
+      args: ["symbolic-ref", "--quiet", "HEAD"],
+      env: boundEnv,
+      allowNonZeroExit: true,
+      timeoutMs: WORKTREE_REMOVE_TIMEOUT_MS,
+    });
+    if (
+      head.exitCode !== 0 ||
+      !head.stdout.trim().startsWith("refs/heads/") ||
+      head.stdoutTruncated
+    )
+      return yield* refuse(`'${worktreePath}' has a detached or unknown HEAD; checkout was kept`);
+    const active = yield* worktreeGitOperationInProgress(fileSystem, path, adminDir).pipe(
+      Effect.mapError((cause) =>
+        refuse(`cannot inspect Git operations in '${worktreePath}'`, cause),
+      ),
+    );
+    if (active)
+      return yield* refuse(`'${worktreePath}' has an active Git operation; checkout was kept`);
   }
 
   const failedToDelete = (cause: unknown) => refuse(`failed to delete '${worktreePath}'`, cause);

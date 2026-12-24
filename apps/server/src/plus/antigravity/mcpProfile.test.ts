@@ -11,7 +11,7 @@ import {
   isEmptyMcpConfigPlaceholder,
   prepareAntigravityHelperProfile,
   resolveAntigravityGlobalMcpConfigPath,
-  syncAntigravityGlobalMcpConfig,
+  linkAntigravityGlobalMcpConfig,
 } from "./mcpProfile.ts";
 
 describe("T23 Antigravity global MCP reuse & helper isolation", () => {
@@ -49,10 +49,9 @@ describe("T23 Antigravity global MCP reuse & helper isolation", () => {
         const resolved = yield* resolveAntigravityGlobalMcpConfigPath(userHome);
         expect(resolved).toBe(fallbackMcp);
 
-        yield* syncAntigravityGlobalMcpConfig({
+        yield* linkAntigravityGlobalMcpConfig({
           profileDirectory: profileDir,
           userHome,
-          platform: "darwin",
         });
         const linkTarget = yield* fs.readLink(profileMcp);
         expect(linkTarget).toBe(fallbackMcp);
@@ -75,10 +74,9 @@ describe("T23 Antigravity global MCP reuse & helper isolation", () => {
       yield* fs.makeDirectory(path.dirname(profileMcp), { recursive: true });
       yield* fs.writeFileString(profileMcp, localBody);
 
-      yield* syncAntigravityGlobalMcpConfig({
+      yield* linkAntigravityGlobalMcpConfig({
         profileDirectory: profileDir,
         userHome,
-        platform: "darwin",
       });
       expect(yield* fs.readFileString(profileMcp)).toBe(localBody);
     }).pipe(Effect.provide(NodeServices.layer)),

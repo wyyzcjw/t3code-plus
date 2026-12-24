@@ -732,6 +732,60 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       }),
   );
 
+  it.effect("tracks Windows fallback MCP copies, but not local overrides", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const userHome = path.join(root, "home");
+      const profileDirectory = path.join(root, "profile");
+      const opts = { userHome, profileDirectory, platform: "win32" } as const;
+      const prepare = prepareAntigravityProfile({ ...opts, plusMcpReuse: true });
+      const fallback = path.join(userHome, ".gemini", "antigravity", "mcp_config.json");
+      const primary = path.join(userHome, ".gemini", "config", "mcp_config.json");
+      const local = path.join(profileDirectory, "config", "mcp_config.json");
+      const manifest = path.join(profileDirectory, ".t3-rule-copies.json");
+      const fallbackContents = '{"mcpServers":{"docs":{"command":"docs-cli"}}}';
+      const editedFallback = '{"mcpServers":{"docs":{"command":"updated-docs-cli"}}}';
+      const primaryContents = '{"mcpServers":{"primary":{"command":"primary-cli"}}}';
+      for (const file of [local, primary, fallback]) {
+        yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+      }
+      yield* fs.writeFileString(fallback, fallbackContents);
+      yield* fs.writeFileString(local, '{"mcpServers":{}}');
+      yield* prepare;
+      expect(yield* fs.readFileString(local)).toBe(fallbackContents);
+      expect(yield* fs.readFileString(manifest)).not.toContain("docs-cli");
+      yield* fs.writeFileString(fallback, editedFallback);
+      yield* prepare;
+      expect(yield* fs.readFileString(local)).toBe(editedFallback);
+      yield* fs.writeFileString(primary, primaryContents);
+      yield* prepare;
+      expect(yield* fs.readFileString(local)).toBe(primaryContents);
+      yield* fs.remove(primary);
+      yield* prepare;
+      expect(yield* fs.readFileString(local)).toBe(editedFallback);
+      yield* fs.remove(fallback);
+      yield* prepare;
+      expect(yield* fs.exists(local)).toBe(false);
+
+      yield* fs.writeFileString(fallback, fallbackContents);
+      yield* prepare;
+      yield* prepareAntigravityProfile({ ...opts, plusMcpReuse: false });
+      expect(yield* fs.exists(local)).toBe(false);
+      yield* prepare;
+      for (const override of [primaryContents, '{"mcpServers":{}}']) {
+        yield* fs.writeFileString(local, override);
+        yield* fs.writeFileString(fallback, editedFallback);
+        yield* prepare;
+        expect(yield* fs.readFileString(local)).toBe(override);
+        yield* fs.remove(fallback);
+        yield* prepare;
+        expect(yield* fs.readFileString(local)).toBe(override);
+      }
+    }),
+  );
+
   it.effect("rewrites the GCP block on every launch and never stores the API key", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
