@@ -168,12 +168,13 @@ describe("T25 repositoryIdentityMatch", () => {
       repositoryIdentity: makeIdentity("github.com/me/repo", ["github.com/org/repo"]),
     };
     const target = makeIdentity("github.com/me/repo", ["github.com/org/repo"]);
-    expect(matchProjectsByRepositoryIdentity([upstream, fork], target).map((p) => p.id)).toEqual([
-      "fork",
-    ]);
+    expect(matchProjectsByRepositoryIdentity([upstream, fork], target)).toEqual({
+      kind: "exact",
+      projects: [fork],
+    });
   });
 
-  it("falls back to multi-remote set intersection when exact grouping key does not match", () => {
+  it("suggests a mirror with a shared remote without automatically selecting it", () => {
     const mirror = {
       id: "mirror",
       repositoryIdentity: makeIdentity("gitlab.internal/team/app", ["github.com/team/app"]),
@@ -182,9 +183,51 @@ describe("T25 repositoryIdentityMatch", () => {
     expect([...repositoryIdentityKeysOf(mirror.repositoryIdentity)]).toContain(
       "github.com/team/app",
     );
-    expect(matchProjectsByRepositoryIdentity([mirror], target).map((p) => p.id)).toEqual([
-      "mirror",
-    ]);
-    expect(matchProjectsByRepositoryIdentity([mirror], target, { multiRemote: false })).toEqual([]);
+    expect(matchProjectsByRepositoryIdentity([mirror], target)).toEqual({
+      kind: "related",
+      projects: [mirror],
+    });
+    expect(matchProjectsByRepositoryIdentity([mirror], target, { multiRemote: false })).toEqual({
+      kind: "none",
+      projects: [],
+    });
+  });
+
+  it("treats one or several forks that share only an upstream as choices", () => {
+    const upstream = "github.com/org/app";
+    const target = makeIdentity(upstream, undefined, "github.com/me/app");
+    const other = { repositoryIdentity: makeIdentity(upstream, undefined, "github.com/other/app") };
+    const sibling = {
+      repositoryIdentity: makeIdentity(upstream, undefined, "github.com/team/app"),
+    };
+    for (const choices of [[other], [other, sibling]]) {
+      expect(matchProjectsByRepositoryIdentity(choices, target)).toEqual({
+        kind: "related",
+        projects: choices,
+      });
+    }
+
+    // A different primary on the peer does not obscure its identical origin.
+    const exact = { repositoryIdentity: makeIdentity("github.com/me/app") };
+    expect(matchProjectsByRepositoryIdentity([other, exact], target)).toEqual({
+      kind: "exact",
+      projects: [exact],
+    });
+  });
+
+  it("compares only the untouched canonical key when multiRemote is off", () => {
+    const target = makeIdentity("forge/org/Repo", ["forge/mirror/repo"], "forge/me/Repo");
+    const upstreamMatch = { repositoryIdentity: makeIdentity(target.canonicalKey) };
+    const candidates = [
+      { repositoryIdentity: makeIdentity("forge/org/repo") },
+      { repositoryIdentity: makeIdentity("forge/me/Repo") },
+      { repositoryIdentity: makeIdentity("forge/mirror/repo") },
+      { repositoryIdentity: null },
+      upstreamMatch,
+    ];
+    expect(matchProjectsByRepositoryIdentity(candidates, target, { multiRemote: false })).toEqual({
+      kind: "exact",
+      projects: [upstreamMatch],
+    });
   });
 });

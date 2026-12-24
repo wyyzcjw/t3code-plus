@@ -23,7 +23,6 @@ import { getPrivacyStatus } from "./privacy/status";
 import {
   isPlusEnabled,
   matchingPreset,
-  mergePlusValues,
   PLUS_PACKS,
   PLUS_PRESETS,
   PLUS_SWITCHES,
@@ -62,7 +61,7 @@ export function PlusSettingsPanel() {
   const currentPreset = matchingPreset(record);
 
   const writeValues = (values: Readonly<Record<string, boolean | string | number>>) => {
-    updateSettings({ plus: mergePlusValues(record, values) });
+    updateSettings({ plus: values });
   };
 
   return (

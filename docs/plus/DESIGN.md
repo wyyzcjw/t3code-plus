@@ -155,7 +155,7 @@
 - T22 在 `/usage` 提供从「全部」出发的互斥多选筛选逻辑；2 个及以上环境存在用量数据时绘制按环境占比横向色条与 `Environment` 分栏；Web 与双移动端统一隐藏冗长的 `duplicateSources` 重复来源提示条。
 - T23 无额外常显 UI，后台复用全局 Antigravity MCP 配置并隔离标题/建议辅助请求。
 - T24 在设置 → Providers 为实例列表提供上移/下移排序控制与恢复默认按钮，顺序实时同步到原生模型选择器、E4 的模型面板与双移动端模型列表。
-- T25 在消息操作菜单与命令面板隐藏指向 `app.t3.codes` 的「复制提示词链接」入口（保留纯文本复制），多 Remote 匹配静默生效于 handoff 与 delegation。
+- T25 在消息操作菜单与命令面板隐藏指向 `app.t3.codes` 的「复制提示词链接」入口（保留纯文本复制），handoff 与 delegation 仅在精确匹配唯一项目时自动选择；只共享其他 Remote 时，handoff 要求选择目标项目，delegation 要求显式传入目标项目 ID。
 
 ### 第六批交互（T26–T28）
 

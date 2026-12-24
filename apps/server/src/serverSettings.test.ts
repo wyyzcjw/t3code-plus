@@ -16,6 +16,7 @@ import {
   type SettingsSecretValue,
   type SimlockDeviceHostConfig,
 } from "@t3tools/contracts";
+import { PLUS_USAGE_DISPLAY_PREFS_KEY } from "@t3tools/shared/plus/usageModelPresentation";
 import { createModelSelection } from "@t3tools/shared/model";
 import { assert, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
@@ -140,6 +141,42 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         yield* fs.readFileString(config.settingsPath),
       );
       assert.deepEqual(revoked.codexMcpToolApprovals, [other]);
+    }).pipe(Effect.provide(layerServerSettings())),
+  );
+
+  it.effect("persists concurrent sparse Plus usage preference changes and field removals", () =>
+    Effect.gen(function* () {
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      const config = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      const key = PLUS_USAGE_DISPLAY_PREFS_KEY;
+      yield* Effect.all(
+        [
+          service.updateSettings({ plus: { "plus.workspace.tray": false } }),
+          service.updateSettings({
+            plus: { [key]: { cards: { codex: { accounts: { a: { alias: "work" } } } } } },
+          }),
+          service.updateSettings({
+            plus: { [key]: { cards: { codex: { accounts: { a: { hidden: true } } } } } },
+          }),
+        ],
+        { concurrency: "unbounded" },
+      );
+      const readSaved = fs
+        .readFileString(config.settingsPath)
+        .pipe(Effect.flatMap(decodeServerSettingsJson));
+      assert.deepEqual((yield* readSaved).plus, {
+        "plus.workspace.tray": false,
+        [key]: { cards: { codex: { accounts: { a: { alias: "work", hidden: true } } } } },
+      });
+      yield* service.updateSettings({
+        plus: { [key]: { cards: { codex: { accounts: { a: { alias: null } } } } } },
+      });
+      assert.deepEqual((yield* readSaved).plus[key], {
+        cards: { codex: { accounts: { a: { hidden: true } } } },
+      });
+      yield* service.updateSettings({ plus: { [key]: { cards: { codex: null } } } });
+      assert.deepEqual((yield* readSaved).plus, { "plus.workspace.tray": false });
     }).pipe(Effect.provide(layerServerSettings())),
   );
 

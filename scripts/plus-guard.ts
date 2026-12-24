@@ -143,9 +143,13 @@ const wiring: Record<string, readonly string[]> = {
   ],
   "apps/server/src/textGeneration/AntigravityTextGeneration.ts": ["generatePromptSuggestion"],
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": [
-    "plus.agent.antigravityMcpReuse",
+    "readAntigravityMcpReuse",
     "plus.agent.antigravityPromptSuggestions",
     "prepareAntigravityHelperProfile",
+  ],
+  "apps/server/src/plus/antigravity/mcpProfile.ts": [
+    "readAntigravityMcpReuse",
+    "plus.agent.antigravityMcpReuse",
   ],
   "apps/server/src/peer/RemoteDelegation.ts": ["matchProjectsByRepositoryIdentity"],
   "apps/server/src/peer/handoff/ThreadHandoff.ts": ["matchProjectsByRepositoryIdentity"],

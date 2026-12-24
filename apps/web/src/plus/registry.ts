@@ -741,10 +741,3 @@ export function matchingPreset(record: PlusSettingsRecord | null | undefined): P
   }
   return null;
 }
-
-export function mergePlusValues(
-  record: PlusSettingsRecord | null | undefined,
-  values: Readonly<Record<string, PlusSwitchValue | number | ReadonlyArray<string>>>,
-): Record<string, unknown> {
-  return { ...record, ...values };
-}

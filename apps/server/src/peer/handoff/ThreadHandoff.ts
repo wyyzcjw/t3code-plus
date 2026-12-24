@@ -374,24 +374,28 @@ const make = Effect.gen(function* () {
       remoteProjects.push(...page.projects);
       cursor = page.nextCursor;
     }
-    const matchesById = new Map<ProjectId, ThreadHandoffProjectChoice>();
-    for (const { id, title, workspaceRoot } of matchProjectsByRepositoryIdentity(
+    const { kind, projects: candidates } = matchProjectsByRepositoryIdentity(
       remoteProjects,
       localIdentity,
       { multiRemote: multiRemoteEnabled },
-    )) {
+    );
+    const matchesById = new Map<ProjectId, ThreadHandoffProjectChoice>();
+    for (const { id, title, workspaceRoot } of candidates) {
       matchesById.set(id, { id, title, workspaceRoot });
     }
     const matches = [...matchesById.values()];
-    if (matches.length === 1) return { projectId: matches[0]!.id, reason: null } as const;
+    if (kind === "exact" && matches.length === 1)
+      return { projectId: matches[0]!.id, reason: null } as const;
     return {
       projectId: null,
       projectSelectionRequired: true,
       reason:
-        matches.length === 0
+        kind === "none"
           ? `No project there has this repository (${key}). Add it there first.`
-          : `Several projects there have this repository; pick one: ${matches.map((p) => p.title).join(", ")}.`,
-      ...(matches.length > 1 ? { projectChoices: matches } : {}),
+          : kind === "related"
+            ? "A shared Git remote is not an exact repository match. Choose the destination project."
+            : `Several projects there have this repository; pick one: ${matches.map((p) => p.title).join(", ")}.`,
+      ...(matches.length > 0 ? { projectChoices: matches } : {}),
     } as const;
   });
 

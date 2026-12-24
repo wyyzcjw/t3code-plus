@@ -8,13 +8,13 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
-const helperProfileLocks = new Map<string, Semaphore.Semaphore>();
+const profileLocks = new Map<string, Semaphore.Semaphore>();
 
-function lockForHelperProfile(sourceProfile: string): Semaphore.Semaphore {
-  const existing = helperProfileLocks.get(sourceProfile);
+function lockForProfile(sourceProfile: string): Semaphore.Semaphore {
+  const existing = profileLocks.get(sourceProfile);
   if (existing) return existing;
   const created = Semaphore.makeUnsafe(1);
-  helperProfileLocks.set(sourceProfile, created);
+  profileLocks.set(sourceProfile, created);
   return created;
 }
 
@@ -32,6 +32,74 @@ export class AntigravityMcpLinkError extends Schema.TaggedError<AntigravityMcpLi
     return `Could not link Antigravity MCP configuration at ${this.link}.`;
   }
 }
+
+// On POSIX, a private relative hop distinguishes new Plus-owned fallback links from identical
+// absolute links created by earlier versions or by the user. The target file is never modified.
+const fallbackLinkMarker = ".tplus-mcp-fallback";
+
+const hasFileErrorCode = (cause: unknown, code: string) =>
+  typeof cause === "object" && cause !== null && "code" in cause && cause.code === code;
+
+const readLinkIfPresent = async (file: string): Promise<string | undefined> => {
+  try {
+    return await NodeFSP.readlink(file);
+  } catch (cause) {
+    if (hasFileErrorCode(cause, "ENOENT") || hasFileErrorCode(cause, "EINVAL")) return undefined;
+    throw cause;
+  }
+};
+
+const unlinkIfPresent = async (file: string) => {
+  try {
+    await NodeFSP.unlink(file);
+  } catch (cause) {
+    if (!hasFileErrorCode(cause, "ENOENT")) throw cause;
+  }
+};
+
+export const readAntigravityMcpReuse = <E>(
+  get: Effect.Effect<{ readonly plus: Readonly<Record<string, unknown>> }, E>,
+) =>
+  get.pipe(
+    Effect.map(({ plus }) => plus["plus.agent.antigravityMcpReuse"] !== false),
+    Effect.orElseSucceed(() => false),
+  );
+
+/** Retire only a verifiable Plus link. Do not allow an ambiguous legacy absolute link to
+ * silently reactivate the fallback, or remove it on the user's behalf. */
+export const retireAntigravityFallbackMcp = Effect.fn("plus.retireAntigravityFallbackMcp")(
+  function* (input: { readonly profileDirectory: string; readonly userHome: string }) {
+    const path = yield* Path.Path;
+    const dir = path.join(input.profileDirectory, "config");
+    const link = path.join(dir, "mcp_config.json");
+    const fallback = path.join(input.userHome, ".gemini", "antigravity", "mcp_config.json");
+    const marker = path.join(dir, fallbackLinkMarker);
+    return yield* Effect.tryPromise({
+      try: async () => {
+        if (await readLinkIfPresent(dir)) return;
+        const target = await readLinkIfPresent(link);
+        if (
+          target === fallback ||
+          (target === fallbackLinkMarker && (await readLinkIfPresent(marker)) !== fallback)
+        ) {
+          try {
+            await NodeFSP.stat(link);
+          } catch (cause) {
+            // A dangling legacy link cannot currently load a configuration. Preserve it.
+            if (hasFileErrorCode(cause, "ENOENT")) return;
+            throw cause;
+          }
+          return "ambiguous" as const;
+        }
+        if (target === fallbackLinkMarker) {
+          await unlinkIfPresent(link);
+          await unlinkIfPresent(marker);
+        }
+      },
+      catch: (cause) => new AntigravityMcpLinkError({ link, cause }),
+    }).pipe(lockForProfile(input.profileDirectory).withPermit);
+  },
+);
 
 /**
  * Returns true when an `mcp_config.json` body is empty, whitespace-only, `{}` or `{"mcpServers":{}}`
@@ -115,6 +183,15 @@ export const linkAntigravityGlobalMcpConfig = Effect.fn("plus.linkAntigravityGlo
       }
 
       yield* fs.makeDirectory(profileConfigDir, { recursive: true });
+      const fallback = path.join(input.userHome, ".gemini", "antigravity", "mcp_config.json");
+      if (target === fallback) {
+        const marker = path.join(profileConfigDir, fallbackLinkMarker);
+        // Never replace a pre-existing file at the marker path.
+        yield* Effect.tryPromise({
+          try: () => NodeFSP.symlink(fallback, marker, "file"),
+          catch: (cause) => new AntigravityMcpLinkError({ link: marker, cause }),
+        });
+      }
       if (existingText !== undefined) {
         yield* fs
           .remove(destination)
@@ -122,10 +199,12 @@ export const linkAntigravityGlobalMcpConfig = Effect.fn("plus.linkAntigravityGlo
       }
 
       yield* Effect.tryPromise({
-        try: () => NodeFSP.symlink(target, destination, "file"),
+        try: () =>
+          NodeFSP.symlink(target === fallback ? fallbackLinkMarker : target, destination, "file"),
         catch: (cause) => new AntigravityMcpLinkError({ link: destination, cause }),
       });
     }).pipe(
+      lockForProfile(input.profileDirectory).withPermit,
       Effect.catch((error) =>
         Effect.logWarning("Plus Antigravity global MCP reuse skipped.", {
           destination,
@@ -174,7 +253,7 @@ export const prepareAntigravityHelperProfile = Effect.fn("plus.prepareAntigravit
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const sourceProfile = path.resolve(input.sourceProfileDirectory);
-    const lock = lockForHelperProfile(sourceProfile);
+    const lock = lockForProfile(sourceProfile);
 
     return yield* lock.withPermits(1)(
       Effect.gen(function* () {

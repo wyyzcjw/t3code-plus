@@ -236,16 +236,23 @@ const make = Effect.gen(function* () {
       remoteProjects.push(...listed.projects);
       cursor = listed.nextCursor;
     }
-    const matches = matchProjectsByRepositoryIdentity(remoteProjects, localIdentity, {
-      multiRemote: multiRemoteEnabled,
-    });
-    if (matches.length === 1) return matches[0]!.id;
+    const { kind, projects: matches } = matchProjectsByRepositoryIdentity(
+      remoteProjects,
+      localIdentity,
+      {
+        multiRemote: multiRemoteEnabled,
+      },
+    );
+    if (kind === "exact" && matches.length === 1) return matches[0]!.id;
+    const projectList = matches.map((project) => `${project.title} (${project.id})`).join(", ");
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
       message:
-        matches.length === 0
+        kind === "none"
           ? `No project there has this repository (${key}). Pass target.projectId; t3_project_list with this environmentId lists them. To bring the repository there, use t3_project_clone and then t3_project_create with this environmentId.`
-          : `Several projects there have this repository: ${matches.map((project) => `${project.title} (${project.id})`).join(", ")}. Pass target.projectId.`,
+          : kind === "related"
+            ? `No exact repository match. Related projects: ${projectList}. Pass target.projectId.`
+            : `Several projects there have this repository: ${projectList}. Pass target.projectId.`,
     });
   });
 

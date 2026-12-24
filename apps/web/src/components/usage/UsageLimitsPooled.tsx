@@ -3,7 +3,7 @@ import { CompactGrid, CompactLimits } from "../../plus/usage-limits/CompactLimit
 import { usePlusFlag } from "../../plus/usePlusFlag";
 import {
   applyPlusLimitPreferences,
-  clearHiddenPlusUsagePrefs,
+  restoreHiddenPlusUsagePatch,
   PlusUsageHiddenToolbar,
   PlusUsagePoolHeaderControls,
   UsageAccountManageDialog,
@@ -979,7 +979,6 @@ export function UsageLimitsPooled({
           <PlusUsagePoolHeaderControls
             pool={pool}
             poolKeys={allPoolKeys}
-            prefs={prefs}
             canWrite={canWrite}
             onSavePrefs={savePrefs}
             onOpenManage={setManagingDriver}
@@ -997,7 +996,7 @@ export function UsageLimitsPooled({
           canWrite={canWrite}
           onToggleShowHidden={() => setShowHidden(!showHidden)}
           onRestoreAll={() => {
-            void savePrefs(clearHiddenPlusUsagePrefs(prefs));
+            void savePrefs(restoreHiddenPlusUsagePatch(prefs));
             setShowHidden(false);
           }}
         />

@@ -149,14 +149,9 @@ const make = Effect.gen(function* () {
       ),
       path.join(home, ".config", "antigravity"),
     ];
-    const canonical = new Set<string>();
-    for (const root of configured?.length ? configured : defaults) {
-      const resolved = path.resolve(expandHomePath(root, home));
-      canonical.add(
-        yield* fileSystem.realPath(resolved).pipe(Effect.orElseSucceed(() => resolved)),
-      );
-    }
-    return [...canonical];
+    return (configured?.length ? configured : defaults).map((root) =>
+      path.resolve(expandHomePath(root, home)),
+    );
   });
 
   const profileDirectory = (instanceId: ProviderInstanceId) =>
@@ -223,9 +218,38 @@ const make = Effect.gen(function* () {
     for (const { instanceId } of instances) {
       roots.push(path.join(yield* profileDirectory(instanceId), "antigravity-acp"));
     }
-    const unreadProfiles = new Set<string>();
-    for (const instanceId of unreadInstanceIds)
-      unreadProfiles.add(yield* profileDirectory(instanceId));
+    const canonicalRoot = (dir: string) =>
+      unreadInstanceIds.length === 0
+        ? fileSystem.realPath(dir).pipe(Effect.orElseSucceed(() => dir))
+        : fileSystem.realPath(dir).pipe(
+            Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(dir)),
+            Effect.mapError(
+              (cause) =>
+                new UsageReadError({
+                  reason: "scanFailed",
+                  detail: "Antigravity usage exclusions could not be verified.",
+                  cause,
+                }),
+            ),
+          );
+    const unreadRoots = new Set<string>();
+    for (const instanceId of unreadInstanceIds) {
+      const profile = yield* profileDirectory(instanceId);
+      const acp = path.join(profile, "antigravity-acp");
+      // The profile, ACP directory or conversations directory may itself be linked.
+      // Exclude both spellings so neither a configured nor discovered alias can restore access.
+      for (const restricted of [profile, acp, path.join(acp, "conversations")]) {
+        unreadRoots.add(restricted);
+        unreadRoots.add(yield* canonicalRoot(restricted));
+      }
+    }
+    const within = (child: string, parent: string) => {
+      const relative = path.relative(parent, child);
+      return (
+        relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
+      );
+    };
+    const denied = [...unreadRoots];
     // Profiles of removed or renamed instances keep their history on disk; keep counting it.
     const profilesDir = path.join(host.paths.stateDir, "providers", "antigravity");
     const profiles = yield* fileSystem.readDirectoryEntries(profilesDir).pipe(
@@ -233,19 +257,26 @@ const make = Effect.gen(function* () {
       Effect.orElseSucceed((): ReadonlyArray<string> => []),
     );
     for (const profile of profiles) {
-      const profileDir = path.join(profilesDir, profile);
-      if (!unreadProfiles.has(profileDir)) roots.push(path.join(profileDir, "antigravity-acp"));
+      // Helpers contain no independent history. A helper's ACP link leads back into its owner.
+      if (profile.endsWith("-helper")) continue;
+      roots.push(path.join(profilesDir, profile, "antigravity-acp"));
     }
     const conversationDirs = new Set<string>();
     for (const root of roots) {
-      const resolvedRoot = yield* fileSystem.realPath(root).pipe(Effect.orElseSucceed(() => root));
+      if (denied.some((blocked) => within(root, blocked))) continue;
+      const resolvedRoot = yield* canonicalRoot(root);
+      if (denied.some((blocked) => within(resolvedRoot, blocked))) continue;
       const nested = path.join(resolvedRoot, "conversations");
       const dir = (yield* fileSystem
         .exists(nested)
         .pipe(Effect.catchCause(() => Effect.succeed(false))))
         ? nested
         : resolvedRoot;
-      conversationDirs.add(yield* fileSystem.realPath(dir).pipe(Effect.orElseSucceed(() => dir)));
+      const canonical = yield* canonicalRoot(dir);
+      // A recursive scan (including its warm cache) must not include a restricted subtree.
+      if (!denied.some((blocked) => within(canonical, blocked) || within(blocked, canonical))) {
+        conversationDirs.add(canonical);
+      }
     }
     const dirs = [...conversationDirs];
     const rootsKey = dirs.join("\0");

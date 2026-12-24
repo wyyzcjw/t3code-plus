@@ -505,6 +505,35 @@ const idle = (orchestrator: Orchestrator.OrchestratorV2["Service"], id: ThreadId
       ),
   );
 
+it.live("requires choosing even a single related fork instead of moving there automatically", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const path = yield* Path.Path;
+      const { root, laptopRepo, boxRepo, forgeUrl } = yield* makeRepos;
+      for (const [repo, fork] of [
+        [laptopRepo, "alice"],
+        [boxRepo, "bob"],
+      ] as const) {
+        yield* git(repo, ["remote", "rename", "origin", "upstream"]);
+        yield* git(repo, ["remote", "add", "origin", forgeUrl.replace("/acme/", `/${fork}/`)]);
+      }
+      const turns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
+      const b = yield* serveBox(boxRepo, path.join(root, "box-state"), turns);
+      const a = yield* makeLaptop(laptopRepo, turns);
+      yield* linkTo(a.links, b, "full-access");
+      yield* createThread(a, laptopRepo);
+      expect((yield* a.handoff.options(threadId)).options).toMatchObject([
+        {
+          environmentId: box.environmentId,
+          projectId: null,
+          projectSelectionRequired: true,
+          projectChoices: [{ id: "project:box" }],
+        },
+      ]);
+    }),
+  ).pipe(Effect.provide(layerTestHost)),
+);
+
 it.live("finishes the original thread move after disconnecting during packaging", () =>
   Effect.scoped(
     Effect.gen(function* () {

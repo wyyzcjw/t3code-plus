@@ -69,6 +69,7 @@ import * as AntigravityUsage from "./AntigravityUsage.ts";
 import {
   hasAntigravityGlobalHooks,
   prepareAntigravityHelperProfile,
+  readAntigravityMcpReuse,
 } from "../../plus/antigravity/mcpProfile.ts";
 import {
   antigravityAuthConfigIssue,
@@ -631,10 +632,7 @@ export const AntigravityDriver: ProviderDriver<
         }),
     });
 
-    const isPlusAntigravityMcpReuseEnabled = host.settings.get.pipe(
-      Effect.map((current) => current.plus["plus.agent.antigravityMcpReuse"] !== false),
-      Effect.orElseSucceed(() => true),
-    );
+    const isPlusAntigravityMcpReuseEnabled = readAntigravityMcpReuse(host.settings.get);
 
     const prepareSpawn = Effect.fn("AntigravityDriver.prepareSpawn")(function* (
       cwd: string,

@@ -18,7 +18,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
@@ -44,6 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Setup Node 26
         uses: actions/setup-node@v4
@@ -167,6 +168,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Setup Node 26
         uses: actions/setup-node@v4
@@ -234,6 +236,8 @@ jobs:
           retention-days: 1
 
   publish:
+    permissions:
+      contents: write
     name: Publish release with all assets
     needs: [clients, ios]
     # Latest and pruning are repository-wide; a per-tag lock is insufficient.
@@ -247,6 +251,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Download all staged client artifacts
         uses: actions/download-artifact@v4

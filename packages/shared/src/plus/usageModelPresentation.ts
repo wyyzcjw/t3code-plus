@@ -1,3 +1,4 @@
+import { PLUS_USAGE_DISPLAY_PREFS_KEY } from "./usageDisplayPatch.ts";
 import type { UsageProviderKind } from "@t3tools/contracts";
 import { collectLimitPools, type LimitAccount, type LimitPool } from "../usageLimits.ts";
 
@@ -183,7 +184,7 @@ export function parseUsageModelDisplay(
   return { displayName, routePrefix, vendorFamily };
 }
 
-export const PLUS_USAGE_DISPLAY_PREFS_KEY = "plus.usage.displayPrefs";
+export { PLUS_USAGE_DISPLAY_PREFS_KEY };
 
 export interface PlusUsageAccountPreference {
   readonly alias?: string;
@@ -201,6 +202,19 @@ export interface PlusUsageDisplayPreferences {
   readonly providerOrder?: ReadonlyArray<string>;
   readonly cards?: Readonly<Record<string, PlusUsageCardPreference>>;
 }
+
+// Account/card changes are sparse. Null explicitly clears only the named field;
+// a null card resets that provider and leaves all other providers untouched.
+export type PlusUsageAccountPatch = {
+  readonly [K in keyof PlusUsageAccountPreference]?: PlusUsageAccountPreference[K] | null;
+};
+export type PlusUsageCardPatch = Omit<PlusUsageCardPreference, "hidden" | "accounts"> & {
+  readonly hidden?: boolean | null;
+  readonly accounts?: Readonly<Record<string, PlusUsageAccountPatch>>;
+};
+export type PlusUsageDisplayPatch = Omit<PlusUsageDisplayPreferences, "cards"> & {
+  readonly cards?: Readonly<Record<string, PlusUsageCardPatch | null>>;
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -296,33 +310,34 @@ export function moveOrderKey(
   return next;
 }
 
-export function clearHiddenPlusUsagePrefs(
+export function restoreHiddenPlusUsagePatch(
   prefs: PlusUsageDisplayPreferences,
-): PlusUsageDisplayPreferences {
-  if (!prefs.cards) return prefs;
-  const nextCards: Record<string, PlusUsageCardPreference> = {};
-  for (const [driver, card] of Object.entries(prefs.cards)) {
-    const nextAccounts: Record<string, PlusUsageAccountPreference> = {};
-    if (card.accounts) {
-      for (const [accKey, acc] of Object.entries(card.accounts)) {
-        if (acc.alias) nextAccounts[accKey] = { alias: acc.alias };
+): PlusUsageDisplayPatch {
+  const cards: Array<[string, PlusUsageCardPatch]> = [];
+  for (const [driver, card] of Object.entries(prefs.cards ?? {})) {
+    const accounts: Array<[string, PlusUsageAccountPatch]> = [];
+    for (const [key, account] of Object.entries(card.accounts ?? {})) {
+      if (account.hidden || account.hiddenWindows?.length) {
+        accounts.push([
+          key,
+          {
+            ...(account.hidden ? { hidden: null } : {}),
+            ...(account.hiddenWindows?.length ? { hiddenWindows: null } : {}),
+          },
+        ]);
       }
     }
-    const hasAccounts = Object.keys(nextAccounts).length > 0;
-    const hasOrder = Boolean(card.accountOrder && card.accountOrder.length > 0);
-    if (hasAccounts || hasOrder) {
-      nextCards[driver] = {
-        ...(hasOrder ? { accountOrder: card.accountOrder } : {}),
-        ...(hasAccounts ? { accounts: nextAccounts } : {}),
-      };
+    if (card.hidden || accounts.length) {
+      cards.push([
+        driver,
+        {
+          ...(card.hidden ? { hidden: null } : {}),
+          ...(accounts.length ? { accounts: Object.fromEntries(accounts) } : {}),
+        },
+      ]);
     }
   }
-  return {
-    ...(prefs.providerOrder && prefs.providerOrder.length > 0
-      ? { providerOrder: prefs.providerOrder }
-      : {}),
-    ...(Object.keys(nextCards).length > 0 ? { cards: nextCards } : {}),
-  };
+  return { cards: Object.fromEntries(cards) };
 }
 
 export function unhiddenLimitAccount(
