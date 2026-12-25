@@ -17,24 +17,24 @@ upstream behavior. T6 provides development and CI checks only.
 ## Enhancements
 
 Enhancements are organized into **E-group** (adapted from
-`Barometer-2002/t3code-enhancer`, with the E4 web/desktop model picker and
-reasoning slider adapted from `imetn/t4code`), **T-group** (adapted from
+`Barometer-2002/t3code-enhancer`), **T-group** (adapted from
 `imetn/t4code`), and **Plus** additions.
 
 ### E-group (t3code-enhancer)
 
-| ID  | Feature                                           | Switch                                                                                           |
-| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| E1  | Plus App light/dark theme                         | `plus.theme.chatgpt`                                                                             |
-| E2  | Telemetry off (privacy group)                     | `plus.privacy.noTelemetry`                                                                       |
-| E3  | Tray: close-to-tray, task notifications           | `plus.workspace.tray`                                                                            |
-| E4  | Composer, permissions, model picker and slider    | `plus.composer.enhanced` (`plus.composer.thinkingSlider`)                                        |
-| E5  | Composer usage rings & streaming tok/s            | `plus.usage.topbar` (`plus.usage.dataLayer`)                                                     |
-| E6  | Timeline folding + turn change card               | `plus.chat.timelineFold`                                                                         |
-| E7  | Inline diff in the timeline                       | `plus.chat.inlineDiff`                                                                           |
-| E8  | Files explorer sidebar (3 views)                  | `plus.workspace.filesExplorer`                                                                   |
-| E9  | Launcher + floating panels (Beta, off by default) | `plus.workspace.launcher` / `plus.workspace.floatingPanels`                                      |
-| E10 | Sidebar search + new-chat layout & bottom pin     | `plus.workspace.sidebarSearch` / `plus.workspace.newChatLayout` / `plus.workspace.newChatBottom` |
+| ID  | Feature                                                        | Switch                                                                                           |
+| --- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| E1  | Plus App light/dark theme                                      | `plus.theme.chatgpt`                                                                             |
+| E2  | Telemetry off (privacy group)                                  | `plus.privacy.noTelemetry`                                                                       |
+| E3  | Tray: close-to-tray, task notifications                        | `plus.workspace.tray`                                                                            |
+| E4  | Composer, permissions, model picker and slider                 | `plus.composer.enhanced` (`plus.composer.thinkingSlider`)                                        |
+| E5  | Composer usage rings & streaming tok/s                         | `plus.usage.topbar` (`plus.usage.dataLayer`)                                                     |
+| E6  | Timeline folding + turn change card                            | `plus.chat.timelineFold`                                                                         |
+| E7  | Inline diff in the timeline                                    | `plus.chat.inlineDiff`                                                                           |
+| E8  | Files explorer sidebar (3 views)                               | `plus.workspace.filesExplorer`                                                                   |
+| E9  | Launcher + floating panels (Beta, off by default)              | `plus.workspace.launcher` / `plus.workspace.floatingPanels`                                      |
+| E10 | Sidebar search + new-chat layout & bottom pin                  | `plus.workspace.sidebarSearch` / `plus.workspace.newChatLayout` / `plus.workspace.newChatBottom` |
+| E11 | By-account usage limits, weekly-reset recommendations & alerts | `plus.usage.byAccount`                                                                           |
 
 ### T-group (t4code)
 

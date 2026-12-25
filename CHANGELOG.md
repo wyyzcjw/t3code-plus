@@ -7,6 +7,10 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- **Usage limits by account (E11, `plus.usage.byAccount`)**. View per-account 5-hour and weekly quotas in Usage → Limits alongside compact and standard views, with weekly-reset recommendations, 15% low-quota alerts, and a collapsible original view.
+
+- **Composer, details rings, diff fallback & tray (E3–E7)**. Updated the E4 reasoning slider with `∞` Persistent mode, spring motion, hover hints, and account/model-scoped reset protection; switched E5 `tok/s` to reported output tokens excluding tool/wait time and added compact quota, context, and optional load rings in thread details (preserving T14/T15); added E7 fallback to same-path turn checkpoints and working-tree diffs when tool calls omit patches; added Traditional Chinese tray menus and notifications (E3); aligned expanded tool rails in the Plus App theme (E1).
+
 - **Usage limits (T37–T38)**. Switch between standard and compact cards with local pace curves. Add Magpie under Settings → Providers → Usage providers using `auto` on the server or an explicit gateway URL. Automatic reads use cached quotas. Choose Refresh limits for a fresh reading.
 
 - **Mobile (T33–T36)**. View live CPU, memory and disk usage in Environments and inspect routes and peer links on the connection map. iOS terminal menus follow the theme and switching terminals resets input. The usage widget supports multiple providers, quota periods and appearances. On device, sign the app and extension with a shared App Group.
