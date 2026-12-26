@@ -5,10 +5,11 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
-## v0.1.18-plus.1 — 2026-12-26
+## v0.1.18-plus.2 — 2026-12-26
 
 This release includes the changes since the last published build, v0.1.17-plus.7.
 
+- **iOS usage widget**. Fixed an Xcode build failure by declaring the widget configuration options at compile time. The earlier v0.1.18-plus.1 tag remains available for reference and had no published binaries.
 - **Upstream stable v0.1.18**. Use GitHub Copilot as a built-in provider, explore your 2026 usage across computers, open file links in an editing dialog, and pass masked values with `/secret`. Windows and Linux source builds use the upstream Keep running in tray setting.
 - **Worktree safety**. Removing a worktree no longer waits on its own lock. Normal cleanup preserves detached checkouts and active Git operations, and checks for threads that still use the folder.
 - **Chat and navigation**. Pin working threads above projects, quote assistant images, reorder favorite models across providers, and open desktop threads in separate windows. Existing threads keep their position while you edit a draft. Optional Antigravity follow-up suggestions run separately and use additional quota.

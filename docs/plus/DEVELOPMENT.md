@@ -1,6 +1,6 @@
 # TPlus Code · 开发规范
 
-日期：2026-12-26｜当前发布：v0.1.18-plus.1｜基线：pingdotgg/t3code `v0.1.18`
+日期：2026-12-26｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
 [ARCHITECTURE.md](ARCHITECTURE.md)，产品/设计见
 [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)。

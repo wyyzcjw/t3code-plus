@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-26",
-  "releaseVersion": "v0.1.18-plus.1",
+  "releaseVersion": "v0.1.18-plus.2",
   "upstream": {
     "repo": "pingdotgg/t3code",
     "stableTag": "v0.1.18",
