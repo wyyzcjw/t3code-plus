@@ -7,6 +7,11 @@ export function parseUrl(value: string, base?: string): URL | null {
   }
 }
 
+export function isWebUrl(value: string): boolean {
+  const protocol = parseUrl(value)?.protocol;
+  return protocol === "http:" || protocol === "https:";
+}
+
 /** Only a parsed HTTPS URL or an actual loopback host may receive a bearer token. */
 export function supportsBearerTokenTransport(url: URL): boolean {
   return (

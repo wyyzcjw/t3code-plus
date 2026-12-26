@@ -158,7 +158,7 @@ const wiring: Record<string, readonly string[]> = {
   ],
   "apps/web/src/components/CommandPalette.tsx": ["plus.workspace.hideHostedPromptLinks"],
   "apps/web/src/hooks/useThreadActions.ts": ["plus.workspace.safeThreadCleanup"],
-  "apps/web/src/components/settings/ProviderInstanceCard.tsx": ["<VersionDetails"],
+  "apps/web/src/components/settings/ProviderInstanceDetail.tsx": ["<VersionDetails"],
   "apps/mobile/modules/t3-native-controls/ios/T3NativeControlsModule.swift": [
     "lowPowerModeChange",
     "presentPhotoSheet",
@@ -199,6 +199,10 @@ const wiring: Record<string, readonly string[]> = {
   ],
   "apps/desktop/src/app/DesktopStatePaths.ts": ['".tplus"'],
   "apps/desktop/src/app/DesktopUserData.ts": ['"tplus-code-v2"', '"tplus-code-dev"'],
+  // E3 yields close-to-tray to upstream's DesktopTray (v0.1.18): only these hooks remain.
+  "apps/desktop/src/window/DesktopWindow.ts": ["registerPlusTrayMainWindow("],
+  "apps/desktop/src/app/DesktopApp.ts": ["installPlusTray("],
+  "apps/desktop/src/ipc/methods/notificationBadge.ts": ["notifyPlusTrayTaskComplete("],
   "apps/mobile/src/features/home/HomeScreen.tsx": ["plus.workspace.workingThreadsTop"],
   "apps/mobile/src/plus/thread-list/useOrganization.ts": ["plus.mobile.threadGrouping"],
   "apps/web/src/plus/registry.ts": [

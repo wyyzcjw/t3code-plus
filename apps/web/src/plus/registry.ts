@@ -571,20 +571,10 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     pack: "workspace",
     label: msg("System tray"),
     description: msg(
-      "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
+      "macOS menu bar icon to reopen, hide or quit, plus optional task-complete notifications. On Windows and Linux, close to tray is upstream's Keep running in tray.",
     ),
     defaultValue: true,
     desktopOnly: true,
-    feature: "E3",
-  },
-  {
-    id: "plus.workspace.tray.closeToTray",
-    pack: "workspace",
-    label: msg("Close to tray"),
-    description: msg("Off restores close-to-quit on the window close button."),
-    defaultValue: true,
-    desktopOnly: true,
-    parentId: "plus.workspace.tray",
     feature: "E3",
   },
   {
@@ -702,7 +692,6 @@ export const PLUS_PRESETS: ReadonlyArray<{
     enabled: [
       "plus.theme.chatgpt",
       "plus.workspace.tray",
-      "plus.workspace.tray.closeToTray",
       "plus.workspace.sidebarSearch",
       "plus.workspace.newChatBottom",
       "plus.workspace.newChatLayout",
@@ -712,7 +701,7 @@ export const PLUS_PRESETS: ReadonlyArray<{
   {
     id: "privacy",
     label: msg("Privacy"),
-    enabled: ["plus.privacy.noTelemetry", "plus.workspace.tray", "plus.workspace.tray.closeToTray"],
+    enabled: ["plus.privacy.noTelemetry", "plus.workspace.tray"],
   },
   { id: "theme", label: msg("Theme only"), enabled: ["plus.theme.chatgpt"] },
   { id: "vanilla", label: msg("Vanilla"), enabled: [] },

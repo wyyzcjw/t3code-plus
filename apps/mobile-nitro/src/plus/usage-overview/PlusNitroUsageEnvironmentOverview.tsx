@@ -1,4 +1,5 @@
-import type { EnvironmentId, UsageProviderKind, UsageSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageProviderKind, UsageSummary } from "@t3tools/contracts/usage";
 import {
   buildPlusEnvironmentUsageRows,
   computeEnvironmentUsageShares,

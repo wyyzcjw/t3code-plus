@@ -2,7 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useMobileFlag } from "../useMobileFlag";
 import { UnifiedEnvironmentList } from "./UnifiedEnvironmentList";
 import { MobileEnvironmentMapView } from "./map/MobileEnvironmentMapView";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react-native";
 import { useState } from "react";
 import { Modal, Pressable, TextInput, View } from "react-native";

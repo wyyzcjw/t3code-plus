@@ -1,4 +1,6 @@
-import type { AssistantCitation, ChatAttachment, ScopedThreadRef } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { useNitroPlusFlag } from "../useNitroPlusFlag.ts";
 import { msg } from "gt-i18n";

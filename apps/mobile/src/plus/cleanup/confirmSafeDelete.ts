@@ -4,7 +4,8 @@ import {
 } from "@t3tools/client-runtime/plus/safeCleanup";
 import { atomCommandFailureMessage, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { AuthSourceControlWriteScope, type PlusThreadCleanupInspection } from "@t3tools/contracts";
+import { AuthSourceControlWriteScope } from "@t3tools/contracts/auth";
+import type { PlusThreadCleanupInspection } from "@t3tools/contracts/rpc";
 import { msg, part, plural } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";

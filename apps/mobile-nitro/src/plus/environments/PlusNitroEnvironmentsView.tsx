@@ -6,7 +6,7 @@ import {
   legacyEnvironmentPrefs,
   type MobileEnvironmentPrefs as PlusMobileEnvironmentPrefs,
 } from "@t3tools/shared/plus/mobileEnvironmentPrefs";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { applyCustomOrder, moveOrderKey } from "@t3tools/shared/plus/usageModelPresentation";
 import { msg, part, plural } from "gt-i18n";
 import {

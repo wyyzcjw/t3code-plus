@@ -7,19 +7,15 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   buildPlusTrayMenuTemplate,
+  plusTrayOwnsIcon,
   PlusTrayController,
   resolveTrayIcon,
-  shouldInterceptClose,
   type PlusTrayHost,
   type PlusTrayLike,
   type PlusTrayWindowLike,
 } from "./PlusTray.ts";
 import { plusTrayMessages } from "./PlusTrayMessages.ts";
-import {
-  DEFAULT_PLUS_TRAY_SETTINGS,
-  parsePlusTraySettings,
-  withPlusSwitch,
-} from "./PlusTraySettings.ts";
+import { DEFAULT_PLUS_TRAY_SETTINGS, parsePlusTraySettings } from "./PlusTraySettings.ts";
 
 const tempDirs: string[] = [];
 const controllers: PlusTrayController[] = [];
@@ -70,10 +66,9 @@ function makeHost(overrides: Partial<PlusTrayHost> = {}): {
   const reveal = vi.fn();
   const quit = vi.fn();
   const host: PlusTrayHost = {
-    platform: "linux",
+    platform: "darwin",
     displayName: "T3 Code",
     settingsPath: NodePath.join(dir, "settings.json"),
-    statePath: NodePath.join(dir, "plus-tray-state.json"),
     iconPaths: { png: "/icons/icon.png", ico: "/icons/icon.ico" },
     createTray: () => {
       const tray = {
@@ -129,33 +124,12 @@ describe("parsePlusTraySettings", () => {
       JSON.stringify({
         plus: {
           "plus.workspace.tray": false,
-          "plus.workspace.tray.closeToTray": "yes",
-          "plus.workspace.tray.notifyOnComplete": true,
-          "plus.workspace.tray.hintShown": true,
+          "plus.workspace.tray.closeToTray": false,
+          "plus.workspace.tray.notifyOnComplete": "yes",
         },
       }),
     );
-    expect(settings).toEqual({
-      enabled: false,
-      closeToTray: true,
-      notifyOnComplete: true,
-      hintShown: true,
-    });
-  });
-});
-
-describe("withPlusSwitch", () => {
-  it("preserves unrelated keys and refuses unparsable files", () => {
-    const next = withPlusSwitch(
-      JSON.stringify({ theme: "dark", plus: { "plus.theme.chatgpt": true } }),
-      "plus.workspace.tray.closeToTray",
-      false,
-    );
-    expect(JSON.parse(next ?? "{}")).toEqual({
-      theme: "dark",
-      plus: { "plus.theme.chatgpt": true, "plus.workspace.tray.closeToTray": false },
-    });
-    expect(withPlusSwitch("{broken", "plus.workspace.tray", true)).toBeNull();
+    expect(settings).toEqual({ enabled: false, notifyOnComplete: false });
   });
 });
 
@@ -166,6 +140,12 @@ describe("resolveTrayIcon", () => {
     expect(resolveTrayIcon("linux", paths)).toEqual({ path: "a.png", size: 22 });
     expect(resolveTrayIcon("darwin", paths)).toEqual({ path: "a.png", size: 18 });
     expect(resolveTrayIcon("linux", {})).toBeNull();
+  });
+
+  it("leaves the Windows/Linux tray to upstream's keep-running-in-tray", () => {
+    expect(plusTrayOwnsIcon("darwin")).toBe(true);
+    expect(plusTrayOwnsIcon("win32")).toBe(false);
+    expect(plusTrayOwnsIcon("linux")).toBe(false);
   });
 });
 
@@ -182,51 +162,31 @@ describe("plusTrayMessages", () => {
 });
 
 describe("PlusTrayController", () => {
-  it("intercepts close, hides, and hints only the first time", () => {
-    const { host, notifications } = makeHost();
-    const controller = install(host);
-    const window = makeWindow();
-    const event = { preventDefault: vi.fn() };
-
-    expect(controller.handleWindowClose(event, window)).toBe(true);
-    expect(event.preventDefault).toHaveBeenCalledOnce();
-    expect(window.hidden).toBe(true);
-    expect(notifications).toHaveLength(1);
-    expect(notifications[0]?.title).toBe("已最小化到托盘");
-
-    window.hidden = false;
-    expect(controller.handleWindowClose({ preventDefault: vi.fn() }, window)).toBe(true);
-    expect(notifications).toHaveLength(1);
+  it("creates no tray icon on Windows or Linux, where upstream owns the tray", () => {
+    for (const platform of ["win32", "linux"] as const) {
+      const { host, trays } = makeHost({ platform });
+      const controller = install(host);
+      expect(trays).toHaveLength(0);
+      expect(controller.trayAlive).toBe(false);
+    }
   });
 
-  it("does not intercept when disabled, closeToTray is off, or quitting", () => {
+  it("creates the macOS menu-bar icon only while the switch is on", () => {
     const disabled = makeHost();
     NodeFS.writeFileSync(
       disabled.host.settingsPath,
       JSON.stringify({ plus: { "plus.workspace.tray": false } }),
     );
-    const disabledController = install(disabled.host);
+    install(disabled.host);
     expect(disabled.trays).toHaveLength(0);
-    expect(disabledController.handleWindowClose({ preventDefault: vi.fn() }, makeWindow())).toBe(
-      false,
-    );
 
     const { host, trays } = makeHost();
     const controller = install(host);
-    controller.setCloseToTray(false);
-    expect(controller.handleWindowClose({ preventDefault: vi.fn() }, makeWindow())).toBe(false);
-    // The toggle persisted into settings.json under the full switch id.
-    expect(parsePlusTraySettings(NodeFS.readFileSync(host.settingsPath, "utf8")).closeToTray).toBe(
-      false,
-    );
-
-    controller.setCloseToTray(true);
-    controller.prepareForQuit();
-    expect(trays[0]?.destroyed).toBe(true);
-    expect(controller.handleWindowClose({ preventDefault: vi.fn() }, makeWindow())).toBe(false);
+    expect(trays).toHaveLength(1);
+    expect(controller.trayAlive).toBe(true);
   });
 
-  it("degrades to upstream close when tray creation fails, without retry", () => {
+  it("continues without an icon when tray creation fails, without retry", () => {
     const createTray = vi.fn(() => {
       throw new Error("no tray host");
     });
@@ -234,26 +194,23 @@ describe("PlusTrayController", () => {
     const controller = install(host);
     expect(createTray).toHaveBeenCalledOnce();
     expect(controller.trayAlive).toBe(false);
-    expect(controller.handleWindowClose({ preventDefault: vi.fn() }, makeWindow())).toBe(false);
   });
 
-  it("exits macOS fullscreen before hiding", () => {
-    const { host } = makeHost({ platform: "darwin" });
-    const controller = install(host);
+  it("exits macOS fullscreen before hiding from the menu", () => {
     const setFullScreen = vi.fn();
     const window = makeWindow({ isFullScreen: () => true, setFullScreen });
-    expect(controller.handleWindowClose({ preventDefault: vi.fn() }, window)).toBe(true);
+    const { host } = makeHost({ getMainWindow: () => window });
+    const controller = install(host);
+    controller.hideMainWindowToTray();
     expect(setFullScreen).toHaveBeenCalledWith(false);
     expect(window.hidden).toBe(false);
     window.leaveFullScreen();
     expect(window.hidden).toBe(true);
   });
 
-  it("reveals on tray click (non-mac) and quits through prepareForQuit", () => {
-    const { host, trays, reveal, quit } = makeHost();
+  it("quits through prepareForQuit, dropping the icon first", () => {
+    const { host, trays, quit } = makeHost();
     const controller = install(host);
-    trays[0]?.listeners.get("click")?.();
-    expect(reveal).toHaveBeenCalledOnce();
     controller.quitFromTray();
     expect(trays[0]?.destroyed).toBe(true);
     expect(quit).toHaveBeenCalledOnce();
@@ -266,12 +223,17 @@ describe("PlusTrayController", () => {
     expect(defaultController.notifyTaskComplete(1)).toBe(false);
     expect(defaultHost.notifications).toHaveLength(0);
 
-    const { host, notifications } = makeHost({ getMainWindow: () => window });
+    // No tray icon is needed: Windows/Linux notify through the OS.
+    const { host, notifications, trays } = makeHost({
+      platform: "linux",
+      getMainWindow: () => window,
+    });
     NodeFS.writeFileSync(
       host.settingsPath,
       JSON.stringify({ plus: { "plus.workspace.tray.notifyOnComplete": true } }),
     );
     const controller = install(host);
+    expect(trays).toHaveLength(0);
     expect(controller.notifyTaskComplete(1)).toBe(true);
     expect(notifications[0]?.title).toBe("任务已完成");
 
@@ -288,37 +250,26 @@ describe("PlusTrayController", () => {
 });
 
 describe("buildPlusTrayMenuTemplate", () => {
-  it("builds the full menu with a checked close-to-tray item", () => {
+  it("builds the menu without a close-to-tray item", () => {
     const handlers = {
       openMainWindow: vi.fn(),
       hideToTray: vi.fn(),
-      setCloseToTray: vi.fn(),
       openSettings: vi.fn(),
       quit: vi.fn(),
     };
     const template = buildPlusTrayMenuTemplate(
       plusTrayMessages("en"),
-      { closeToTray: true, displayName: "T3 Code" },
+      { displayName: "TPlus Code" },
       handlers,
     );
     expect(template.map((item) => item.label)).toEqual([
       "Open Main Window",
       "Hide to Tray",
       undefined,
-      "Minimize to Tray on Close",
-      undefined,
       "Settings...",
-      "Quit T3 Code",
+      "Quit TPlus Code",
     ]);
-    expect(template[3]).toMatchObject({ type: "checkbox", checked: true });
-    template[3]?.click?.({ checked: false });
-    expect(handlers.setCloseToTray).toHaveBeenCalledWith(false);
-  });
-
-  it("shouldInterceptClose requires every condition", () => {
-    const base = { settings: DEFAULT_PLUS_TRAY_SETTINGS, trayAlive: true, quitting: false };
-    expect(shouldInterceptClose(base)).toBe(true);
-    expect(shouldInterceptClose({ ...base, trayAlive: false })).toBe(false);
-    expect(shouldInterceptClose({ ...base, quitting: true })).toBe(false);
+    template[1]?.click?.({ checked: false });
+    expect(handlers.hideToTray).toHaveBeenCalledOnce();
   });
 });

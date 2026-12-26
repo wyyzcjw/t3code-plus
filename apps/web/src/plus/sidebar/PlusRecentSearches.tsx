@@ -3,9 +3,15 @@
 // listbox ids/roles as upstream, plus heading, per-item removal, empty state.
 import { useGT } from "gt-react";
 import { ArrowUpLeftIcon, HistoryIcon, Trash2Icon, XIcon } from "lucide-react";
+import { useStore } from "zustand";
 
 import { Button } from "../../components/ui/button";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
+import {
+  activeSearchResultIndex,
+  type SearchHighlight,
+  searchResultElementId,
+} from "../../components/sidebar/SidebarSearchResults";
 import { SidebarMenuButton } from "../../components/ui/sidebar";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
@@ -13,29 +19,30 @@ import { visibleRecentSearches } from "./sidebarSearch.logic";
 
 export interface PlusRecentSearchesProps {
   readonly queries: ReadonlyArray<string>;
-  readonly activeIndex: number;
-  readonly isKeyboardHighlight: boolean;
+  /** The sidebar's search highlight store, shared with the upstream results. */
+  readonly highlight: SearchHighlight;
   readonly onHighlight: (index: number) => void;
   readonly onSelect: (query: string) => void;
   readonly onRemove: (query: string) => void;
   readonly onClearAll: () => void;
-  readonly resultId: (index: number) => string;
-  readonly scrollIntoView: (node: HTMLElement | null) => void;
 }
+
+const scrollIntoView = (node: HTMLElement | null) => {
+  node?.scrollIntoView({ block: "nearest" });
+};
 
 export function PlusRecentSearches({
   queries,
-  activeIndex,
-  isKeyboardHighlight,
+  highlight,
   onHighlight,
   onSelect,
   onRemove,
   onClearAll,
-  resultId,
-  scrollIntoView,
 }: PlusRecentSearchesProps) {
   const gt = useGT();
   const visible = visibleRecentSearches(queries);
+  const activeIndex = useStore(highlight, ({ key }) => activeSearchResultIndex(queries, key, true));
+  const isKeyboardHighlight = useStore(highlight, (state) => state.isKeyboard);
   return (
     <div data-plus-recent-searches="" className="flex min-w-0 flex-col">
       <div className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5">
@@ -83,7 +90,7 @@ export function PlusRecentSearches({
                 type="button"
                 role="option"
                 tabIndex={-1}
-                id={resultId(index)}
+                id={searchResultElementId(index)}
                 aria-selected={activeIndex === index}
                 isActive={activeIndex === index}
                 ref={activeIndex === index && isKeyboardHighlight ? scrollIntoView : undefined}

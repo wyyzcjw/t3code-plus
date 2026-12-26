@@ -1,5 +1,6 @@
 import { inspectedThreadWorktreeRemoval } from "@t3tools/client-runtime/plus/safeCleanup";
-import { ThreadId, type PlusThreadCleanupInspection } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PlusThreadCleanupInspection } from "@t3tools/contracts/rpc";
 import { expect, it } from "vite-plus/test";
 
 const threadId = ThreadId.make("mobile-thread");

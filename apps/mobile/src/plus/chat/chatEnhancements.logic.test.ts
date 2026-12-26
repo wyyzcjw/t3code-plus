@@ -1,5 +1,5 @@
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
-import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
