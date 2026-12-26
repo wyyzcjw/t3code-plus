@@ -495,7 +495,10 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     model: "gemini-test-low",
   };
   const harness = yield* AdapterHarness.open(adapter, {
-    ...(options.promptSuggestions && { promptSuggestions: options.promptSuggestions }),
+    ...(options.promptSuggestions && {
+      initialTurnAllowsPromptSuggestions: true,
+      promptSuggestions: options.promptSuggestions,
+    }),
     threadId,
     providerSessionId: ProviderSessionId.make("provider-session-antigravity-test"),
     modelSelection,
