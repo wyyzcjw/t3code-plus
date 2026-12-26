@@ -582,18 +582,7 @@ it("the attachment search keeps focus for consecutive picks and returns to the c
     }),
   );
   await page.viewport(1200, 840);
-  __setClientSettingsForTests({
-    ...DEFAULT_CLIENT_SETTINGS,
-    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
-  });
-  const router = getRouter(
-    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
-  );
-  await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
   await userEvent.click(page.getByRole("button", { name: "Attach files, threads, or context" }));
   const search = page.getByRole("combobox", { name: /Search files, tabs/ });
   await expect.element(search).toHaveFocus();

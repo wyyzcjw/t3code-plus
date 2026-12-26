@@ -3240,10 +3240,14 @@ export default function ChatView(props: ChatViewProps) {
       : null,
     messages,
   );
+  // Plus: the revert target needs turn items, which the outline omits; read them only after a failure.
+  const cyberPolicyProjection =
+    useQuietThreadProjection(serverRuntime?.status === "failed" ? routeThreadDetailRef : null)
+      ?.projection ?? null;
   const cyberPolicyRecoveryBanner = usePlusCyberPolicyRecoveryBannerItem({
     environmentId: isServerThread ? environmentId : null,
     thread: activeThreadShell,
-    projection: serverProjection,
+    projection: cyberPolicyProjection,
     providers: providerStatuses,
     errorCode: serverRuntime?.lastErrorCode,
     errorMessage: serverRuntime?.lastError,
@@ -4646,12 +4650,13 @@ export default function ChatView(props: ChatViewProps) {
                             canInterruptRunningThread &&
                             activeRunningTurnId &&
                             serverProjection &&
+                            routeThreadDetailRef &&
                             activeRuntime?.status !== "waiting" &&
                             !pendingApprovals.length &&
                             !pendingUserInputs.length &&
                             isPlusEnabled(settings.plus, "plus.agent.stallWatchdog") ? (
                               <CommandAlert
-                                items={serverProjection.turnItems}
+                                threadRef={routeThreadDetailRef}
                                 runId={activeRunningTurnId}
                                 stop={onInterruptStable}
                                 prepare={(command) =>
