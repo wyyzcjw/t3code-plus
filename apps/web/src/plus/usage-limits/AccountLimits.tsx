@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useGT, useMessages } from "gt-react";
-import type { ServerProviderUsageWindow } from "@t3tools/contracts";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import {
   remainingPercent,
   type LimitPool,

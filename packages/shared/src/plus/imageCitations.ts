@@ -1,10 +1,8 @@
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   type AssistantCitation,
-  type EnvironmentId,
-  type MessageId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { formatCircledOrdinal } from "./citationRows.ts";
 

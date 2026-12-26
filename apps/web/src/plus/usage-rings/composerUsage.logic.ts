@@ -1,6 +1,6 @@
 // E5 composer bottom-bar quota & live context/tok/s pure logic,
 // 1:1 aligned with t3code-enhancer (`usage-rings-ui.mjs`).
-import type { ServerProviderUsageWindow } from "@t3tools/contracts";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import type { LimitPoolWindow } from "@t3tools/shared/usageLimits";
 
 export type ComposerQuotaWindow = ServerProviderUsageWindow | LimitPoolWindow;

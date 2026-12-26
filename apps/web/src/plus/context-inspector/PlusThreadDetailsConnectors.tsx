@@ -1,10 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  McpGatewayServer,
-  McpServerConfig,
-  ProjectId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { McpGatewayServer } from "@t3tools/contracts/provider";
+import type { McpServerConfig } from "@t3tools/contracts/agentTools";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, PlugIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";

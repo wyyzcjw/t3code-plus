@@ -1,4 +1,4 @@
-import { THEME_CSS_MAX_LENGTH } from "@t3tools/contracts";
+import { THEME_CSS_MAX_LENGTH } from "@t3tools/contracts/server";
 import { getThemeModes } from "@t3tools/shared/themeFile";
 import { describe, expect, it } from "vite-plus/test";
 

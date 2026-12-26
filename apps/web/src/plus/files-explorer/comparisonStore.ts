@@ -1,6 +1,6 @@
 /** E8 comparison requests keyed by thread + reveal request; session-only, enhancer runtime-map precedent. M4: `createFilesExplorerRevealHandler(threadRef)` feeds E7 `onRevealInFilesExplorer` and E6 `onOpenFile` (see README). */
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useSyncExternalStore } from "react";
 
 import { rightPanelHostRef, useRightPanelStore } from "../../rightPanelStore";

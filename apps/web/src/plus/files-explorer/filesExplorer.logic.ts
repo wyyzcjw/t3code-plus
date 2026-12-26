@@ -3,7 +3,7 @@ import type {
   ReviewDiffChangeType,
   ReviewDiffPreviewSource,
   ReviewDiffPreviewSourceKind,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/review";
 
 /** Same normalization as enhancer / timeline / inline-diff: one spelling per file. */
 export function normalizeRelPath(raw: string): string {

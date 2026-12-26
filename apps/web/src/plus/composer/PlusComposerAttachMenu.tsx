@@ -1,14 +1,10 @@
 // Adapted from t3code-enhancer's T3ComposerPlusMenu (usage-rings-ui.mjs).
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  ServerProvider,
-  ThreadId,
-  ThreadPullRequestLink,
-  PullRequestContextMetadata,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import type { PullRequestContextMetadata } from "@t3tools/contracts/composerContext";
 import {
   environmentContextRecord,
   threadContextRecord,

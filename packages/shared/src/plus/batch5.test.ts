@@ -1,5 +1,6 @@
-import type { AssistantCitation, RepositoryIdentity } from "@t3tools/contracts";
-import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

@@ -1,6 +1,7 @@
 // E4 decision logic adapted from t3code-enhancer's composer module
 // (`usage-rings-ui.mjs`) as pure functions over upstream state.
-import type { ProviderOptionChoice, RuntimeMode } from "@t3tools/contracts";
+import type { ProviderOptionChoice } from "@t3tools/contracts/model";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 
 const PERMISSION_RANK: Readonly<Record<RuntimeMode, number>> = {
   "approval-required": 0,

@@ -1,4 +1,5 @@
-import { ThreadId, type PlusDraft } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PlusDraft } from "@t3tools/contracts/rpc";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { bindTextDraft } from "./draftSync.ts";
 

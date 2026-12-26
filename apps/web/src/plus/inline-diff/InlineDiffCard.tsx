@@ -4,7 +4,8 @@ import { useFallbackPatch, useToolCallCwd } from "./useFallbackPatch";
  * (`inline-diff-ui.mjs`) as a source React component instead of DOM injection.
  */
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
-import type { EnvironmentId, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { isHostPath, workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { useTurnItemDetail, type TurnItemDetailSource } from "../../state/queries";
 import { T, useGT } from "gt-react";

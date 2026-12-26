@@ -1,5 +1,5 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import type { McpGatewayServer } from "@t3tools/contracts";
+import type { McpGatewayServer } from "@t3tools/contracts/provider";
 
 export type PlusContextSegmentTone =
   | "uncachedInput"

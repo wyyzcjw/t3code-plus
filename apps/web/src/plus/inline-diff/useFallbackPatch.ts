@@ -1,12 +1,9 @@
 import { vcsEnvironment } from "../../state/vcs";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { turnDiffSections } from "@t3tools/client-runtime/state/thread-repositories";
-import type {
-  EnvironmentId,
-  OrchestrationV2TurnItem,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   resolveWorkspaceFilePath,
   isHostPath,

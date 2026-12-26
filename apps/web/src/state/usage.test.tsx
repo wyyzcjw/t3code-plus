@@ -1,14 +1,16 @@
 import { RegistryContext } from "@effect/atom-react";
 import { usageSummaryInput } from "@t3tools/client-runtime/state/usage";
+import { AuthDiagnosticsReadScope } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthDiagnosticsReadScope,
-  EnvironmentId,
   USAGE_CONTRACT_VERSION,
   UsageDay,
   type UsageSummary,
   type UsageSummaryInput,
-} from "@t3tools/contracts";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+} from "@t3tools/contracts/usage";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { GTProvider } from "gt-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vite-plus/test";

@@ -1,4 +1,4 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { primaryServerSettingsAtom } from "../../state/server";

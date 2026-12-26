@@ -7,12 +7,9 @@ import {
   runAtomCommand,
   settlePromise,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  LocalApi,
-  PlusThreadCleanupInspection,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { LocalApi } from "@t3tools/contracts/ipc";
+import type { PlusThreadCleanupInspection } from "@t3tools/contracts/rpc";
 import { msg, part, plural } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../../components/ui/toast";

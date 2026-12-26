@@ -1,4 +1,5 @@
-import { PlusDraft, PlusDraftError, type ThreadId } from "@t3tools/contracts";
+import { PlusDraft, PlusDraftError } from "@t3tools/contracts/rpc";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as PubSub from "effect/PubSub";

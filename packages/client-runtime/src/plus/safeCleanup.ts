@@ -1,5 +1,6 @@
-import { WS_METHODS, type PlusThreadCleanupInspection, type ThreadId } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import { WS_METHODS, type PlusThreadCleanupInspection } from "@t3tools/contracts/rpc";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type * as Atom from "effect/reactivity/Atom";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import type { EnvironmentThreadShell } from "../state/models.ts";
 import { createEnvironmentRpcCommand } from "../state/runtime.ts";

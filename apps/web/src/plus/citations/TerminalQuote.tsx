@@ -1,4 +1,4 @@
-import { COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS } from "@t3tools/contracts";
+import { COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS } from "@t3tools/contracts/composerContext";
 import { useEffect, useState, type RefObject } from "react";
 import type { TerminalContextSelection } from "../../lib/terminalContext";
 import {

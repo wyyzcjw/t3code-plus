@@ -11,7 +11,7 @@ import {
   pickCyberPolicyFallbackModels,
   type CyberPolicyFallbackOption,
 } from "@t3tools/shared/plus/cyberPolicyRecovery";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { useState } from "react";
 import { Text, View } from "nitro-ui-renderer";
