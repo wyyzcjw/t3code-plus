@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23",
-  "releaseVersion": "v0.1.17-plus.9",
+  "updatedAt": "2026-12-26",
+  "releaseVersion": "v0.1.18-plus.1",
   "upstream": {
     "repo": "pingdotgg/t3code",
-    "stableTag": "v0.1.17",
-    "anchorBranch": "upstream-v0.1.17"
+    "stableTag": "v0.1.18",
+    "anchorBranch": "upstream-v0.1.18"
   },
   "sources": {
     "enhancer": {

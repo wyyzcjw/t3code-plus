@@ -11,7 +11,7 @@
 
 TPlus Code is a control plane for coding agents (Claude Code, Codex, OpenCode,
 and other ACP agents) with a set of switchable enhancements on top of the
-upstream baseline (v0.1.17). User-facing enhancements use `plus.*` settings. The Vanilla preset restores
+upstream baseline (v0.1.18). User-facing enhancements use `plus.*` settings. The Vanilla preset restores
 upstream behavior. T6 provides development and CI checks only.
 
 ## Enhancements

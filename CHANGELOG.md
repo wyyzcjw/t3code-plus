@@ -5,7 +5,15 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
-## Unreleased
+## v0.1.18-plus.1 — 2026-12-26
+
+This release includes the changes since the last published build, v0.1.17-plus.7.
+
+- **Upstream stable v0.1.18**. Use GitHub Copilot as a built-in provider, explore your 2026 usage across computers, open file links in an editing dialog, and pass masked values with `/secret`. Windows and Linux source builds use the upstream Keep running in tray setting.
+- **Worktree safety**. Removing a worktree no longer waits on its own lock. Normal cleanup preserves detached checkouts and active Git operations, and checks for threads that still use the folder.
+- **Chat and navigation**. Pin working threads above projects, quote assistant images, reorder favorite models across providers, and open desktop threads in separate windows. Existing threads keep their position while you edit a draft. Optional Antigravity follow-up suggestions run separately and use additional quota.
+- **Mobile controls**. Pick recent photos from the iOS half-sheet, adjust reasoning depth with a gesture, choose which categories appear in `@` suggestions, and compare usage across environments. Mobile builds no longer receive upstream OTA updates.
+- **Distribution**. Both clients are unsigned. On Apple silicon Macs, right-click and choose Open for Gatekeeper, then download the new DMG manually for updates. Re-sign the iOS IPA before sideloading. No Windows or Linux packages are included.
 
 - **Usage limits by account (E11, `plus.usage.byAccount`)**. View per-account 5-hour and weekly quotas in Usage → Limits alongside compact and standard views, with weekly-reset recommendations, 15% low-quota alerts, and a collapsible original view.
 

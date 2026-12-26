@@ -1,13 +1,13 @@
 # TPlus Code · 分支策略与上游同步
 
-日期：2026-12-22｜基线：pingdotgg/t3code `v0.1.17`（stable，机器可读基线见 [baselines.json](baselines.json)）
+日期：2026-12-26｜基线：pingdotgg/t3code `v0.1.18`（stable，机器可读基线见 [baselines.json](baselines.json)）
 
 ## 分支策略
 
 | 分支                      | 用途                                                                    |
 | ------------------------- | ----------------------------------------------------------------------- |
 | `main`                    | 已验收的 TPlus Code 主干                                                |
-| `upstream-v0.1.17`        | 纯上游基线锚点（无 Plus 改动），后续每同步一版新增 `upstream-vX.Y.Z`    |
+| `upstream-v0.1.18`        | 纯上游基线锚点（无 Plus 改动），后续每同步一版新增 `upstream-vX.Y.Z`    |
 | `sync/upstream-vX.Y.Z`    | 上游新 stable 同步分支，验收通过才合入 `main`                           |
 | `feat/<source>-<feature>` | 单特性移植分支，如 `feat/enhancer-theme`、`feat/enhancer-timeline-fold` |
 

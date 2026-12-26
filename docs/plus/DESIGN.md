@@ -1,6 +1,6 @@
 # TPlus Code · 设计规范
 
-日期：2026-12-23｜当前发布：v0.1.17-plus.8
+日期：2026-12-26｜当前发布：v0.1.18-plus.1
 上位契约见 [ARCHITECTURE.md](ARCHITECTURE.md) 的视觉令牌契约一节；本文是
 落地条目汇总，冲突时以代码中的令牌文件为准
 （`apps/web/src/plus/tokens.css`）。
