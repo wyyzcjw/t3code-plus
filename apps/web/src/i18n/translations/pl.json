@@ -14131,9 +14131,6 @@
   "bd7a3f2db6a4933c": "Filtr komputerów",
   "c33fbb6580d1d056": "Klikaj z Shift, aby wybrać kilka komputerów. Przeciągaj, aby je uporządkować.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -14348,7 +14345,6 @@
   "e63ed77a9f57f0eb": "Resetuj wprowadzanie przy zmianie terminala i dopasuj menu do jego motywu.",
   "0476ec3770962fdf": "Widżet użycia iOS",
   "536030d8150955b8": "Pokaż dostawców, okresy limitów i czas odnowienia na ekranie początkowym.",
-  "2738da3005a131b0": "Połącz z Magpie",
   "183f4696a4cb660c": "Użyj auto dla lokalnej bramy Magpie lub wpisz adres URL bramy, aby użyć tokenu.",
   "4c44b3387b645081": "Zwarty",
   "1cd485b25a8d5909": "Standardowy",
@@ -14378,5 +14374,11 @@
   "213a4227347c598c": "Zmiany w turze",
   "e6db6c5228ac0bff": ["Szybkość: ", ["speed"], " (kliknij, aby zmienić)"],
   "c94fccd228f9a589": "Zmień dostawcę i model",
-  "8cdc1cf5ee8d66a0": "Wróć do poziomu rozumowania"
+  "8cdc1cf5ee8d66a0": "Wróć do poziomu rozumowania",
+  "2b4a3398c41875da": "Usuń token, aby użyć auto, albo wpisz adres URL bramy.",
+  "12c0a336d8722e9e": "Wpisz adres URL bramy bez zapytania i fragmentu.",
+  "bed4c8bf297a90b3": "Token można wysłać tylko przez HTTPS lub do tego komputera.",
+  "5c6f668981c58dec": "Połącz z Magpie",
+  "6de32b30416e7a4b": "Limity zgłaszane przez bramę Magpie",
+  "fdf2ff4802de2846": "Ikona na pasku menu macOS do ponownego otwierania, ukrywania lub zamykania oraz opcjonalne powiadomienia o ukończeniu zadań. W systemach Windows i Linux zamykanie do zasobnika obsługuje opcja upstream „Działaj dalej w zasobniku systemowym”."
 }

@@ -13277,9 +13277,6 @@
   "bd7a3f2db6a4933c": "Filtro de máquinas",
   "c33fbb6580d1d056": "Use Shift e clique para selecionar várias máquinas e arraste para ordenar.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13494,7 +13491,6 @@
   "e63ed77a9f57f0eb": "Redefina a entrada ao trocar de terminal e aplique o tema aos menus.",
   "0476ec3770962fdf": "Widget de uso do iOS",
   "536030d8150955b8": "Veja provedores, períodos de cota e horários de redefinição na Tela de Início.",
-  "2738da3005a131b0": "Conectar Magpie",
   "183f4696a4cb660c": "Use auto para um gateway Magpie local ou insira a URL do gateway para usar um token.",
   "4c44b3387b645081": "Compacto",
   "1cd485b25a8d5909": "Padrão",
@@ -13524,5 +13520,11 @@
   "213a4227347c598c": "Diferenças do turno",
   "e6db6c5228ac0bff": ["Velocidade: ", ["speed"], " (clique para alternar)"],
   "c94fccd228f9a589": "Trocar provedor e modelo",
-  "8cdc1cf5ee8d66a0": "Voltar ao esforço"
+  "8cdc1cf5ee8d66a0": "Voltar ao esforço",
+  "2b4a3398c41875da": "Remova o token para usar auto ou insira a URL do gateway.",
+  "12c0a336d8722e9e": "Insira a URL do gateway sem query nem fragmento.",
+  "bed4c8bf297a90b3": "Um token só pode ser enviado por HTTPS ou para este computador.",
+  "5c6f668981c58dec": "Conectar Magpie",
+  "6de32b30416e7a4b": "Limites que um gateway Magpie informa",
+  "fdf2ff4802de2846": "Ícone na barra de menus do macOS para reabrir, ocultar ou sair, além de notificações opcionais de tarefa concluída. No Windows e no Linux, fechar para a bandeja é controlado pela opção upstream “Continuar em execução na bandeja”."
 }

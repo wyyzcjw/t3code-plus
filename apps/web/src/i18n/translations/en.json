@@ -12730,8 +12730,6 @@
   "6199ba7baf975c6a": "Inline diff",
   "20cea2efaca577a6": "Red/green syntax-highlighted diffs in the conversation, folded by default.",
   "d30f4cfc06e405d1": "System tray",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -12762,7 +12760,6 @@
   "18cc6d7401673326": "Bottom-bar quota and context rings, or off.",
   "81b034426a937a5a": "Rings",
   "a34aa6f31c20317a": "Folds repeated reads and writes of the same file, with a per-turn file-change card.",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
   "6a6ae4e7c71e74e6": "All changes, changed and all files in layers; click to preview, double-click to keep.",
   "a1a4ab1e1ce5f244": "Light and dark modes, pale sidebar, card canvas. Off returns to the upstream theme; other Plus UI falls back to upstream colors.",
   "d05994f62e4331d9": "Stops anonymous reporting, stops reading other tools' account files on this machine, and blocks telemetry domains in the desktop app. Applies as one group.",
@@ -13000,7 +12997,6 @@
   "e63ed77a9f57f0eb": "Reset input when switching terminals and match menus to the terminal theme.",
   "0476ec3770962fdf": "iOS usage widget",
   "536030d8150955b8": "Show multiple providers, quota periods and reset times on the Home Screen.",
-  "2738da3005a131b0": "Connect Magpie",
   "183f4696a4cb660c": "Use auto for a local Magpie gateway, or enter a gateway URL to use a token.",
   "4c44b3387b645081": "Compact",
   "1cd485b25a8d5909": "Standard",
@@ -13030,5 +13026,11 @@
   "213a4227347c598c": "Turn diff",
   "e6db6c5228ac0bff": ["Speed: ", ["speed"], " (click to cycle)"],
   "c94fccd228f9a589": "Switch provider & model",
-  "8cdc1cf5ee8d66a0": "Back to effort"
+  "8cdc1cf5ee8d66a0": "Back to effort",
+  "2b4a3398c41875da": "Remove the token to use auto, or enter the gateway URL.",
+  "12c0a336d8722e9e": "Enter the gateway URL without a query or fragment.",
+  "bed4c8bf297a90b3": "A token can only be sent over HTTPS or to this computer.",
+  "5c6f668981c58dec": "Connect Magpie",
+  "6de32b30416e7a4b": "Limits a Magpie gateway reports",
+  "fdf2ff4802de2846": "macOS menu bar icon to reopen, hide or quit, plus optional task-complete notifications. On Windows and Linux, close to tray is upstream's Keep running in tray."
 }

@@ -13376,9 +13376,6 @@
   "bd7a3f2db6a4933c": "Filtre de machines",
   "c33fbb6580d1d056": "Maj-clic pour sélectionner plusieurs machines, glisser pour réordonner.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13593,7 +13590,6 @@
   "e63ed77a9f57f0eb": "Réinitialiser la saisie en changeant de terminal et adapter les menus à son thème.",
   "0476ec3770962fdf": "Widget d’utilisation iOS",
   "536030d8150955b8": "Afficher les fournisseurs, les périodes de quota et les heures de réinitialisation sur l’écran d’accueil.",
-  "2738da3005a131b0": "Connecter Magpie",
   "183f4696a4cb660c": "Utilisez auto pour une passerelle Magpie locale ou saisissez son URL pour utiliser un jeton.",
   "4c44b3387b645081": "Compact",
   "1cd485b25a8d5909": "Standard",
@@ -13623,5 +13619,11 @@
   "213a4227347c598c": "Diff du tour",
   "e6db6c5228ac0bff": ["Vitesse : ", ["speed"], " (cliquer pour changer)"],
   "c94fccd228f9a589": "Changer de fournisseur et de modèle",
-  "8cdc1cf5ee8d66a0": "Retour à l’effort"
+  "8cdc1cf5ee8d66a0": "Retour à l’effort",
+  "2b4a3398c41875da": "Supprimez le jeton pour utiliser auto, ou saisissez l’URL de la passerelle.",
+  "12c0a336d8722e9e": "Saisissez l’URL de la passerelle sans requête ni fragment.",
+  "bed4c8bf297a90b3": "Un jeton ne peut être envoyé qu’en HTTPS ou à cet ordinateur.",
+  "5c6f668981c58dec": "Connecter Magpie",
+  "6de32b30416e7a4b": "Limites signalées par une passerelle Magpie",
+  "fdf2ff4802de2846": "Icône dans la barre des menus macOS pour rouvrir, masquer ou quitter, avec des notifications facultatives de fin de tâche. Sous Windows et Linux, la fermeture vers la zone de notification passe par l’option upstream « Rester actif dans la zone de notification »."
 }

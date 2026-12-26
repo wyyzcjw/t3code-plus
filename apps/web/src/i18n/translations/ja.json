@@ -13399,9 +13399,6 @@
   "bd7a3f2db6a4933c": "マシンの絞り込み",
   "c33fbb6580d1d056": "Shift＋クリックで複数選択、ドラッグで並べ替えます。",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13616,7 +13613,6 @@
   "e63ed77a9f57f0eb": "ターミナル切り替え時に入力をリセットし、メニューにテーマを適用します。",
   "0476ec3770962fdf": "iOS 使用量ウィジェット",
   "536030d8150955b8": "複数のプロバイダーの上限期間とリセット時刻をホーム画面に表示します。",
-  "2738da3005a131b0": "Magpie に接続",
   "183f4696a4cb660c": "ローカルの Magpie ゲートウェイには auto を、トークンを使う場合はゲートウェイ URL を入力してください。",
   "4c44b3387b645081": "コンパクト",
   "1cd485b25a8d5909": "標準",
@@ -13646,5 +13642,11 @@
   "213a4227347c598c": "ターンの差分",
   "e6db6c5228ac0bff": ["速度：", ["speed"], "（クリックで切り替え）"],
   "c94fccd228f9a589": "プロバイダーとモデルを切り替え",
-  "8cdc1cf5ee8d66a0": "推論の強度に戻る"
+  "8cdc1cf5ee8d66a0": "推論の強度に戻る",
+  "2b4a3398c41875da": "auto を使うにはトークンを削除するか、ゲートウェイの URL を入力してください。",
+  "12c0a336d8722e9e": "クエリやフラグメントを含めずにゲートウェイの URL を入力してください。",
+  "bed4c8bf297a90b3": "トークンは HTTPS 経由か、このコンピューターにのみ送信できます。",
+  "5c6f668981c58dec": "Magpie に接続",
+  "6de32b30416e7a4b": "Magpie ゲートウェイが報告する上限",
+  "fdf2ff4802de2846": "macOS のメニューバーアイコンから再表示・非表示・終了ができ、タスク完了通知も任意で有効にできます。Windows と Linux でトレイに閉じる動作は、アップストリームの「トレイで動作を続ける」で設定します。"
 }

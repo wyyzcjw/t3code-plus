@@ -12557,9 +12557,6 @@
   "bd7a3f2db6a4933c": "컴퓨터 필터",
   "c33fbb6580d1d056": "Shift 클릭으로 여러 대를 선택하고 드래그로 순서를 바꿉니다.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -12774,7 +12771,6 @@
   "e63ed77a9f57f0eb": "터미널 전환 시 입력을 초기화하고 메뉴에 터미널 테마를 적용합니다.",
   "0476ec3770962fdf": "iOS 사용량 위젯",
   "536030d8150955b8": "여러 제공업체의 한도 주기와 초기화 시간을 홈 화면에 표시합니다.",
-  "2738da3005a131b0": "Magpie 연결",
   "183f4696a4cb660c": "로컬 Magpie 게이트웨이는 auto를 사용하고 토큰을 사용하려면 게이트웨이 URL을 입력하세요.",
   "4c44b3387b645081": "간결하게",
   "1cd485b25a8d5909": "표준",
@@ -12804,5 +12800,11 @@
   "213a4227347c598c": "턴 변경 사항",
   "e6db6c5228ac0bff": ["속도: ", ["speed"], " (클릭하여 전환)"],
   "c94fccd228f9a589": "제공자 및 모델 전환",
-  "8cdc1cf5ee8d66a0": "추론 강도로 돌아가기"
+  "8cdc1cf5ee8d66a0": "추론 강도로 돌아가기",
+  "2b4a3398c41875da": "auto를 사용하려면 토큰을 제거하거나 게이트웨이 URL을 입력하세요.",
+  "12c0a336d8722e9e": "쿼리나 프래그먼트 없이 게이트웨이 URL을 입력하세요.",
+  "bed4c8bf297a90b3": "토큰은 HTTPS를 통해서나 이 컴퓨터로만 보낼 수 있습니다.",
+  "5c6f668981c58dec": "Magpie 연결",
+  "6de32b30416e7a4b": "Magpie 게이트웨이가 보고하는 한도",
+  "fdf2ff4802de2846": "macOS 메뉴 막대 아이콘으로 다시 열기, 숨기기, 종료를 할 수 있고 작업 완료 알림도 선택적으로 켤 수 있습니다. Windows와 Linux에서 트레이로 닫기는 업스트림의 '트레이에서 계속 실행'으로 설정합니다."
 }

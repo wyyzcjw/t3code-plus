@@ -13571,9 +13571,6 @@
   "bd7a3f2db6a4933c": "Rechnerfilter",
   "c33fbb6580d1d056": "Mit Umschalt mehrere Rechner auswählen und durch Ziehen sortieren.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13788,7 +13785,6 @@
   "e63ed77a9f57f0eb": "Beim Terminalwechsel die Eingabe zurücksetzen und Menüs ans Terminaldesign anpassen.",
   "0476ec3770962fdf": "iOS-Nutzungswidget",
   "536030d8150955b8": "Anbieter, Kontingentzeiträume und Rücksetzzeiten auf dem Home-Bildschirm anzeigen.",
-  "2738da3005a131b0": "Magpie verbinden",
   "183f4696a4cb660c": "Für ein lokales Magpie-Gateway auto verwenden oder für ein Token die Gateway-URL eingeben.",
   "4c44b3387b645081": "Kompakt",
   "1cd485b25a8d5909": "Standard",
@@ -13818,5 +13814,11 @@
   "213a4227347c598c": "Änderungen der Runde",
   "e6db6c5228ac0bff": ["Tempo: ", ["speed"], " (zum Wechseln klicken)"],
   "c94fccd228f9a589": "Anbieter und Modell wechseln",
-  "8cdc1cf5ee8d66a0": "Zurück zum Denkaufwand"
+  "8cdc1cf5ee8d66a0": "Zurück zum Denkaufwand",
+  "2b4a3398c41875da": "Entferne das Token, um auto zu verwenden, oder gib die Gateway-URL ein.",
+  "12c0a336d8722e9e": "Gib die Gateway-URL ohne Query oder Fragment ein.",
+  "bed4c8bf297a90b3": "Ein Token kann nur über HTTPS oder an diesen Computer gesendet werden.",
+  "5c6f668981c58dec": "Magpie verbinden",
+  "6de32b30416e7a4b": "Limits, die ein Magpie-Gateway meldet",
+  "fdf2ff4802de2846": "macOS-Menüleistensymbol zum erneuten Öffnen, Ausblenden oder Beenden, dazu optionale Benachrichtigungen bei abgeschlossenen Aufgaben. Unter Windows und Linux steuert die Upstream-Option „Im Infobereich weiterlaufen“ das Schließen in den Infobereich."
 }

@@ -13317,9 +13317,6 @@
   "bd7a3f2db6a4933c": "Filtro de equipos",
   "c33fbb6580d1d056": "Usa Mayús y clic para elegir varios equipos y arrastra para ordenar.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13534,7 +13531,6 @@
   "e63ed77a9f57f0eb": "Restablece la entrada al cambiar de terminal y adapta los menús al tema.",
   "0476ec3770962fdf": "Widget de uso de iOS",
   "536030d8150955b8": "Muestra proveedores, periodos de cuota y horas de reinicio en la pantalla de inicio.",
-  "2738da3005a131b0": "Conectar Magpie",
   "183f4696a4cb660c": "Usa auto para una puerta de enlace local de Magpie o introduce su URL para usar un token.",
   "4c44b3387b645081": "Compacta",
   "1cd485b25a8d5909": "Estándar",
@@ -13564,5 +13560,11 @@
   "213a4227347c598c": "Cambios del turno",
   "e6db6c5228ac0bff": ["Velocidad: ", ["speed"], " (clic para cambiar)"],
   "c94fccd228f9a589": "Cambiar proveedor y modelo",
-  "8cdc1cf5ee8d66a0": "Volver al esfuerzo"
+  "8cdc1cf5ee8d66a0": "Volver al esfuerzo",
+  "2b4a3398c41875da": "Quita el token para usar auto o introduce la URL de la pasarela.",
+  "12c0a336d8722e9e": "Introduce la URL de la pasarela sin consulta ni fragmento.",
+  "bed4c8bf297a90b3": "Un token solo se puede enviar por HTTPS o a este ordenador.",
+  "5c6f668981c58dec": "Conectar Magpie",
+  "6de32b30416e7a4b": "Límites que informa una pasarela Magpie",
+  "fdf2ff4802de2846": "Icono en la barra de menús de macOS para volver a abrir, ocultar o salir, además de notificaciones opcionales al completar tareas. En Windows y Linux, cerrar a la bandeja lo controla la opción de upstream «Seguir ejecutándose en la bandeja»."
 }

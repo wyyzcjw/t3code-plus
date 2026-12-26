@@ -13057,9 +13057,6 @@
   "bd7a3f2db6a4933c": "Datorfilter",
   "c33fbb6580d1d056": "Skift-klicka för att välja flera datorer och dra för att sortera.",
   "d30f4cfc06e405d1": "System tray",
-  "707ca5be1456131d": "Closing the window hides it to the tray and long tasks keep running; reopen or quit from the tray menu.",
-  "bdec1421e8e57926": "Close to tray",
-  "78a66a7fc56db172": "Off restores close-to-quit on the window close button.",
   "7338cb91e3289873": "Notify on completion",
   "4bf8c038a8c7f48c": "Tray notification when a task finishes while the window is hidden.",
   "ef6a2d9867d2864e": "Files explorer",
@@ -13274,7 +13271,6 @@
   "e63ed77a9f57f0eb": "Återställ inmatning vid terminalbyte och anpassa menyer till terminalens tema.",
   "0476ec3770962fdf": "Användningswidget för iOS",
   "536030d8150955b8": "Visa leverantörer, kvotperioder och återställningstider på hemskärmen.",
-  "2738da3005a131b0": "Anslut Magpie",
   "183f4696a4cb660c": "Använd auto för en lokal Magpie-gateway eller ange gatewayens URL för att använda en token.",
   "4c44b3387b645081": "Kompakt",
   "1cd485b25a8d5909": "Standard",
@@ -13304,5 +13300,11 @@
   "213a4227347c598c": "Ändringar i turen",
   "e6db6c5228ac0bff": ["Hastighet: ", ["speed"], " (klicka för att växla)"],
   "c94fccd228f9a589": "Byt leverantör och modell",
-  "8cdc1cf5ee8d66a0": "Tillbaka till resonemangsnivå"
+  "8cdc1cf5ee8d66a0": "Tillbaka till resonemangsnivå",
+  "2b4a3398c41875da": "Ta bort token för att använda auto, eller ange gatewayens URL.",
+  "12c0a336d8722e9e": "Ange gatewayens URL utan frågesträng eller fragment.",
+  "bed4c8bf297a90b3": "En token kan bara skickas via HTTPS eller till den här datorn.",
+  "5c6f668981c58dec": "Anslut Magpie",
+  "6de32b30416e7a4b": "Gränser som en Magpie-gateway rapporterar",
+  "fdf2ff4802de2846": "Ikon i menyraden i macOS för att öppna igen, dölja eller avsluta, plus valfria aviseringar när uppgifter är klara. På Windows och Linux styrs stängning till systemfältet av upstream-inställningen ”Fortsätt köra i systemfältet”."
 }
