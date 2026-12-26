@@ -1975,19 +1975,13 @@ const make = Effect.gen(function* () {
       }
     });
     if (taskFolder === null) {
-      return yield* withWorkspaceLease(
-        target,
-        checkUnused.pipe(
-          Effect.andThen(
-            git.removeWorktree({
-              cwd: input.cwd,
-              path: input.path,
-              force: input.force,
-              preserveGitState: !input.force,
-            }),
-          ),
-        ),
-      );
+      yield* checkUnused;
+      return yield* git.removeWorktree({
+        cwd: input.cwd,
+        path: input.path,
+        force: input.force,
+        preserveGitState: !input.force,
+      });
     }
 
     // Project teardown can itself change files. Never run it against a checkout
@@ -2010,16 +2004,13 @@ const make = Effect.gen(function* () {
       },
       Effect.orElseSucceed(() => ({ keep: "could not verify Git state", force: false })),
     );
-    const { kept } = yield* locked(
-      taskFolder,
-      removeLocked(taskFolder, {
-        checkUnused,
-        force: input.force,
-        forget: true,
-        projectCommands: input.projectCommands,
-        ...(input.force ? {} : { preserveGitState: true, inspect }),
-      }),
-    );
+    const { kept } = yield* removeLocked(taskFolder, {
+      checkUnused,
+      force: input.force,
+      forget: true,
+      projectCommands: input.projectCommands,
+      ...(input.force ? {} : { preserveGitState: true, inspect }),
+    });
     if (kept.length > 0) {
       return yield* new TaskFolderError({
         operation: "remove",

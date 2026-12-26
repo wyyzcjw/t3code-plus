@@ -292,6 +292,7 @@ it.each([
     </RegistryContext.Provider>,
   );
 
+  await screen.getByRole("button", { name: "Standard" }).click();
   const popoverBadge = async (segment: RegExp, left: string) => {
     await screen.getByRole("button", { name: segment }).first().hover();
     // The outgoing segment's panel stays mounted while the shared popover moves.

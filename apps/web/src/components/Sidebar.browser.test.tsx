@@ -20,10 +20,14 @@ import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/ba
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { IssueTrackerKind } from "@t3tools/contracts/issue";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { DEFAULT_CLIENT_SETTINGS, DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
+import { RegistryContext } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { primaryServerSettingsAtom } from "../state/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -220,38 +224,55 @@ it("hides and restores an environment's threads and drafts from the project pick
   await expect.element(draft).toBeInTheDocument();
 });
 
-it("offers a way back when the environment filter hides every thread", async () => {
-  using stack = new DisposableStack();
-  const ui = useUiStateStore.getState();
-  stack.defer(() => useUiStateStore.setState(ui, true));
-  const local = project("web");
-  const remote = { ...project("api"), environmentId: EnvironmentId.make("remote") };
-  useUiStateStore.setState({
-    sidebarProjectScopeKeys: [],
-    sidebarExcludedEnvironmentIds: [local.environmentId],
-  });
-  vi.mocked(useEnvironmentIdentities).mockReturnValue([
-    { environmentId: local.environmentId, label: "Laptop" },
-    { environmentId: remote.environmentId, label: "Studio" },
-  ]);
-  vi.mocked(useProjects).mockReturnValue([local, remote]);
-  vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(local.id, 0)]);
-  stack.defer(() => vi.mocked(useEnvironmentIdentities).mockRestore());
-  stack.defer(() => vi.mocked(useProjects).mockRestore());
-  stack.defer(() => vi.mocked(useQuietThreadShells).mockRestore());
+it.each([true, false])(
+  "offers a way back when the environment filter hides every thread (chips: %s)",
+  async (chips) => {
+    const registry = AtomRegistry.make({
+      initialValues: [
+        Atom.initialValue(primaryServerSettingsAtom, {
+          ...DEFAULT_SERVER_SETTINGS,
+          plus: { "plus.workspace.environmentChips": chips },
+        }),
+      ],
+    });
+    using _registry = { [Symbol.dispose]: () => registry.dispose() };
+    using stack = new DisposableStack();
+    const ui = useUiStateStore.getState();
+    stack.defer(() => useUiStateStore.setState(ui, true));
+    const local = project("web");
+    const remote = { ...project("api"), environmentId: EnvironmentId.make("remote") };
+    useUiStateStore.setState({
+      sidebarProjectScopeKeys: [],
+      sidebarExcludedEnvironmentIds: [local.environmentId],
+    });
+    vi.mocked(useEnvironmentIdentities).mockReturnValue([
+      { environmentId: local.environmentId, label: "Laptop" },
+      { environmentId: remote.environmentId, label: "Studio" },
+    ]);
+    vi.mocked(useProjects).mockReturnValue([local, remote]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(local.id, 0)]);
+    stack.defer(() => vi.mocked(useEnvironmentIdentities).mockRestore());
+    stack.defer(() => vi.mocked(useProjects).mockRestore());
+    stack.defer(() => vi.mocked(useQuietThreadShells).mockRestore());
 
-  await using screen = await render(
-    <SidebarProvider>
-      <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-    </SidebarProvider>,
-  );
-  await expect
-    .element(screen.getByText("No threads in the selected environments"))
-    .toBeInTheDocument();
-  await screen.getByRole("button", { name: "Show all environments" }).click();
-  await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
-  expect(useUiStateStore.getState().sidebarExcludedEnvironmentIds).toEqual([]);
-});
+    await using screen = await render(
+      <RegistryContext value={registry}>
+        <SidebarProvider>
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </SidebarProvider>
+      </RegistryContext>,
+    );
+    await expect
+      .element(screen.getByText("No threads in the selected environments"))
+      .toBeInTheDocument();
+    await screen.getByRole("button", { name: "Show all environments" }).click();
+    await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
+    // Plus chips are temporary and leave the saved upstream filter intact.
+    expect(useUiStateStore.getState().sidebarExcludedEnvironmentIds).toEqual(
+      chips ? [local.environmentId] : [],
+    );
+  },
+);
 
 // regression: #33251 opening a thread outside the project filter reset it to All projects
 it("keeps unrelated projects filtered out when a thread outside the filter opens", async () => {

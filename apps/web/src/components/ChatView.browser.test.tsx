@@ -1826,12 +1826,12 @@ it("opening the sidebar sheet with its shortcut closes the composer model picker
   const trigger = document.querySelector<HTMLElement>("[data-chat-provider-model-picker]");
   if (!trigger) throw new Error("composer model picker trigger missing");
   await userEvent.click(trigger);
-  const search = page.getByPlaceholder("Search models...");
-  await expect.element(search).toBeVisible();
+  const modelList = page.getByRole("listbox", { name: "Select model" });
+  await expect.element(modelList).toBeVisible();
 
   await userEvent.keyboard("{ControlOrMeta>}b{/ControlOrMeta}");
   await vi.waitFor(() =>
     expect(document.querySelector('[data-mobile="true"][data-open]')).not.toBeNull(),
   );
-  await expect.element(search).not.toBeInTheDocument();
+  await expect.element(modelList).not.toBeInTheDocument();
 });
