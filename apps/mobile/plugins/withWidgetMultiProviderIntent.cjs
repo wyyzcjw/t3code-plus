@@ -102,18 +102,12 @@ struct SubscriptionUsageConfigurationAppIntent: WidgetConfigurationIntent {
   @Parameter(title: "Appearance", default: SubscriptionUsageAppearanceEnum.glass)
   var appearance: SubscriptionUsageAppearanceEnum
 
+  // Xcode extracts App Intent metadata at build time, before any timeline exists.
   static var parameterSummary: some ParameterSummary {
-    if let timeline = WidgetsStorage.getArray(forKey: "__expo_widgets_SubscriptionUsage_timeline"),
-       let entry = timeline.first as? [String: Any],
-       let props = entry["props"] as? [String: Any],
-       props["enhanced"] as? Bool == true {
-      return Summary("Subscription usage") {
-        \\.$providers
-        \\.$period
-        \\.$appearance
-      }
-    }
-    return Summary("Subscription usage") {
+    Summary("Subscription usage") {
+      \\.$providers
+      \\.$period
+      \\.$appearance
       \\.$codexPeriod
       \\.$claudePeriod
     }
