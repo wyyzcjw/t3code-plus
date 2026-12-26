@@ -1,16 +1,14 @@
 /** E8 single-file diff body; enhancer `T3FileComparison` rewrite on upstream review queries + Pierre `FileDiff`. Settled no-text-diff/stale falls back to the native preview. */
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { FileDiff } from "@pierre/diffs/react";
 import { T, useMessages } from "gt-react";
 import { useEffect, useRef } from "react";
 
 import { DiffWorkerPoolProvider } from "../../components/DiffWorkerPoolProvider";
+import diffThemeCss from "../../lib/diffTheme.css?inline";
 import { useRenderedAppearance } from "../../hooks/useTheme";
-import {
-  DIFF_SURFACE_THEME_UNSAFE_CSS,
-  getRenderablePatch,
-  useDiffThemeName,
-} from "../../lib/diffRendering";
+import { getRenderablePatch, useDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { useEnvironmentQuery } from "../../state/query";
 import { reviewEnvironment } from "../../state/review";
@@ -179,7 +177,7 @@ export function FileComparisonDiff(props: {
                 theme: diffThemeName,
                 themeType: appearance,
                 preferredHighlighter: PREFERRED_HIGHLIGHTER,
-                unsafeCSS: DIFF_SURFACE_THEME_UNSAFE_CSS,
+                unsafeCSS: diffThemeCss,
                 disableFileHeader: true,
                 onPostRender: (container, _instance, phase) => {
                   if (phase === "unmount" || revealedRef.current || !comparison.revealFirstChange) {

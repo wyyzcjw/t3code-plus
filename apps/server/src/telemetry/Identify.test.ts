@@ -25,6 +25,11 @@ const layerIdentity = Layer.provideMerge(
   ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-identify-install-" }),
 );
 
+const layerIdentityPlus = Layer.provideMerge(
+  ServerSecretStore.layer,
+  ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-identify-plus-" }),
+);
+
 const writeHomeFile = Effect.fn("test.writeHomeFile")(function* (
   homeDirectory: string,
   relativePath: string,
@@ -74,6 +79,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
       });
       assert.isFalse(yield* fileSystem.exists(config.anonymousIdPath));
       assert.deepEqual(yield* Identify.getServerOwners, []);
-    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-plus-"))),
+    }).pipe(Effect.provide(layerIdentityPlus)),
   );
 });

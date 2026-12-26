@@ -646,10 +646,16 @@ export const make = Effect.gen(function* () {
   // When collection resumes, nothing is replayed from memory. The linked account is read again,
   // and clients that are still connected count as observed now.
   const secrets = yield* Effect.serviceOption(ServerSecretStore.ServerSecretStore);
+  // Plus E2: getServerOwners reads the no-telemetry setting, so it needs these services too.
+  const plusIdentityServices =
+    yield* Effect.context<
+      Exclude<Effect.Services<typeof getServerOwners>, ServerSecretStore.ServerSecretStore>
+    >();
   observeOwnersAgain = Effect.gen(function* () {
     if (Option.isSome(secrets)) {
       const owners = yield* getServerOwners.pipe(
         Effect.provideService(ServerSecretStore.ServerSecretStore, secrets.value),
+        Effect.provide(plusIdentityServices),
       );
       yield* recordOwners(owners, "server");
     }

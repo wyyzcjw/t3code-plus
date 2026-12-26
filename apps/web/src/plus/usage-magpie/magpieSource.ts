@@ -24,7 +24,7 @@ export const plusUsageSourceKind = (
   source: { readonly kind: UsageSourceKind },
 ): PlusUsageSourceKind => (isMagpieSourceId(id) ? "magpie" : source.kind);
 
-/** The kind the source is saved as. */
+/** The server has no Magpie kind, so a Magpie source is saved as `http`. */
 export const savedUsageSourceKind = (kind: PlusUsageSourceKind): UsageSourceKind =>
   kind === "magpie" ? "http" : kind;
 

@@ -18,7 +18,6 @@ import {
   type OrchestratorMcpImportedMessage,
   type OrchestratorMcpThreadImportInput,
 } from "@t3tools/contracts/orchestratorMcp";
-import type { RepositoryIdentity } from "@t3tools/contracts/environment";
 import { ThreadHandoffError } from "@t3tools/contracts/peerLink";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ThreadHandoffOption, ThreadHandoffProjectChoice } from "@t3tools/contracts/rpc";
@@ -55,7 +54,10 @@ import * as TaskFolders from "../../workspace/TaskFolders.ts";
 import { projectFolders } from "../../workspace/WorkspaceFolders.ts";
 import * as PeerForwarding from "../PeerForwarding.ts";
 import * as PeerLinks from "../PeerLinks.ts";
-import { matchProjectsByRepositoryIdentity } from "@t3tools/shared/plus/repositoryIdentityMatch";
+import {
+  matchProjectsByRepositoryIdentity,
+  type RepositoryIdentityKeys,
+} from "@t3tools/shared/plus/repositoryIdentityMatch";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as HandoffGit from "./HandoffGit.ts";
 import { UPLOAD_OWNER_REFUSAL } from "./HandoffImport.ts";
@@ -387,7 +389,7 @@ const make = Effect.gen(function* () {
     });
     const remoteProjects: Array<
       ThreadHandoffProjectChoice & {
-        readonly repositoryIdentity?: RepositoryIdentity | null | undefined;
+        readonly repositoryIdentity?: RepositoryIdentityKeys | null | undefined;
       }
     > = [];
     let cursor: number | null = 0;
@@ -395,7 +397,7 @@ const make = Effect.gen(function* () {
       const page: {
         readonly projects: ReadonlyArray<
           ThreadHandoffProjectChoice & {
-            readonly repositoryIdentity?: RepositoryIdentity | null | undefined;
+            readonly repositoryIdentity?: RepositoryIdentityKeys | null | undefined;
           }
         >;
         readonly nextCursor: number | null;

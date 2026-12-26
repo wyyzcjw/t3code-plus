@@ -7,13 +7,9 @@ import { plusTrayMessages, type PlusTrayMessages } from "./PlusTrayMessages.ts";
 import { parsePlusTraySettings, type PlusTraySettings } from "./PlusTraySettings.ts";
 
 /**
- * E3 system tray (Plus), Electron-free: host injects tray/menu factories.
- *
- * Since upstream v0.1.18 the Windows/Linux tray and close-to-tray belong to
- * upstream's "Keep running in tray" (window/DesktopTray.ts). E3 never
- * intercepts the window close and only creates its own menu-bar icon on
- * macOS, where upstream has no tray, so there is never a second tray icon.
- * Task-complete notifications need no icon and work on every platform.
+ * E3 tray (Plus), Electron-free: host injects tray/menu factories. Windows/Linux tray and
+ * close-to-tray belong to upstream DesktopTray.ts; E3 never intercepts close and adds its own
+ * icon only on macOS (no second tray). Completion notifications work on every platform.
  */
 
 export interface PlusTrayWindowLike {

@@ -21,7 +21,6 @@ function isSection(path: string | null): path is SettingsPath {
       appAtomRegistry.get(hasMcpFailuresAtom) ||
       [...appAtomRegistry.get(environmentServerConfigsAtom).values()].some(
         ({ settings }) =>
-          settings.mcpGatewayEnabled ||
           settings.disabledAgentMcpServers.length > 0 ||
           Object.keys(settings.mcpServers).length > 0,
       )
