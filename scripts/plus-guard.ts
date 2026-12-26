@@ -5,7 +5,8 @@ import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
-import { Argument, Command } from "effect/cli";
+import * as Argument from "effect/cli/Argument";
+import * as Command from "effect/cli/Command";
 import { gitLines } from "./check-changed.ts";
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
 import {
@@ -17,6 +18,9 @@ import {
 const TPLUS_WORDMARK_PATH =
   "M0 0H410V95H260V462H155V95H0ZM527 59H610V174H725V259H610V380H527V259H413V174H527Z";
 const UPSTREAM_T3_GLYPH_MARKER = "M33.4509 93";
+// The T+ mark fitted into the upstream Wrapped T3 view box (15.5309 37 94.3941 56.96).
+const TPLUS_WRAPPED_MARK_PATH =
+  "M18.0353 37H68.5842V48.7126H50.0907V93.96H37.1453V48.7126H18.0353ZM83.0092 44.2741H93.2422V58.4525H107.4206V68.9321H93.2422V83.8502H83.0092V68.9321H68.9541V58.4525H83.0092Z";
 const ICON_COMPOSER_LAYER_FILES = ["artwork.png"] as const;
 
 const wiring: Record<string, readonly string[]> = {
@@ -343,6 +347,18 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
     const content = yield* fs.readFileString(file);
     if (!content.includes(TPLUS_WORDMARK_PATH))
       errors.push(`${file} missing canonical T+ wordmark path`);
+    if (content.includes(UPSTREAM_T3_GLYPH_MARKER))
+      errors.push(`${file} still contains upstream T3 glyph path`);
+  }
+
+  // Wrapped renderers draw T3_WORDMARK_PATH in the upstream T3 view box; it must stay the fitted T+ mark.
+  for (const file of [
+    "apps/web/src/components/t3WordmarkPath.ts",
+    "packages/client-runtime/src/state/wrapped.ts",
+  ] as const) {
+    const content = yield* fs.readFileString(file);
+    if (!content.includes(TPLUS_WRAPPED_MARK_PATH))
+      errors.push(`${file} T3_WORDMARK_PATH is not the fitted T+ mark`);
     if (content.includes(UPSTREAM_T3_GLYPH_MARKER))
       errors.push(`${file} still contains upstream T3 glyph path`);
   }
