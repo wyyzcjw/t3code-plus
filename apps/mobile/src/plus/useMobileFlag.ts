@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { environmentServerConfigsAtom } from "../state/server";
 export function useMobileFlag(id: string, environmentId: EnvironmentId | null) {
   return useAtomValue(environmentServerConfigsAtom, (configs) => {

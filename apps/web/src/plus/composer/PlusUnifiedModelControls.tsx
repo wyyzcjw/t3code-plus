@@ -16,7 +16,7 @@ import {
 } from "../usage-rings/composerUsage.logic";
 import { resolveTopbarMode } from "../usage-rings/usageRings.logic";
 import { isPlusEnabled, resolvePlusValue } from "../registry";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   columnControls,
   ComposerOptionRows,
@@ -34,11 +34,8 @@ import {
   readFavoriteModelOrder,
   sortByFavoriteModelOrder,
 } from "@t3tools/shared/plus/favoriteModelOrder";
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-} from "@t3tools/contracts";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { T, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,

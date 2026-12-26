@@ -1,4 +1,4 @@
-import type { ReviewDiffPreviewSource } from "@t3tools/contracts";
+import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

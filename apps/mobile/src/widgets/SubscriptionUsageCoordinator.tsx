@@ -1,7 +1,7 @@
 import { buildSubscriptionUsageSnapshot as buildEnhancedSnapshot } from "../plus/usage-widget/subscriptionUsageSnapshot";
 import { readPlusUsageDisplayPrefs } from "@t3tools/shared/plus/usageModelPresentation";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useLocale, useMessages } from "gt-react-native";
 import * as Linking from "expo-linking";
 import { useEffect, useEffectEvent } from "react";

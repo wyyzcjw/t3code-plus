@@ -1,20 +1,15 @@
-// oxlint-disable effecttsgo/node-builtin-import -- Synchronous settings/state file access at the Electron adapter boundary; close handling must decide before returning.
-// oxlint-disable effecttsgo/global-timers -- Tray callbacks are synchronous Electron event handlers (close, click, before-quit) that must decide before returning, outside any Effect runtime.
+// oxlint-disable effecttsgo/node-builtin-import -- Synchronous settings file access at the Electron adapter boundary.
+// oxlint-disable effecttsgo/global-timers -- Tray callbacks are synchronous Electron event handlers (click, before-quit) that must decide before returning, outside any Effect runtime.
 
 import * as NodeFS from "node:fs";
-import * as NodePath from "node:path";
 
 import { plusTrayMessages, type PlusTrayMessages } from "./PlusTrayMessages.ts";
-import {
-  parsePlusTraySettings,
-  withPlusSwitch,
-  PLUS_TRAY_CLOSE_TO_TRAY_SWITCH_ID,
-  type PlusTraySettings,
-} from "./PlusTraySettings.ts";
+import { parsePlusTraySettings, type PlusTraySettings } from "./PlusTraySettings.ts";
 
 /**
- * E3 system tray (Plus), Electron-free: host injects tray/menu factories.
- * Close hides only while the tray is alive; quit paths dispose it first.
+ * E3 tray (Plus), Electron-free: host injects tray/menu factories. Windows/Linux tray and
+ * close-to-tray belong to upstream DesktopTray.ts; E3 never intercepts close and adds its own
+ * icon only on macOS (no second tray). Completion notifications work on every platform.
  */
 
 export interface PlusTrayWindowLike {
@@ -62,8 +57,6 @@ export interface PlusTrayHost {
   readonly displayName: string;
   /** Server settings file holding the `plus` switch object. */
   readonly settingsPath: string;
-  /** Desktop-owned file recording the first-hide hint. */
-  readonly statePath: string;
   readonly iconPaths: PlusTrayIconPaths;
   readonly createTray: (icon: PlusTrayIconSpec) => PlusTrayLike;
   readonly buildMenu: (template: readonly PlusTrayMenuItem[]) => unknown;
@@ -76,6 +69,11 @@ export interface PlusTrayHost {
   readonly getLocale: () => string;
   readonly onLocaleChange?: (listener: () => void) => () => void;
   readonly log?: (level: "info" | "warning", message: string) => void;
+}
+
+/** Upstream's DesktopTray owns the tray on Windows/Linux; E3 only adds one where upstream has none. */
+export function plusTrayOwnsIcon(platform: NodeJS.Platform): boolean {
+  return platform === "darwin";
 }
 
 export function resolveTrayIcon(
@@ -96,37 +94,21 @@ export function resolveTrayIcon(
   return null;
 }
 
-export function shouldInterceptClose(input: {
-  readonly settings: PlusTraySettings;
-  readonly trayAlive: boolean;
-  readonly quitting: boolean;
-}): boolean {
-  return input.settings.enabled && input.settings.closeToTray && input.trayAlive && !input.quitting;
-}
-
 export interface PlusTrayMenuHandlers {
   readonly openMainWindow: () => void;
   readonly hideToTray: () => void;
-  readonly setCloseToTray: (value: boolean) => void;
   readonly openSettings: () => void;
   readonly quit: () => void;
 }
 
 export function buildPlusTrayMenuTemplate(
   messages: PlusTrayMessages,
-  input: { readonly closeToTray: boolean; readonly displayName: string },
+  input: { readonly displayName: string },
   handlers: PlusTrayMenuHandlers,
 ): readonly PlusTrayMenuItem[] {
   return [
     { label: messages.openMainWindow, click: () => handlers.openMainWindow() },
     { label: messages.hideToTray, click: () => handlers.hideToTray() },
-    { type: "separator" },
-    {
-      label: messages.closeToTray,
-      type: "checkbox",
-      checked: input.closeToTray,
-      click: (item) => handlers.setCloseToTray(item.checked),
-    },
     { type: "separator" },
     { label: messages.settings, click: () => handlers.openSettings() },
     { label: `${messages.quit} ${input.displayName}`, click: () => handlers.quit() },
@@ -150,7 +132,6 @@ export class PlusTrayController {
   #tray: PlusTrayLike | null = null;
   #creationFailed = false;
   #quitting = false;
-  #hintShown: boolean;
   #settingsMtimeMs: number | null = null;
   #unsubscribeLocale: (() => void) | null = null;
   #disposed = false;
@@ -158,7 +139,6 @@ export class PlusTrayController {
   constructor(host: PlusTrayHost) {
     this.#host = host;
     this.#settings = parsePlusTraySettings(readFileOrNull(host.settingsPath));
-    this.#hintShown = this.#settings.hintShown || this.#readHintState();
   }
 
   get settings(): PlusTraySettings {
@@ -191,28 +171,9 @@ export class PlusTrayController {
     this.#destroyTray();
   }
 
-  /**
-   * Main-window `close` handler. Returns true when the close was intercepted
-   * (window hidden to tray); the caller must not close the window then.
-   */
-  handleWindowClose(event: { preventDefault(): void }, window: PlusTrayWindowLike): boolean {
-    if (
-      !shouldInterceptClose({
-        settings: this.#settings,
-        trayAlive: this.trayAlive,
-        quitting: this.#quitting,
-      })
-    ) {
-      return false;
-    }
-    event.preventDefault();
-    this.#hideWindow(window, { hint: true });
-    return true;
-  }
-
   hideMainWindowToTray(): void {
     const window = this.#host.getMainWindow();
-    if (window && !window.isDestroyed()) this.#hideWindow(window, { hint: false });
+    if (window && !window.isDestroyed()) this.#hideWindow(window);
   }
 
   /**
@@ -238,7 +199,7 @@ export class PlusTrayController {
     return this.#announce(messages.taskCompleteTitle, messages.taskCompleteBody(count));
   }
 
-  /** Every quit path funnels here first: disarm interception, drop the tray. */
+  /** Every quit path funnels here first: drop the icon before windows close. */
   prepareForQuit(): void {
     this.#quitting = true;
     this.#destroyTray();
@@ -249,56 +210,20 @@ export class PlusTrayController {
     this.#host.quit();
   }
 
-  setCloseToTray(value: boolean): void {
-    if (this.#settings.closeToTray === value) return;
-    this.#settings = { ...this.#settings, closeToTray: value };
-    this.#refreshMenu();
-    this.#persistCloseToTray(value);
-  }
-
-  #readHintState(): boolean {
-    const raw = readFileOrNull(this.#host.statePath);
-    if (!raw) return false;
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      return (
-        typeof parsed === "object" &&
-        parsed !== null &&
-        (parsed as Record<string, unknown>)["hintShown"] === true
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  #markHintShown(): void {
-    this.#hintShown = true;
-    try {
-      NodeFS.mkdirSync(NodePath.dirname(this.#host.statePath), { recursive: true });
-      NodeFS.writeFileSync(this.#host.statePath, `${JSON.stringify({ hintShown: true })}\n`);
-    } catch (error) {
-      this.#host.log?.("warning", `plus tray: could not persist hint state: ${String(error)}`);
-    }
-  }
-
   #createTray(): void {
     if (this.#tray !== null || this.#creationFailed || this.#quitting || this.#disposed) return;
+    if (!plusTrayOwnsIcon(this.#host.platform)) return;
     const icon = resolveTrayIcon(this.#host.platform, this.#host.iconPaths);
     if (icon === null) {
       this.#creationFailed = true;
-      this.#host.log?.("warning", "plus tray: no tray icon available; closing stays upstream");
+      this.#host.log?.("warning", "plus tray: no tray icon available");
       return;
     }
     try {
       const tray = this.#host.createTray(icon);
       this.#tray = tray;
       tray.setToolTip(this.#host.displayName);
-      // macOS opens the context menu on click; Windows/Linux reveal on click
-      // and open the menu on right-click (setContextMenu handles both).
-      if (this.#host.platform !== "darwin") {
-        tray.on("click", () => this.#host.revealMainWindow());
-        tray.on("double-click", () => this.#host.revealMainWindow());
-      }
+      // macOS opens the context menu on click (setContextMenu).
       tray.on("balloon-click", () => this.#host.revealMainWindow());
       this.#refreshMenu();
       this.#host.log?.("info", "plus tray: tray created");
@@ -307,7 +232,7 @@ export class PlusTrayController {
       this.#creationFailed = true;
       this.#host.log?.(
         "warning",
-        `plus tray: creation failed, degrading to upstream close: ${String(error)}`,
+        `plus tray: creation failed, continuing without the menu-bar icon: ${String(error)}`,
       );
     }
   }
@@ -328,11 +253,10 @@ export class PlusTrayController {
     if (!this.trayAlive || this.#tray === null) return;
     const template = buildPlusTrayMenuTemplate(
       plusTrayMessages(this.#host.getLocale()),
-      { closeToTray: this.#settings.closeToTray, displayName: this.#host.displayName },
+      { displayName: this.#host.displayName },
       {
         openMainWindow: () => this.#host.revealMainWindow(),
         hideToTray: () => this.hideMainWindowToTray(),
-        setCloseToTray: (value) => this.setCloseToTray(value),
         openSettings: () => this.#host.openSettings(),
         quit: () => this.quitFromTray(),
       },
@@ -357,52 +281,15 @@ export class PlusTrayController {
     const next = parsePlusTraySettings(readFileOrNull(this.#host.settingsPath));
     const wasEnabled = this.#settings.enabled;
     this.#settings = next;
-    if (next.hintShown) this.#hintShown = true;
     if (next.enabled && !wasEnabled) this.#createTray();
     if (!next.enabled && wasEnabled) this.#destroyTray();
     this.#refreshMenu();
   }
 
-  #persistCloseToTray(value: boolean): void {
-    // Read-modify-write preserving unknown keys; the server may rewrite the
-    // file concurrently, in which case the in-memory value still applies for
-    // this session and the settings page remains the source of truth.
-    try {
-      const next = withPlusSwitch(
-        readFileOrNull(this.#host.settingsPath),
-        PLUS_TRAY_CLOSE_TO_TRAY_SWITCH_ID,
-        value,
-      );
-      if (next === null) {
-        this.#host.log?.("warning", "plus tray: settings.json unparsable; toggle kept in memory");
-        return;
-      }
-      NodeFS.mkdirSync(NodePath.dirname(this.#host.settingsPath), { recursive: true });
-      const temporaryPath = `${this.#host.settingsPath}.plus-tray.tmp`;
-      NodeFS.writeFileSync(temporaryPath, next, { mode: 0o600 });
-      NodeFS.renameSync(temporaryPath, this.#host.settingsPath);
-      try {
-        this.#settingsMtimeMs = NodeFS.statSync(this.#host.settingsPath).mtimeMs;
-      } catch {
-        this.#settingsMtimeMs = null;
-      }
-    } catch (error) {
-      this.#host.log?.(
-        "warning",
-        `plus tray: could not persist closeToTray, kept in memory: ${String(error)}`,
-      );
-    }
-  }
-
-  #hideWindow(window: PlusTrayWindowLike, options: { readonly hint: boolean }): void {
+  #hideWindow(window: PlusTrayWindowLike): void {
     const doHide = () => {
       if (window.isDestroyed() || this.#quitting) return;
       window.hide();
-      if (options.hint && !this.#hintShown) {
-        this.#markHintShown();
-        const messages = plusTrayMessages(this.#host.getLocale());
-        this.#announce(messages.hiddenHintTitle, messages.hiddenHintBody);
-      }
     };
     // Hiding a fullscreen macOS window leaves a black Space behind; exit
     // fullscreen first, then hide once the transition reports back.
@@ -422,15 +309,6 @@ export class PlusTrayController {
   }
 
   #announce(title: string, body: string): boolean {
-    const tray = this.#tray;
-    if (this.#host.platform === "win32" && tray?.displayBalloon && this.trayAlive) {
-      try {
-        tray.displayBalloon({ title, content: body });
-        return true;
-      } catch {
-        // Fall through to the OS notification below.
-      }
-    }
     try {
       return this.#host.showNotification(title, body, () => this.#host.revealMainWindow());
     } catch (error) {
@@ -444,9 +322,9 @@ let installedController: PlusTrayController | null = null;
 let registeredMainWindow: PlusTrayWindowLike | null = null;
 
 /**
- * DesktopWindow registers each main window here so tray actions target the
- * real main window (not a splash or pop-out). Returns an unregister callback
- * for the window's `closed` event.
+ * DesktopWindow registers each main window here so tray actions and
+ * notifications target the real main window (not a splash or pop-out).
+ * Returns an unregister callback for the window's `closed` event.
  */
 export function registerPlusTrayMainWindow(window: PlusTrayWindowLike): () => void {
   registeredMainWindow = window;
@@ -470,14 +348,6 @@ export function installPlusTray(host: PlusTrayHost): PlusTrayController {
 
 export function getPlusTrayController(): PlusTrayController | null {
   return installedController;
-}
-
-/** One-line close wiring for DesktopWindow; false leaves the close untouched. */
-export function handlePlusTrayWindowClose(
-  event: { preventDefault(): void },
-  window: PlusTrayWindowLike,
-): boolean {
-  return installedController?.handleWindowClose(event, window) ?? false;
 }
 
 export function notifyPlusTrayTaskComplete(count: number): void {

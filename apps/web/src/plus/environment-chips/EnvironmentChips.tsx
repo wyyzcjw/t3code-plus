@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentCatalogState } from "@t3tools/client-runtime/state/connections";
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import {
@@ -28,7 +29,7 @@ import { observeResize } from "../../lib/observeResize";
 import { cn } from "../../lib/utils";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import * as Schema from "effect/Schema";
-import { EnvironmentId as EnvironmentIdSchema } from "@t3tools/contracts";
+import { EnvironmentId as EnvironmentIdSchema } from "@t3tools/contracts/baseSchemas";
 import { EnvironmentMachineIcon } from "../../components/EnvironmentMachineIcon";
 import { orderItemsByPreferredIds } from "../../components/Sidebar.logic";
 import { Button } from "../../components/ui/button";

@@ -3,7 +3,7 @@ import type { HomeProjectScope } from "../state/homeProjectScopes.ts";
 import { resolveThreadActivityTimestamp } from "../state/threadSort.ts";
 import { isThreadWorking } from "../state/threadInbox.ts";
 import { adjacentGroupMembers } from "../state/threadGroups.ts";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { isThreadNeedsDecision } from "./safeCleanup.ts";
 

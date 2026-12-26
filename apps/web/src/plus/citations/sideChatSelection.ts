@@ -1,5 +1,6 @@
 import type { ComposerThreadTarget } from "../../composerDraftStore";
-import type { ScopedThreadRef, ThreadId } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { randomUUID } from "~/lib/utils";
 import type { TerminalContextSelection } from "~/lib/terminalContext";

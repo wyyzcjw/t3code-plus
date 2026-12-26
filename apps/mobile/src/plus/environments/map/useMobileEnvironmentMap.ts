@@ -1,4 +1,4 @@
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useMobileEnvironmentPrefs } from "../mobileEnvironmentPrefs";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
@@ -9,12 +9,9 @@ import {
   connectionRoutes,
 } from "@t3tools/client-runtime/connection";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
-import {
-  AuthAccessWriteScope,
-  AuthAccessReadScope,
-  type EnvironmentId,
-  resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+import { AuthAccessWriteScope, AuthAccessReadScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { useFocusEffect } from "@react-navigation/native";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";

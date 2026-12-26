@@ -2,7 +2,7 @@ import { openUsageLimits } from "../../components/usage/usagePagePreferences";
 import { Tooltip, TooltipTrigger, TooltipPopup } from "../../components/ui/tooltip";
 import { Popover, PopoverTrigger, PopoverPopup } from "../../components/ui/popover";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import { groupBy } from "effect/Array";
+import * as Arr from "effect/Array";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
 import { Link } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
@@ -24,7 +24,7 @@ export function DetailQuotaRings({
   const gt = useGT();
   const m = useMessages();
   const labels = { session: gt`Session`, short: gt`Short`, long: gt`Long` };
-  const groups = Object.entries(groupBy(rows, (r) => r.accountLabel ?? ""));
+  const groups = Object.entries(Arr.groupBy(rows, (r) => r.accountLabel ?? ""));
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {groups.map(([account, group]) =>

@@ -1,4 +1,4 @@
-import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@t3tools/contracts";
+import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@t3tools/contracts/checkpointDiff";
 import { unquoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
 import { joinDiffFilePath, resolveDiffPathForWorkspace } from "../../diffFileActions";
 

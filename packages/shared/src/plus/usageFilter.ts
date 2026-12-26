@@ -1,9 +1,9 @@
 import {
   USAGE_CONTRACT_VERSION,
-  type EnvironmentId,
   type UsageProviderKind,
   type UsageSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/usage";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { mergeUsage, sourceIdentity } from "../usageMerge.ts";
 
 export function toggleExclusiveFromAll<T>(

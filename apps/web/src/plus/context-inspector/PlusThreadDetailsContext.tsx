@@ -4,12 +4,9 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ProviderInstanceId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
 import { msg, T, useGT, useMessages, Var, plural, part, type Msg } from "gt-react";
 import { BookOpenIcon, ChevronDownIcon, Minimize2Icon, WrenchIcon } from "lucide-react";

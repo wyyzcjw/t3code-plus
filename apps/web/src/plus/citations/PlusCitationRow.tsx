@@ -1,5 +1,5 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import type { AssistantCitation } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import { assistantCitationExcerpt, formatCircledOrdinal } from "@t3tools/shared/plus/citationRows";
 import { parseAssistantImageCitation } from "@t3tools/shared/plus/imageCitations";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";

@@ -2,7 +2,7 @@
 // `settings.plus` through useScopedSettings, but that hook throws outside
 // SettingsScopeProvider, so chat surfaces read the same record from the
 // thread's environment settings instead.
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { isPlusEnabled } from "../registry";

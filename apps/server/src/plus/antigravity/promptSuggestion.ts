@@ -1,4 +1,4 @@
-import { isDelegatedAppThread } from "@t3tools/contracts";
+import { isDelegatedAppThread } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderAdapterTurnInput } from "@t3tools/provider-core/server/ProviderAdapter";
 import { PROMPT_SUGGESTION_INSTRUCTION } from "@t3tools/provider-core/server/promptSuggestion";
 

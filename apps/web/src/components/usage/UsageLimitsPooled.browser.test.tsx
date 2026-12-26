@@ -1,21 +1,24 @@
 import { RegistryContext } from "@effect/atom-react";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  UsageLimitSourceId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-} from "@t3tools/contracts";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import { PLUS_USAGE_DISPLAY_PREFS_KEY } from "@t3tools/shared/plus/usageModelPresentation";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
 
 import "~/index.css";
-
 import { render } from "../../../test/render";
-import { primaryServerSettingsAtom } from "../../state/server";
+import {
+  deriveProviderInstanceEntries,
+  resolveProviderInstanceInitials,
+} from "~/providerInstances";
 import { DetailQuotaRings } from "../../plus/usage-rings/DetailRings";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { primaryServerSettingsAtom } from "../../state/server";
 import { readUsagePagePreferences, saveUsagePagePreferences } from "./usagePagePreferences";
 import { UsageLimitsPooled } from "./UsageLimitsPooled";
 
@@ -225,4 +228,80 @@ it("opens the limits metric from a detail ring without clearing other usage pref
   await screen.getByRole("link").click();
   expect(screen.router?.state.location.pathname).toBe("/usage");
   expect(readUsagePagePreferences()).toEqual({ metric: "limits", windowDays: 7 });
+});
+
+const now = Date.parse("2026-01-01T00:00:00.000Z");
+
+function claude(instanceId: string, usedPercent: number, resetsAt: string): ServerProvider {
+  return {
+    instanceId: ProviderInstanceId.make(instanceId),
+    driver: ProviderDriverKind.make("claudeAgent"),
+    displayName: "Claude",
+    enabled: true,
+    installed: true,
+    version: null,
+    status: "ready",
+    auth: { status: "authenticated", email: `${instanceId}@example.com` },
+    checkedAt: "2026-01-01T00:00:00.000Z",
+    models: [],
+    slashCommands: [],
+    skills: [],
+    usageLimits: {
+      checkedAt: "2026-01-01T00:00:00.000Z",
+      windows: [
+        {
+          id: "seven_day",
+          kind: "weekly",
+          label: "Weekly",
+          usedPercent,
+          resetsAt,
+          windowDurationMins: 7 * 24 * 60,
+        },
+      ],
+    },
+  };
+}
+
+it.each([
+  ["default account resets first", "2026-01-03T00:00:00.000Z", "2026-01-07T00:00:00.000Z"],
+  ["second account resets first", "2026-01-07T00:00:00.000Z", "2026-01-03T00:00:00.000Z"],
+])("popover badges match the model picker when the %s", async (_, defaultReset, secondReset) => {
+  const providers = [
+    claude("claudeAgent", 88, defaultReset),
+    claude("claudeAgent_2", 0, secondReset),
+  ];
+  const entries = deriveProviderInstanceEntries(providers);
+  const [defaultBadge, secondBadge] = entries.map((entry) =>
+    resolveProviderInstanceInitials(entry, entries),
+  );
+  expect(defaultBadge).not.toBe(secondBadge);
+
+  await using screen = await render(
+    <RegistryContext.Provider value={appAtomRegistry}>
+      <UsageLimitsPooled
+        now={now}
+        presentations={
+          new Map([
+            [
+              EnvironmentId.make("primary"),
+              { entry: { target: { label: "Local" } }, serverConfig: { providers } },
+            ],
+          ])
+        }
+      />
+    </RegistryContext.Provider>,
+  );
+
+  await screen.getByRole("button", { name: "Standard" }).click();
+  const popoverBadge = async (segment: RegExp, left: string) => {
+    await screen.getByRole("button", { name: segment }).first().hover();
+    // The outgoing segment's panel stays mounted while the shared popover moves.
+    const panel = () => page.getByRole("dialog").query()?.querySelector("[data-current]");
+    await expect.poll(() => panel()?.textContent).toContain(left);
+    return panel()?.querySelector("[aria-hidden]:not(svg)")?.textContent;
+  };
+  expect({
+    default: await popoverBadge(/12% left/, "12%"),
+    second: await popoverBadge(/100% left/, "100%"),
+  }).toEqual({ default: defaultBadge, second: secondBadge });
 });

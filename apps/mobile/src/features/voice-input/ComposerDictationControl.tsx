@@ -1,6 +1,6 @@
 import type { VoiceInputErrorCode, VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { isVoiceInputButtonVisible } from "../../plus/chat/composerControls";
 import { useMobileFlag } from "../../plus/useMobileFlag";
 import { mobilePreferencesAtom } from "../../state/preferences";

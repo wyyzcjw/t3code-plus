@@ -38,7 +38,7 @@ export function redirectSettingsEntry(
 ) {
   const pathname = location.pathname.replace(/\/+$/, "");
   if (pathname === "/settings") {
-    throw redirect({ to: entry?.() ?? "/settings/general", replace: true });
+    throw redirect({ to: entry?.() ?? "/settings/general", hash: true, replace: true });
   }
   const moved = movedSettingsPath(pathname, location.hash);
   if (moved) throw redirect({ to: moved, search: true, hash: true, replace: true });

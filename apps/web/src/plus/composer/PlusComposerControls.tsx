@@ -1,7 +1,8 @@
 // E4 composer controls adapted from t3code-enhancer (`usage-rings-ui.mjs`)
 // as source components; all state stays in upstream runtime mode / traits.
 
-import type { EnvironmentId, RuntimeMode } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { T, useGT } from "gt-react";
 import { CheckIcon, ChevronUpIcon, TriangleAlertIcon, WorkflowIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";

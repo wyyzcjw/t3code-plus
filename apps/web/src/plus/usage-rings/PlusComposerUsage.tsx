@@ -6,14 +6,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import {
-  isToolLifecycleItemType,
-  type EnvironmentId,
-  type ProviderInstanceId,
-  type ScopedThreadRef,
-  type ServerProvider,
-  type UsageLimitSourceSnapshots,
-} from "@t3tools/contracts";
+import { isToolLifecycleItemType } from "@t3tools/contracts/providerRuntime";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";

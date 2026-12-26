@@ -3,9 +3,11 @@ import {
   isPlainDraftText,
   WS_METHODS,
   type PlusDraft,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
-import { Atom, AtomRegistry, AsyncResult } from "effect/reactivity";
+} from "@t3tools/contracts/rpc";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {
   createEnvironmentRpcCommand,

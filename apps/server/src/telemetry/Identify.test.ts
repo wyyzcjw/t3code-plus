@@ -6,19 +6,12 @@ import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Logger from "effect/Logger";
 import * as Path from "effect/Path";
-import * as References from "effect/References";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as Identify from "./Identify.ts";
-
-interface CapturedLog {
-  readonly message: unknown;
-  readonly annotations: Readonly<Record<string, unknown>>;
-}
 
 const sha256 = Effect.fn("test.sha256")(function* (value: string) {
   const digest = yield* Digest.Digest;
@@ -27,25 +20,15 @@ const sha256 = Effect.fn("test.sha256")(function* (value: string) {
   );
 });
 
-const makeCaptureLogger = (logs: CapturedLog[]) =>
-  Logger.make(({ fiber, message }) => {
-    logs.push({
-      message,
-      annotations: fiber.getRef(References.CurrentLogAnnotations),
-    });
-  });
+const layerIdentity = Layer.provideMerge(
+  ServerSecretStore.layer,
+  ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-identify-install-" }),
+);
 
-const layerIdentity = (prefix: string, logs?: CapturedLog[]) =>
-  Layer.provideMerge(
-    ServerSecretStore.layer,
-    ServerConfig.layerTest(process.cwd(), { prefix }),
-  ).pipe(
-    Layer.merge(
-      logs === undefined
-        ? Layer.empty
-        : Logger.layer([makeCaptureLogger(logs)], { mergeWithExisting: false }),
-    ),
-  );
+const layerIdentityPlus = Layer.provideMerge(
+  ServerSecretStore.layer,
+  ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-identify-plus-" }),
+);
 
 const writeHomeFile = Effect.fn("test.writeHomeFile")(function* (
   homeDirectory: string,
@@ -83,7 +66,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
         ),
         { distinctId: installId, installId },
       );
-    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-install-"))),
+    }).pipe(Effect.provide(layerIdentity)),
   );
 
   it.effect("plus no-telemetry (default) reads no identity and no owners", () =>
@@ -96,6 +79,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
       });
       assert.isFalse(yield* fileSystem.exists(config.anonymousIdPath));
       assert.deepEqual(yield* Identify.getServerOwners, []);
-    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-plus-"))),
+    }).pipe(Effect.provide(layerIdentityPlus)),
   );
 });

@@ -1,7 +1,8 @@
 // Plus usage data layer (E5): normalized shapes over the upstream usage
 // summary (cost/tokens) and provider usage limits (quota windows). Consumers
 // render these only; all aggregation lives in aggregate.ts so it stays unit-testable.
-import type { EnvironmentId, UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts/usage";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { MergedUsage, ModelTotals, ProviderTotals } from "@t3tools/shared/usageMerge";
 

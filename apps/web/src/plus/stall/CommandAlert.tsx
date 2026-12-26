@@ -1,21 +1,24 @@
 import { useEffect, useState } from "react";
 import { useGT } from "gt-react";
-import type { ThreadStructure } from "@t3tools/client-runtime/state/shell";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { useQuietThreadProjection } from "../../state/entities";
 import { Button } from "../../components/ui/button";
 import { detectInteractivePrompt } from "./prompts";
 import * as DateTime from "effect/DateTime";
 
 export function CommandAlert({
-  items,
+  threadRef,
   runId,
   stop,
   prepare,
 }: {
-  items: ThreadStructure["turnItems"];
+  threadRef: ScopedThreadRef;
   runId: string;
   stop: () => void;
   prepare: (input: string) => boolean;
 }) {
+  // ChatView reads only the outline, which omits turn items; subscribe here so only the alert re-renders.
+  const items = useQuietThreadProjection(threadRef)?.projection.turnItems ?? [];
   const candidates = items.filter(
     (item) =>
       item.runId === runId &&

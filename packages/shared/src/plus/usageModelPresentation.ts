@@ -1,5 +1,5 @@
 import { PLUS_USAGE_DISPLAY_PREFS_KEY } from "./usageDisplayPatch.ts";
-import type { UsageProviderKind } from "@t3tools/contracts";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { collectLimitPools, type LimitAccount, type LimitPool } from "../usageLimits.ts";
 
 export type UsageModelVendorFamily =

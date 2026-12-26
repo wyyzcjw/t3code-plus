@@ -1,6 +1,7 @@
 // E5 topbar rings: pure presentation logic over the Plus usage data layer.
 // Adapted from t3code-enhancer's usage-rings; no fetching happens here.
-import type { EnvironmentId, HostPressureLevel } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { HostPressureLevel } from "@t3tools/contracts/resourceTelemetry";
 
 import type { PlusQuotaWindow, PlusStreamingSample, PlusUsageAccount } from "../usage/types";
 

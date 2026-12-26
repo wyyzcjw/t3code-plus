@@ -1,7 +1,7 @@
 // E1 switch controller: syncs the theme gate with plus.theme.chatgpt and
 // applies / rolls back the theme immediately (no refresh). Manual theme
 // picks are never overridden; semantics in README.md.
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 
 import {
   getThemeSnapshot,

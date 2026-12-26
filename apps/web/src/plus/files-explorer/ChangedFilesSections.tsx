@@ -1,6 +1,7 @@
 /** E8 three-section head above the upstream all-files tree; enhancer `T3FilesChangesLayout` rewrite. `t3e-fe-*` hooks are styled by the E1 theme, token classes underneath cover E1-off. */
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT } from "gt-react";
 import { ChevronRightIcon, FileIcon, ListChecksIcon, PinIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

@@ -4,15 +4,14 @@
  * the header only hosts opt-in machine-load rings when E5 rings and loadRings are on.
  */
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, HostResourcesSnapshot } from "@t3tools/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { HostResourcesSnapshot } from "@t3tools/contracts/resourceTelemetry";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { part, plural, useGT } from "gt-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 
-import {
-  percentOf,
-  summarizeHostStorage,
-} from "../../components/chat/ThreadDetailsMachineLoad.logic";
+import { percentOf, summarizeHostStorage } from "@t3tools/client-runtime/host-storage";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../components/ui/tooltip";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { formatBytes } from "../../lib/formatBytes";

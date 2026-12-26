@@ -1,4 +1,6 @@
-import type { ProviderInstanceId, ServerProvider, UnifiedSettings } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { UnifiedSettings } from "@t3tools/contracts/settings";
 import {
   favoriteModelOrderKey,
   moveFavoriteModelOrder,

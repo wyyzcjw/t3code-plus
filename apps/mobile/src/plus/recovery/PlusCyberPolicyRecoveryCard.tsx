@@ -3,7 +3,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { MessageId, type EnvironmentId } from "@t3tools/contracts";
+import { MessageId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CYBER_POLICY_CONTINUATION_PROMPT,
   findCyberPolicyRevertTarget,
@@ -11,7 +11,7 @@ import {
   pickCyberPolicyFallbackModels,
   type CyberPolicyFallbackOption,
 } from "@t3tools/shared/plus/cyberPolicyRecovery";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
